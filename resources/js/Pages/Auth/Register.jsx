@@ -1,9 +1,12 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 
 export default function Register() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -12,6 +15,12 @@ export default function Register() {
         password: '',
         password_confirmation: '',
     });
+
+    useEffect(() => {
+        if (Object.keys(errors).length > 0) {
+            toast.error("Please check the form for errors.");
+        }
+    }, [errors]);
 
     const submit = (e) => {
         e.preventDefault();
@@ -25,96 +34,101 @@ export default function Register() {
         <GuestLayout>
             <Head title="Register" />
 
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="name" value="Name" />
+            <Card className="w-full border-none shadow-xl bg-white">
+                <CardHeader className="space-y-1">
+                    <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
+                    <CardDescription>
+                        Enter your information to create an account
+                    </CardDescription>
+                </CardHeader>
+                <form onSubmit={submit}>
+                    <CardContent className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="name" className={errors.name ? "text-destructive" : ""}>Name</Label>
+                            <Input
+                                id="name"
+                                name="name"
+                                value={data.name}
+                                autoComplete="name"
+                                autoFocus
+                                required
+                                onChange={(e) => setData('name', e.target.value)}
+                                placeholder="John Doe"
+                                className={errors.name ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
+                        </div>
 
-                    <TextInput
-                        id="name"
-                        name="name"
-                        value={data.name}
-                        className="mt-1 block w-full"
-                        autoComplete="name"
-                        isFocused={true}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                    />
+                        <div className="space-y-2">
+                            <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>Email</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                name="email"
+                                value={data.email}
+                                autoComplete="username"
+                                required
+                                onChange={(e) => setData('email', e.target.value)}
+                                placeholder="m@example.com"
+                                className={errors.email ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.email && <p className="text-sm font-medium text-destructive">{errors.email}</p>}
+                        </div>
 
-                    <InputError message={errors.name} className="mt-2" />
-                </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="password" className={errors.password ? "text-destructive" : ""}>Password</Label>
+                            <Input
+                                id="password"
+                                type="password"
+                                name="password"
+                                value={data.password}
+                                autoComplete="new-password"
+                                required
+                                onChange={(e) => setData('password', e.target.value)}
+                                className={errors.password ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.password && <p className="text-sm font-medium text-destructive">{errors.password}</p>}
+                        </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        name="password_confirmation"
-                        value={data.password_confirmation}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        required
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <Link
-                        href={route('login')}
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Already registered?
-                    </Link>
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
-                </div>
-            </form>
+                        <div className="space-y-2">
+                            <Label htmlFor="password_confirmation" className={errors.password_confirmation ? "text-destructive" : ""}>Confirm Password</Label>
+                            <Input
+                                id="password_confirmation"
+                                type="password"
+                                name="password_confirmation"
+                                value={data.password_confirmation}
+                                autoComplete="new-password"
+                                required
+                                onChange={(e) => setData('password_confirmation', e.target.value)}
+                                className={errors.password_confirmation ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.password_confirmation && <p className="text-sm font-medium text-destructive">{errors.password_confirmation}</p>}
+                        </div>
+                    </CardContent>
+                    
+                    <CardFooter className="flex flex-col space-y-4">
+                        <Button className="w-full" type="submit" disabled={processing}>
+                            {processing ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Please wait...
+                                </>
+                            ) : (
+                                "Register"
+                            )}
+                        </Button>
+                        <div className="text-center text-sm text-muted-foreground">
+                            Already have an account?{' '}
+                            <Link
+                                href={route('login')}
+                                className="underline underline-offset-4 hover:text-primary"
+                            >
+                                Log in
+                            </Link>
+                        </div>
+                    </CardFooter>
+                </form>
+            </Card>
         </GuestLayout>
     );
 }

@@ -3,15 +3,44 @@ import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
     return (
-        <div className="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0">
-            <div>
-                <Link href="/">
-                    <ApplicationLogo className="h-20 w-20 fill-current text-gray-500" />
-                </Link>
+        <div className="flex min-h-screen w-full bg-slate-50">
+            {/* Left Panel - Branding (Hidden on mobile) */}
+            <div className="hidden w-1/2 flex-col justify-between bg-primary p-12 text-primary-foreground lg:flex relative overflow-hidden">
+                <div className="absolute inset-0 bg-black/10 z-0"></div>
+                <div className="relative z-10 flex items-center gap-3 font-bold text-2xl">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm">
+                        <ApplicationLogo className="h-6 w-6 fill-current text-white" />
+                    </div>
+                    Production System
+                </div>
+                <div className="relative z-10 space-y-6 max-w-lg">
+                    <h1 className="text-4xl font-bold leading-tight">
+                        Automate your production workflows effortlessly.
+                    </h1>
+                    <p className="text-lg text-primary-foreground/80">
+                        Manage requests, standardize teaching aids, coordinate training, and handle certifications all in one unified platform.
+                    </p>
+                </div>
+                <div className="relative z-10 text-sm text-primary-foreground/60">
+                    &copy; {new Date().getFullYear()} Production System. All rights reserved.
+                </div>
             </div>
 
-            <div className="mt-6 w-full overflow-hidden bg-white px-6 py-4 shadow-md sm:max-w-md sm:rounded-lg">
-                {children}
+            {/* Right Panel - Form */}
+            <div className="flex w-full flex-col justify-center p-8 lg:w-1/2 lg:p-12">
+                {/* Mobile Branding */}
+                <div className="mb-8 flex flex-col items-center lg:hidden">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
+                        <ApplicationLogo className="h-10 w-10 fill-current text-primary" />
+                    </div>
+                    <h1 className="mt-6 text-2xl font-bold tracking-tight text-slate-900">
+                        Production System
+                    </h1>
+                </div>
+
+                <div className="mx-auto w-full max-w-md">
+                    {children}
+                </div>
             </div>
         </div>
     );
