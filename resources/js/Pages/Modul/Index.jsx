@@ -13,9 +13,10 @@ import {
     Trash2,
 } from "lucide-react";
 
-console.log(moduls);
+
 
 export default function Index({ moduls }) {
+    console.log(moduls);
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [selectedProdi, setSelectedProdi] = useState("Semua");
     const [search, setSearch] = useState("");
