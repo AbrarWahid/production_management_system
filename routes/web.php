@@ -1,13 +1,18 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ModulController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/modul', function () {
-    return Inertia::render('Modul/Index');
-});
+Route::get('/modul/{id}/preview', [ModulController::class, 'preview'])
+    ->name('modul.preview');
+
+Route::get('/modul/{id}/download', [ModulController::class, 'download'])
+    ->name('modul.download'); 
+
+Route::resource('modul', ModulController::class);
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [

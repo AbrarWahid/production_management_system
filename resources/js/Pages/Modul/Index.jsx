@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, router } from "@inertiajs/react";
 import {
     BookOpen,
     LayoutDashboard,
@@ -9,51 +10,17 @@ import {
     Search,
     GraduationCap,
     FileText,
+    Trash2,
 } from "lucide-react";
 
-export default function Index() {
+console.log(moduls);
+
+export default function Index({ moduls }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const [selectedProdi, setSelectedProdi] = useState("Semua");
     const [search, setSearch] = useState("");
-
-    const moduls = [
-        {
-            id: 1,
-            judul: "Modul PLC Dasar",
-            prodi: "Teknologi Rekayasa Otomasi",
-            ukuran: "3.2 MB",
-        },
-        {
-            id: 2,
-            judul: "Modul Robotika Industri",
-            prodi: "Teknologi Rekayasa Mekatronika",
-            ukuran: "4.5 MB",
-        },
-        {
-            id: 3,
-            judul: "Modul Laravel Framework",
-            prodi: "Teknologi Rekayasa Informatika Industri",
-            ukuran: "2.8 MB",
-        },
-        {
-            id: 4,
-            judul: "Modul Arduino Advanced",
-            prodi: "Teknologi Rekayasa Mekatronika",
-            ukuran: "5.1 MB",
-        },
-        {
-            id: 5,
-            judul: "Modul SCADA",
-            prodi: "Teknologi Rekayasa Otomasi",
-            ukuran: "6.0 MB",
-        },
-        {
-            id: 6,
-            judul: "Modul React JS",
-            prodi: "Teknologi Rekayasa Informatika Industri",
-            ukuran: "4.1 MB",
-        },
-    ];
+    const [deleteModal, setDeleteModal] = useState(false);
+    const [selectedModul, setSelectedModul] = useState(null);
 
     const prodis = [
         "Semua",
@@ -74,6 +41,8 @@ export default function Index() {
         return matchSearch && matchProdi;
     });
 
+    // return JSX kamu di sini
+    
     return (
         <div className="flex min-h-screen bg-slate-50">
 
@@ -136,17 +105,37 @@ export default function Index() {
             <main className="flex-1 p-8">
 
                 {/* HEADER */}
-                <div className="mb-8">
-                    <h1 className="text-4xl font-bold text-slate-800">
-                        📚 Modul Pembelajaran
-                    </h1>
+<div className="flex justify-between items-start mb-8">
 
-                    <p className="text-slate-500 mt-2">
-                        Akses modul pembelajaran berdasarkan
-                        program studi.
-                    </p>
-                </div>
+    <div>
+        <h1 className="text-4xl font-bold text-slate-800">
+            📚 Modul Pembelajaran
+        </h1>
 
+        <p className="text-slate-500 mt-2">
+            Akses modul pembelajaran berdasarkan program studi.
+        </p>
+    </div>
+
+    <Link
+        href="/modul/create"
+        className="
+        bg-gradient-to-r
+        from-cyan-600
+        to-teal-700
+        text-white
+        px-5
+        py-3
+        rounded-xl
+        shadow-lg
+        hover:scale-105
+        transition
+        "
+    >
+        + Tambah Modul
+    </Link>
+
+</div>
                 {/* STATISTIK */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
 
@@ -211,16 +200,16 @@ transition
                     </div>
 
                     <div className="
-bg-gradient-to-br
-from-white
-to-slate-50
-rounded-2xl
-border
-border-slate-200
-shadow-sm
-p-6
-hover:shadow-lg
-transition
+                            bg-gradient-to-br
+                            from-white
+                            to-slate-50
+                            rounded-2xl
+                            border
+                            border-slate-200
+                            shadow-sm
+                            p-6
+                            hover:shadow-lg
+                            transition
 ">
                         <div className="flex items-center justify-between">
                             <div>
@@ -340,37 +329,136 @@ duration-300
                                 {modul.prodi}
                             </p>
 
-                            <div className="flex gap-3">
+                            <div className="flex flex-wrap gap-2">
 
-                                <button
-                                    className="
-                                        flex items-center gap-2
-                                        bg-gradient-to-r
-from-cyan-600
-to-teal-700
-                                        text-white
-                                        px-4 py-2
-                                        rounded-xl
-                                        hover:opacity-90
-                                    "
-                                >
-                                    <Eye size={18} />
-                                    Lihat
-                                </button>
+                            {/* DETAIL */}
+                            <Link
+                                href={`/modul/${modul.id}`}
+                                className="
+                                flex items-center gap-2
+                                bg-gradient-to-r
+                                from-cyan-600
+                                to-teal-700
+                                text-white
+                                px-4 py-2
+                                rounded-xl
+                                "
+                            >
+                                <Eye size={18}/>
+                                Lihat
+                            </Link>
 
-                                <button
-                                    className="
-                                        flex items-center gap-2
-                                        border
-                                        px-4 py-2
-                                        rounded-xl
-                                        hover:bg-slate-100
-                                    "
-                                >
-                                    <Download size={18} />
-                                    Download
-                                </button>
+                            {/* EDIT */}
+                            <Link
+                                href={`/modul/${modul.id}/edit`}
+                                className="
+                                flex items-center gap-2
+                                bg-amber-500
+                                text-white
+                                px-4 py-2
+                                rounded-xl
+                                "
+                            >
+                                Edit
+                            </Link>
 
+                            {/* DELETE */}
+                            <button
+                            onClick={() => {
+                                setSelectedModul(modul);
+                                setDeleteModal(true);
+                            }}
+                            className="
+                            flex items-center gap-2
+                            bg-red-600
+                            text-white
+                            px-4 py-2
+                            rounded-xl
+                            hover:bg-red-700
+                            "
+                        >
+                            <Trash2 size={18}/>
+                            Hapus
+                        </button>
+
+                            {/* DOWNLOAD */}
+                            <a
+                            href={`/modul/${modul.id}/download`}
+                            className="
+                            flex items-center gap-2
+                            border
+                            px-4 py-2
+                            rounded-xl
+                            hover:bg-slate-100
+                            "
+                        >
+                            <Download size={18}/>
+                            Download
+                        </a>
+    
+                        {deleteModal && (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+
+            <h2 className="text-xl font-bold text-slate-800">
+                Hapus Modul
+            </h2>
+
+            <p className="mt-3 text-slate-600">
+                Apakah Anda yakin ingin menghapus modul:
+            </p>
+
+            <p className="font-semibold text-red-600 mt-2">
+                {selectedModul?.judul}
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+
+                <button
+                    onClick={() => {
+                        setDeleteModal(false);
+                        setSelectedModul(null);
+                    }}
+                    className="
+                    px-4 py-2
+                    rounded-xl
+                    border
+                    border-slate-300
+                    hover:bg-slate-100
+                    "
+                >
+                    Batal
+                </button>
+
+                <button
+                    onClick={() => {
+                        router.delete(
+                            `/modul/${selectedModul.id}`,
+                            {
+                                onSuccess: () => {
+                                    setDeleteModal(false);
+                                    setSelectedModul(null);
+                                },
+                            }
+                        );
+                    }}
+                    className="
+                    px-4 py-2
+                    rounded-xl
+                    bg-red-600
+                    text-white
+                    hover:bg-red-700
+                    "
+                >
+                    Ya, Hapus
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+)}
+                        
                             </div>
                         </div>
                     ))}
@@ -378,6 +466,7 @@ to-teal-700
                 </div>
 
             </main>
+            
         </div>
     );
 }
