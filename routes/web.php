@@ -6,6 +6,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+
+
 Route::get('/modul/{id}/preview', [ModulController::class, 'preview'])
     ->name('modul.preview');
 

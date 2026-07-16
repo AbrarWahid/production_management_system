@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 use Illuminate\Support\Facades\Storage;
+
 // use Illuminate\Support\Facades\Storage;
 
 class ModulController extends Controller
@@ -51,10 +52,15 @@ class ModulController extends Controller
     public function store(Request $request)
 {
     $request->validate([
-        'judul' => 'required',
-        'program_studi' => 'required',
-        'deskripsi' => 'nullable',
-        'file_pdf' => 'nullable|file|mimes:pdf|max:10240',
+    'judul' => 'required|string|max:255',
+    'program_studi' => 'required|string',
+    'deskripsi' => 'nullable|string',
+    'file_pdf' => 'required|file|mimes:pdf|max:20480',
+    ], [
+        'judul.required' => 'Judul modul wajib diisi.',
+        'program_studi.required' => 'Program studi wajib dipilih.',
+        'file_pdf.required' => 'File PDF wajib diupload.',
+        'file_pdf.mimes' => 'File harus berformat PDF.',
     ]);
 
     $filePath = null;
@@ -94,22 +100,53 @@ class ModulController extends Controller
     }
 
     public function update(Request $request, $id)
-    {
-        //
+{
+   
+
+    $modul = Modul::findOrFail($id);
+
+    $request->validate([
+    'judul' => 'required',
+    'program_studi' => 'required',
+    'deskripsi' => 'nullable',
+    'file_pdf' => 'nullable|file|mimes:pdf|max:51200',
+]);
+    $data = [
+        'judul' => $request->judul,
+        'program_studi' => $request->program_studi,
+        'deskripsi' => $request->deskripsi,
+    ];
+
+    if ($request->hasFile('file_pdf')) {
+
+    if ($modul->file_pdf) {
+        Storage::disk('public')
+            ->delete($modul->file_pdf);
     }
+
+    $data['file_pdf'] = $request
+        ->file('file_pdf')
+        ->store('modul', 'public');
+}
+
+    $modul->update($data);
+
+    return redirect()->route('modul.index');
+}
 
     public function destroy($id)
 {
     $modul = Modul::findOrFail($id);
 
     if ($modul->file_pdf) {
-        Storage::disk('public')->delete($modul->file_pdf);
+
+        Storage::disk('public')
+            ->delete($modul->file_pdf);
     }
 
     $modul->delete();
 
     return redirect()
-        ->route('modul.index')
-        ->with('success', 'Modul berhasil dihapus');
+        ->route('modul.index');
 }
 }

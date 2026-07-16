@@ -1,5 +1,6 @@
 import AppLayout from "@/Layouts/AppLayout";
 import ModulForm from "@/Components/ModulForm";
+import toast from "react-hot-toast";
 
 export default function Create() {
     return (

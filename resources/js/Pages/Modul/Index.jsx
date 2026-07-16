@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, router } from "@inertiajs/react";
+import toast from "react-hot-toast";
 import {
     BookOpen,
     LayoutDashboard,
@@ -25,19 +26,21 @@ export default function Index({ moduls }) {
 
     const prodis = [
         "Semua",
-        "Teknologi Rekayasa Mekatronika",
+        "Teknologi Rekayasa Mekatronika Otomasi",
         "Teknologi Rekayasa Otomasi",
         "Teknologi Rekayasa Informatika Industri",
     ];
 
     const filteredModuls = moduls.filter((modul) => {
+        console.log("Selected:", selectedProdi);
+        console.log("Data Modul:", moduls);
         const matchSearch = modul.judul
             .toLowerCase()
             .includes(search.toLowerCase());
 
         const matchProdi =
             selectedProdi === "Semua" ||
-            modul.prodi === selectedProdi;
+            modul.program_studi === selectedProdi;
 
         return matchSearch && matchProdi;
     });
@@ -274,14 +277,14 @@ mb-8
                                 }`}
                             >
                                 {prodi ===
-                                "Teknologi Rekayasa Mekatronika"
-                                    ? "Mekatronika"
+                                    "Teknologi Rekayasa Mekatronika Otomasi"
+                                    ? "TRMO"
                                     : prodi ===
                                       "Teknologi Rekayasa Otomasi"
-                                    ? "Otomasi"
+                                    ? "TRO"
                                     : prodi ===
                                       "Teknologi Rekayasa Informatika Industri"
-                                    ? "TRII"
+                                    ? "TRIN"
                                     : "Semua"}
                             </button>
                         ))}
@@ -289,113 +292,165 @@ mb-8
                 </div>
 
                 {/* CARD MODUL */}
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {/* CARD MODUL */}
+{filteredModuls.length > 0 ? (
 
-                    {filteredModuls.map((modul) => (
-                        <div
-                            key={modul.id}
-                            className="
-group
-bg-white
-border
-border-slate-200
-rounded-3xl
-p-6
-hover:border-cyan-500
-hover:shadow-xl
-transition-all
-duration-300
-"
-                        >
-                            <div className="flex items-center gap-3 mb-4">
-                                <div className="w-12 h-12 rounded-xl bg-[#0F6D88]/10 flex items-center justify-center">
-                                    <BookOpen
-                                        size={24}
-                                        className="text-[#0F6D88]"
-                                    />
-                                </div>
+    <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
 
-                                <div>
-                                    <h3 className="font-bold text-lg">
-                                        {modul.judul}
-                                    </h3>
+        {filteredModuls.map((modul) => (
+            <div
+                key={modul.id}
+                className="
+                group
+                bg-white
+                border
+                border-slate-200
+                rounded-3xl
+                p-6
+                hover:border-cyan-500
+                hover:shadow-xl
+                transition-all
+                duration-300
+                "
+            >
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-[#0F6D88]/10 flex items-center justify-center">
+                        <BookOpen
+                            size={24}
+                            className="text-[#0F6D88]"
+                        />
+                    </div>
 
-                                    <p className="text-sm text-slate-500">
-                                        {modul.ukuran}
-                                    </p>
-                                </div>
-                            </div>
+                    <div>
+                        <h3 className="font-bold text-lg">
+                            {modul.judul}
+                        </h3>
 
-                            <p className="text-slate-600 mb-6">
-                                {modul.prodi}
-                            </p>
+                        <p className="text-sm text-slate-500">
+                            PDF Modul
+                        </p>
+                    </div>
+                </div>
 
-                            <div className="flex flex-wrap gap-2">
+                <p className="text-slate-600 mb-6">
+                    {modul.program_studi}
+                </p>
 
-                            {/* DETAIL */}
-                            <Link
-                                href={`/modul/${modul.id}`}
-                                className="
-                                flex items-center gap-2
-                                bg-gradient-to-r
-                                from-cyan-600
-                                to-teal-700
-                                text-white
-                                px-4 py-2
-                                rounded-xl
-                                "
-                            >
-                                <Eye size={18}/>
-                                Lihat
-                            </Link>
+                <div className="flex flex-wrap gap-2">
 
-                            {/* EDIT */}
-                            <Link
-                                href={`/modul/${modul.id}/edit`}
-                                className="
-                                flex items-center gap-2
-                                bg-amber-500
-                                text-white
-                                px-4 py-2
-                                rounded-xl
-                                "
-                            >
-                                Edit
-                            </Link>
+                    {/* DETAIL */}
+                    <Link
+                        href={`/modul/${modul.id}`}
+                        className="
+                        flex items-center gap-2
+                        bg-gradient-to-r
+                        from-cyan-600
+                        to-teal-700
+                        text-white
+                        px-4 py-2
+                        rounded-xl
+                        "
+                    >
+                        <Eye size={18} />
+                        Lihat
+                    </Link>
 
-                            {/* DELETE */}
-                            <button
-                            onClick={() => {
-                                setSelectedModul(modul);
-                                setDeleteModal(true);
-                            }}
-                            className="
-                            flex items-center gap-2
-                            bg-red-600
-                            text-white
-                            px-4 py-2
-                            rounded-xl
-                            hover:bg-red-700
-                            "
-                        >
-                            <Trash2 size={18}/>
-                            Hapus
-                        </button>
+                    {/* EDIT */}
+                    <Link
+                        href={`/modul/${modul.id}/edit`}
+                        className="
+                        flex items-center gap-2
+                        bg-amber-500
+                        text-white
+                        px-4 py-2
+                        rounded-xl
+                        "
+                    >
+                        Edit
+                    </Link>
 
-                            {/* DOWNLOAD */}
-                            <a
-                            href={`/modul/${modul.id}/download`}
-                            className="
-                            flex items-center gap-2
-                            border
-                            px-4 py-2
-                            rounded-xl
-                            hover:bg-slate-100
-                            "
-                        >
-                            <Download size={18}/>
-                            Download
-                        </a>
+                    {/* DELETE */}
+                    <button
+                        onClick={() => {
+                            setSelectedModul(modul);
+                            setDeleteModal(true);
+                        }}
+                        className="
+                        flex items-center gap-2
+                        bg-red-600
+                        text-white
+                        px-4 py-2
+                        rounded-xl
+                        hover:bg-red-700
+                        "
+                    >
+                        <Trash2 size={18} />
+                        Hapus
+                    </button>
+
+                </div>
+            </div>
+        ))}
+
+    </div>
+
+) : (
+
+    <div className="
+        bg-white
+        border
+        border-slate-200
+        rounded-3xl
+        shadow-sm
+        p-12
+        text-center
+    ">
+        <div className="
+            w-20 h-20
+            mx-auto
+            rounded-full
+            bg-cyan-100
+            flex
+            items-center
+            justify-center
+            mb-5
+        ">
+            <BookOpen
+                size={40}
+                className="text-cyan-700"
+            />
+        </div>
+
+        <h3 className="text-2xl font-bold text-slate-800">
+            Modul Tidak Ditemukan
+        </h3>
+
+        <p className="text-slate-500 mt-3">
+            Tidak ada modul yang sesuai dengan pencarian
+            atau filter yang dipilih.
+        </p>
+
+        <button
+            onClick={() => {
+                setSearch("");
+                setSelectedProdi("Semua");
+            }}
+            className="
+            mt-6
+            bg-cyan-700
+            text-white
+            px-5
+            py-3
+            rounded-xl
+            hover:bg-cyan-800
+            "
+        >
+            Reset Filter
+        </button>
+        
+    </div>
+
+)}
     
                         {deleteModal && (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -433,15 +488,18 @@ duration-300
 
                 <button
                     onClick={() => {
-                        router.delete(
-                            `/modul/${selectedModul.id}`,
-                            {
-                                onSuccess: () => {
-                                    setDeleteModal(false);
-                                    setSelectedModul(null);
-                                },
-                            }
-                        );
+                        
+                        router.delete(`/modul/${selectedModul.id}`, {
+                            preserveScroll: true,
+
+                            onSuccess: () => {
+                                toast.success("Modul berhasil dihapus");
+                            },
+
+                            onError: () => {
+                                toast.error("Gagal menghapus modul");
+                            },
+                        });
                     }}
                     className="
                     px-4 py-2
@@ -454,17 +512,15 @@ duration-300
                     Ya, Hapus
                 </button>
 
+                
+
             </div>
 
         </div>
     </div>
 )}
                         
-                            </div>
-                        </div>
-                    ))}
-
-                </div>
+                            
 
             </main>
             

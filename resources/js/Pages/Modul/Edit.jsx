@@ -14,5 +14,7 @@ export default function Edit({ modul }) {
                 method="put"
             />
         </AppLayout>
+        
     );
+    
 }
