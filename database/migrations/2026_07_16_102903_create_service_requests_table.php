@@ -14,11 +14,12 @@ return new class extends Migration
         Schema::create('service_requests', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('type'); // tool_production, teaching_aid, training, certification
+            $table->string('request_type');
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('status')->default('pending'); // pending, approved, in_progress, completed, rejected
-            $table->json('details')->nullable(); // flexible data storage based on type
+            $table->string('document_path')->nullable();
+            $table->string('status')->default('pending');
+            $table->date('expected_date')->nullable();
             $table->timestamps();
         });
     }
