@@ -1,4 +1,4 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
+import { Boxes } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
@@ -9,9 +9,9 @@ export default function GuestLayout({ children }) {
                 <div className="absolute inset-0 bg-black/10 z-0"></div>
                 <div className="relative z-10 flex items-center gap-3 font-bold text-2xl">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm">
-                        <ApplicationLogo className="h-6 w-6 fill-current text-white" />
+                        <Boxes className="h-6 w-6 text-white" />
                     </div>
-                    Production System
+                    Produksi Polman
                 </div>
                 <div className="relative z-10 space-y-6 max-w-lg">
                     <h1 className="text-4xl font-bold leading-tight">
@@ -22,7 +22,7 @@ export default function GuestLayout({ children }) {
                     </p>
                 </div>
                 <div className="relative z-10 text-sm text-primary-foreground/60">
-                    &copy; {new Date().getFullYear()} Production System. All rights reserved.
+                    &copy; {new Date().getFullYear()} Produksi Polman. All rights reserved.
                 </div>
             </div>
 
@@ -31,10 +31,10 @@ export default function GuestLayout({ children }) {
                 {/* Mobile Branding */}
                 <div className="mb-8 flex flex-col items-center lg:hidden">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
-                        <ApplicationLogo className="h-10 w-10 fill-current text-primary" />
+                        <Boxes className="h-8 w-8 text-primary" />
                     </div>
                     <h1 className="mt-6 text-2xl font-bold tracking-tight text-slate-900">
-                        Production System
+                        Produksi Polman
                     </h1>
                 </div>
 
