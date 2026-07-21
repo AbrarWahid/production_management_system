@@ -7,34 +7,34 @@ import { Activity, BookOpen, PenTool, Award, ArrowRight } from 'lucide-react';
 export default function Dashboard({ auth }) {
     const stats = [
         {
-            title: "Produksi Alat",
+            title: "Total Inquiries",
             value: "12",
-            description: "Permintaan aktif",
-            icon: PenTool,
+            description: "Permintaan masuk bulan ini",
+            icon: BookOpen,
             color: "text-blue-600",
             bg: "bg-blue-100",
         },
         {
-            title: "Teaching Aid",
+            title: "Active Quotations",
             value: "8",
-            description: "Standar dalam proses",
-            icon: BookOpen,
+            description: "Menunggu persetujuan",
+            icon: PenTool,
             color: "text-indigo-600",
             bg: "bg-indigo-100",
         },
         {
-            title: "Pelatihan",
-            value: "24",
-            description: "Peserta terdaftar",
-            icon: Activity,
+            title: "Pending POs",
+            value: "5",
+            description: "Purchase Order baru",
+            icon: Award,
             color: "text-purple-600",
             bg: "bg-purple-100",
         },
         {
-            title: "Sertifikasi",
-            value: "5",
-            description: "Menunggu jadwal",
-            icon: Award,
+            title: "Job Sheets",
+            value: "24",
+            description: "Sedang dikerjakan (In/Out)",
+            icon: Activity,
             color: "text-pink-600",
             bg: "bg-pink-100",
         }
@@ -84,22 +84,22 @@ export default function Dashboard({ auth }) {
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-4 text-sm">
                                         <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                                        <p className="flex-1 text-slate-700">Permintaan <span className="font-semibold">Pembuatan Alat CNC</span> telah disetujui.</p>
+                                        <p className="flex-1 text-slate-700">Inquiry baru dari <span className="font-semibold">PT. XYZ Manufacture</span> diterima.</p>
                                         <span className="text-slate-400">2 jam lalu</span>
                                     </div>
                                     <div className="flex items-center gap-4 text-sm">
                                         <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-                                        <p className="flex-1 text-slate-700">Sertifikasi <span className="font-semibold">K3 Umum</span> sedang diverifikasi.</p>
+                                        <p className="flex-1 text-slate-700">Quotation untuk <span className="font-semibold">Mesin CNC-01</span> sedang diverifikasi UPM.</p>
                                         <span className="text-slate-400">1 hari lalu</span>
                                     </div>
                                     <div className="flex items-center gap-4 text-sm">
                                         <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                        <p className="flex-1 text-slate-700">Pelatihan <span className="font-semibold">Leadership</span> telah selesai.</p>
+                                        <p className="flex-1 text-slate-700">Job Sheet <span className="font-semibold">JS-2026-001</span> telah diselesaikan oleh Division.</p>
                                         <span className="text-slate-400">3 hari lalu</span>
                                     </div>
                                 </div>
-                                <Link href={route('requests.index')} className="mt-6 flex items-center text-sm text-primary font-medium hover:underline">
-                                    Lihat semua permintaan <ArrowRight className="w-4 h-4 ml-1" />
+                                <Link href="#" className="mt-6 flex items-center text-sm text-primary font-medium hover:underline">
+                                    Lihat semua aktivitas <ArrowRight className="w-4 h-4 ml-1" />
                                 </Link>
                             </CardContent>
                         </Card>

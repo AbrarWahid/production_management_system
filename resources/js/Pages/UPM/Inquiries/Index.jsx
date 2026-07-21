@@ -1,0 +1,91 @@
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, Link } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import { Clock, CheckCircle2, ArrowRight } from 'lucide-react';
+
+export default function Index({ inquiries }) {
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'feasible_inhouse': return 'bg-blue-100 text-blue-800 border-blue-200';
+            case 'feasible_outhouse': return 'bg-purple-100 text-purple-800 border-purple-200';
+            case 'rejected': return 'bg-red-100 text-red-800 border-red-200';
+            default: return 'bg-slate-100 text-slate-800 border-slate-200';
+        }
+    };
+
+    const getStatusText = (status) => {
+        switch (status) {
+            case 'pending': return 'Menunggu Evaluasi';
+            case 'feasible_inhouse': return 'Feasible (Inhouse)';
+            case 'feasible_outhouse': return 'Feasible (Outhouse)';
+            case 'rejected': return 'Ditolak';
+            default: return status;
+        }
+    };
+
+    return (
+        <AuthenticatedLayout
+            header={
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Daftar Inquiry (UPM Planner)</h2>
+            }
+        >
+            <Head title="Daftar Inquiry - UPM" />
+
+            <div className="py-8">
+                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm text-left">
+                                <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+                                    <tr>
+                                        <th className="px-6 py-4 font-semibold">Pelanggan (Customer)</th>
+                                        <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
+                                        <th className="px-6 py-4 font-semibold">Deskripsi</th>
+                                        <th className="px-6 py-4 font-semibold">Status Feasibility</th>
+                                        <th className="px-6 py-4 font-semibold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100">
+                                    {inquiries.length === 0 ? (
+                                        <tr>
+                                            <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                                                Belum ada inquiry yang masuk.
+                                            </td>
+                                        </tr>
+                                    ) : inquiries.map((inquiry) => (
+                                        <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
+                                            <td className="px-6 py-4 font-medium text-slate-900">
+                                                {inquiry.customer?.name || 'Unknown'}
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-600">
+                                                {inquiry.request_type}
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-600 max-w-xs truncate">
+                                                {inquiry.description}
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(inquiry.feasibility_status)}`}>
+                                                    {inquiry.feasibility_status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
+                                                    {inquiry.feasibility_status !== 'pending' && <CheckCircle2 className="w-3 h-3 mr-1" />}
+                                                    {getStatusText(inquiry.feasibility_status)}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <Link href={route('upm.inquiries.show', inquiry.id)}>
+                                                    <Button variant="outline" size="sm" className="gap-2">
+                                                        Evaluasi <ArrowRight className="w-4 h-4" />
+                                                    </Button>
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </AuthenticatedLayout>
+    );
+}

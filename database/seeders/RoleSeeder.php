@@ -14,41 +14,43 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = [
+        $roles = [
             [
-                'name' => 'Client Keren',
-                'email' => 'client@polman.com',
-                'password' => Hash::make('password'),
-                'role' => 'client',
+                'name' => 'Customer',
+                'email' => 'customer@polman.com',
+                'role' => 'customer',
             ],
             [
-                'name' => 'Admin PPC',
-                'email' => 'admin@polman.com',
-                'password' => Hash::make('password'),
-                'role' => 'admin_ppc',
+                'name' => 'UPM Planner',
+                'email' => 'upm@polman.com',
+                'role' => 'upm',
             ],
             [
-                'name' => 'Operator Bengkel',
-                'email' => 'operator@polman.com',
-                'password' => Hash::make('password'),
-                'role' => 'operator',
+                'name' => 'Division Operator',
+                'email' => 'division@polman.com',
+                'role' => 'division',
             ],
             [
-                'name' => 'Instruktur Handal',
-                'email' => 'instruktur@polman.com',
-                'password' => Hash::make('password'),
-                'role' => 'instruktur',
+                'name' => 'Purchaser Logistik',
+                'email' => 'purchaser@polman.com',
+                'role' => 'purchaser',
             ],
             [
-                'name' => 'Direktur Manajemen',
-                'email' => 'manajemen@polman.com',
-                'password' => Hash::make('password'),
-                'role' => 'manajemen',
+                'name' => 'Finance Accounting',
+                'email' => 'finance@polman.com',
+                'role' => 'finance',
             ],
         ];
 
-        foreach ($users as $user) {
-            User::updateOrCreate(['email' => $user['email']], $user);
+        foreach ($roles as $roleData) {
+            User::updateOrCreate(
+                ['email' => $roleData['email']],
+                [
+                    'name' => $roleData['name'],
+                    'password' => Hash::make('password'),
+                    'role' => $roleData['role'],
+                ]
+            );
         }
     }
 }

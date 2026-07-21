@@ -12,7 +12,8 @@ import {
     Wrench,
     BookOpen,
     GraduationCap,
-    Award
+    Award,
+    PenTool
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -92,54 +93,71 @@ export default function AuthenticatedLayout({ header, children }) {
                             </NavItem>
                         </div>
 
-                        {user.role === 'client' && (
+                        {user.role === 'customer' && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Layanan Pengajuan
+                                    Menu Customer
                                 </p>
                                 <NavItem 
-                                    href={route('requests.create', 'tool_production')} 
-                                    active={route().current('requests.create') && window.location.pathname.includes('tool_production')}
-                                    icon={Wrench}
+                                    href={route('inquiries.index')} 
+                                    active={route().current('inquiries.*')} 
+                                    icon={PenTool}
                                 >
-                                    Produksi Alat
+                                    Inquiries (RFQ)
                                 </NavItem>
-                                <NavItem 
-                                    href={route('requests.create', 'teaching_aid')} 
-                                    active={route().current('requests.create') && window.location.pathname.includes('teaching_aid')}
-                                    icon={BookOpen}
-                                >
-                                    Teaching Aid
-                                </NavItem>
-                                <NavItem 
-                                    href={route('requests.create', 'training')} 
-                                    active={route().current('requests.create') && window.location.pathname.includes('training')}
-                                    icon={GraduationCap}
-                                >
-                                    Pelatihan
-                                </NavItem>
-                                <NavItem 
-                                    href={route('requests.create', 'certification')} 
-                                    active={route().current('requests.create') && window.location.pathname.includes('certification')}
-                                    icon={Award}
-                                >
-                                    Sertifikasi
-                                </NavItem>
+                                <NavItem href="#" active={false} icon={BookOpen}>Quotations</NavItem>
+                                <NavItem href="#" active={false} icon={Award}>Purchase Orders</NavItem>
+                                <NavItem href="#" active={false} icon={History}>Riwayat Tagihan</NavItem>
                             </div>
                         )}
 
-                        <div className="space-y-1">
-                            <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                Aktivitas
-                            </p>
-                            <NavItem 
-                                href={route('requests.index')} 
-                                active={route().current('requests.index')}
-                                icon={History}
-                            >
-                                Riwayat Pengajuan
-                            </NavItem>
-                        </div>
+                        {user.role === 'upm' && (
+                            <div className="space-y-1">
+                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
+                                    Menu Planner (UPM)
+                                </p>
+                                <NavItem 
+                                    href={route('upm.inquiries.index')} 
+                                    active={route().current('upm.inquiries.*')} 
+                                    icon={History}
+                                >
+                                    Daftar Inquiry
+                                </NavItem>
+                                <NavItem href="#" active={false} icon={PenTool}>Kalkulasi & Quotation</NavItem>
+                                <NavItem href="#" active={false} icon={LayoutDashboard}>Registrasi Job Sheet</NavItem>
+                            </div>
+                        )}
+
+                        {user.role === 'division' && (
+                            <div className="space-y-1">
+                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
+                                    Menu Eksekusi (Division)
+                                </p>
+                                <NavItem href="#" active={false} icon={Wrench}>Daftar Job Sheet</NavItem>
+                                <NavItem href="#" active={false} icon={Award}>Delivery Orders (DO)</NavItem>
+                            </div>
+                        )}
+
+                        {user.role === 'purchaser' && (
+                            <div className="space-y-1">
+                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
+                                    Menu Logistik (UPT Log)
+                                </p>
+                                <NavItem href="#" active={false} icon={BookOpen}>Permintaan Outhouse</NavItem>
+                                <NavItem href="#" active={false} icon={History}>PO Vendor (Outbound)</NavItem>
+                            </div>
+                        )}
+
+                        {user.role === 'finance' && (
+                            <div className="space-y-1">
+                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
+                                    Menu Keuangan (Finance)
+                                </p>
+                                <NavItem href="#" active={false} icon={Award}>Invoicing (Tagihan)</NavItem>
+                                <NavItem href="#" active={false} icon={History}>Data Pembayaran</NavItem>
+                            </div>
+                        )}
+
                     </div>
                 </div>
                 {/* Sidebar Footer (Profile & Logout) */}

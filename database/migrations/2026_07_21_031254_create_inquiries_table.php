@@ -6,26 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('modules', function (Blueprint $table) {
+        Schema::create('inquiries', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('training_program_id')->constrained()->cascadeOnDelete();
-            $table->string('title');
+            $table->foreignId('customer_id')->constrained('users')->cascadeOnDelete();
+            $table->string('request_type');
             $table->text('description')->nullable();
-            $table->string('file_path')->nullable();
+            $table->string('feasibility_status')->default('pending');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('modules');
+        Schema::dropIfExists('inquiries');
     }
 };
