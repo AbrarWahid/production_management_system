@@ -105,8 +105,20 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Inquiries (RFQ)
                                 </NavItem>
-                                <NavItem href="#" active={false} icon={BookOpen}>Quotations</NavItem>
-                                <NavItem href="#" active={false} icon={Award}>Purchase Orders</NavItem>
+                                <NavItem 
+                                    href={route('quotations.index')} 
+                                    active={route().current('quotations.*')} 
+                                    icon={BookOpen}
+                                >
+                                    Quotations
+                                </NavItem>
+                                <NavItem 
+                                    href={route('purchase-orders.index')} 
+                                    active={route().current('purchase-orders.*')} 
+                                    icon={Award}
+                                >
+                                    Purchase Orders
+                                </NavItem>
                                 <NavItem href="#" active={false} icon={History}>Riwayat Tagihan</NavItem>
                             </div>
                         )}
@@ -123,7 +135,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Daftar Inquiry
                                 </NavItem>
-                                <NavItem href="#" active={false} icon={PenTool}>Kalkulasi & Quotation</NavItem>
+                                <NavItem 
+                                    href={route('upm.quotations.index')} 
+                                    active={route().current('upm.quotations.*')} 
+                                    icon={PenTool}
+                                >
+                                    Kalkulasi & Quotation
+                                </NavItem>
                                 <NavItem href="#" active={false} icon={LayoutDashboard}>Registrasi Job Sheet</NavItem>
                             </div>
                         )}

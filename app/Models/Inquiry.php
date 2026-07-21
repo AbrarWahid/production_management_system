@@ -17,4 +17,9 @@ class Inquiry extends Model
     {
         return $this->belongsTo(User::class, 'customer_id');
     }
+
+    public function quotation()
+    {
+        return $this->hasOne(Quotation::class);
+    }
 }

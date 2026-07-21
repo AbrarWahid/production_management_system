@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Inquiry;
 use App\Models\Vendor;
 use App\Models\VendorQuotation;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class UpmInquiryController extends Controller
