@@ -6,5 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class JobSheet extends Model
 {
-    //
+    protected $fillable = [
+        'po_id',
+        'job_sheet_number',
+        'execution_type',
+        'status',
+    ];
+
+    public function purchaseOrder()
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'po_id');
+    }
+
+    public function outboundPo()
+    {
+        return $this->hasOne(OutboundPo::class);
+    }
 }

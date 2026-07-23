@@ -17,4 +17,9 @@ class PurchaseOrder extends Model
     {
         return $this->belongsTo(Quotation::class);
     }
+
+    public function jobSheet()
+    {
+        return $this->hasOne(JobSheet::class, 'po_id');
+    }
 }

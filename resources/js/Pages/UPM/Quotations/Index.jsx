@@ -97,8 +97,12 @@ export default function Index({ inquiries, quotations }) {
                                                         Rp {Number(quote.total_amount).toLocaleString('id-ID')}
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-yellow-100 text-yellow-800 border-yellow-200">
-                                                            Pending Approval
+                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                                                            quote.status === 'approved' ? 'bg-green-100 text-green-800 border-green-200' :
+                                                            quote.status === 'rejected' ? 'bg-red-100 text-red-800 border-red-200' :
+                                                            'bg-yellow-100 text-yellow-800 border-yellow-200'
+                                                        }`}>
+                                                            {quote.status === 'approved' ? 'Disetujui' : quote.status === 'rejected' ? 'Ditolak' : 'Pending Approval'}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-500">

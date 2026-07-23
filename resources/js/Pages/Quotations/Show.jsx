@@ -131,10 +131,15 @@ export default function Show({ quotation }) {
                         
                         {/* Status Message (If already acted upon) */}
                         {quotation.status === 'approved' && (
-                            <div className="bg-green-50 p-6 text-center border-t border-green-100">
-                                <p className="text-green-800 font-medium flex items-center justify-center gap-2">
+                            <div className="bg-green-50 p-6 flex flex-col sm:flex-row items-center justify-between border-t border-green-100 gap-4">
+                                <p className="text-green-800 font-medium flex items-center gap-2">
                                     <CheckCircle2 className="w-5 h-5" /> Penawaran ini telah Anda setujui.
                                 </p>
+                                <Link href={route('purchase-orders.create', { quotation: quotation.id })}>
+                                    <Button className="bg-emerald-600 hover:bg-emerald-700">
+                                        Lanjut Buat Purchase Order
+                                    </Button>
+                                </Link>
                             </div>
                         )}
                         {quotation.status === 'rejected' && (

@@ -34,6 +34,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/purchase-orders/create', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
     Route::post('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
 
+    // Division Routes
+    Route::prefix('division')->name('division.')->group(function () {
+        Route::get('/job-sheets', [\App\Http\Controllers\DivisionJobSheetController::class, 'index'])->name('job-sheets.index');
+        Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\DivisionJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
+    });
+
+    // Purchaser Routes
+    Route::prefix('purchaser')->name('purchaser.')->group(function () {
+        Route::get('/outbound-pos', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'index'])->name('outbound-pos.index');
+        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'create'])->name('outbound-pos.create');
+        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'store'])->name('outbound-pos.store');
+        Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
+    });
+
     // UPM Routes
     Route::prefix('upm')->name('upm.')->group(function () {
         // Inquiries
@@ -45,6 +59,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/quotations', [\App\Http\Controllers\UpmQuotationController::class, 'index'])->name('quotations.index');
         Route::get('/quotations/{inquiry}/create', [\App\Http\Controllers\UpmQuotationController::class, 'create'])->name('quotations.create');
         Route::post('/quotations/{inquiry}', [\App\Http\Controllers\UpmQuotationController::class, 'store'])->name('quotations.store');
+        // Job Sheets
+        Route::get('/job-sheets', [\App\Http\Controllers\UpmJobSheetController::class, 'index'])->name('job-sheets.index');
+        Route::get('/job-sheets/{purchase_order}/create', [\App\Http\Controllers\UpmJobSheetController::class, 'create'])->name('job-sheets.create');
+        Route::post('/job-sheets/{purchase_order}', [\App\Http\Controllers\UpmJobSheetController::class, 'store'])->name('job-sheets.store');
     });
 });
 

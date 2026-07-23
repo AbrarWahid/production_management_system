@@ -13,7 +13,8 @@ import {
     BookOpen,
     GraduationCap,
     Award,
-    PenTool
+    PenTool,
+    ShoppingCart
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -142,7 +143,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Kalkulasi & Quotation
                                 </NavItem>
-                                <NavItem href="#" active={false} icon={LayoutDashboard}>Registrasi Job Sheet</NavItem>
+                                <NavItem 
+                                    href={route('upm.job-sheets.index')} 
+                                    active={route().current('upm.job-sheets.*')} 
+                                    icon={LayoutDashboard}
+                                >
+                                    Registrasi Job Sheet
+                                </NavItem>
                             </div>
                         )}
 
@@ -156,13 +163,33 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         )}
 
+                        {user.role === 'division' && (
+                            <div className="space-y-1">
+                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
+                                    Menu Divisi Produksi
+                                </p>
+                                <NavItem 
+                                    href={route('division.job-sheets.index')} 
+                                    active={route().current('division.job-sheets.*')} 
+                                    icon={LayoutDashboard}
+                                >
+                                    Manajemen Produksi
+                                </NavItem>
+                            </div>
+                        )}
+
                         {user.role === 'purchaser' && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Logistik (UPT Log)
                                 </p>
-                                <NavItem href="#" active={false} icon={BookOpen}>Permintaan Outhouse</NavItem>
-                                <NavItem href="#" active={false} icon={History}>PO Vendor (Outbound)</NavItem>
+                                <NavItem 
+                                    href={route('purchaser.outbound-pos.index')} 
+                                    active={route().current('purchaser.outbound-pos.*')} 
+                                    icon={ShoppingCart}
+                                >
+                                    Manajemen Vendor
+                                </NavItem>
                             </div>
                         )}
 
