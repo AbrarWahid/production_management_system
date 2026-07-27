@@ -45,11 +45,13 @@ class PurchaserOutboundPoController extends Controller
         $validated = $request->validate([
             'vendor_id' => 'required|exists:vendors,id',
             'po_number' => 'required|string|unique:outbound_pos,po_number|max:255',
+            'amount' => 'required|numeric|min:0',
         ]);
 
         $jobSheet->outboundPo()->create([
             'vendor_id' => $validated['vendor_id'],
             'po_number' => $validated['po_number'],
+            'amount' => $validated['amount'],
             'status' => 'pending',
         ]);
 

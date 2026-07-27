@@ -89,6 +89,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                 <th className="px-6 py-4 font-semibold">Nomor PO Keluar</th>
                                                 <th className="px-6 py-4 font-semibold">Vendor (Pihak Ke-3)</th>
                                                 <th className="px-6 py-4 font-semibold">Referensi JS</th>
+                                                <th className="px-6 py-4 font-semibold">Nilai (Rp)</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>
                                                 <th className="px-6 py-4 font-semibold">Aksi</th>
                                             </tr>
@@ -105,6 +106,9 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-600">
                                                         {po.jobSheet?.job_sheet_number}
+                                                    </td>
+                                                    <td className="px-6 py-4 font-semibold">
+                                                        {Number(po.amount).toLocaleString('id-ID')}
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${

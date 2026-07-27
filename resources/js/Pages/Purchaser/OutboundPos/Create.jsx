@@ -9,7 +9,8 @@ import { ArrowLeft, ArrowRight, Loader2, Factory, Truck } from 'lucide-react';
 export default function Create({ jobSheet, vendors }) {
     const { data, setData, post, processing, errors } = useForm({
         vendor_id: '',
-        po_number: ''
+        po_number: '',
+        amount: ''
     });
 
     const submit = (e) => {
@@ -105,6 +106,23 @@ export default function Create({ jobSheet, vendors }) {
                                         required
                                     />
                                     {errors.po_number && <p className="text-sm text-red-500 font-medium">{errors.po_number}</p>}
+                                </div>
+
+                                <div className="space-y-3">
+                                    <Label htmlFor="amount" className="text-sm font-semibold text-slate-700">Total Nilai Tagihan Vendor (Rp) <span className="text-red-500">*</span></Label>
+                                    <Input
+                                        id="amount"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        className="h-12 text-lg font-medium"
+                                        placeholder="Contoh: 15000000"
+                                        value={data.amount}
+                                        onChange={(e) => setData('amount', e.target.value)}
+                                        required
+                                    />
+                                    <p className="text-xs text-slate-500">Nilai ini akan diteruskan ke bagian Finance untuk pelunasan ke Vendor.</p>
+                                    {errors.amount && <p className="text-sm text-red-500 font-medium">{errors.amount}</p>}
                                 </div>
 
                                 <div className="pt-6 border-t border-slate-100 flex justify-end">

@@ -11,6 +11,8 @@ class OutboundPo extends Model
         'vendor_id',
         'po_number',
         'status',
+        'amount',
+        'payment_status',
     ];
 
     public function jobSheet()

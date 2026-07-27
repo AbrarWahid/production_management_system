@@ -14,7 +14,8 @@ import {
     GraduationCap,
     Award,
     PenTool,
-    ShoppingCart
+    ShoppingCart,
+    Truck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -84,16 +85,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 {/* Sidebar Navigation */}
                 <div className="flex-1 overflow-y-auto py-6 px-4">
                     <div className="space-y-6">
-                        <div className="space-y-1">
-                            <NavItem 
-                                href={route('dashboard')} 
-                                active={route().current('dashboard')}
-                                icon={LayoutDashboard}
-                            >
-                                Dashboard
-                            </NavItem>
-                        </div>
-
+                        {/* Role-based navigation */}
                         {user.role === 'customer' && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
@@ -120,12 +112,19 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Purchase Orders
                                 </NavItem>
-                                <NavItem href="#" active={false} icon={History}>Riwayat Tagihan</NavItem>
+                                <NavItem href={route('customer.invoices.index')} active={route().current('customer.invoices.*')} icon={History}>Riwayat Tagihan</NavItem>
                             </div>
                         )}
 
                         {user.role === 'upm' && (
                             <div className="space-y-1">
+                                <NavItem 
+                                    href={route('dashboard')} 
+                                    active={route().current('dashboard')}
+                                    icon={LayoutDashboard}
+                                >
+                                    Dashboard Utama
+                                </NavItem>
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Planner (UPM)
                                 </p>
@@ -153,15 +152,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         )}
 
-                        {user.role === 'division' && (
-                            <div className="space-y-1">
-                                <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Eksekusi (Division)
-                                </p>
-                                <NavItem href="#" active={false} icon={Wrench}>Daftar Job Sheet</NavItem>
-                                <NavItem href="#" active={false} icon={Award}>Delivery Orders (DO)</NavItem>
-                            </div>
-                        )}
+
 
                         {user.role === 'division' && (
                             <div className="space-y-1">
@@ -198,8 +189,21 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Keuangan (Finance)
                                 </p>
-                                <NavItem href="#" active={false} icon={Award}>Invoicing (Tagihan)</NavItem>
-                                <NavItem href="#" active={false} icon={History}>Data Pembayaran</NavItem>
+                                <NavItem 
+                                    href={route('finance.invoices.index')} 
+                                    active={route().current('finance.invoices.*')} 
+                                    icon={Award}
+                                >
+                                    Invoicing (Tagihan)
+                                </NavItem>
+                                <NavItem 
+                                    href={route('finance.vendor-payments.index')} 
+                                    active={route().current('finance.vendor-payments.*')} 
+                                    icon={Truck}
+                                >
+                                    Pembayaran Vendor
+                                </NavItem>
+
                             </div>
                         )}
 

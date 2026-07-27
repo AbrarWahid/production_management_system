@@ -6,6 +6,9 @@ use App\Models\Quotation;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+use App\Models\PurchaseOrder;
+use Illuminate\Support\Str;
+
 class CustomerQuotationController extends Controller
 {
     public function index(Request $request)
@@ -48,8 +51,15 @@ class CustomerQuotationController extends Controller
         ]);
 
         if ($validated['status'] === 'approved') {
-            return redirect()->route('purchase-orders.create', ['quotation' => $quotation->id])
-                ->with('status', 'Penawaran disetujui! Silakan terbitkan Purchase Order.');
+            // Auto generate PO
+            PurchaseOrder::create([
+                'quotation_id' => $quotation->id,
+                'po_number' => 'PO-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                'issued_date' => now(),
+            ]);
+
+            return redirect()->route('purchase-orders.index')
+                ->with('status', 'Penawaran disetujui! Sistem telah secara otomatis menerbitkan dokumen Purchase Order (PO).');
         }
 
         return redirect()->route('quotations.index')

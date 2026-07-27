@@ -22,4 +22,9 @@ class JobSheet extends Model
     {
         return $this->hasOne(OutboundPo::class);
     }
+
+    public function invoice()
+    {
+        return $this->hasOne(Invoice::class);
+    }
 }

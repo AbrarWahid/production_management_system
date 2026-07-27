@@ -7,11 +7,20 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    return Inertia::render('Welcome');
+})->name('welcome');
+
+Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->name('public-inquiry.store');
 
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+    $role = auth()->user()->role;
+    return match ($role) {
+        'customer' => redirect()->route('inquiries.index'),
+        'division' => redirect()->route('division.job-sheets.index'),
+        'purchaser' => redirect()->route('purchaser.outbound-pos.index'),
+        'finance' => redirect()->route('finance.invoices.index'),
+        default => Inertia::render('Dashboard'),
+    };
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -31,8 +40,10 @@ Route::middleware('auth')->group(function () {
 
     // Purchase Orders (Customer)
     Route::get('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
-    Route::get('/purchase-orders/create', [\App\Http\Controllers\PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
-    Route::post('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'store'])->name('purchase-orders.store');
+
+
+    // Invoices (Customer)
+    Route::get('/customer/invoices', [\App\Http\Controllers\CustomerInvoiceController::class, 'index'])->name('customer.invoices.index');
 
     // Division Routes
     Route::prefix('division')->name('division.')->group(function () {
@@ -46,6 +57,16 @@ Route::middleware('auth')->group(function () {
         Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'create'])->name('outbound-pos.create');
         Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'store'])->name('outbound-pos.store');
         Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
+    });
+
+    // Finance Routes
+    Route::prefix('finance')->name('finance.')->group(function () {
+        Route::get('/invoices', [\App\Http\Controllers\FinanceInvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{job_sheet}/create', [\App\Http\Controllers\FinanceInvoiceController::class, 'create'])->name('invoices.create');
+        Route::post('/invoices/{job_sheet}', [\App\Http\Controllers\FinanceInvoiceController::class, 'store'])->name('invoices.store');
+        Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
+        Route::get('/vendor-payments', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'index'])->name('vendor-payments.index');
+        Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');
     });
 
     // UPM Routes
