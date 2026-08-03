@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome');
-})->name('welcome');
+    return Inertia::render('Landing');
+})->name('landing');
 
 Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->name('public-inquiry.store');
 
