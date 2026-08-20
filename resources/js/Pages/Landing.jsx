@@ -2,18 +2,27 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Field, FieldLabel, FieldError, FieldGroup, FieldDescription } from '@/components/ui/field';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, Boxes, ArrowRight, Factory, FileText, Truck, ShieldCheck } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Loader2, Boxes, ArrowRight, Factory, FileText, Truck, ShieldCheck, Calendar as CalendarIcon } from 'lucide-react';
 import { useState } from 'react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 export default function Landing({ auth }) {
     const [step, setStep] = useState(1);
     const { data, setData, post, processing, errors } = useForm({
         request_type: '',
+        quantity: 1,
+        weight: '',
+        target_delivery: '',
         description: '',
         name: '',
         email: '',
+        phone: '',
         password: '',
     });
 
@@ -24,7 +33,7 @@ export default function Landing({ auth }) {
 
     const nextStep = (e) => {
         e.preventDefault();
-        if (data.request_type && data.description) {
+        if (data.request_type && data.quantity && data.description) {
             setStep(2);
         }
     };
@@ -150,97 +159,193 @@ export default function Landing({ auth }) {
                             </CardHeader>
 
                             <form onSubmit={step === 1 ? nextStep : submit}>
-                                <CardContent className="space-y-4">
+                                <CardContent>
+                                    <FieldGroup>
                                     {/* Step 1 */}
                                     {step === 1 && (
                                         <>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="request_type" className={errors.request_type ? "text-destructive" : ""}>
-                                                    Jenis Layanan / Produk
-                                                </Label>
+                                            <Field>
+                                                <FieldLabel htmlFor="request_type">
+                                                    Nama Barang
+                                                </FieldLabel>
                                                 <Input
                                                     id="request_type"
                                                     type="text"
-                                                    placeholder="Contoh: Pembuatan Mold Injeksi"
-                                                    className={errors.request_type ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
                                                     value={data.request_type}
                                                     onChange={(e) => setData('request_type', e.target.value)}
                                                     required
                                                     autoFocus
+                                                    aria-invalid={!!errors.request_type}
                                                 />
-                                                {errors.request_type && <p className="text-sm font-medium text-destructive">{errors.request_type}</p>}
+                                                <FieldError>{errors.request_type}</FieldError>
+                                            </Field>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <Field>
+                                                    <FieldLabel htmlFor="quantity">
+                                                        Jumlah
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="quantity"
+                                                        type="number"
+                                                        min="1"
+                                                        value={data.quantity}
+                                                        onChange={(e) => setData('quantity', e.target.value)}
+                                                        required
+                                                        aria-invalid={!!errors.quantity}
+                                                    />
+                                                    <FieldError>{errors.quantity}</FieldError>
+                                                </Field>
+                                                <Field>
+                                                    <FieldLabel htmlFor="weight">
+                                                        Berat (kg) <span className="text-muted-foreground font-normal">(Opsional)</span>
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="weight"
+                                                        type="number"
+                                                        step="0.01"
+                                                        placeholder="0.00"
+                                                        value={data.weight}
+                                                        onChange={(e) => setData('weight', e.target.value)}
+                                                        aria-invalid={!!errors.weight}
+                                                    />
+                                                    <FieldError>{errors.weight}</FieldError>
+                                                </Field>
                                             </div>
 
-                                            <div className="space-y-2">
-                                                <Label htmlFor="description" className={errors.description ? "text-destructive" : ""}>
+                                            <Field>
+                                                <FieldLabel htmlFor="target_delivery">
+                                                    Target Delivery <span className="text-muted-foreground font-normal">(Opsional)</span>
+                                                </FieldLabel>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            variant={"outline"}
+                                                            className={cn(
+                                                                "w-full justify-start text-left font-normal",
+                                                                !data.target_delivery && "text-muted-foreground",
+                                                                errors.target_delivery ? "border-destructive text-destructive" : ""
+                                                            )}
+                                                            aria-invalid={!!errors.target_delivery}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                                            {data.target_delivery ? format(new Date(data.target_delivery), "PPP") : <span>Pilih tanggal</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            selected={data.target_delivery ? new Date(data.target_delivery) : undefined}
+                                                            onSelect={(date) => setData('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                            initialFocus
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                                <FieldError>{errors.target_delivery}</FieldError>
+                                            </Field>
+
+                                            <Field>
+                                                <FieldLabel htmlFor="description">
                                                     Spesifikasi Detail
-                                                </Label>
+                                                </FieldLabel>
                                                 <Textarea
                                                     id="description"
                                                     placeholder="Jelaskan ukuran, material, jumlah, atau referensi desain..."
-                                                    className={`min-h-[120px] resize-none ${errors.description ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}`}
+                                                    className="min-h-[120px] resize-none"
                                                     value={data.description}
                                                     onChange={(e) => setData('description', e.target.value)}
                                                     required
+                                                    aria-invalid={!!errors.description}
                                                 />
-                                                {errors.description && <p className="text-sm font-medium text-destructive">{errors.description}</p>}
-                                            </div>
+                                                <FieldError>{errors.description}</FieldError>
+                                            </Field>
                                         </>
                                     )}
 
                                     {/* Step 2 */}
                                     {step === 2 && (
                                         <>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="name" className={errors.name ? "text-destructive" : ""}>
-                                                    Nama Perusahaan / Diri
-                                                </Label>
+                                            <Field>
+                                                <FieldLabel htmlFor="name">
+                                                    Pemesan (Nama Lengkap / Divisi / Instansi)
+                                                </FieldLabel>
                                                 <Input
                                                     id="name"
                                                     type="text"
-                                                    placeholder="PT. XYZ atau Nama Anda"
-                                                    className={errors.name ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                                                    placeholder="Nama Lengkap Anda atau PT. XYZ"
                                                     value={data.name}
                                                     onChange={(e) => setData('name', e.target.value)}
                                                     required
                                                     autoFocus
+                                                    aria-invalid={!!errors.name}
                                                 />
-                                                {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
+                                                <FieldError>{errors.name}</FieldError>
+                                            </Field>
+
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <Field>
+                                                    <FieldLabel htmlFor="email">
+                                                        Email
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="email"
+                                                        type="email"
+                                                        placeholder="m@example.com"
+                                                        value={data.email}
+                                                        onChange={(e) => setData('email', e.target.value)}
+                                                        required
+                                                        aria-invalid={!!errors.email}
+                                                    />
+                                                    <FieldError>{errors.email}</FieldError>
+                                                </Field>
+                                                <Field>
+                                                    <FieldLabel htmlFor="phone">
+                                                        No. Telp / WhatsApp
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="phone"
+                                                        type="text"
+                                                        placeholder="0812xxxx"
+                                                        value={data.phone}
+                                                        onChange={(e) => setData('phone', e.target.value)}
+                                                        aria-invalid={!!errors.phone}
+                                                    />
+                                                    <FieldError>{errors.phone}</FieldError>
+                                                </Field>
                                             </div>
 
-                                            <div className="space-y-2">
-                                                <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>
-                                                    Email
-                                                </Label>
-                                                <Input
-                                                    id="email"
-                                                    type="email"
-                                                    placeholder="m@example.com"
-                                                    className={errors.email ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
-                                                    value={data.email}
-                                                    onChange={(e) => setData('email', e.target.value)}
-                                                    required
-                                                />
-                                                {errors.email && <p className="text-sm font-medium text-destructive">{errors.email}</p>}
-                                            </div>
-
-                                            <div className="space-y-2">
-                                                <Label htmlFor="password" className={errors.password ? "text-destructive" : ""}>
+                                            <Field>
+                                                <FieldLabel htmlFor="password">
                                                     Password
-                                                </Label>
+                                                </FieldLabel>
                                                 <Input
                                                     id="password"
                                                     type="password"
                                                     placeholder="Minimal 8 karakter"
-                                                    className={errors.password ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
                                                     value={data.password}
                                                     onChange={(e) => setData('password', e.target.value)}
                                                     required
+                                                    aria-invalid={!!errors.password}
                                                 />
-                                                {errors.password && <p className="text-sm font-medium text-destructive">{errors.password}</p>}
-                                            </div>
+                                                <FieldError>{errors.password}</FieldError>
+                                            </Field>
+                                            <Field>
+                                                <FieldLabel htmlFor="password_confirmation">
+                                                    Konfirmasi Password
+                                                </FieldLabel>
+                                                <Input
+                                                    id="password_confirmation"
+                                                    type="password"
+                                                    value={data.password_confirmation}
+                                                    onChange={(e) => setData('password_confirmation', e.target.value)}
+                                                    required
+                                                    aria-invalid={!!errors.password_confirmation}
+                                                />
+                                                <FieldError>{errors.password_confirmation}</FieldError>
+                                            </Field>
                                         </>
                                     )}
+                                    </FieldGroup>
                                 </CardContent>
 
                                 <CardFooter className="flex flex-col pt-2 pb-6 px-6">

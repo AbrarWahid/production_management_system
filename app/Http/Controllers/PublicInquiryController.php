@@ -18,9 +18,14 @@ class PublicInquiryController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
             'password' => ['required', Rules\Password::defaults()],
+            'phone' => 'nullable|string|max:20',
+            'institution' => 'nullable|string|max:255',
             
             // Data RFQ
             'request_type' => 'required|string|max:255',
+            'quantity' => 'required|integer|min:1',
+            'weight' => 'nullable|numeric|min:0',
+            'target_delivery' => 'nullable|date',
             'description' => 'required|string',
         ]);
 
@@ -43,15 +48,37 @@ class PublicInquiryController extends Controller
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'role' => 'customer',
+                'phone' => $validated['phone'] ?? null,
+                'institution' => $validated['institution'] ?? null,
             ]);
         }
 
         // Otomatis login
         Auth::login($user);
 
+        // Generate Document Number RFQYY.XXX
+        $year2Digit = date('y');
+        $fullYear = date('Y');
+        $latestInquiry = Inquiry::whereYear('created_at', $fullYear)->latest('id')->first();
+        
+        $nextNumber = 1;
+        if ($latestInquiry && $latestInquiry->document_number) {
+            $parts = explode('.', $latestInquiry->document_number);
+            if (count($parts) === 2) {
+                $nextNumber = intval($parts[1]) + 1;
+            } else {
+                $nextNumber = Inquiry::whereYear('created_at', $fullYear)->count() + 1;
+            }
+        }
+        $documentNumber = 'RFQ' . $year2Digit . '.' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
         // Buat Inquiry
         $user->inquiries()->create([
+            'document_number' => $documentNumber,
             'request_type' => $validated['request_type'],
+            'quantity' => $validated['quantity'],
+            'weight' => $validated['weight'] ?? null,
+            'target_delivery' => $validated['target_delivery'] ?? null,
             'description' => $validated['description'],
             'feasibility_status' => 'pending',
         ]);

@@ -210,7 +210,7 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </div>
                 {/* Sidebar Footer (Profile & Logout) */}
-                <div className="flex-shrink-0 border-t border-slate-200 p-4">
+                <div className="shrink-0 border-t border-slate-200 p-4">
                     <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-100">
                         <div className="flex items-center gap-3 overflow-hidden">
                             <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold shrink-0">

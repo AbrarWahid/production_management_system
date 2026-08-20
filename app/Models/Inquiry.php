@@ -8,7 +8,11 @@ class Inquiry extends Model
 {
     protected $fillable = [
         'customer_id',
+        'document_number',
         'request_type',
+        'quantity',
+        'weight',
+        'target_delivery',
         'description',
         'feasibility_status',
     ];
