@@ -18,27 +18,47 @@ class RoleSeeder extends Seeder
             [
                 'name' => 'Customer',
                 'email' => 'customer@polman.com',
-                'role' => 'customer',
+                'role' => User::ROLE_CUSTOMER,
             ],
             [
-                'name' => 'UPM Planner',
-                'email' => 'upm@polman.com',
-                'role' => 'upm',
+                'name' => 'Staff DPB',
+                'email' => 'staff.dpb@polman.com',
+                'role' => User::ROLE_STAFF_DPB,
             ],
             [
-                'name' => 'Division Operator',
-                'email' => 'division@polman.com',
-                'role' => 'division',
+                'name' => 'Ketua DPB',
+                'email' => 'ketua.dpb@polman.com',
+                'role' => User::ROLE_KETUA_DPB,
             ],
             [
-                'name' => 'Purchaser Logistik',
-                'email' => 'purchaser@polman.com',
-                'role' => 'purchaser',
+                'name' => 'Staff PPC Jurusan',
+                'email' => 'staff.ppc@polman.com',
+                'role' => User::ROLE_STAFF_PPC,
             ],
             [
-                'name' => 'Finance Accounting',
-                'email' => 'finance@polman.com',
-                'role' => 'finance',
+                'name' => 'Ketua PPC Jurusan',
+                'email' => 'ketua.ppc@polman.com',
+                'role' => User::ROLE_KETUA_PPC,
+            ],
+            [
+                'name' => 'Staff UPT Logistik',
+                'email' => 'staff.logistik@polman.com',
+                'role' => User::ROLE_STAFF_LOGISTIK,
+            ],
+            [
+                'name' => 'Ketua UPT Logistik',
+                'email' => 'ketua.logistik@polman.com',
+                'role' => User::ROLE_KETUA_LOGISTIK,
+            ],
+            [
+                'name' => 'Staff Finance',
+                'email' => 'staff.finance@polman.com',
+                'role' => User::ROLE_STAFF_FINANCE,
+            ],
+            [
+                'name' => 'Ketua Finance',
+                'email' => 'ketua.finance@polman.com',
+                'role' => User::ROLE_KETUA_FINANCE,
             ],
         ];
 

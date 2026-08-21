@@ -6,7 +6,7 @@ use App\Models\JobSheet;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
-class DivisionJobSheetController extends Controller
+class PpcJobSheetController extends Controller
 {
     public function index()
     {
@@ -15,7 +15,7 @@ class DivisionJobSheetController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Division/JobSheets/Index', [
+        return Inertia::render('PPC/JobSheets/Index', [
             'jobSheets' => $jobSheets
         ]);
     }

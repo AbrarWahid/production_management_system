@@ -15,7 +15,7 @@ export default function Create({ jobSheet, vendors }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('purchaser.outbound-pos.store', jobSheet.id));
+        post(route('logistik.outbound-pos.store', jobSheet.id));
     };
 
     const inquiry = jobSheet.purchaseOrder?.quotation?.inquiry;
@@ -25,7 +25,7 @@ export default function Create({ jobSheet, vendors }) {
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Terbitkan Outbound PO</h2>
-                    <Link href={route('purchaser.outbound-pos.index')}>
+                    <Link href={route('logistik.outbound-pos.index')}>
                         <Button variant="outline" size="sm" className="gap-2">
                             <ArrowLeft className="w-4 h-4" />
                             Batal

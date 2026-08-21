@@ -116,7 +116,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         )}
 
-                        {user.role === 'upm' && (
+                        {['staff_dpb', 'ketua_dpb'].includes(user.role) && (
                             <div className="space-y-1">
                                 <NavItem 
                                     href={route('dashboard')} 
@@ -126,25 +126,25 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Dashboard Utama
                                 </NavItem>
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Planner (UPM)
+                                    Menu Perencanaan (DPB)
                                 </p>
                                 <NavItem 
-                                    href={route('upm.inquiries.index')} 
-                                    active={route().current('upm.inquiries.*')} 
+                                    href={route('dpb.inquiries.index')} 
+                                    active={route().current('dpb.inquiries.*')} 
                                     icon={History}
                                 >
                                     Daftar Inquiry
                                 </NavItem>
                                 <NavItem 
-                                    href={route('upm.quotations.index')} 
-                                    active={route().current('upm.quotations.*')} 
+                                    href={route('dpb.quotations.index')} 
+                                    active={route().current('dpb.quotations.*')} 
                                     icon={PenTool}
                                 >
                                     Kalkulasi & Quotation
                                 </NavItem>
                                 <NavItem 
-                                    href={route('upm.job-sheets.index')} 
-                                    active={route().current('upm.job-sheets.*')} 
+                                    href={route('dpb.job-sheets.index')} 
+                                    active={route().current('dpb.job-sheets.*')} 
                                     icon={LayoutDashboard}
                                 >
                                     Registrasi Job Sheet
@@ -154,14 +154,14 @@ export default function AuthenticatedLayout({ header, children }) {
 
 
 
-                        {user.role === 'division' && (
+                        {['staff_ppc', 'ketua_ppc'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Divisi Produksi
+                                    Menu Divisi Produksi (PPC)
                                 </p>
                                 <NavItem 
-                                    href={route('division.job-sheets.index')} 
-                                    active={route().current('division.job-sheets.*')} 
+                                    href={route('ppc.job-sheets.index')} 
+                                    active={route().current('ppc.job-sheets.*')} 
                                     icon={LayoutDashboard}
                                 >
                                     Manajemen Produksi
@@ -169,14 +169,14 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         )}
 
-                        {user.role === 'purchaser' && (
+                        {['staff_logistik', 'ketua_logistik'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Logistik (UPT Log)
                                 </p>
                                 <NavItem 
-                                    href={route('purchaser.outbound-pos.index')} 
-                                    active={route().current('purchaser.outbound-pos.*')} 
+                                    href={route('logistik.outbound-pos.index')} 
+                                    active={route().current('logistik.outbound-pos.*')} 
                                     icon={ShoppingCart}
                                 >
                                     Manajemen Vendor
@@ -184,7 +184,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         )}
 
-                        {user.role === 'finance' && (
+                        {['staff_finance', 'ketua_finance'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Keuangan (Finance)

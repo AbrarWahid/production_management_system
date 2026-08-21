@@ -1,9 +1,32 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Clock, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Clock, CheckCircle2, ArrowRight, Trash2, Pencil } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Index({ inquiries }) {
+    const { auth } = usePage().props;
+    const isKetuaDpb = auth.user.role === 'ketua_dpb';
+    const [inquiryToDelete, setInquiryToDelete] = useState(null);
+
+    const executeDelete = () => {
+        if (inquiryToDelete) {
+            router.delete(route('dpb.inquiries.destroy', inquiryToDelete), {
+                onFinish: () => setInquiryToDelete(null)
+            });
+        }
+    };
+
     const getStatusColor = (status) => {
         switch (status) {
             case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
@@ -71,10 +94,24 @@ export default function Index({ inquiries }) {
                                                     {getStatusText(inquiry.feasibility_status)}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <Link href={route('upm.inquiries.show', inquiry.id)}>
-                                                    <Button variant="outline" size="sm" className="gap-2">
-                                                        Evaluasi <ArrowRight className="w-4 h-4" />
+                                            <td className="px-6 py-4 flex items-center justify-end gap-2">
+                                                {isKetuaDpb && inquiry.feasibility_status === 'rejected' && (
+                                                    <Button 
+                                                        variant="destructive" 
+                                                        size="sm" 
+                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                        onClick={() => setInquiryToDelete(inquiry.id)}
+                                                    >
+                                                        <Trash2 className="w-4 h-4" /> Hapus
+                                                    </Button>
+                                                )}
+                                                <Link href={route('dpb.inquiries.show', inquiry.id)}>
+                                                    <Button variant="outline" size="sm" className={`gap-2 ${inquiry.feasibility_status !== 'pending' ? 'text-blue-600 hover:text-blue-700' : ''}`}>
+                                                        {inquiry.feasibility_status === 'pending' ? (
+                                                            <>Evaluasi <ArrowRight className="w-4 h-4" /></>
+                                                        ) : (
+                                                            <><Pencil className="w-4 h-4" /> Edit</>
+                                                        )}
                                                     </Button>
                                                 </Link>
                                             </td>
@@ -86,6 +123,23 @@ export default function Index({ inquiries }) {
                     </div>
                 </div>
             </div>
+
+            <AlertDialog open={!!inquiryToDelete} onOpenChange={(open) => !open && setInquiryToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Hapus Inquiry Secara Permanen?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Tindakan ini tidak dapat dibatalkan. Data Inquiry dan riwayat permintaannya akan dihapus sepenuhnya dari server.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={executeDelete} className="bg-red-600 hover:bg-red-700 text-white">
+                            Ya, Hapus
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

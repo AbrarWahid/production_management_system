@@ -9,7 +9,7 @@ use App\Models\OutboundPo;
 use App\Models\Vendor;
 use Inertia\Inertia;
 
-class PurchaserOutboundPoController extends Controller
+class LogistikOutboundPoController extends Controller
 {
     public function index()
     {
@@ -23,7 +23,7 @@ class PurchaserOutboundPoController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Purchaser/OutboundPos/Index', [
+        return Inertia::render('Logistik/OutboundPos/Index', [
             'pendingJobSheets' => $pendingJobSheets,
             'outboundPos' => $outboundPos
         ]);
@@ -34,7 +34,7 @@ class PurchaserOutboundPoController extends Controller
         $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
         $vendors = Vendor::all();
 
-        return Inertia::render('Purchaser/OutboundPos/Create', [
+        return Inertia::render('Logistik/OutboundPos/Create', [
             'jobSheet' => $jobSheet,
             'vendors' => $vendors
         ]);
@@ -55,7 +55,7 @@ class PurchaserOutboundPoController extends Controller
             'status' => 'pending',
         ]);
 
-        return redirect()->route('purchaser.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor.');
+        return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor.');
     }
 
     public function updateStatus(Request $request, OutboundPo $outboundPo)

@@ -15,11 +15,12 @@ Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::c
 Route::get('/dashboard', function () {
     $role = auth()->user()->role;
     return match ($role) {
-        'customer' => redirect()->route('inquiries.index'),
-        'division' => redirect()->route('division.job-sheets.index'),
-        'purchaser' => redirect()->route('purchaser.outbound-pos.index'),
-        'finance' => redirect()->route('finance.invoices.index'),
-        default => Inertia::render('Dashboard'),
+        \App\Models\User::ROLE_CUSTOMER => redirect()->route('inquiries.index'),
+        \App\Models\User::ROLE_STAFF_PPC, \App\Models\User::ROLE_KETUA_PPC => redirect()->route('ppc.job-sheets.index'),
+        \App\Models\User::ROLE_STAFF_LOGISTIK, \App\Models\User::ROLE_KETUA_LOGISTIK => redirect()->route('logistik.outbound-pos.index'),
+        \App\Models\User::ROLE_STAFF_FINANCE, \App\Models\User::ROLE_KETUA_FINANCE => redirect()->route('finance.invoices.index'),
+        \App\Models\User::ROLE_STAFF_DPB, \App\Models\User::ROLE_KETUA_DPB => redirect()->route('dpb.inquiries.index'),
+        default => Inertia\Inertia::render('Dashboard'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -28,39 +29,41 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Inquiries
-    Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
-    Route::get('/inquiries/create', [InquiryController::class, 'create'])->name('inquiries.create');
-    Route::post('/inquiries', [InquiryController::class, 'store'])->name('inquiries.store');
+    // Customer
+    Route::middleware('role:' . \App\Models\User::ROLE_CUSTOMER)->group(function () {
+        // Inquiries
+        Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
+        Route::get('/inquiries/create', [InquiryController::class, 'create'])->name('inquiries.create');
+        Route::post('/inquiries', [InquiryController::class, 'store'])->name('inquiries.store');
 
-    // Quotations (Customer)
-    Route::get('/quotations', [\App\Http\Controllers\CustomerQuotationController::class, 'index'])->name('quotations.index');
-    Route::get('/quotations/{quotation}', [\App\Http\Controllers\CustomerQuotationController::class, 'show'])->name('quotations.show');
-    Route::patch('/quotations/{quotation}/status', [\App\Http\Controllers\CustomerQuotationController::class, 'updateStatus'])->name('quotations.status');
+        // Quotations
+        Route::get('/quotations', [\App\Http\Controllers\CustomerQuotationController::class, 'index'])->name('quotations.index');
+        Route::get('/quotations/{quotation}', [\App\Http\Controllers\CustomerQuotationController::class, 'show'])->name('quotations.show');
+        Route::patch('/quotations/{quotation}/status', [\App\Http\Controllers\CustomerQuotationController::class, 'updateStatus'])->name('quotations.status');
 
-    // Purchase Orders (Customer)
-    Route::get('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
+        // Purchase Orders
+        Route::get('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
 
-
-    // Invoices (Customer)
-    Route::get('/customer/invoices', [\App\Http\Controllers\CustomerInvoiceController::class, 'index'])->name('customer.invoices.index');
-
-    // Division Routes
-    Route::prefix('division')->name('division.')->group(function () {
-        Route::get('/job-sheets', [\App\Http\Controllers\DivisionJobSheetController::class, 'index'])->name('job-sheets.index');
-        Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\DivisionJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
+        // Invoices
+        Route::get('/customer/invoices', [\App\Http\Controllers\CustomerInvoiceController::class, 'index'])->name('customer.invoices.index');
     });
 
-    // Purchaser Routes
-    Route::prefix('purchaser')->name('purchaser.')->group(function () {
-        Route::get('/outbound-pos', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'index'])->name('outbound-pos.index');
-        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'create'])->name('outbound-pos.create');
-        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'store'])->name('outbound-pos.store');
-        Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\PurchaserOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
+    // Division Routes (PPC)
+    Route::middleware('role:' . \App\Models\User::ROLE_STAFF_PPC . ',' . \App\Models\User::ROLE_KETUA_PPC)->prefix('ppc')->name('ppc.')->group(function () {
+        Route::get('/job-sheets', [\App\Http\Controllers\PpcJobSheetController::class, 'index'])->name('job-sheets.index');
+        Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\PpcJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
+    });
+
+    // Purchaser Routes (Logistik)
+    Route::middleware('role:' . \App\Models\User::ROLE_STAFF_LOGISTIK . ',' . \App\Models\User::ROLE_KETUA_LOGISTIK)->prefix('logistik')->name('logistik.')->group(function () {
+        Route::get('/outbound-pos', [\App\Http\Controllers\LogistikOutboundPoController::class, 'index'])->name('outbound-pos.index');
+        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
+        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
+        Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\LogistikOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
     });
 
     // Finance Routes
-    Route::prefix('finance')->name('finance.')->group(function () {
+    Route::middleware('role:' . \App\Models\User::ROLE_STAFF_FINANCE . ',' . \App\Models\User::ROLE_KETUA_FINANCE)->prefix('finance')->name('finance.')->group(function () {
         Route::get('/invoices', [\App\Http\Controllers\FinanceInvoiceController::class, 'index'])->name('invoices.index');
         Route::get('/invoices/{job_sheet}/create', [\App\Http\Controllers\FinanceInvoiceController::class, 'create'])->name('invoices.create');
         Route::post('/invoices/{job_sheet}', [\App\Http\Controllers\FinanceInvoiceController::class, 'store'])->name('invoices.store');
@@ -69,21 +72,28 @@ Route::middleware('auth')->group(function () {
         Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');
     });
 
-    // UPM Routes
-    Route::prefix('upm')->name('upm.')->group(function () {
+    // UPM Routes (DPB)
+    Route::middleware('role:' . \App\Models\User::ROLE_STAFF_DPB . ',' . \App\Models\User::ROLE_KETUA_DPB)->prefix('dpb')->name('dpb.')->group(function () {
         // Inquiries
-        Route::get('/inquiries', [\App\Http\Controllers\UpmInquiryController::class, 'index'])->name('inquiries.index');
-        Route::get('/inquiries/{inquiry}', [\App\Http\Controllers\UpmInquiryController::class, 'show'])->name('inquiries.show');
-        Route::patch('/inquiries/{inquiry}/feasibility', [\App\Http\Controllers\UpmInquiryController::class, 'updateFeasibility'])->name('inquiries.feasibility');
+        Route::get('/inquiries', [\App\Http\Controllers\DpbInquiryController::class, 'index'])->name('inquiries.index');
+        Route::get('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'show'])->name('inquiries.show');
+        Route::patch('/inquiries/{inquiry}/feasibility', [\App\Http\Controllers\DpbInquiryController::class, 'updateFeasibility'])->name('inquiries.feasibility');
+        Route::delete('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'destroy'])->name('inquiries.destroy');
         
         // Quotations
-        Route::get('/quotations', [\App\Http\Controllers\UpmQuotationController::class, 'index'])->name('quotations.index');
-        Route::get('/quotations/{inquiry}/create', [\App\Http\Controllers\UpmQuotationController::class, 'create'])->name('quotations.create');
-        Route::post('/quotations/{inquiry}', [\App\Http\Controllers\UpmQuotationController::class, 'store'])->name('quotations.store');
+        Route::get('/quotations', [\App\Http\Controllers\DpbQuotationController::class, 'index'])->name('quotations.index');
+        Route::get('/quotations/{inquiry}/create', [\App\Http\Controllers\DpbQuotationController::class, 'create'])->name('quotations.create');
+        Route::post('/quotations/{inquiry}', [\App\Http\Controllers\DpbQuotationController::class, 'store'])->name('quotations.store');
+        Route::get('/quotations/{quotation}/edit', [\App\Http\Controllers\DpbQuotationController::class, 'edit'])->name('quotations.edit');
+        Route::patch('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'update'])->name('quotations.update');
+        Route::delete('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'destroy'])->name('quotations.destroy');
         // Job Sheets
-        Route::get('/job-sheets', [\App\Http\Controllers\UpmJobSheetController::class, 'index'])->name('job-sheets.index');
-        Route::get('/job-sheets/{purchase_order}/create', [\App\Http\Controllers\UpmJobSheetController::class, 'create'])->name('job-sheets.create');
-        Route::post('/job-sheets/{purchase_order}', [\App\Http\Controllers\UpmJobSheetController::class, 'store'])->name('job-sheets.store');
+        Route::get('/job-sheets', [\App\Http\Controllers\DpbJobSheetController::class, 'index'])->name('job-sheets.index');
+        Route::get('/job-sheets/{purchase_order}/create', [\App\Http\Controllers\DpbJobSheetController::class, 'create'])->name('job-sheets.create');
+        Route::post('/job-sheets/{purchase_order}', [\App\Http\Controllers\DpbJobSheetController::class, 'store'])->name('job-sheets.store');
+        Route::get('/job-sheets/{job_sheet}/edit', [\App\Http\Controllers\DpbJobSheetController::class, 'edit'])->name('job-sheets.edit');
+        Route::patch('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'update'])->name('job-sheets.update');
+        Route::delete('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'destroy'])->name('job-sheets.destroy');
     });
 });
 

@@ -5,15 +5,30 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, ArrowRight, Loader2, ClipboardList, Zap } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Create({ purchaseOrder }) {
     const { data, setData, post, processing, errors } = useForm({
         job_sheet_number: ''
     });
 
+    const [isConfirming, setIsConfirming] = useState(false);
+
     const submit = (e) => {
-        e.preventDefault();
-        post(route('upm.job-sheets.store', purchaseOrder.id));
+        if (e) e.preventDefault();
+        post(route('dpb.job-sheets.store', purchaseOrder.id), {
+            onFinish: () => setIsConfirming(false)
+        });
     };
 
     const inquiry = purchaseOrder.quotation?.inquiry;
@@ -24,7 +39,7 @@ export default function Create({ purchaseOrder }) {
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Terbitkan Job Sheet</h2>
-                    <Link href={route('upm.job-sheets.index')}>
+                    <Link href={route('dpb.job-sheets.index')}>
                         <Button variant="outline" size="sm" className="gap-2">
                             <ArrowLeft className="w-4 h-4" />
                             Batal
@@ -93,7 +108,12 @@ export default function Create({ purchaseOrder }) {
                                 </div>
 
                                 <div className="pt-6 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" disabled={processing} className="min-w-[160px] gap-2 h-11 text-base bg-slate-900 hover:bg-slate-800">
+                                    <Button 
+                                        type="button" 
+                                        onClick={() => setIsConfirming(true)}
+                                        disabled={processing} 
+                                        className="min-w-[160px] gap-2 h-11 text-base bg-slate-900 hover:bg-slate-800"
+                                    >
                                         {processing ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -111,6 +131,23 @@ export default function Create({ purchaseOrder }) {
                     </Card>
                 </div>
             </div>
+
+            <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Konfirmasi Terbitkan Job Sheet</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Apakah Anda yakin nomor seri Job Sheet sudah benar? Job Sheet ini akan langsung masuk ke antrean divisi produksi (PPC).
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={processing}>Cek Kembali</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                            Ya, Terbitkan
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

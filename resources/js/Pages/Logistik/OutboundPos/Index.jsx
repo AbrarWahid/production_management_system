@@ -6,7 +6,7 @@ import { ShoppingCart, ArrowRight, Truck, CheckCircle2, Factory } from 'lucide-r
 
 export default function Index({ pendingJobSheets, outboundPos }) {
     const updateStatus = (id, newStatus) => {
-        router.patch(route('purchaser.outbound-pos.status', id), {
+        router.patch(route('logistik.outbound-pos.status', id), {
             status: newStatus
         }, {
             preserveScroll: true
@@ -55,7 +55,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                 </div>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('purchaser.outbound-pos.create', js.id)}>
+                                                <Link href={route('logistik.outbound-pos.create', js.id)}>
                                                     <Button className="w-full md:w-auto gap-2 bg-purple-600 hover:bg-purple-700">
                                                         Terbitkan Outbound PO <ArrowRight className="w-4 h-4" />
                                                     </Button>

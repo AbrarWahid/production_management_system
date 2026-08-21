@@ -6,24 +6,41 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, FileText, Banknote } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
-export default function Create({ inquiry }) {
-    const { data, setData, post, processing, errors } = useForm({
-        calculation_details: '',
-        total_amount: ''
+export default function Edit({ quotation }) {
+    const inquiry = quotation.inquiry;
+    
+    const { data, setData, patch, processing, errors } = useForm({
+        calculation_details: quotation.calculation_details || '',
+        total_amount: quotation.total_amount || ''
     });
 
+    const [isConfirming, setIsConfirming] = useState(false);
+
     const submit = (e) => {
-        e.preventDefault();
-        post(route('upm.quotations.store', inquiry.id));
+        if (e) e.preventDefault();
+        patch(route('dpb.quotations.update', quotation.id), {
+            onFinish: () => setIsConfirming(false)
+        });
     };
 
     return (
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Buat Penawaran (Quotation)</h2>
-                    <Link href={route('upm.quotations.index')}>
+                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Edit Penawaran (Quotation)</h2>
+                    <Link href={route('dpb.quotations.index')}>
                         <Button variant="outline" size="sm" className="gap-2">
                             <ArrowLeft className="w-4 h-4" />
                             Kembali
@@ -32,7 +49,7 @@ export default function Create({ inquiry }) {
                 </div>
             }
         >
-            <Head title="Kalkulasi Harga" />
+            <Head title={`Edit Quotation #${quotation.id}`} />
 
             <div className="py-8">
                 <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
@@ -105,7 +122,12 @@ export default function Create({ inquiry }) {
                                 </div>
 
                                 <div className="pt-6 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" disabled={processing} className="min-w-[160px] gap-2 h-11 text-base">
+                                    <Button 
+                                        type="button" 
+                                        onClick={() => setIsConfirming(true)}
+                                        disabled={processing} 
+                                        className="min-w-[160px] gap-2 h-11 text-base bg-blue-600 hover:bg-blue-700"
+                                    >
                                         {processing ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -113,7 +135,7 @@ export default function Create({ inquiry }) {
                                             </>
                                         ) : (
                                             <>
-                                                Kirim Quotation <Banknote className="w-5 h-5" />
+                                                Simpan Perubahan <Banknote className="w-5 h-5" />
                                             </>
                                         )}
                                     </Button>
@@ -123,6 +145,23 @@ export default function Create({ inquiry }) {
                     </Card>
                 </div>
             </div>
+
+            <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Konfirmasi Pembaruan</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Apakah Anda yakin ingin memperbarui rincian kalkulasi dan total penawaran harga ini? Data yang baru akan segera tercermin di sisi Customer.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-blue-600 hover:bg-blue-700">
+                            Ya, Simpan Perubahan
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

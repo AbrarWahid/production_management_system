@@ -15,6 +15,12 @@ class Inquiry extends Model
         'target_delivery',
         'description',
         'feasibility_status',
+        'sifat_pesanan',
+        'jenis_pesanan',
+        'dasar_pesanan',
+        'status_gambar_kerja',
+        'contoh_benda_jadi',
+        'no_gambar',
     ];
 
     public function customer()

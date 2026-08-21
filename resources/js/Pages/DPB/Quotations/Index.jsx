@@ -1,10 +1,32 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Calculator, ArrowRight, Building2, User } from 'lucide-react';
+import { Calculator, ArrowRight, Building2, User, Pencil, Trash2 } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Index({ inquiries, quotations }) {
+    const { auth } = usePage().props;
+    const isKetuaDpb = auth.user.role === 'ketua_dpb';
+    const [quoteToDelete, setQuoteToDelete] = useState(null);
+
+    const executeDelete = () => {
+        if (quoteToDelete) {
+            router.delete(route('dpb.quotations.destroy', quoteToDelete), {
+                onFinish: () => setQuoteToDelete(null)
+            });
+        }
+    };
     return (
         <AuthenticatedLayout
             header={
@@ -45,7 +67,7 @@ export default function Index({ inquiries, quotations }) {
                                                 <p className="text-sm text-slate-500 max-w-2xl truncate">{inquiry.description}</p>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('upm.quotations.create', inquiry.id)}>
+                                                <Link href={route('dpb.quotations.create', inquiry.id)}>
                                                     <Button className="w-full md:w-auto gap-2">
                                                         Kalkulasi Biaya <ArrowRight className="w-4 h-4" />
                                                     </Button>
@@ -81,6 +103,7 @@ export default function Index({ inquiries, quotations }) {
                                                 <th className="px-6 py-4 font-semibold">Total Harga</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>
                                                 <th className="px-6 py-4 font-semibold">Tanggal</th>
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -108,6 +131,27 @@ export default function Index({ inquiries, quotations }) {
                                                     <td className="px-6 py-4 text-slate-500">
                                                         {new Date(quote.created_at).toLocaleDateString('id-ID')}
                                                     </td>
+                                                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                                                        {quote.status === 'pending_customer_approval' && (
+                                                            <>
+                                                                <Link href={route('dpb.quotations.edit', quote.id)}>
+                                                                    <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
+                                                                        <Pencil className="w-4 h-4" /> Edit
+                                                                    </Button>
+                                                                </Link>
+                                                                {isKetuaDpb && (
+                                                                    <Button 
+                                                                        variant="destructive" 
+                                                                        size="sm" 
+                                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                                        onClick={() => setQuoteToDelete(quote.id)}
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" /> Hapus
+                                                                    </Button>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -119,6 +163,23 @@ export default function Index({ inquiries, quotations }) {
 
                 </div>
             </div>
+
+            <AlertDialog open={!!quoteToDelete} onOpenChange={(open) => !open && setQuoteToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Hapus Quotation Secara Permanen?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Tindakan ini tidak dapat dibatalkan. Data Quotation akan dihapus sepenuhnya dari server. (Inquiry tidak akan terhapus).
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={executeDelete} className="bg-red-600 hover:bg-red-700 text-white">
+                            Ya, Hapus
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

@@ -6,7 +6,7 @@ import { PlayCircle, CheckCircle2, Clock, Wrench, Factory } from 'lucide-react';
 
 export default function Index({ jobSheets }) {
     const updateStatus = (id, newStatus) => {
-        router.patch(route('division.job-sheets.status', id), {
+        router.patch(route('ppc.job-sheets.status', id), {
             status: newStatus
         }, {
             preserveScroll: true

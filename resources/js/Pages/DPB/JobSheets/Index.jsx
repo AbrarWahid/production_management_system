@@ -1,10 +1,32 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, ArrowRight, ClipboardList, CheckCircle2 } from 'lucide-react';
+import { LayoutDashboard, ArrowRight, ClipboardList, Pencil, Trash2 } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Index({ pendingPOs, jobSheets }) {
+    const { auth } = usePage().props;
+    const isKetuaDpb = auth.user.role === 'ketua_dpb';
+    const [jobSheetToDelete, setJobSheetToDelete] = useState(null);
+
+    const executeDelete = () => {
+        if (jobSheetToDelete) {
+            router.delete(route('dpb.job-sheets.destroy', jobSheetToDelete), {
+                onFinish: () => setJobSheetToDelete(null)
+            });
+        }
+    };
     return (
         <AuthenticatedLayout
             header={
@@ -46,7 +68,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                 </div>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('upm.job-sheets.create', po.id)}>
+                                                <Link href={route('dpb.job-sheets.create', po.id)}>
                                                     <Button className="w-full md:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700">
                                                         Terbitkan Job Sheet <ArrowRight className="w-4 h-4" />
                                                     </Button>
@@ -81,6 +103,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                 <th className="px-6 py-4 font-semibold">Terkait PO</th>
                                                 <th className="px-6 py-4 font-semibold">Tipe Eksekusi</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -90,7 +113,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                         {js.job_sheet_number}
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-600">
-                                                        {js.purchaseOrder?.po_number}
+                                                        {js.purchase_order?.po_number}
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${js.execution_type === 'inhouse' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-purple-100 text-purple-800 border-purple-200'}`}>
@@ -98,9 +121,35 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-yellow-100 text-yellow-800 border-yellow-200">
-                                                            Pending
+                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                                                            js.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
+                                                            js.status === 'in_progress' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                                                            'bg-green-100 text-green-800 border-green-200'
+                                                        }`}>
+                                                            {js.status === 'pending' ? 'Pending (Menunggu PPC)' : 
+                                                             js.status === 'in_progress' ? 'Sedang Dikerjakan' : 'Selesai'}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                                                        {js.status === 'pending' && (
+                                                            <>
+                                                                <Link href={route('dpb.job-sheets.edit', js.id)}>
+                                                                    <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
+                                                                        <Pencil className="w-4 h-4" /> Edit
+                                                                    </Button>
+                                                                </Link>
+                                                                {isKetuaDpb && (
+                                                                    <Button 
+                                                                        variant="destructive" 
+                                                                        size="sm" 
+                                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                                        onClick={() => setJobSheetToDelete(js.id)}
+                                                                    >
+                                                                        <Trash2 className="w-4 h-4" /> Hapus
+                                                                    </Button>
+                                                                )}
+                                                            </>
+                                                        )}
                                                     </td>
                                                 </tr>
                                             ))}
@@ -113,6 +162,23 @@ export default function Index({ pendingPOs, jobSheets }) {
 
                 </div>
             </div>
+
+            <AlertDialog open={!!jobSheetToDelete} onOpenChange={(open) => !open && setJobSheetToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Hapus Registrasi Job Sheet?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Tindakan ini tidak dapat dibatalkan. Data Job Sheet akan dihapus dan PO akan kembali berstatus "Menunggu Registrasi".
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={executeDelete} className="bg-red-600 hover:bg-red-700 text-white">
+                            Ya, Hapus
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

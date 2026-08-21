@@ -14,6 +14,17 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    // Role Constants
+    public const ROLE_CUSTOMER = 'customer';
+    public const ROLE_STAFF_DPB = 'staff_dpb';
+    public const ROLE_KETUA_DPB = 'ketua_dpb';
+    public const ROLE_STAFF_PPC = 'staff_ppc';
+    public const ROLE_KETUA_PPC = 'ketua_ppc';
+    public const ROLE_STAFF_LOGISTIK = 'staff_logistik';
+    public const ROLE_KETUA_LOGISTIK = 'ketua_logistik';
+    public const ROLE_STAFF_FINANCE = 'staff_finance';
+    public const ROLE_KETUA_FINANCE = 'ketua_finance';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
