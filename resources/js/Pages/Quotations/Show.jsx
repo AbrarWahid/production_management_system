@@ -3,15 +3,31 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Show({ quotation }) {
     const { patch, processing, data, setData } = useForm({
         status: ''
     });
 
+    const [isConfirmApprove, setIsConfirmApprove] = useState(false);
+    const [isConfirmReject, setIsConfirmReject] = useState(false);
+
     const handleAction = (newStatus) => {
         setData('status', newStatus);
-        patch(route('quotations.status', quotation.id));
+        patch(route('quotations.status', quotation.id), {
+            onFinish: () => setIsConfirmApprove(false)
+        });
     };
 
     return (
@@ -110,7 +126,7 @@ export default function Show({ quotation }) {
                                 <Button 
                                     variant="outline" 
                                     size="lg"
-                                    onClick={() => handleAction('rejected')}
+                                    onClick={() => setIsConfirmReject(true)}
                                     disabled={processing}
                                     className="w-full sm:w-auto text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                                 >
@@ -119,7 +135,7 @@ export default function Show({ quotation }) {
                                 </Button>
                                 <Button 
                                     size="lg"
-                                    onClick={() => handleAction('approved')}
+                                    onClick={() => setIsConfirmApprove(true)}
                                     disabled={processing}
                                     className="w-full sm:w-auto bg-green-600 hover:bg-green-700"
                                 >
@@ -152,6 +168,43 @@ export default function Show({ quotation }) {
                     </Card>
                 </div>
             </div>
+
+            <AlertDialog open={isConfirmApprove} onOpenChange={setIsConfirmApprove}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Setujui Penawaran & Terbitkan PO?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Apakah Anda yakin menyetujui total penawaran harga sebesar Rp {Number(quotation.total_amount).toLocaleString('id-ID')} ini? Tindakan ini akan secara otomatis menerbitkan dokumen Purchase Order (PO) ke sistem produksi.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleAction('approved')} disabled={processing} className="bg-green-600 hover:bg-green-700 text-white">
+                            Ya, Setujui & Terbitkan
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
+            <AlertDialog open={isConfirmReject} onOpenChange={setIsConfirmReject}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Tolak Penawaran (Quotation)?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Apakah Anda yakin ingin menolak penawaran harga ini? Keputusan ini bersifat final dan tidak dapat dibatalkan.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => {
+                            setIsConfirmReject(false);
+                            handleAction('rejected');
+                        }} disabled={processing} className="bg-red-600 hover:bg-red-700 text-white">
+                            Ya, Tolak Penawaran
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

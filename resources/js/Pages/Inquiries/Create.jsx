@@ -6,6 +6,17 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2, ArrowLeft } from 'lucide-react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useState } from 'react';
 
 export default function Create() {
     const { data, setData, post, processing, errors } = useForm({
@@ -13,17 +24,19 @@ export default function Create() {
         description: '',
     });
 
+    const [isConfirming, setIsConfirming] = useState(false);
+
     const submit = (e) => {
-        e.preventDefault();
-        post(route('inquiries.store'));
+        if (e) e.preventDefault();
+        post(route('inquiries.store'), {
+            onFinish: () => setIsConfirming(false)
+        });
     };
 
     const requestTypes = [
-        "Produksi Alat / Komponen",
-        "Pembuatan Teaching Aid",
-        "Jasa Pelatihan",
-        "Jasa Sertifikasi",
-        "Jasa Konsultasi Teknik"
+        "Produksi Rekayasa",
+        "Konsultasi",
+        "Pelatihan"
     ];
 
     return (
@@ -86,7 +99,12 @@ export default function Create() {
                                 </div>
 
                                 <div className="pt-6 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" disabled={processing} className="min-w-[140px]">
+                                    <Button 
+                                        type="button" 
+                                        onClick={() => setIsConfirming(true)}
+                                        disabled={processing} 
+                                        className="min-w-[140px] bg-blue-600 hover:bg-blue-700 text-white"
+                                    >
                                         {processing ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -102,6 +120,23 @@ export default function Create() {
                     </Card>
                 </div>
             </div>
+
+            <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Kirim Inquiry (RFQ)?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Apakah Anda yakin detail pesanan dan deskripsi yang Anda masukkan sudah benar? Tim kami akan segera meninjau pesanan ini.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={processing}>Periksa Kembali</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-blue-600 hover:bg-blue-700 text-white">
+                            Ya, Kirim Sekarang
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

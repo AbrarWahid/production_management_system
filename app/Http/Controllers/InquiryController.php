@@ -34,6 +34,44 @@ class InquiryController extends Controller
             'feasibility_status' => 'pending',
         ]);
 
-        return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dikirim dan sedang dievaluasi oleh tim UPM.');
+        return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dibuat.');
+    }
+
+    public function edit(Inquiry $inquiry)
+    {
+        if ($inquiry->customer_id !== auth()->id()) {
+            abort(403);
+        }
+        
+        if ($inquiry->feasibility_status !== 'pending') {
+            return redirect()->route('inquiries.index')->with('error', 'Inquiry yang sudah diproses tidak dapat diubah.');
+        }
+
+        return Inertia::render('Inquiries/Edit', [
+            'inquiry' => $inquiry
+        ]);
+    }
+
+    public function update(Request $request, Inquiry $inquiry)
+    {
+        if ($inquiry->customer_id !== auth()->id()) {
+            abort(403);
+        }
+        
+        if ($inquiry->feasibility_status !== 'pending') {
+            return redirect()->route('inquiries.index')->with('error', 'Inquiry yang sudah diproses tidak dapat diubah.');
+        }
+
+        $validated = $request->validate([
+            'request_type' => 'required|string|max:255',
+            'description' => 'required|string',
+        ]);
+
+        $inquiry->update([
+            'request_type' => $validated['request_type'],
+            'description' => $validated['description'],
+        ]);
+
+        return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil diperbarui.');
     }
 }
