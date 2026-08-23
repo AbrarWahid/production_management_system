@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote, HelpCircle } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -52,10 +52,10 @@ export default function Show({ quotation }) {
                 </div>
             }
         >
-            <Head title={`Quotation #${quotation.id}`} />
+            <Head title={`Quotation #${quotation.quotation_number || quotation.id}`} />
 
             <div className="py-8">
-                <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     
                     {/* Invoice-like Card */}
                     <Card className="border-none shadow-md overflow-hidden relative">
@@ -68,6 +68,11 @@ export default function Show({ quotation }) {
                                 <CardDescription className="text-base text-slate-500">
                                     Dokumen Penawaran Resmi POLMAN
                                 </CardDescription>
+                                {quotation.quotation_number && (
+                                    <div className="mt-4 font-mono text-sm px-3 py-1 bg-slate-100 text-slate-700 inline-block rounded border border-slate-200">
+                                        No. {quotation.quotation_number}
+                                    </div>
+                                )}
                             </div>
                             <div className="text-left md:text-right">
                                 <p className="text-sm font-semibold text-slate-400 tracking-wider uppercase mb-1">Status</p>
@@ -91,10 +96,12 @@ export default function Show({ quotation }) {
                         
                         <CardContent className="p-8 sm:p-12 space-y-10">
                             {/* Proyek Info */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-slate-50 p-6 rounded-xl border border-slate-100">
                                 <div>
-                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Terkait Proyek</h4>
-                                    <p className="text-slate-900 font-medium text-lg">{quotation.inquiry?.request_type}</p>
+                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Ditujukan Kepada</h4>
+                                    <p className="text-slate-900 font-bold text-lg">{quotation.inquiry?.customer?.name}</p>
+                                    <p className="text-slate-600 mt-1">Ref RFQ: {quotation.inquiry?.document_number}</p>
+                                    <p className="text-slate-600">Proyek: {quotation.inquiry?.request_type}</p>
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Tanggal Terbit</h4>
@@ -106,26 +113,83 @@ export default function Show({ quotation }) {
                                 </div>
                             </div>
 
-                            {/* Rincian Kalkulasi */}
+                            {/* Rincian Produk */}
                             <div>
                                 <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                    <FileText className="w-4 h-4" /> Rincian Kalkulasi & Spesifikasi
+                                    <FileText className="w-4 h-4" /> Rincian Kalkulasi Harga
                                 </h4>
-                                <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 font-mono text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
-                                    {quotation.calculation_details}
+                                
+                                {quotation.products && quotation.products.length > 0 ? (
+                                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                                        <table className="w-full text-sm text-left">
+                                            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+                                                <tr>
+                                                    <th className="px-6 py-4 font-semibold w-12">No</th>
+                                                    <th className="px-6 py-4 font-semibold">Produk / Layanan</th>
+                                                    <th className="px-6 py-4 font-semibold">Material</th>
+                                                    <th className="px-6 py-4 font-semibold text-right">Qty</th>
+                                                    <th className="px-6 py-4 font-semibold text-right">Harga Satuan</th>
+                                                    <th className="px-6 py-4 font-semibold text-right">Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-100">
+                                                {quotation.products.map((product, index) => (
+                                                    <tr key={index} className="hover:bg-slate-50/50">
+                                                        <td className="px-6 py-4 text-slate-500">{index + 1}</td>
+                                                        <td className="px-6 py-4 font-medium text-slate-900">{product.name}</td>
+                                                        <td className="px-6 py-4 text-slate-600">{product.material || '-'}</td>
+                                                        <td className="px-6 py-4 text-slate-900 text-right">{product.quantity}</td>
+                                                        <td className="px-6 py-4 text-slate-600 text-right">
+                                                            {Number(product.unit_price).toLocaleString('id-ID')}
+                                                        </td>
+                                                        <td className="px-6 py-4 font-medium text-slate-900 text-right">
+                                                            {Number(product.total_price).toLocaleString('id-ID')}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 font-mono text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                                        {quotation.calculation_details || "Tidak ada detail produk."}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                {/* Catatan & Pembayaran */}
+                                <div className="space-y-6">
+                                    {quotation.notes && (
+                                        <div>
+                                            <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Catatan</h4>
+                                            <div className="text-slate-600 text-sm bg-blue-50/50 p-4 rounded-lg border border-blue-100/50 whitespace-pre-wrap">
+                                                {quotation.notes}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {quotation.payment_terms && (
+                                        <div>
+                                            <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Syarat Pembayaran</h4>
+                                            <div className="text-slate-600 text-sm bg-orange-50/50 p-4 rounded-lg border border-orange-100/50 whitespace-pre-wrap">
+                                                {quotation.payment_terms}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Total Harga */}
+                                <div className="flex flex-col items-end pt-6 lg:pt-0 lg:border-t-0 border-t border-slate-100">
+                                    <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Total Penawaran</p>
+                                    <div className="flex items-center gap-3">
+                                        <Banknote className="w-8 h-8 text-primary" />
+                                        <span className="text-4xl font-bold text-slate-900 tracking-tight">
+                                            Rp {Number(quotation.total_amount).toLocaleString('id-ID')}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
 
-                            {/* Total Harga */}
-                            <div className="flex flex-col items-end pt-6 border-t border-slate-100">
-                                <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Total Penawaran</p>
-                                <div className="flex items-center gap-3">
-                                    <Banknote className="w-8 h-8 text-primary" />
-                                    <span className="text-4xl font-bold text-slate-900 tracking-tight">
-                                        Rp {Number(quotation.total_amount).toLocaleString('id-ID')}
-                                    </span>
-                                </div>
-                            </div>
                         </CardContent>
 
                         {/* Action Buttons (Only if pending) */}

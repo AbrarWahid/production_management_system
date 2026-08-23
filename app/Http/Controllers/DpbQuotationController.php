@@ -30,21 +30,36 @@ class DpbQuotationController extends Controller
     public function create(Inquiry $inquiry)
     {
         $inquiry->load('customer');
+        $quotationNumber = $this->generateQuotationNumber();
+        
         return Inertia::render('DPB/Quotations/Create', [
-            'inquiry' => $inquiry
+            'inquiry' => $inquiry,
+            'generatedQuotationNumber' => $quotationNumber
         ]);
     }
 
     public function store(Request $request, Inquiry $inquiry)
     {
         $validated = $request->validate([
-            'calculation_details' => 'required|string',
-            'total_amount' => 'required|numeric|min:0',
+            'quotation_number' => 'required|string|unique:quotations,quotation_number|max:255',
+            'products' => 'required|array|min:1',
+            'products.*.name' => 'required|string|max:255',
+            'products.*.quantity' => 'required|integer|min:1',
+            'products.*.material' => 'nullable|string|max:255',
+            'products.*.unit_price' => 'required|numeric|min:0',
+            'products.*.total_price' => 'required|numeric|min:0',
+            'notes' => 'nullable|string',
+            'payment_terms' => 'nullable|string',
         ]);
 
+        $totalAmount = collect($validated['products'])->sum('total_price');
+
         $inquiry->quotation()->create([
-            'calculation_details' => $validated['calculation_details'],
-            'total_amount' => $validated['total_amount'],
+            'quotation_number' => $validated['quotation_number'],
+            'products' => $validated['products'],
+            'notes' => $validated['notes'] ?? null,
+            'payment_terms' => $validated['payment_terms'] ?? null,
+            'total_amount' => $totalAmount,
             'status' => 'pending_customer_approval',
         ]);
 
@@ -70,16 +85,49 @@ class DpbQuotationController extends Controller
         }
 
         $validated = $request->validate([
-            'calculation_details' => 'required|string',
-            'total_amount' => 'required|numeric|min:0',
+            'quotation_number' => 'required|string|max:255|unique:quotations,quotation_number,' . $quotation->id,
+            'products' => 'required|array|min:1',
+            'products.*.name' => 'required|string|max:255',
+            'products.*.quantity' => 'required|integer|min:1',
+            'products.*.material' => 'nullable|string|max:255',
+            'products.*.unit_price' => 'required|numeric|min:0',
+            'products.*.total_price' => 'required|numeric|min:0',
+            'notes' => 'nullable|string',
+            'payment_terms' => 'nullable|string',
         ]);
 
+        $totalAmount = collect($validated['products'])->sum('total_price');
+
         $quotation->update([
-            'calculation_details' => $validated['calculation_details'],
-            'total_amount' => $validated['total_amount'],
+            'quotation_number' => $validated['quotation_number'],
+            'products' => $validated['products'],
+            'notes' => $validated['notes'] ?? null,
+            'payment_terms' => $validated['payment_terms'] ?? null,
+            'total_amount' => $totalAmount,
         ]);
 
         return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil diperbarui.');
+    }
+
+    private function generateQuotationNumber()
+    {
+        $year = date('y'); // 2 digits year
+        $prefix = "Q{$year}";
+
+        $lastQuotation = Quotation::where('quotation_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $sequence = 1;
+        if ($lastQuotation) {
+            $parts = explode('.', $lastQuotation->quotation_number);
+            if (count($parts) == 2) {
+                $sequence = (int) $parts[1] + 1;
+            }
+        }
+
+        $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        return "{$prefix}.{$paddedSequence}";
     }
 
     public function destroy(Quotation $quotation)

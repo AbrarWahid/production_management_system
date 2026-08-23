@@ -8,9 +8,17 @@ class Quotation extends Model
 {
     protected $fillable = [
         'inquiry_id',
-        'calculation_details',
+        'quotation_number',
+        'products',
+        'notes',
+        'payment_terms',
         'total_amount',
         'status',
+    ];
+
+    protected $casts = [
+        'products' => 'array',
+        'total_amount' => 'decimal:2',
     ];
 
     public function inquiry()
