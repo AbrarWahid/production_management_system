@@ -19,8 +19,12 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
+import { usePage } from '@inertiajs/react';
 
 export default function Show({ inquiry, vendors }) {
+    const { auth } = usePage().props;
+    const isKetuaDpb = auth.user.role === 'ketua_dpb';
+
     const { data, setData, patch, processing, errors } = useForm({
         feasibility_status: inquiry.feasibility_status,
         vendor_id: '',
@@ -69,15 +73,82 @@ export default function Show({ inquiry, vendors }) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="pt-6 space-y-6">
-                            <div>
-                                <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Tipe Layanan</h4>
-                                <p className="text-slate-900 font-medium text-lg">{inquiry.request_type}</p>
-                            </div>
-                            <div>
-                                <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Deskripsi Kebutuhan</h4>
-                                <div className="bg-slate-50 p-4 rounded-lg border border-slate-100">
-                                    <p className="text-slate-700 whitespace-pre-wrap">{inquiry.description}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Tipe Layanan</h4>
+                                    <p className="text-slate-900 font-medium text-lg">{inquiry.request_type}</p>
                                 </div>
+                                <div>
+                                    <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Nomor RFQ</h4>
+                                    <p className="text-slate-900 font-medium text-lg">{inquiry.document_number || '-'}</p>
+                                </div>
+                            </div>
+                            
+                            <div className="bg-slate-50 p-6 rounded-lg border border-slate-100">
+                                <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 border-b pb-2">Detail Spesifikasi</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8">
+                                    {inquiry.details?.pemesan && (
+                                        <div><span className="block text-xs text-slate-400">Pemesan</span><span className="font-medium">{inquiry.details.pemesan}</span></div>
+                                    )}
+                                    {inquiry.details?.kontak && (
+                                        <div><span className="block text-xs text-slate-400">Kontak</span><span className="font-medium">{inquiry.details.kontak}</span></div>
+                                    )}
+                                    {inquiry.details?.nama_barang && (
+                                        <div><span className="block text-xs text-slate-400">Nama Barang</span><span className="font-medium">{inquiry.details.nama_barang}</span></div>
+                                    )}
+                                    {inquiry.details?.jumlah && (
+                                        <div><span className="block text-xs text-slate-400">Jumlah</span><span className="font-medium">{inquiry.details.jumlah}</span></div>
+                                    )}
+                                    {inquiry.details?.berat && (
+                                        <div><span className="block text-xs text-slate-400">Berat (kg)</span><span className="font-medium">{inquiry.details.berat}</span></div>
+                                    )}
+                                    {inquiry.details?.target_delivery && (
+                                        <div><span className="block text-xs text-slate-400">Target Delivery</span><span className="font-medium">{inquiry.details.target_delivery}</span></div>
+                                    )}
+                                    {inquiry.details?.tanggal_pelaksanaan && (
+                                        <div><span className="block text-xs text-slate-400">Tanggal Pelaksanaan</span><span className="font-medium">{inquiry.details.tanggal_pelaksanaan}</span></div>
+                                    )}
+                                </div>
+
+                                {inquiry.details?.keterangan && (
+                                    <div className="mt-4"><span className="block text-xs text-slate-400 mb-1">Keterangan / Informasi Lanjutan</span><p className="font-medium text-sm whitespace-pre-wrap">{inquiry.details.keterangan}</p></div>
+                                )}
+                                {inquiry.details?.terms_of_reference && (
+                                    <div className="mt-4"><span className="block text-xs text-slate-400 mb-1">Terms of References</span><p className="font-medium text-sm whitespace-pre-wrap">{inquiry.details.terms_of_reference}</p></div>
+                                )}
+                                
+                                {inquiry.details?.descriptions?.length > 0 && inquiry.details.descriptions[0].judul && (
+                                    <div className="mt-6">
+                                        <span className="block text-xs text-slate-400 mb-2">Tabel Deskripsi</span>
+                                        <div className="border rounded-md overflow-hidden">
+                                            <table className="w-full text-sm text-left">
+                                                <thead className="bg-slate-100 text-slate-600">
+                                                    <tr>
+                                                        <th className="px-4 py-2 font-semibold border-b">Judul</th>
+                                                        <th className="px-4 py-2 font-semibold border-b">Deskripsi</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y bg-white">
+                                                    {inquiry.details.descriptions.map((desc, idx) => (
+                                                        <tr key={idx}>
+                                                            <td className="px-4 py-2 font-medium border-r">{desc.judul}</td>
+                                                            <td className="px-4 py-2 text-slate-600 whitespace-pre-wrap">{desc.deskripsi}</td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {inquiry.attachment_path && (
+                                    <div className="mt-6 pt-4 border-t">
+                                        <span className="block text-xs text-slate-400 mb-2">Lampiran Dokumen</span>
+                                        <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="inline-flex items-center px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md text-sm font-medium transition-colors">
+                                            Unduh / Lihat Dokumen
+                                        </a>
+                                    </div>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
@@ -97,6 +168,7 @@ export default function Show({ inquiry, vendors }) {
                                         value={data.sifat_pesanan}
                                         onValueChange={(val) => setData('sifat_pesanan', val)}
                                         className="flex flex-row space-x-4 mt-2"
+                                        disabled={isKetuaDpb}
                                     >
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="Pekerjaan Normal" id="sifat-1" />
@@ -116,6 +188,7 @@ export default function Show({ inquiry, vendors }) {
                                         value={data.jenis_pesanan}
                                         onValueChange={(val) => setData('jenis_pesanan', val)}
                                         className="flex flex-row space-x-4 mt-2"
+                                        disabled={isKetuaDpb}
                                     >
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="Pesanan ulang" id="jenis-1" />
@@ -135,6 +208,7 @@ export default function Show({ inquiry, vendors }) {
                                         value={data.dasar_pesanan}
                                         onValueChange={(val) => setData('dasar_pesanan', val)}
                                         className="flex flex-row flex-wrap gap-4 mt-2"
+                                        disabled={isKetuaDpb}
                                     >
                                         <div className="flex items-center space-x-2">
                                             <RadioGroupItem value="Gambar kerja" id="dasar-1" />
@@ -160,7 +234,7 @@ export default function Show({ inquiry, vendors }) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <Field>
                                             <FieldLabel>Status Gambar kerja</FieldLabel>
-                                            <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)}>
+                                            <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={isKetuaDpb}>
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Pilih status" />
                                                 </SelectTrigger>
@@ -179,6 +253,7 @@ export default function Show({ inquiry, vendors }) {
                                                 value={data.no_gambar} 
                                                 onChange={e => setData('no_gambar', e.target.value)} 
                                                 placeholder="Input nomor" 
+                                                disabled={isKetuaDpb}
                                             />
                                             <FieldError>{errors.no_gambar}</FieldError>
                                         </Field>
@@ -192,6 +267,7 @@ export default function Show({ inquiry, vendors }) {
                                             value={data.contoh_benda_jadi}
                                             onValueChange={(val) => setData('contoh_benda_jadi', val)}
                                             className="flex flex-row space-x-4 mt-2"
+                                            disabled={isKetuaDpb}
                                         >
                                             <div className="flex items-center space-x-2">
                                                 <RadioGroupItem value="Ada" id="benda-1" />
@@ -209,7 +285,8 @@ export default function Show({ inquiry, vendors }) {
                         </CardContent>
                     </Card>
 
-                    <Card className="border-none shadow-sm mt-6">
+                    {!isKetuaDpb && (
+                        <Card className="border-none shadow-sm mt-6">
                         <CardHeader>
                             <CardTitle className="text-xl">Keputusan Kelayakan</CardTitle>
                             <CardDescription>
@@ -278,6 +355,7 @@ export default function Show({ inquiry, vendors }) {
                             </div>
                         </CardContent>
                     </Card>
+                    )}
                 </div>
             </div>
 

@@ -13,15 +13,36 @@ class Inquiry extends Model
         'quantity',
         'weight',
         'target_delivery',
+        'details',
+        'attachment_path',
         'description',
         'feasibility_status',
-        'sifat_pesanan',
-        'jenis_pesanan',
-        'dasar_pesanan',
-        'status_gambar_kerja',
-        'contoh_benda_jadi',
-        'no_gambar',
     ];
+
+    protected $casts = [
+        'details' => 'array',
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($inquiry) {
+            if (empty($inquiry->document_number)) {
+                $year = date('y');
+                $lastInquiry = self::where('document_number', 'like', "RFQ{$year}.%")->orderBy('id', 'desc')->first();
+                
+                if ($lastInquiry) {
+                    $lastNumber = intval(substr($lastInquiry->document_number, 6));
+                    $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+                } else {
+                    $newNumber = '0001';
+                }
+
+                $inquiry->document_number = "RFQ{$year}.{$newNumber}";
+            }
+        });
+    }
 
     public function customer()
     {

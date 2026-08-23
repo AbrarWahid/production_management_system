@@ -32,8 +32,11 @@ class DpbJobSheetController extends Controller
     {
         $purchaseOrder->load('quotation.inquiry.customer');
         
+        $jobSheetNumber = $this->generateJobSheetNumber($purchaseOrder->quotation->inquiry);
+        
         return Inertia::render('DPB/JobSheets/Create', [
-            'purchaseOrder' => $purchaseOrder
+            'purchaseOrder' => $purchaseOrder,
+            'generatedJobSheetNumber' => $jobSheetNumber
         ]);
     }
 
@@ -41,21 +44,57 @@ class DpbJobSheetController extends Controller
     {
         $validated = $request->validate([
             'job_sheet_number' => 'required|string|unique:job_sheets,job_sheet_number|max:255',
+            'pic' => 'required|string|max:255',
+            'delivery_date' => 'required|date',
+            'details' => 'nullable|string',
         ]);
 
         $purchaseOrder->load('quotation.inquiry');
         $inquiry = $purchaseOrder->quotation->inquiry;
         
-        // Ekstrak tipe eksekusi dari feasibility_status inquiry (feasible_inhouse -> inhouse)
         $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
 
         $purchaseOrder->jobSheet()->create([
             'job_sheet_number' => $validated['job_sheet_number'],
             'execution_type' => $executionType,
             'status' => 'pending',
+            'pic' => $validated['pic'],
+            'delivery_date' => $validated['delivery_date'],
+            'details' => $validated['details'] ?? null,
         ]);
 
         return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil diregistrasi.');
+    }
+
+    private function generateJobSheetNumber($inquiry)
+    {
+        $requestType = $inquiry->request_type;
+        $categoryMap = [
+            'Produksi Rekayasa' => 'P',
+            'Pelatihan' => 'T',
+            'Konsultasi' => 'C',
+        ];
+        $catChar = $categoryMap[$requestType] ?? 'P';
+
+        $divChar = 'O'; // Divisi O (Otomasi)
+        $year = date('y'); // 2 digit tahun
+
+        $prefix = "{$catChar}{$divChar}{$year}";
+
+        $lastJobSheet = JobSheet::where('job_sheet_number', 'like', "{$prefix}.0.%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $sequence = 1;
+        if ($lastJobSheet) {
+            $parts = explode('.0.', $lastJobSheet->job_sheet_number);
+            if (count($parts) == 2) {
+                $sequence = (int) $parts[1] + 1;
+            }
+        }
+
+        $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        return "{$prefix}.0.{$paddedSequence}";
     }
 
     public function edit(JobSheet $jobSheet)
@@ -78,21 +117,23 @@ class DpbJobSheetController extends Controller
 
         $validated = $request->validate([
             'job_sheet_number' => 'required|string|max:255|unique:job_sheets,job_sheet_number,' . $jobSheet->id,
+            'pic' => 'required|string|max:255',
+            'delivery_date' => 'required|date',
+            'details' => 'nullable|string',
         ]);
 
         $jobSheet->update([
             'job_sheet_number' => $validated['job_sheet_number'],
+            'pic' => $validated['pic'],
+            'delivery_date' => $validated['delivery_date'],
+            'details' => $validated['details'] ?? null,
         ]);
 
-        return redirect()->route('dpb.job-sheets.index')->with('status', 'Nomor Job Sheet berhasil diperbarui.');
+        return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil diperbarui.');
     }
 
     public function destroy(JobSheet $jobSheet)
     {
-        if (auth()->user()->role !== \App\Models\User::ROLE_KETUA_DPB) {
-            abort(403, 'Hanya Ketua DPB yang dapat menghapus Job Sheet.');
-        }
-
         if ($jobSheet->status !== 'pending') {
             return back()->with('error', 'Hanya Job Sheet dengan status Pending yang dapat dihapus.');
         }

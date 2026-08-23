@@ -62,9 +62,8 @@ export default function Index({ inquiries }) {
                             <table className="w-full text-sm text-left">
                                 <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                     <tr>
-                                        <th className="px-6 py-4 font-semibold">Pelanggan (Customer)</th>
-                                        <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
-                                        <th className="px-6 py-4 font-semibold">Deskripsi</th>
+                                        <th className="px-6 py-4 font-semibold">Tipe Layanan & No RFQ</th>
+                                        <th className="px-6 py-4 font-semibold">Customer / Ringkasan</th>
                                         <th className="px-6 py-4 font-semibold">Status Feasibility</th>
                                         <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                     </tr>
@@ -72,20 +71,19 @@ export default function Index({ inquiries }) {
                                 <tbody className="divide-y divide-slate-100">
                                     {inquiries.length === 0 ? (
                                         <tr>
-                                            <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
+                                            <td colSpan="4" className="px-6 py-8 text-center text-slate-500">
                                                 Belum ada inquiry yang masuk.
                                             </td>
                                         </tr>
                                     ) : inquiries.map((inquiry) => (
                                         <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
                                             <td className="px-6 py-4 font-medium text-slate-900">
-                                                {inquiry.customer?.name || 'Unknown'}
+                                                <div>{inquiry.request_type}</div>
+                                                <div className="text-xs text-slate-500 font-normal">{inquiry.document_number || 'Menunggu Draft'}</div>
                                             </td>
-                                            <td className="px-6 py-4 text-slate-600">
-                                                {inquiry.request_type}
-                                            </td>
-                                            <td className="px-6 py-4 text-slate-600 max-w-xs truncate">
-                                                {inquiry.description}
+                                            <td className="px-6 py-4">
+                                                <div className="font-medium text-slate-900">{inquiry.customer?.name}</div>
+                                                <div className="text-xs text-slate-500 max-w-[200px] truncate">{inquiry.description || '-'}</div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(inquiry.feasibility_status)}`}>
@@ -95,7 +93,7 @@ export default function Index({ inquiries }) {
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 flex items-center justify-end gap-2">
-                                                {isKetuaDpb && inquiry.feasibility_status === 'rejected' && (
+                                                {!isKetuaDpb && inquiry.feasibility_status === 'rejected' && (
                                                     <Button 
                                                         variant="destructive" 
                                                         size="sm" 
@@ -107,7 +105,9 @@ export default function Index({ inquiries }) {
                                                 )}
                                                 <Link href={route('dpb.inquiries.show', inquiry.id)}>
                                                     <Button variant="outline" size="sm" className={`gap-2 ${inquiry.feasibility_status !== 'pending' ? 'text-blue-600 hover:text-blue-700' : ''}`}>
-                                                        {inquiry.feasibility_status === 'pending' ? (
+                                                        {isKetuaDpb ? (
+                                                            <>Lihat <ArrowRight className="w-4 h-4" /></>
+                                                        ) : inquiry.feasibility_status === 'pending' ? (
                                                             <>Evaluasi <ArrowRight className="w-4 h-4" /></>
                                                         ) : (
                                                             <><Pencil className="w-4 h-4" /> Edit</>

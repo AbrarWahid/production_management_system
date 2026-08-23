@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
         // Quotations
         Route::get('/quotations', [\App\Http\Controllers\CustomerQuotationController::class, 'index'])->name('quotations.index');
         Route::get('/quotations/{quotation}', [\App\Http\Controllers\CustomerQuotationController::class, 'show'])->name('quotations.show');
-        Route::patch('/quotations/{quotation}/status', [\App\Http\Controllers\CustomerQuotationController::class, 'updateStatus'])->name('quotations.status');
+        Route::post('/quotations/{quotation}/status', [\App\Http\Controllers\CustomerQuotationController::class, 'updateStatus'])->name('quotations.status');
 
         // Purchase Orders
         Route::get('/purchase-orders', [\App\Http\Controllers\PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
@@ -76,26 +76,29 @@ Route::middleware('auth')->group(function () {
 
     // UPM Routes (DPB)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_DPB . ',' . \App\Models\User::ROLE_KETUA_DPB)->prefix('dpb')->name('dpb.')->group(function () {
-        // Inquiries
+        // Read-only routes (accessible by Staff & Ketua)
         Route::get('/inquiries', [\App\Http\Controllers\DpbInquiryController::class, 'index'])->name('inquiries.index');
         Route::get('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'show'])->name('inquiries.show');
-        Route::patch('/inquiries/{inquiry}/feasibility', [\App\Http\Controllers\DpbInquiryController::class, 'updateFeasibility'])->name('inquiries.feasibility');
-        Route::delete('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'destroy'])->name('inquiries.destroy');
-        
-        // Quotations
         Route::get('/quotations', [\App\Http\Controllers\DpbQuotationController::class, 'index'])->name('quotations.index');
-        Route::get('/quotations/{inquiry}/create', [\App\Http\Controllers\DpbQuotationController::class, 'create'])->name('quotations.create');
-        Route::post('/quotations/{inquiry}', [\App\Http\Controllers\DpbQuotationController::class, 'store'])->name('quotations.store');
-        Route::get('/quotations/{quotation}/edit', [\App\Http\Controllers\DpbQuotationController::class, 'edit'])->name('quotations.edit');
-        Route::patch('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'update'])->name('quotations.update');
-        Route::delete('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'destroy'])->name('quotations.destroy');
-        // Job Sheets
         Route::get('/job-sheets', [\App\Http\Controllers\DpbJobSheetController::class, 'index'])->name('job-sheets.index');
-        Route::get('/job-sheets/{purchase_order}/create', [\App\Http\Controllers\DpbJobSheetController::class, 'create'])->name('job-sheets.create');
-        Route::post('/job-sheets/{purchase_order}', [\App\Http\Controllers\DpbJobSheetController::class, 'store'])->name('job-sheets.store');
-        Route::get('/job-sheets/{job_sheet}/edit', [\App\Http\Controllers\DpbJobSheetController::class, 'edit'])->name('job-sheets.edit');
-        Route::patch('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'update'])->name('job-sheets.update');
-        Route::delete('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'destroy'])->name('job-sheets.destroy');
+
+        // Action routes (accessible ONLY by Staff)
+        Route::middleware('role:' . \App\Models\User::ROLE_STAFF_DPB)->group(function () {
+            Route::patch('/inquiries/{inquiry}/feasibility', [\App\Http\Controllers\DpbInquiryController::class, 'updateFeasibility'])->name('inquiries.feasibility');
+            Route::delete('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'destroy'])->name('inquiries.destroy');
+            
+            Route::get('/quotations/{inquiry}/create', [\App\Http\Controllers\DpbQuotationController::class, 'create'])->name('quotations.create');
+            Route::post('/quotations/{inquiry}', [\App\Http\Controllers\DpbQuotationController::class, 'store'])->name('quotations.store');
+            Route::get('/quotations/{quotation}/edit', [\App\Http\Controllers\DpbQuotationController::class, 'edit'])->name('quotations.edit');
+            Route::patch('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'update'])->name('quotations.update');
+            Route::delete('/quotations/{quotation}', [\App\Http\Controllers\DpbQuotationController::class, 'destroy'])->name('quotations.destroy');
+            
+            Route::get('/job-sheets/{purchase_order}/create', [\App\Http\Controllers\DpbJobSheetController::class, 'create'])->name('job-sheets.create');
+            Route::post('/job-sheets/{purchase_order}', [\App\Http\Controllers\DpbJobSheetController::class, 'store'])->name('job-sheets.store');
+            Route::get('/job-sheets/{job_sheet}/edit', [\App\Http\Controllers\DpbJobSheetController::class, 'edit'])->name('job-sheets.edit');
+            Route::patch('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'update'])->name('job-sheets.update');
+            Route::delete('/job-sheets/{job_sheet}', [\App\Http\Controllers\DpbJobSheetController::class, 'destroy'])->name('job-sheets.destroy');
+        });
     });
 });
 

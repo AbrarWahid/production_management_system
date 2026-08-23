@@ -62,8 +62,8 @@ export default function Index({ inquiries }) {
                                 <table className="w-full text-sm text-left">
                                     <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                         <tr>
-                                            <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
-                                            <th className="px-6 py-4 font-semibold">Deskripsi</th>
+                                            <th className="px-6 py-4 font-semibold">Tipe Layanan & No RFQ</th>
+                                            <th className="px-6 py-4 font-semibold">Ringkasan / Pemesan</th>
                                             <th className="px-6 py-4 font-semibold">Status Feasibility</th>
                                             <th className="px-6 py-4 font-semibold">Tanggal Dibuat</th>
                                             <th className="px-6 py-4 font-semibold text-right">Aksi</th>
@@ -73,10 +73,11 @@ export default function Index({ inquiries }) {
                                         {inquiries.map((inquiry) => (
                                             <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
                                                 <td className="px-6 py-4 font-medium text-slate-900">
-                                                    {inquiry.request_type}
+                                                    <div>{inquiry.request_type}</div>
+                                                    <div className="text-xs text-slate-500 font-normal">{inquiry.document_number || 'Menunggu Draft'}</div>
                                                 </td>
                                                 <td className="px-6 py-4 text-slate-600 max-w-md truncate">
-                                                    {inquiry.description}
+                                                    {inquiry.description || '-'}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(inquiry.feasibility_status)}`}>

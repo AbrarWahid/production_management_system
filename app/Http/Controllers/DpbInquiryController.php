@@ -65,10 +65,6 @@ class DpbInquiryController extends Controller
 
     public function destroy(Inquiry $inquiry)
     {
-        if (auth()->user()->role !== \App\Models\User::ROLE_KETUA_DPB) {
-            abort(403, 'Hanya Ketua DPB yang dapat menghapus Inquiry.');
-        }
-
         if ($inquiry->feasibility_status !== 'rejected') {
             return back()->with('error', 'Hanya Inquiry yang berstatus Ditolak yang dapat dihapus.');
         }

@@ -42,24 +42,37 @@ class CustomerQuotationController extends Controller
             abort(403);
         }
 
-        $validated = $request->validate([
+        $rules = [
             'status' => 'required|in:approved,rejected'
-        ]);
+        ];
+
+        if ($request->status === 'approved') {
+            $rules['po_number'] = 'required|string|unique:purchase_orders,po_number|max:255';
+            $rules['document'] = 'nullable|file|max:10240'; // max 10MB
+        }
+
+        $validated = $request->validate($rules);
 
         $quotation->update([
             'status' => $validated['status']
         ]);
 
         if ($validated['status'] === 'approved') {
-            // Auto generate PO
+            $documentPath = null;
+            if ($request->hasFile('document')) {
+                $documentPath = $request->file('document')->store('po-documents', 'public');
+            }
+
+            // Create PO with user-supplied number
             PurchaseOrder::create([
                 'quotation_id' => $quotation->id,
-                'po_number' => 'PO-' . date('Ymd') . '-' . strtoupper(Str::random(5)),
+                'po_number' => $validated['po_number'],
+                'document_path' => $documentPath,
                 'issued_date' => now(),
             ]);
 
             return redirect()->route('purchase-orders.index')
-                ->with('status', 'Penawaran disetujui! Sistem telah secara otomatis menerbitkan dokumen Purchase Order (PO).');
+                ->with('status', 'Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.');
         }
 
         return redirect()->route('quotations.index')

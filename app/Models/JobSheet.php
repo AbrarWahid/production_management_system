@@ -11,6 +11,9 @@ class JobSheet extends Model
         'job_sheet_number',
         'execution_type',
         'status',
+        'pic',
+        'delivery_date',
+        'details',
     ];
 
     public function purchaseOrder()

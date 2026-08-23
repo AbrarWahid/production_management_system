@@ -84,10 +84,6 @@ class DpbQuotationController extends Controller
 
     public function destroy(Quotation $quotation)
     {
-        if (auth()->user()->role !== \App\Models\User::ROLE_KETUA_DPB) {
-            abort(403, 'Hanya Ketua DPB yang dapat menghapus Quotation.');
-        }
-
         if ($quotation->status !== 'pending_customer_approval') {
             return back()->with('error', 'Hanya Quotation dengan status Pending yang dapat dihapus.');
         }

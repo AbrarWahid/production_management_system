@@ -68,11 +68,13 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                 </div>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('dpb.job-sheets.create', po.id)}>
-                                                    <Button className="w-full md:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700">
-                                                        Terbitkan Job Sheet <ArrowRight className="w-4 h-4" />
-                                                    </Button>
-                                                </Link>
+                                                {!isKetuaDpb && (
+                                                    <Link href={route('dpb.job-sheets.create', po.id)}>
+                                                        <Button className="w-full md:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700">
+                                                            Terbitkan Job Sheet <ArrowRight className="w-4 h-4" />
+                                                        </Button>
+                                                    </Link>
+                                                )}
                                             </div>
                                         </div>
                                     ))}
@@ -131,23 +133,21 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
-                                                        {js.status === 'pending' && (
+                                                        {js.status === 'pending' && !isKetuaDpb && (
                                                             <>
                                                                 <Link href={route('dpb.job-sheets.edit', js.id)}>
                                                                     <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
                                                                         <Pencil className="w-4 h-4" /> Edit
                                                                     </Button>
                                                                 </Link>
-                                                                {isKetuaDpb && (
-                                                                    <Button 
-                                                                        variant="destructive" 
-                                                                        size="sm" 
-                                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
-                                                                        onClick={() => setJobSheetToDelete(js.id)}
-                                                                    >
-                                                                        <Trash2 className="w-4 h-4" /> Hapus
-                                                                    </Button>
-                                                                )}
+                                                                <Button 
+                                                                    variant="destructive" 
+                                                                    size="sm" 
+                                                                    className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                                    onClick={() => setJobSheetToDelete(js.id)}
+                                                                >
+                                                                    <Trash2 className="w-4 h-4" /> Hapus
+                                                                </Button>
                                                             </>
                                                         )}
                                                     </td>

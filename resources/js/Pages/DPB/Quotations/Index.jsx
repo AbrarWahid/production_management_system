@@ -67,11 +67,13 @@ export default function Index({ inquiries, quotations }) {
                                                 <p className="text-sm text-slate-500 max-w-2xl truncate">{inquiry.description}</p>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('dpb.quotations.create', inquiry.id)}>
-                                                    <Button className="w-full md:w-auto gap-2">
-                                                        Kalkulasi Biaya <ArrowRight className="w-4 h-4" />
-                                                    </Button>
-                                                </Link>
+                                                {!isKetuaDpb && (
+                                                    <Link href={route('dpb.quotations.create', inquiry.id)}>
+                                                        <Button className="w-full md:w-auto gap-2">
+                                                            Kalkulasi Biaya <ArrowRight className="w-4 h-4" />
+                                                        </Button>
+                                                    </Link>
+                                                )}
                                             </div>
                                         </div>
                                     ))}
@@ -132,23 +134,21 @@ export default function Index({ inquiries, quotations }) {
                                                         {new Date(quote.created_at).toLocaleDateString('id-ID')}
                                                     </td>
                                                     <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
-                                                        {quote.status === 'pending_customer_approval' && (
+                                                        {quote.status === 'pending_customer_approval' && !isKetuaDpb && (
                                                             <>
                                                                 <Link href={route('dpb.quotations.edit', quote.id)}>
                                                                     <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
                                                                         <Pencil className="w-4 h-4" /> Edit
                                                                     </Button>
                                                                 </Link>
-                                                                {isKetuaDpb && (
-                                                                    <Button 
-                                                                        variant="destructive" 
-                                                                        size="sm" 
-                                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
-                                                                        onClick={() => setQuoteToDelete(quote.id)}
-                                                                    >
-                                                                        <Trash2 className="w-4 h-4" /> Hapus
-                                                                    </Button>
-                                                                )}
+                                                                <Button 
+                                                                    variant="destructive" 
+                                                                    size="sm" 
+                                                                    className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                                    onClick={() => setQuoteToDelete(quote.id)}
+                                                                >
+                                                                    <Trash2 className="w-4 h-4" /> Hapus
+                                                                </Button>
                                                             </>
                                                         )}
                                                     </td>

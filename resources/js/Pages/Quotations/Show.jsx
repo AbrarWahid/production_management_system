@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote } from 'lucide-react';
 import {
@@ -16,8 +17,10 @@ import {
 import { useState } from 'react';
 
 export default function Show({ quotation }) {
-    const { patch, processing, data, setData } = useForm({
-        status: ''
+    const { post, processing, data, setData, errors, clearErrors } = useForm({
+        status: '',
+        po_number: '',
+        document: null
     });
 
     const [isConfirmApprove, setIsConfirmApprove] = useState(false);
@@ -25,8 +28,13 @@ export default function Show({ quotation }) {
 
     const handleAction = (newStatus) => {
         setData('status', newStatus);
-        patch(route('quotations.status', quotation.id), {
-            onFinish: () => setIsConfirmApprove(false)
+        
+        post(route('quotations.status', quotation.id), {
+            forceFormData: true,
+            onSuccess: () => {
+                if (newStatus === 'approved') setIsConfirmApprove(false);
+                if (newStatus === 'rejected') setIsConfirmReject(false);
+            }
         });
     };
 
@@ -169,19 +177,57 @@ export default function Show({ quotation }) {
                 </div>
             </div>
 
-            <AlertDialog open={isConfirmApprove} onOpenChange={setIsConfirmApprove}>
-                <AlertDialogContent>
+            <AlertDialog open={isConfirmApprove} onOpenChange={(open) => {
+                setIsConfirmApprove(open);
+                if (!open) clearErrors();
+            }}>
+                <AlertDialogContent className="sm:max-w-md">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Setujui Penawaran & Terbitkan PO?</AlertDialogTitle>
+                        <AlertDialogTitle>Terbitkan Purchase Order (PO)</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Apakah Anda yakin menyetujui total penawaran harga sebesar Rp {Number(quotation.total_amount).toLocaleString('id-ID')} ini? Tindakan ini akan secara otomatis menerbitkan dokumen Purchase Order (PO) ke sistem produksi.
+                            Anda menyetujui total penawaran harga Rp {Number(quotation.total_amount).toLocaleString('id-ID')}. Silakan isi nomor Purchase Order Anda dan lampirkan dokumen jika ada.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
+                    
+                    <div className="py-4 space-y-4">
+                        <div className="space-y-2">
+                            <label htmlFor="po_number" className="text-sm font-medium">
+                                Nomor PO <span className="text-red-500">*</span>
+                            </label>
+                            <Input
+                                id="po_number"
+                                value={data.po_number}
+                                onChange={e => setData('po_number', e.target.value)}
+                                placeholder="Cth: PO/2026/08/001"
+                                className="w-full"
+                            />
+                            {errors.po_number && <p className="text-sm text-red-500 mt-1">{errors.po_number}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <label htmlFor="document" className="text-sm font-medium">
+                                Dokumen PO (Opsional)
+                            </label>
+                            <Input
+                                id="document"
+                                type="file"
+                                onChange={e => setData('document', e.target.files[0])}
+                                className="w-full"
+                            />
+                            {errors.document && <p className="text-sm text-red-500 mt-1">{errors.document}</p>}
+                            <p className="text-xs text-slate-500">Format: PDF, Word, atau Gambar (Maks 10MB)</p>
+                        </div>
+                    </div>
+
                     <AlertDialogFooter>
                         <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => handleAction('approved')} disabled={processing} className="bg-green-600 hover:bg-green-700 text-white">
-                            Ya, Setujui & Terbitkan
-                        </AlertDialogAction>
+                        <Button 
+                            onClick={() => handleAction('approved')} 
+                            disabled={processing} 
+                            className="bg-green-600 hover:bg-green-700 text-white"
+                        >
+                            {processing && data.status === 'approved' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                            Setujui & Terbitkan
+                        </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
