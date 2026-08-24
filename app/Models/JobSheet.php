@@ -30,4 +30,9 @@ class JobSheet extends Model
     {
         return $this->hasOne(Invoice::class);
     }
+
+    public function deliveryOrder()
+    {
+        return $this->hasOne(DeliveryOrder::class);
+    }
 }

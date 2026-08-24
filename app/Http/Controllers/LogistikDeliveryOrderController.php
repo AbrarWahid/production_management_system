@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\JobSheet;
+use App\Models\DeliveryOrder;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+
+class LogistikDeliveryOrderController extends Controller
+{
+    public function index()
+    {
+        // Get job sheets that are ready for delivery (e.g. status finished/ready, but for now we'll just show all job sheets that don't have DO or have DO for history)
+        // We'll separate into 'pending' (no DO) and 'completed' (has DO)
+        
+        $jobSheets = JobSheet::with(['purchaseOrder.quotation.inquiry.customer', 'deliveryOrder'])
+            ->latest()
+            ->get();
+
+        $pendingJobSheets = $jobSheets->filter(function ($job) {
+            return $job->deliveryOrder === null;
+        })->values();
+
+        $completedDos = DeliveryOrder::with(['jobSheet.purchaseOrder.quotation.inquiry.customer'])
+            ->latest()
+            ->get();
+
+        return Inertia::render('Logistik/DeliveryOrders/Index', [
+            'pendingJobSheets' => $pendingJobSheets,
+            'completedDos' => $completedDos
+        ]);
+    }
+
+    public function create(JobSheet $jobSheet)
+    {
+        // Ensure DO doesn't exist yet
+        if ($jobSheet->deliveryOrder) {
+            return redirect()->route('logistik.delivery-orders.index')
+                ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
+        }
+
+        $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
+        
+        $doNumber = $this->generateDoNumber();
+
+        return Inertia::render('Logistik/DeliveryOrders/Create', [
+            'jobSheet' => $jobSheet,
+            'generatedDoNumber' => $doNumber
+        ]);
+    }
+
+    public function store(Request $request, JobSheet $jobSheet)
+    {
+        if ($jobSheet->deliveryOrder) {
+            return redirect()->route('logistik.delivery-orders.index')
+                ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
+        }
+
+        $validated = $request->validate([
+            'do_number' => 'required|string|unique:delivery_orders,do_number',
+            'delivery_date' => 'required|date',
+            'quantity' => 'required|string|max:255',
+            'description' => 'required|string',
+            'forwarding_instructions' => 'nullable|string'
+        ]);
+
+        $jobSheet->deliveryOrder()->create([
+            'do_number' => $validated['do_number'],
+            'delivery_date' => $validated['delivery_date'],
+            'quantity' => $validated['quantity'],
+            'description' => $validated['description'],
+            'forwarding_instructions' => $validated['forwarding_instructions'],
+            'status' => 'delivered'
+        ]);
+
+        return redirect()->route('logistik.delivery-orders.index')
+            ->with('status', 'Delivery Order berhasil diterbitkan.');
+    }
+
+    private function generateDoNumber()
+    {
+        $year = date('y'); // 2 digits year
+        $prefix = "DO{$year}";
+
+        $lastDo = DeliveryOrder::where('do_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $sequence = 1;
+        if ($lastDo) {
+            $parts = explode('.', $lastDo->do_number);
+            if (count($parts) == 2) {
+                $sequence = (int) $parts[1] + 1;
+            }
+        }
+
+        $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        return "{$prefix}.{$paddedSequence}";
+    }
+}

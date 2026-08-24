@@ -181,6 +181,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Manajemen Vendor
                                 </NavItem>
+                                <NavItem 
+                                    href={route('logistik.delivery-orders.index')} 
+                                    active={route().current('logistik.delivery-orders.*')} 
+                                    icon={Truck}
+                                >
+                                    Pengiriman (DO)
+                                </NavItem>
                             </div>
                         )}
 

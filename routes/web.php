@@ -59,9 +59,14 @@ Route::middleware('auth')->group(function () {
     // Purchaser Routes (Logistik)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_LOGISTIK . ',' . \App\Models\User::ROLE_KETUA_LOGISTIK)->prefix('logistik')->name('logistik.')->group(function () {
         Route::get('/outbound-pos', [\App\Http\Controllers\LogistikOutboundPoController::class, 'index'])->name('outbound-pos.index');
-        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
-        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
+        Route::get('/outbound-pos/{outbound_po}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
+        Route::post('/outbound-pos/{outbound_po}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
         Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\LogistikOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
+
+        // Delivery Orders (Pengiriman)
+        Route::get('/delivery-orders', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'index'])->name('delivery-orders.index');
+        Route::get('/delivery-orders/{job_sheet}/create', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'create'])->name('delivery-orders.create');
+        Route::post('/delivery-orders/{job_sheet}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'store'])->name('delivery-orders.store');
     });
 
     // Finance Routes
