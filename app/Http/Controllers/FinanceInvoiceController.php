@@ -2,77 +2,132 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
-use App\Models\Invoice;
 use App\Models\JobSheet;
+use App\Models\Invoice;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class FinanceInvoiceController extends Controller
 {
     public function index()
     {
-        // Job Sheets yang sudah completed dan belum di-invoice
-        $readyToInvoice = JobSheet::with('purchaseOrder.quotation.inquiry.customer')
-            ->where('status', 'completed')
-            ->doesntHave('invoice')
-            ->latest()
-            ->get();
+        // Get all Job Sheets that have a Delivery Order, separated by whether they have an Invoice
+        $jobSheets = JobSheet::with([
+            'deliveryOrder', 
+            'invoice',
+            'purchaseOrder.quotation.inquiry.customer'
+        ])->whereHas('deliveryOrder')
+          ->latest()
+          ->get();
 
-        // Invoice belum lunas
-        $unpaidInvoices = Invoice::with('jobSheet.purchaseOrder.quotation.inquiry.customer')
-            ->where('status', 'unpaid')
-            ->latest()
-            ->get();
+        $pendingInvoices = $jobSheets->filter(function ($job) {
+            return $job->invoice === null;
+        })->values();
 
-        // Invoice sudah lunas
-        $paidInvoices = Invoice::with('jobSheet.purchaseOrder.quotation.inquiry.customer')
-            ->where('status', 'paid')
-            ->latest()
-            ->get();
+        $completedInvoices = Invoice::with([
+            'jobSheet.deliveryOrder',
+            'jobSheet.purchaseOrder.quotation.inquiry.customer'
+        ])->latest()->get();
 
         return Inertia::render('Finance/Invoices/Index', [
-            'readyToInvoice' => $readyToInvoice,
-            'unpaidInvoices' => $unpaidInvoices,
-            'paidInvoices' => $paidInvoices
+            'pendingInvoices' => $pendingInvoices,
+            'completedInvoices' => $completedInvoices
         ]);
     }
 
     public function create(JobSheet $jobSheet)
     {
-        $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
-        $grandTotal = $jobSheet->purchaseOrder->quotation->grand_total;
+        // Ensure Invoice doesn't exist yet
+        if ($jobSheet->invoice) {
+            return redirect()->route('finance.invoices.index')
+                ->with('error', 'Invoice untuk Job Sheet ini sudah ada.');
+        }
+
+        $jobSheet->load('deliveryOrder', 'purchaseOrder.quotation.inquiry.customer');
+        
+        $invoiceNumber = $this->generateInvoiceNumber();
 
         return Inertia::render('Finance/Invoices/Create', [
             'jobSheet' => $jobSheet,
-            'suggestedAmount' => $grandTotal
+            'generatedInvoiceNumber' => $invoiceNumber
         ]);
     }
 
     public function store(Request $request, JobSheet $jobSheet)
     {
+        if ($jobSheet->invoice) {
+            return redirect()->route('finance.invoices.index')
+                ->with('error', 'Invoice untuk Job Sheet ini sudah ada.');
+        }
+
         $validated = $request->validate([
-            'invoice_number' => 'required|string|unique:invoices,invoice_number|max:255',
-            'amount' => 'required|numeric|min:0',
-            'due_date' => 'required|date',
+            'address' => 'required|string',
+            'invoice_number' => 'required|string|unique:invoices,invoice_number',
+            'up' => 'nullable|string',
+            'date' => 'required|date',
+            'products' => 'required|array',
+            
+            'sub_total' => 'required|numeric',
+            'down_payment' => 'required|numeric',
+            'discount' => 'required|numeric',
+            'dpp' => 'required|numeric',
+            'tax_ppn' => 'required|numeric',
+            'shipping_cost' => 'required|numeric',
+            'grand_total' => 'required|numeric',
+            
+            'remarks' => 'nullable|string',
         ]);
+
+        // Update customer address if provided
+        $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
+        $customer = $jobSheet->purchaseOrder->quotation->inquiry->customer;
+        if ($customer && $validated['address']) {
+            $customer->update(['address' => $validated['address']]);
+        }
 
         $jobSheet->invoice()->create([
             'invoice_number' => $validated['invoice_number'],
-            'amount' => $validated['amount'],
-            'due_date' => $validated['due_date'],
+            'up' => $validated['up'],
+            'date' => $validated['date'],
+            'products' => $validated['products'],
+            
+            'sub_total' => $validated['sub_total'],
+            'down_payment' => $validated['down_payment'],
+            'discount' => $validated['discount'],
+            'dpp' => $validated['dpp'],
+            'tax_ppn' => $validated['tax_ppn'],
+            'shipping_cost' => $validated['shipping_cost'],
+            'grand_total' => $validated['grand_total'],
+            
+            'remarks' => $validated['remarks'],
+            'amount' => $validated['grand_total'], // legacy column keeping sync
             'status' => 'unpaid',
         ]);
 
-        return redirect()->route('finance.invoices.index')->with('status', 'Tagihan / DO berhasil diterbitkan ke Customer.');
+        return redirect()->route('finance.invoices.index')
+            ->with('status', 'Invoice berhasil diterbitkan.');
     }
 
-    public function markAsPaid(Invoice $invoice)
+    private function generateInvoiceNumber()
     {
-        $invoice->update([
-            'status' => 'paid'
-        ]);
+        $year = date('y'); // 2 digits year e.g. 26
+        $month = date('m'); // 2 digits month e.g. 08
+        $prefix = "Inv-{$year}.{$month}"; // Inv-26.08
 
-        return redirect()->back()->with('status', 'Pembayaran berhasil dikonfirmasi. Siklus pemesanan selesai!');
+        $lastInvoice = Invoice::where('invoice_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $sequence = 1;
+        if ($lastInvoice) {
+            $parts = explode('.', $lastInvoice->invoice_number);
+            // format: Inv-26.08.0001 -> parts[0]="Inv-26", parts[1]="08", parts[2]="0001"
+            if (count($parts) == 3) {
+                $sequence = (int) $parts[2] + 1;
+            }
+        }
+
+        $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        return "{$prefix}.{$paddedSequence}";
     }
 }

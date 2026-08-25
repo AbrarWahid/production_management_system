@@ -24,6 +24,8 @@ export default function Index({ inquiries }) {
         }
     };
 
+    const hasActiveInquiry = inquiries.some(inq => inq.feasibility_status === 'pending');
+
     return (
         <AuthenticatedLayout
             header={
@@ -66,7 +68,9 @@ export default function Index({ inquiries }) {
                                             <th className="px-6 py-4 font-semibold">Ringkasan / Pemesan</th>
                                             <th className="px-6 py-4 font-semibold">Status Feasibility</th>
                                             <th className="px-6 py-4 font-semibold">Tanggal Dibuat</th>
-                                            <th className="px-6 py-4 font-semibold text-right">Aksi</th>
+                                            {hasActiveInquiry && (
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
+                                            )}
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-100">
@@ -91,15 +95,17 @@ export default function Index({ inquiries }) {
                                                         day: 'numeric', month: 'short', year: 'numeric'
                                                     })}
                                                 </td>
-                                                <td className="px-6 py-4 text-right">
-                                                    {inquiry.feasibility_status === 'pending' && (
-                                                        <Link href={route('inquiries.edit', inquiry.id)}>
-                                                            <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
-                                                                <Pencil className="w-4 h-4" /> Edit
-                                                            </Button>
-                                                        </Link>
-                                                    )}
-                                                </td>
+                                                {hasActiveInquiry && (
+                                                    <td className="px-6 py-4 text-right">
+                                                        {inquiry.feasibility_status === 'pending' && (
+                                                            <Link href={route('inquiries.edit', inquiry.id)}>
+                                                                <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
+                                                                    <Pencil className="w-4 h-4" /> Edit
+                                                                </Button>
+                                                            </Link>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

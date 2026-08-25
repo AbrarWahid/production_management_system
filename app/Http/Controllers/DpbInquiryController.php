@@ -31,22 +31,29 @@ class DpbInquiryController extends Controller
 
     public function updateFeasibility(Request $request, Inquiry $inquiry)
     {
-        $validated = $request->validate([
+        $isSpecial = in_array($inquiry->request_type, ['Konsultasi', 'Pelatihan']);
+        
+        $rules = [
             'feasibility_status' => 'required|in:feasible_inhouse,feasible_outhouse,rejected',
             'vendor_id' => 'required_if:feasibility_status,feasible_outhouse|nullable|exists:vendors,id',
             'sifat_pesanan' => 'required|string',
-            'jenis_pesanan' => 'required|string',
-            'dasar_pesanan' => 'required|string',
-            'status_gambar_kerja' => 'nullable|string|required_if:dasar_pesanan,Gambar kerja',
-            'no_gambar' => 'nullable|string|required_if:dasar_pesanan,Gambar kerja',
-            'contoh_benda_jadi' => 'nullable|string|required_if:dasar_pesanan,Contoh barang jadi',
-        ]);
+        ];
+
+        if (!$isSpecial) {
+            $rules['jenis_pesanan'] = 'required|string';
+            $rules['dasar_pesanan'] = 'required|string';
+            $rules['status_gambar_kerja'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
+            $rules['no_gambar'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
+            $rules['contoh_benda_jadi'] = 'nullable|string|required_if:dasar_pesanan,Contoh barang jadi';
+        }
+
+        $validated = $request->validate($rules);
 
         $inquiry->update([
             'feasibility_status' => $validated['feasibility_status'],
             'sifat_pesanan' => $validated['sifat_pesanan'],
-            'jenis_pesanan' => $validated['jenis_pesanan'],
-            'dasar_pesanan' => $validated['dasar_pesanan'],
+            'jenis_pesanan' => $validated['jenis_pesanan'] ?? null,
+            'dasar_pesanan' => $validated['dasar_pesanan'] ?? null,
             'status_gambar_kerja' => $validated['status_gambar_kerja'] ?? null,
             'no_gambar' => $validated['no_gambar'] ?? null,
             'contoh_benda_jadi' => $validated['contoh_benda_jadi'] ?? null,
@@ -65,10 +72,6 @@ class DpbInquiryController extends Controller
 
     public function destroy(Inquiry $inquiry)
     {
-        if ($inquiry->feasibility_status !== 'rejected') {
-            return back()->with('error', 'Hanya Inquiry yang berstatus Ditolak yang dapat dihapus.');
-        }
-
         $inquiry->delete();
 
         return redirect()->route('dpb.inquiries.index')->with('status', 'Inquiry berhasil dihapus secara permanen.');

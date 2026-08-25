@@ -24,6 +24,7 @@ import { usePage } from '@inertiajs/react';
 export default function Show({ inquiry, vendors }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
+    const isSpecialRequest = ['Konsultasi', 'Pelatihan'].includes(inquiry.request_type);
 
     const { data, setData, patch, processing, errors } = useForm({
         feasibility_status: inquiry.feasibility_status,
@@ -163,6 +164,11 @@ export default function Show({ inquiry, vendors }) {
                         <CardContent>
                             <FieldGroup>
                                 <Field>
+                                    <FieldLabel>Divisi Terkait</FieldLabel>
+                                    <Input value="AE" readOnly className="bg-slate-50 cursor-not-allowed max-w-sm" />
+                                </Field>
+
+                                <Field>
                                     <FieldLabel>Sifat Pesanan</FieldLabel>
                                     <RadioGroup
                                         value={data.sifat_pesanan}
@@ -170,122 +176,158 @@ export default function Show({ inquiry, vendors }) {
                                         className="flex flex-row space-x-4 mt-2"
                                         disabled={isKetuaDpb}
                                     >
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Pekerjaan Normal" id="sifat-1" />
-                                            <Label htmlFor="sifat-1" className="font-normal cursor-pointer">Pekerjaan Normal</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" />
-                                            <Label htmlFor="sifat-2" className="font-normal cursor-pointer">Pekerjaan Rekayasa (Engineering)</Label>
-                                        </div>
+                                        {isSpecialRequest ? (
+                                            <>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pesanan Normal" id="sifat-1" />
+                                                    <Label htmlFor="sifat-1" className="font-normal cursor-pointer">Pesanan Normal</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pesanan Khusus" id="sifat-special-2" />
+                                                    <Label htmlFor="sifat-special-2" className="font-normal cursor-pointer">Pesanan Khusus</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Lainnya" id="sifat-special-3" />
+                                                    <Label htmlFor="sifat-special-3" className="font-normal cursor-pointer">Lainnya</Label>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pekerjaan Normal" id="sifat-1" />
+                                                    <Label htmlFor="sifat-1" className="font-normal cursor-pointer">Pekerjaan Normal</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" />
+                                                    <Label htmlFor="sifat-2" className="font-normal cursor-pointer">Pekerjaan Rekayasa (Engineering)</Label>
+                                                </div>
+                                            </>
+                                        )}
                                     </RadioGroup>
                                     <FieldError>{errors.sifat_pesanan}</FieldError>
                                 </Field>
 
-                                <Field>
-                                    <FieldLabel>Jenis Pesanan</FieldLabel>
-                                    <RadioGroup
-                                        value={data.jenis_pesanan}
-                                        onValueChange={(val) => setData('jenis_pesanan', val)}
-                                        className="flex flex-row space-x-4 mt-2"
-                                        disabled={isKetuaDpb}
-                                    >
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Pesanan ulang" id="jenis-1" />
-                                            <Label htmlFor="jenis-1" className="font-normal cursor-pointer">Pesanan ulang</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Pesanan baru" id="jenis-2" />
-                                            <Label htmlFor="jenis-2" className="font-normal cursor-pointer">Pesanan baru</Label>
-                                        </div>
-                                    </RadioGroup>
-                                    <FieldError>{errors.jenis_pesanan}</FieldError>
-                                </Field>
-
-                                <Field>
-                                    <FieldLabel>Pesanan berdasarkan</FieldLabel>
-                                    <RadioGroup
-                                        value={data.dasar_pesanan}
-                                        onValueChange={(val) => setData('dasar_pesanan', val)}
-                                        className="flex flex-row flex-wrap gap-4 mt-2"
-                                        disabled={isKetuaDpb}
-                                    >
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Gambar kerja" id="dasar-1" />
-                                            <Label htmlFor="dasar-1" className="font-normal cursor-pointer">Gambar kerja</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Contoh barang jadi" id="dasar-2" />
-                                            <Label htmlFor="dasar-2" className="font-normal cursor-pointer">Contoh barang jadi</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Ide desain produk" id="dasar-3" />
-                                            <Label htmlFor="dasar-3" className="font-normal cursor-pointer">Ide desain produk</Label>
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <RadioGroupItem value="Lainnya" id="dasar-4" />
-                                            <Label htmlFor="dasar-4" className="font-normal cursor-pointer">Lainnya</Label>
-                                        </div>
-                                    </RadioGroup>
-                                    <FieldError>{errors.dasar_pesanan}</FieldError>
-                                </Field>
-
-                                {data.dasar_pesanan === 'Gambar kerja' && (
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {!isSpecialRequest && (
+                                    <>
                                         <Field>
-                                            <FieldLabel>Status Gambar kerja</FieldLabel>
-                                            <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={isKetuaDpb}>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Pilih status" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="Ok">Ok</SelectItem>
-                                                    <SelectItem value="Perlu Perbaikan">Perlu Perbaikan</SelectItem>
-                                                    <SelectItem value="Buat baru">Buat baru</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                            <FieldError>{errors.status_gambar_kerja}</FieldError>
-                                        </Field>
-                                        <Field>
-                                            <FieldLabel htmlFor="no_gambar">No. Gambar / Bagian No</FieldLabel>
-                                            <Input 
-                                                id="no_gambar" 
-                                                value={data.no_gambar} 
-                                                onChange={e => setData('no_gambar', e.target.value)} 
-                                                placeholder="Input nomor" 
+                                            <FieldLabel>Jenis Pesanan</FieldLabel>
+                                            <RadioGroup
+                                                value={data.jenis_pesanan}
+                                                onValueChange={(val) => setData('jenis_pesanan', val)}
+                                                className="flex flex-row space-x-4 mt-2"
                                                 disabled={isKetuaDpb}
-                                            />
-                                            <FieldError>{errors.no_gambar}</FieldError>
+                                            >
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pesanan ulang" id="jenis-1" />
+                                                    <Label htmlFor="jenis-1" className="font-normal cursor-pointer">Pesanan ulang</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Pesanan baru" id="jenis-2" />
+                                                    <Label htmlFor="jenis-2" className="font-normal cursor-pointer">Pesanan baru</Label>
+                                                </div>
+                                            </RadioGroup>
+                                            <FieldError>{errors.jenis_pesanan}</FieldError>
                                         </Field>
-                                    </div>
-                                )}
 
-                                {data.dasar_pesanan === 'Contoh barang jadi' && (
-                                    <Field>
-                                        <FieldLabel>Contoh benda jadi</FieldLabel>
-                                        <RadioGroup
-                                            value={data.contoh_benda_jadi}
-                                            onValueChange={(val) => setData('contoh_benda_jadi', val)}
-                                            className="flex flex-row space-x-4 mt-2"
-                                            disabled={isKetuaDpb}
-                                        >
-                                            <div className="flex items-center space-x-2">
-                                                <RadioGroupItem value="Ada" id="benda-1" />
-                                                <Label htmlFor="benda-1" className="font-normal cursor-pointer">Ada</Label>
+                                        <Field>
+                                            <FieldLabel>Pesanan berdasarkan</FieldLabel>
+                                            <RadioGroup
+                                                value={data.dasar_pesanan}
+                                                onValueChange={(val) => setData('dasar_pesanan', val)}
+                                                className="flex flex-row flex-wrap gap-4 mt-2"
+                                                disabled={isKetuaDpb}
+                                            >
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Gambar kerja" id="dasar-1" />
+                                                    <Label htmlFor="dasar-1" className="font-normal cursor-pointer">Gambar kerja</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Contoh barang jadi" id="dasar-2" />
+                                                    <Label htmlFor="dasar-2" className="font-normal cursor-pointer">Contoh barang jadi</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Ide desain produk" id="dasar-3" />
+                                                    <Label htmlFor="dasar-3" className="font-normal cursor-pointer">Ide desain produk</Label>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <RadioGroupItem value="Lainnya" id="dasar-4" />
+                                                    <Label htmlFor="dasar-4" className="font-normal cursor-pointer">Lainnya</Label>
+                                                </div>
+                                            </RadioGroup>
+                                            <FieldError>{errors.dasar_pesanan}</FieldError>
+                                        </Field>
+
+                                        {data.dasar_pesanan === 'Gambar kerja' && (
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <Field>
+                                                    <FieldLabel>Status Gambar kerja</FieldLabel>
+                                                    <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={isKetuaDpb}>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Pilih status" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="Ok">Ok</SelectItem>
+                                                            <SelectItem value="Perlu Perbaikan">Perlu Perbaikan</SelectItem>
+                                                            <SelectItem value="Buat baru">Buat baru</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                    <FieldError>{errors.status_gambar_kerja}</FieldError>
+                                                </Field>
+                                                <Field>
+                                                    <FieldLabel htmlFor="no_gambar">No. Gambar / Bagian No</FieldLabel>
+                                                    <Input 
+                                                        id="no_gambar" 
+                                                        value={data.no_gambar} 
+                                                        onChange={e => setData('no_gambar', e.target.value)} 
+                                                        placeholder="Input nomor" 
+                                                        disabled={isKetuaDpb}
+                                                    />
+                                                    <FieldError>{errors.no_gambar}</FieldError>
+                                                </Field>
                                             </div>
-                                            <div className="flex items-center space-x-2">
-                                                <RadioGroupItem value="Tidak ada" id="benda-2" />
-                                                <Label htmlFor="benda-2" className="font-normal cursor-pointer">Tidak ada</Label>
-                                            </div>
-                                        </RadioGroup>
-                                        <FieldError>{errors.contoh_benda_jadi}</FieldError>
-                                    </Field>
+                                        )}
+
+                                        {data.dasar_pesanan === 'Contoh barang jadi' && (
+                                            <Field>
+                                                <FieldLabel>Contoh benda jadi</FieldLabel>
+                                                <RadioGroup
+                                                    value={data.contoh_benda_jadi}
+                                                    onValueChange={(val) => setData('contoh_benda_jadi', val)}
+                                                    className="flex flex-row space-x-4 mt-2"
+                                                    disabled={isKetuaDpb}
+                                                >
+                                                    <div className="flex items-center space-x-2">
+                                                        <RadioGroupItem value="Ada" id="benda-1" />
+                                                        <Label htmlFor="benda-1" className="font-normal cursor-pointer">Ada</Label>
+                                                    </div>
+                                                    <div className="flex items-center space-x-2">
+                                                        <RadioGroupItem value="Tidak ada" id="benda-2" />
+                                                        <Label htmlFor="benda-2" className="font-normal cursor-pointer">Tidak ada</Label>
+                                                    </div>
+                                                </RadioGroup>
+                                                <FieldError>{errors.contoh_benda_jadi}</FieldError>
+                                            </Field>
+                                        )}
+                                    </>
                                 )}
                             </FieldGroup>
+
+                            {isSpecialRequest && !isKetuaDpb && (
+                                <div className="mt-6 pt-6 border-t flex justify-end">
+                                    <Button 
+                                        type="button"
+                                        onClick={() => setDecisionAction('feasible_inhouse')}
+                                        disabled={processing}
+                                        className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
+                                    >
+                                        <CheckCircle2 className="w-4 h-4" /> Simpan Evaluasi
+                                    </Button>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
 
-                    {!isKetuaDpb && (
+                    {!isKetuaDpb && !isSpecialRequest && (
                         <Card className="border-none shadow-sm mt-6">
                         <CardHeader>
                             <CardTitle className="text-xl">Keputusan Kelayakan</CardTitle>

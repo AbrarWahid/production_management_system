@@ -93,7 +93,7 @@ export default function Index({ inquiries }) {
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 flex items-center justify-end gap-2">
-                                                {!isKetuaDpb && inquiry.feasibility_status === 'rejected' && (
+                                                {!isKetuaDpb && (
                                                     <Button 
                                                         variant="destructive" 
                                                         size="sm" 

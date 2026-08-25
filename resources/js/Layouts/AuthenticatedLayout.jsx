@@ -204,6 +204,13 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Invoicing (Tagihan)
                                 </NavItem>
                                 <NavItem 
+                                    href={route('finance.receipts.index')} 
+                                    active={route().current('finance.receipts.*')} 
+                                    icon={History}
+                                >
+                                    Kuitansi (Receipt)
+                                </NavItem>
+                                <NavItem 
                                     href={route('finance.vendor-payments.index')} 
                                     active={route().current('finance.vendor-payments.*')} 
                                     icon={Truck}

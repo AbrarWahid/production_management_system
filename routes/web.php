@@ -48,6 +48,7 @@ Route::middleware('auth')->group(function () {
 
         // Invoices
         Route::get('/customer/invoices', [\App\Http\Controllers\CustomerInvoiceController::class, 'index'])->name('customer.invoices.index');
+        Route::post('/customer/invoices/{invoice}/pay', [\App\Http\Controllers\CustomerInvoiceController::class, 'pay'])->name('customer.invoices.pay');
     });
 
     // Division Routes (PPC)
@@ -74,6 +75,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/invoices', [\App\Http\Controllers\FinanceInvoiceController::class, 'index'])->name('invoices.index');
         Route::get('/invoices/{job_sheet}/create', [\App\Http\Controllers\FinanceInvoiceController::class, 'create'])->name('invoices.create');
         Route::post('/invoices/{job_sheet}', [\App\Http\Controllers\FinanceInvoiceController::class, 'store'])->name('invoices.store');
+        
+        Route::get('/receipts', [\App\Http\Controllers\FinanceReceiptController::class, 'index'])->name('receipts.index');
+        Route::get('/receipts/{invoice}/create', [\App\Http\Controllers\FinanceReceiptController::class, 'create'])->name('receipts.create');
+        Route::post('/receipts/{invoice}', [\App\Http\Controllers\FinanceReceiptController::class, 'store'])->name('receipts.store');
+        Route::post('/receipts/{invoice}/reject', [\App\Http\Controllers\FinanceReceiptController::class, 'reject'])->name('receipts.reject');
         Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
         Route::get('/vendor-payments', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'index'])->name('vendor-payments.index');
         Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');

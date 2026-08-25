@@ -22,4 +22,32 @@ class CustomerInvoiceController extends Controller
             'invoices' => $invoices
         ]);
     }
+
+    public function pay(Request $request, Invoice $invoice)
+    {
+        // Ensure invoice belongs to the logged-in customer
+        $invoice->load('jobSheet.purchaseOrder.quotation.inquiry');
+        if ($invoice->jobSheet->purchaseOrder->quotation->inquiry->customer_id !== $request->user()->id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $validated = $request->validate([
+            'payment_method_preference' => 'required|in:COD,Transfer',
+            'payment_proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ]);
+
+        $data = [
+            'payment_method_preference' => $validated['payment_method_preference'],
+            'status' => 'pending_verification'
+        ];
+
+        if ($request->hasFile('payment_proof')) {
+            $path = $request->file('payment_proof')->store('payment_proofs', 'public');
+            $data['payment_proof_path'] = $path;
+        }
+
+        $invoice->update($data);
+
+        return redirect()->back()->with('status', 'Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.');
+    }
 }
