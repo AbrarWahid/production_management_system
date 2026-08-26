@@ -39,15 +39,27 @@ class FinanceReceiptController extends Controller
 
         $invoice->load('jobSheet.purchaseOrder.quotation.inquiry.customer', 'jobSheet.deliveryOrder');
 
-        // Extract products descriptions as initial text for 'payment_for'
+        // Auto-calculate default text for 'payment_for' (e.g. Pelunasan 70%\n6 pcs)
         $productsText = '';
         if (is_array($invoice->products)) {
-            $descriptions = array_map(function($product) {
-                $name = $product['name'] ?? '-';
-                $price = number_format($product['total_price'] ?? 0, 0, ',', '.');
-                return "{$name} (Rp {$price})";
-            }, $invoice->products);
-            $productsText = implode(', ', $descriptions);
+            $totalQty = 0;
+            $totalPrice = 0;
+            foreach ($invoice->products as $product) {
+                $totalQty += (int)($product['quantity'] ?? 0);
+                $totalPrice += (float)($product['total_price'] ?? 0);
+            }
+            
+            $dp = (float)($invoice->down_payment ?? 0);
+            
+            if ($totalPrice > 0 && $dp > 0) {
+                $dpPercentage = round(($dp / $totalPrice) * 100);
+                $pelunasanPercentage = 100 - $dpPercentage;
+                $productsText = "Pelunasan {$pelunasanPercentage}%\n" . $totalQty . " pcs";
+            } else if ($totalPrice > 0 && $dp == 0) {
+                $productsText = "Pelunasan 100%\n" . $totalQty . " pcs";
+            } else {
+                $productsText = "Pelunasan\n" . $totalQty . " pcs";
+            }
         }
 
         return Inertia::render('Finance/Receipts/Create', [
@@ -94,5 +106,17 @@ class FinanceReceiptController extends Controller
 
         return redirect()->route('finance.receipts.index')
             ->with('status', 'Pembayaran ditolak. Customer harus mengunggah ulang bukti pembayaran.');
+    }
+
+    public function print(Receipt $receipt)
+    {
+        $receipt->load([
+            'invoice.jobSheet.purchaseOrder.quotation.inquiry.customer',
+            'invoice.jobSheet.deliveryOrder'
+        ]);
+        
+        return Inertia::render('Finance/Receipts/Print', [
+            'receipt' => $receipt
+        ]);
     }
 }

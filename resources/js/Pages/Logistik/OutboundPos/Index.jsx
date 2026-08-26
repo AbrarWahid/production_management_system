@@ -1,10 +1,12 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ShoppingCart, ArrowRight, Truck, CheckCircle2, Factory } from 'lucide-react';
 
 export default function Index({ pendingJobSheets, outboundPos }) {
+    const { auth } = usePage().props;
+    const isKetuaLogistik = auth.user.role === 'ketua_logistik';
     const updateStatus = (id, newStatus) => {
         router.patch(route('logistik.outbound-pos.status', id), {
             status: newStatus
@@ -55,11 +57,13 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                 </div>
                                             </div>
                                             <div className="shrink-0">
-                                                <Link href={route('logistik.outbound-pos.create', js.id)}>
-                                                    <Button className="w-full md:w-auto gap-2 bg-purple-600 hover:bg-purple-700">
-                                                        Terbitkan Outbound PO <ArrowRight className="w-4 h-4" />
-                                                    </Button>
-                                                </Link>
+                                                {!isKetuaLogistik && (
+                                                    <Link href={route('logistik.outbound-pos.create', js.id)}>
+                                                        <Button className="w-full md:w-auto gap-2 bg-purple-600 hover:bg-purple-700">
+                                                            Terbitkan Outbound PO <ArrowRight className="w-4 h-4" />
+                                                        </Button>
+                                                    </Link>
+                                                )}
                                             </div>
                                         </div>
                                     ))}
@@ -118,7 +122,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4">
-                                                        {po.status === 'pending' && (
+                                                        {po.status === 'pending' && !isKetuaLogistik && (
                                                             <Button 
                                                                 size="sm" 
                                                                 variant="outline"

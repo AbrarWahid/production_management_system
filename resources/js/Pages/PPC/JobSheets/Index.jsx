@@ -1,16 +1,45 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlayCircle, CheckCircle2, Clock, Wrench, Factory } from 'lucide-react';
+import { PlayCircle, CheckCircle2, Clock, Wrench, Factory, Printer } from 'lucide-react';
+import { useState } from 'react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 export default function Index({ jobSheets }) {
+    const { auth } = usePage().props;
+    const isKetuaPpc = auth.user.role === 'ketua_ppc';
+
     const updateStatus = (id, newStatus) => {
         router.patch(route('ppc.job-sheets.status', id), {
             status: newStatus
         }, {
             preserveScroll: true
         });
+    };
+
+    const [confirmDialog, setConfirmDialog] = useState({
+        isOpen: false,
+        jobSheetId: null,
+        newStatus: null,
+        title: '',
+        description: ''
+    });
+
+    const handleConfirm = () => {
+        if (confirmDialog.jobSheetId && confirmDialog.newStatus) {
+            updateStatus(confirmDialog.jobSheetId, confirmDialog.newStatus);
+        }
+        setConfirmDialog(prev => ({ ...prev, isOpen: false }));
     };
 
     const renderColumn = (title, icon, statusKey, bgColor, borderColor, textColor) => {
@@ -47,28 +76,50 @@ export default function Index({ jobSheets }) {
                                         Proyek: {js.purchaseOrder?.quotation?.inquiry?.request_type}
                                     </p>
                                     
-                                    <div className="pt-3 border-t border-border flex justify-end gap-2">
-                                        {statusKey === 'pending' && (
-                                            <Button 
-                                                size="sm" 
-                                                className="w-full gap-2"
-                                                onClick={() => updateStatus(js.id, 'in_progress')}
-                                            >
-                                                <PlayCircle className="w-4 h-4" /> Mulai Produksi
-                                            </Button>
-                                        )}
-                                        {statusKey === 'in_progress' && (
-                                            <Button 
-                                                size="sm" 
-                                                variant="secondary"
-                                                className="w-full gap-2"
-                                                onClick={() => updateStatus(js.id, 'completed')}
-                                            >
-                                                <CheckCircle2 className="w-4 h-4" /> Tandai Selesai
-                                            </Button>
-                                        )}
+                                    <div className="pt-3 border-t border-border flex flex-col gap-2">
+                                        <div className="flex items-center w-full gap-2">
+                                            <a href={route('ppc.job-sheets.print', js.id)} target="_blank" rel="noreferrer" className="flex-1">
+                                                <Button size="sm" variant="outline" className="w-full gap-2 border-blue-200 text-blue-700 hover:bg-blue-50">
+                                                    <Printer className="w-4 h-4" /> Cetak SPK
+                                                </Button>
+                                            </a>
+                                            {statusKey === 'pending' && !isKetuaPpc && (
+                                                <Button 
+                                                    size="sm" 
+                                                    className="flex-1 gap-2 bg-slate-900 hover:bg-slate-800 text-white"
+                                                    onClick={() => {
+                                                        setConfirmDialog({
+                                                            isOpen: true,
+                                                            jobSheetId: js.id,
+                                                            newStatus: 'in_progress',
+                                                            title: 'Mulai Produksi?',
+                                                            description: 'Apakah Anda yakin ingin memulai produksi untuk Job Sheet ini? Status akan berubah menjadi Sedang Diproses.'
+                                                        });
+                                                    }}
+                                                >
+                                                    <PlayCircle className="w-4 h-4" /> Mulai Produksi
+                                                </Button>
+                                            )}
+                                            {statusKey === 'in_progress' && !isKetuaPpc && (
+                                                <Button 
+                                                    size="sm" 
+                                                    className="flex-1 gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                                    onClick={() => {
+                                                        setConfirmDialog({
+                                                            isOpen: true,
+                                                            jobSheetId: js.id,
+                                                            newStatus: 'completed',
+                                                            title: 'Tandai Selesai?',
+                                                            description: 'Apakah Anda yakin menandai produksi Job Sheet ini telah selesai?'
+                                                        });
+                                                    }}
+                                                >
+                                                    <CheckCircle2 className="w-4 h-4" /> Tandai Selesai
+                                                </Button>
+                                            )}
+                                        </div>
                                         {statusKey === 'completed' && (
-                                            <span className="text-xs font-medium text-emerald-600 flex items-center gap-1 mx-auto">
+                                            <span className="text-xs font-medium text-emerald-600 flex items-center gap-1 mx-auto mt-2">
                                                 <CheckCircle2 className="w-4 h-4" /> Produksi Rampung
                                             </span>
                                         )}
@@ -136,6 +187,22 @@ export default function Index({ jobSheets }) {
 
                 </div>
             </div>
+
+            {/* Confirmation Dialog */}
+            <AlertDialog open={confirmDialog.isOpen} onOpenChange={(open) => setConfirmDialog(prev => ({ ...prev, isOpen: open }))}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>{confirmDialog.title}</AlertDialogTitle>
+                        <AlertDialogDescription>{confirmDialog.description}</AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleConfirm} className="bg-slate-900 text-white hover:bg-slate-800">
+                            Ya, Lanjutkan
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

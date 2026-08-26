@@ -17,6 +17,13 @@ class Inquiry extends Model
         'attachment_path',
         'description',
         'feasibility_status',
+        'vendor_id',
+        'sifat_pesanan',
+        'jenis_pesanan',
+        'dasar_pesanan',
+        'status_gambar_kerja',
+        'no_gambar',
+        'contoh_benda_jadi',
     ];
 
     protected $casts = [

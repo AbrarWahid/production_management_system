@@ -20,6 +20,14 @@ class PpcJobSheetController extends Controller
         ]);
     }
 
+    public function print(JobSheet $jobSheet, Request $request)
+    {
+        $jobSheet->load(['purchaseOrder.quotation.inquiry.customer']);
+        return Inertia::render('PPC/JobSheets/Print', [
+            'jobSheet' => $jobSheet
+        ]);
+    }
+
     public function updateStatus(Request $request, JobSheet $jobSheet)
     {
         $validated = $request->validate([

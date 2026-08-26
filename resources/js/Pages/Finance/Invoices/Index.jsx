@@ -2,7 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Receipt, ArrowRight, CheckCircle2, User, FileText } from 'lucide-react';
+import { Receipt, ArrowRight, CheckCircle2, User, FileText, Printer } from 'lucide-react';
 
 export default function Index({ pendingInvoices, completedInvoices }) {
     const { auth } = usePage().props;
@@ -46,7 +46,12 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                 </div>
                                                 <p className="text-sm text-slate-500 max-w-2xl truncate">Proyek: {job.purchase_order?.quotation?.inquiry?.request_type}</p>
                                             </div>
-                                            <div className="shrink-0">
+                                            <div className="shrink-0 flex gap-2">
+                                                <a href={route('delivery-orders.print', job.delivery_order?.id)} target="_blank" rel="noreferrer">
+                                                    <Button variant="outline" className="w-full md:w-auto gap-2 border-slate-200 text-slate-700 hover:bg-slate-50">
+                                                        <Printer className="w-4 h-4" /> Lihat DO
+                                                    </Button>
+                                                </a>
                                                 {!isKetuaFinance && (
                                                     <Link href={route('finance.invoices.create', job.id)}>
                                                         <Button className="w-full md:w-auto gap-2 bg-primary hover:bg-primary/90 text-white">
@@ -85,6 +90,7 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                 <th className="px-6 py-4 font-semibold">No DO (Ref)</th>
                                                 <th className="px-6 py-4 font-semibold">Grand Total</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -110,6 +116,13 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                             {inv.status === 'paid' ? <CheckCircle2 className="w-3 h-3" /> : null}
                                                             {inv.status === 'paid' ? 'Lunas' : 'Belum Lunas'}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <a href={route('delivery-orders.print', inv.job_sheet?.delivery_order?.id)} target="_blank" rel="noreferrer">
+                                                            <Button size="sm" variant="outline" className="gap-2 border-slate-200 text-slate-700 hover:bg-slate-50">
+                                                                <Printer className="w-4 h-4" /> Lihat DO
+                                                            </Button>
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             ))}

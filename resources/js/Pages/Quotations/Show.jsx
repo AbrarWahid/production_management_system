@@ -43,12 +43,20 @@ export default function Show({ quotation }) {
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Detail Penawaran Harga</h2>
-                    <Link href={route('quotations.index')}>
-                        <Button variant="outline" size="sm" className="gap-2">
-                            <ArrowLeft className="w-4 h-4" />
-                            Kembali
-                        </Button>
-                    </Link>
+                    <div className="flex items-center gap-3">
+                        <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer">
+                            <Button variant="outline" size="sm" className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50">
+                                <FileText className="w-4 h-4" />
+                                Lihat Format Cetak
+                            </Button>
+                        </a>
+                        <Link href={route('quotations.index')}>
+                            <Button variant="outline" size="sm" className="gap-2">
+                                <ArrowLeft className="w-4 h-4" />
+                                Kembali
+                            </Button>
+                        </Link>
+                    </div>
                 </div>
             }
         >

@@ -2,7 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ReceiptText, ArrowRight, CheckCircle2, User, FileText, Paperclip } from 'lucide-react';
+import { ReceiptText, ArrowRight, CheckCircle2, User, FileText, Paperclip, Printer } from 'lucide-react';
 
 export default function Index({ pendingInvoices, receipts }) {
     const { auth } = usePage().props;
@@ -116,6 +116,7 @@ export default function Index({ pendingInvoices, receipts }) {
                                                 <th className="px-6 py-4 font-semibold">Tgl Diterbitkan</th>
                                                 <th className="px-6 py-4 font-semibold">Nominal Diterima</th>
                                                 <th className="px-6 py-4 font-semibold">Metode</th>
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -136,6 +137,13 @@ export default function Index({ pendingInvoices, receipts }) {
                                                     </td>
                                                     <td className="px-6 py-4 text-slate-500">
                                                         {rec.payment_method}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <a href={route('receipts.print', rec.id)} target="_blank" rel="noreferrer">
+                                                            <Button size="sm" variant="outline" className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-50">
+                                                                <Printer className="w-4 h-4" /> Cetak
+                                                            </Button>
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             ))}

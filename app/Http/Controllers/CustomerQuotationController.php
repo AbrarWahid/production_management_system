@@ -36,6 +36,19 @@ class CustomerQuotationController extends Controller
         ]);
     }
 
+    public function print(Quotation $quotation, Request $request)
+    {
+        if ($quotation->inquiry->customer_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        $quotation->load('inquiry.customer');
+
+        return Inertia::render('Quotations/Print', [
+            'quotation' => $quotation
+        ]);
+    }
+
     public function updateStatus(Request $request, Quotation $quotation)
     {
         if ($quotation->inquiry->customer_id !== $request->user()->id) {

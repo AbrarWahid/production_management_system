@@ -29,6 +29,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Shared Print Routes
+    Route::get('/delivery-orders/{delivery_order}/print', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'print'])->name('delivery-orders.print');
+    Route::get('/receipts/{receipt}/print', [\App\Http\Controllers\FinanceReceiptController::class, 'print'])->name('receipts.print');
+
     // Customer
     Route::middleware('role:' . \App\Models\User::ROLE_CUSTOMER)->group(function () {
         // Inquiries
@@ -41,6 +45,7 @@ Route::middleware('auth')->group(function () {
         // Quotations
         Route::get('/quotations', [\App\Http\Controllers\CustomerQuotationController::class, 'index'])->name('quotations.index');
         Route::get('/quotations/{quotation}', [\App\Http\Controllers\CustomerQuotationController::class, 'show'])->name('quotations.show');
+        Route::get('/quotations/{quotation}/print', [\App\Http\Controllers\CustomerQuotationController::class, 'print'])->name('quotations.print');
         Route::post('/quotations/{quotation}/status', [\App\Http\Controllers\CustomerQuotationController::class, 'updateStatus'])->name('quotations.status');
 
         // Purchase Orders
@@ -54,6 +59,7 @@ Route::middleware('auth')->group(function () {
     // Division Routes (PPC)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_PPC . ',' . \App\Models\User::ROLE_KETUA_PPC)->prefix('ppc')->name('ppc.')->group(function () {
         Route::get('/job-sheets', [\App\Http\Controllers\PpcJobSheetController::class, 'index'])->name('job-sheets.index');
+        Route::get('/job-sheets/{job_sheet}/print', [\App\Http\Controllers\PpcJobSheetController::class, 'print'])->name('job-sheets.print');
         Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\PpcJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
     });
 

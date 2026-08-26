@@ -1,11 +1,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Truck, CheckCircle2, Factory, Loader2 } from 'lucide-react';
 
 export default function Index({ vendorPayments }) {
+    const { auth } = usePage().props;
+    const isKetuaFinance = auth.user.role === 'ketua_finance';
     const { patch, processing } = useForm();
 
     const handlePay = (id) => {
@@ -94,14 +96,18 @@ export default function Index({ vendorPayments }) {
                                                     </td>
                                                     <td className="px-6 py-4 text-right">
                                                         {payment.payment_status === 'unpaid' ? (
-                                                            <Button 
-                                                                size="sm" 
-                                                                onClick={() => handlePay(payment.id)}
-                                                                disabled={processing}
-                                                                className="gap-2"
-                                                            >
-                                                                Tandai Lunas
-                                                            </Button>
+                                                            !isKetuaFinance ? (
+                                                                <Button 
+                                                                    size="sm" 
+                                                                    onClick={() => handlePay(payment.id)}
+                                                                    disabled={processing}
+                                                                    className="gap-2"
+                                                                >
+                                                                    Tandai Lunas
+                                                                </Button>
+                                                            ) : (
+                                                                <span className="text-sm text-amber-600 italic">Menunggu Pembayaran</span>
+                                                            )
                                                         ) : (
                                                             <span className="text-sm text-muted-foreground italic flex items-center justify-end gap-1">
                                                                 <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Selesai

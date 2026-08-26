@@ -50,9 +50,7 @@ export default function Landing({ auth }) {
             <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-sm">
                 <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                            <Boxes className="h-5 w-5" />
-                        </div>
+                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-9 w-9 object-contain drop-shadow-sm" />
                         <span className="font-bold text-lg text-slate-900">Produksi Polman</span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -375,7 +373,7 @@ export default function Landing({ auth }) {
             <footer className="border-t border-slate-200 bg-slate-50">
                 <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Boxes className="h-4 w-4" />
+                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-5 w-5 object-contain" />
                         <span>&copy; {new Date().getFullYear()} Produksi Polman. All rights reserved.</span>
                     </div>
                 </div>

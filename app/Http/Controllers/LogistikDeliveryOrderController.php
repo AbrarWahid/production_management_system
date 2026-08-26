@@ -98,4 +98,13 @@ class LogistikDeliveryOrderController extends Controller
         $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
         return "{$prefix}.{$paddedSequence}";
     }
+
+    public function print(DeliveryOrder $deliveryOrder)
+    {
+        $deliveryOrder->load('jobSheet.purchaseOrder.quotation.inquiry.customer');
+        
+        return Inertia::render('Logistik/DeliveryOrders/Print', [
+            'deliveryOrder' => $deliveryOrder
+        ]);
+    }
 }

@@ -130,4 +130,16 @@ class FinanceInvoiceController extends Controller
         $paddedSequence = str_pad($sequence, 4, '0', STR_PAD_LEFT);
         return "{$prefix}.{$paddedSequence}";
     }
+
+    public function printReceipt(Invoice $invoice)
+    {
+        $invoice->load([
+            'jobSheet.purchaseOrder.quotation.inquiry.customer',
+            'jobSheet.deliveryOrder'
+        ]);
+        
+        return Inertia::render('Finance/Invoices/PrintReceipt', [
+            'invoice' => $invoice
+        ]);
+    }
 }

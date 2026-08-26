@@ -9,7 +9,7 @@ export default function GuestLayout({ children }) {
                 <div className="absolute inset-0 bg-black/10 z-0"></div>
                 <div className="relative z-10 flex items-center gap-3 font-bold text-2xl">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-sm">
-                        <Boxes className="h-6 w-6 text-white" />
+                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-7 w-7 object-contain" />
                     </div>
                     Produksi Polman
                 </div>
@@ -31,7 +31,7 @@ export default function GuestLayout({ children }) {
                 {/* Mobile Branding */}
                 <div className="mb-8 flex flex-col items-center lg:hidden">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
-                        <Boxes className="h-8 w-8 text-primary" />
+                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-10 w-10 object-contain" />
                     </div>
                     <h1 className="mt-6 text-2xl font-bold tracking-tight text-slate-900">
                         Produksi Polman

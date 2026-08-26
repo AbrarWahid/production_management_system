@@ -2,7 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Truck, ArrowRight, CheckCircle2, User, FileText } from 'lucide-react';
+import { Truck, ArrowRight, CheckCircle2, User, FileText, Printer } from 'lucide-react';
 
 export default function Index({ pendingJobSheets, completedDos }) {
     const { auth } = usePage().props;
@@ -85,6 +85,7 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                                 <th className="px-6 py-4 font-semibold">No SPK (Ref)</th>
                                                 <th className="px-6 py-4 font-semibold">Tanggal Kirim</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>
+                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100">
@@ -107,6 +108,13 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-green-100 text-green-800 border-green-200 gap-1">
                                                             <CheckCircle2 className="w-3 h-3" /> {doItem.status}
                                                         </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <a href={route('delivery-orders.print', doItem.id)} target="_blank" rel="noreferrer">
+                                                            <Button size="sm" variant="outline" className="gap-2 border-blue-200 text-blue-700 hover:bg-blue-50">
+                                                                <Printer className="w-4 h-4" /> Cetak DO
+                                                            </Button>
+                                                        </a>
                                                     </td>
                                                 </tr>
                                             ))}

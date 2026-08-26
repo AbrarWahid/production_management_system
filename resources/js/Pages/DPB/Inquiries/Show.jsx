@@ -37,13 +37,12 @@ export default function Show({ inquiry, vendors }) {
         contoh_benda_jadi: inquiry.contoh_benda_jadi || '',
     });
 
-    const [decisionAction, setDecisionAction] = useState(null);
+    const [showDialog, setShowDialog] = useState(false);
 
     const submit = () => {
-        if (decisionAction) {
-            setData('feasibility_status', decisionAction);
+        if (data.feasibility_status) {
             patch(route('dpb.inquiries.feasibility', inquiry.id), {
-                onFinish: () => setDecisionAction(null)
+                onFinish: () => setShowDialog(false)
             });
         }
     };
@@ -336,62 +335,91 @@ export default function Show({ inquiry, vendors }) {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="space-y-4">
-                                    <Button 
-                                        type="button"
-                                        onClick={() => setDecisionAction('feasible_inhouse')}
-                                        disabled={processing}
-                                        className="w-full h-auto py-4 flex flex-col items-center gap-2 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200"
-                                        variant="outline"
+                            <div className="space-y-6 mt-4">
+                                <RadioGroup 
+                                    value={data.feasibility_status || ''} 
+                                    onValueChange={val => setData('feasibility_status', val)}
+                                    className="grid grid-cols-1 md:grid-cols-3 gap-4"
+                                >
+                                    {/* Inhouse Card */}
+                                    <Label 
+                                        htmlFor="decision-inhouse" 
+                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'feasible_inhouse' ? 'border-blue-500 bg-blue-50/50 shadow-md ring-4 ring-blue-500/10 scale-[1.02]' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}`}
                                     >
-                                        <CheckCircle2 className="w-8 h-8" />
-                                        <span className="font-semibold text-lg">Feasible Inhouse</span>
-                                        <span className="text-xs text-blue-600 font-normal">Dikerjakan oleh Divisi Internal</span>
-                                    </Button>
-                                </div>
+                                        <RadioGroupItem value="feasible_inhouse" id="decision-inhouse" className="sr-only" />
+                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'feasible_inhouse' ? 'bg-blue-100' : 'bg-slate-100'}`}>
+                                            <CheckCircle2 className={`w-8 h-8 ${data.feasibility_status === 'feasible_inhouse' ? 'text-blue-600' : 'text-slate-400'}`} />
+                                        </div>
+                                        <div className="text-center">
+                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'feasible_inhouse' ? 'text-blue-700' : 'text-slate-700'}`}>Feasible Inhouse</div>
+                                            <div className="text-xs text-slate-500 font-medium">Dikerjakan oleh Divisi Internal</div>
+                                        </div>
+                                    </Label>
 
-                                <div className="space-y-4">
-                                    <Button 
-                                        type="button"
-                                        onClick={() => setDecisionAction('rejected')}
-                                        disabled={processing}
-                                        className="w-full h-auto py-4 flex flex-col items-center gap-2 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200"
-                                        variant="outline"
+                                    {/* Outhouse Card */}
+                                    <Label 
+                                        htmlFor="decision-outhouse" 
+                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'feasible_outhouse' ? 'border-purple-500 bg-purple-50/50 shadow-md ring-4 ring-purple-500/10 scale-[1.02]' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}`}
                                     >
-                                        <XCircle className="w-8 h-8" />
-                                        <span className="font-semibold text-lg">Tolak (Rejected)</span>
-                                        <span className="text-xs text-red-600 font-normal">Tidak dapat dikerjakan</span>
-                                    </Button>
-                                </div>
+                                        <RadioGroupItem value="feasible_outhouse" id="decision-outhouse" className="sr-only" />
+                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'feasible_outhouse' ? 'bg-purple-100' : 'bg-slate-100'}`}>
+                                            <Building2 className={`w-8 h-8 ${data.feasibility_status === 'feasible_outhouse' ? 'text-purple-600' : 'text-slate-400'}`} />
+                                        </div>
+                                        <div className="text-center">
+                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'feasible_outhouse' ? 'text-purple-700' : 'text-slate-700'}`}>Feasible Outhouse</div>
+                                            <div className="text-xs text-slate-500 font-medium">Dilempar ke Vendor Pihak Ketiga</div>
+                                        </div>
+                                    </Label>
 
-                                <div className="space-y-4 border p-4 rounded-xl border-purple-200 bg-purple-50/50">
-                                    <div className="text-center mb-2">
-                                        <Building2 className="w-8 h-8 mx-auto text-purple-700 mb-2" />
-                                        <span className="font-semibold text-lg text-purple-700">Feasible Outhouse</span>
-                                        <p className="text-xs text-purple-600 mt-1">Dilempar ke Vendor Pihak Ketiga</p>
+                                    {/* Reject Card */}
+                                    <Label 
+                                        htmlFor="decision-rejected" 
+                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'rejected' ? 'border-red-500 bg-red-50/50 shadow-md ring-4 ring-red-500/10 scale-[1.02]' : 'border-slate-200 hover:border-red-300 hover:bg-slate-50'}`}
+                                    >
+                                        <RadioGroupItem value="rejected" id="decision-rejected" className="sr-only" />
+                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'rejected' ? 'bg-red-100' : 'bg-slate-100'}`}>
+                                            <XCircle className={`w-8 h-8 ${data.feasibility_status === 'rejected' ? 'text-red-600' : 'text-slate-400'}`} />
+                                        </div>
+                                        <div className="text-center">
+                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'rejected' ? 'text-red-700' : 'text-slate-700'}`}>Tolak (Rejected)</div>
+                                            <div className="text-xs text-slate-500 font-medium">Tidak dapat dikerjakan</div>
+                                        </div>
+                                    </Label>
+                                </RadioGroup>
+
+                                {/* Vendor Selection (Animates in when outhouse selected) */}
+                                {data.feasibility_status === 'feasible_outhouse' && (
+                                    <div className="bg-gradient-to-r from-purple-50 to-fuchsia-50 border border-purple-100 rounded-xl p-6 shadow-inner animate-in slide-in-from-top-4 fade-in duration-300">
+                                        <div className="max-w-lg mx-auto space-y-3">
+                                            <Label className="text-purple-900 font-semibold flex items-center gap-2">
+                                                <Building2 className="w-4 h-4" />
+                                                Pilih Vendor Tujuan Anda
+                                            </Label>
+                                            <select
+                                                className="w-full text-sm rounded-lg border-purple-200 focus:ring-purple-500 focus:border-purple-500 bg-white py-3 shadow-sm transition-shadow"
+                                                value={data.vendor_id}
+                                                onChange={e => setData('vendor_id', e.target.value)}
+                                            >
+                                                <option value="">-- Pilih Vendor Rekanan --</option>
+                                                {vendors.map(v => (
+                                                    <option key={v.id} value={v.id}>{v.name}</option>
+                                                ))}
+                                            </select>
+                                            {errors.vendor_id && <p className="text-sm text-red-500 font-medium mt-1">{errors.vendor_id}</p>}
+                                        </div>
                                     </div>
-                                    <div className="space-y-2">
-                                        <Label className="text-xs text-purple-700">Pilih Vendor Tujuan:</Label>
-                                        <select
-                                            className="w-full text-sm rounded-md border-purple-200 bg-white"
-                                            value={data.vendor_id}
-                                            onChange={e => setData('vendor_id', e.target.value)}
-                                        >
-                                            <option value="">-- Pilih Vendor --</option>
-                                            {vendors.map(v => (
-                                                <option key={v.id} value={v.id}>{v.name}</option>
-                                            ))}
-                                        </select>
-                                        {errors.vendor_id && <p className="text-xs text-red-500">{errors.vendor_id}</p>}
-                                    </div>
+                                )}
+
+                                <div className="pt-8 flex justify-end">
                                     <Button 
                                         type="button"
-                                        onClick={() => setDecisionAction('feasible_outhouse')}
-                                        disabled={processing}
-                                        className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                                        onClick={() => setShowDialog(true)}
+                                        disabled={processing || !data.feasibility_status}
+                                        size="lg"
+                                        className="px-10 h-12 text-base font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/20"
                                     >
-                                        {processing && data.feasibility_status === 'feasible_outhouse' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : 'Minta Penawaran Vendor'}
+                                        {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
+                                        Simpan Keputusan Kelayakan
                                     </Button>
                                 </div>
                             </div>
@@ -401,14 +429,14 @@ export default function Show({ inquiry, vendors }) {
                 </div>
             </div>
 
-            <AlertDialog open={!!decisionAction} onOpenChange={(open) => !open && setDecisionAction(null)}>
+            <AlertDialog open={showDialog} onOpenChange={setShowDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>Konfirmasi Keputusan</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {decisionAction === 'feasible_inhouse' && "Apakah Anda yakin ingin menetapkan status Inhouse? Proyek ini akan diproses untuk dikerjakan secara internal."}
-                            {decisionAction === 'feasible_outhouse' && "Apakah Anda yakin ingin melempar pesanan ini ke Vendor Outhouse? Pastikan vendor tujuan yang Anda pilih sudah benar."}
-                            {decisionAction === 'rejected' && "Apakah Anda yakin ingin menolak pesanan ini secara permanen?"}
+                            {data.feasibility_status === 'feasible_inhouse' && "Apakah Anda yakin ingin menetapkan status Inhouse? Proyek ini akan diproses untuk dikerjakan secara internal."}
+                            {data.feasibility_status === 'feasible_outhouse' && "Apakah Anda yakin ingin melempar pesanan ini ke Vendor Outhouse? Pastikan vendor tujuan yang Anda pilih sudah benar."}
+                            {data.feasibility_status === 'rejected' && "Apakah Anda yakin ingin menolak pesanan ini secara permanen?"}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -417,12 +445,12 @@ export default function Show({ inquiry, vendors }) {
                             onClick={submit} 
                             disabled={processing}
                             className={
-                                decisionAction === 'feasible_inhouse' ? "bg-blue-600 hover:bg-blue-700" :
-                                decisionAction === 'feasible_outhouse' ? "bg-purple-600 hover:bg-purple-700" :
+                                data.feasibility_status === 'feasible_inhouse' ? "bg-blue-600 hover:bg-blue-700" :
+                                data.feasibility_status === 'feasible_outhouse' ? "bg-purple-600 hover:bg-purple-700" :
                                 "bg-red-600 hover:bg-red-700 text-white"
                             }
                         >
-                            Ya, Lanjutkan
+                            Ya, Simpan Keputusan
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
