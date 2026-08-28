@@ -96,7 +96,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     active={route().current('inquiries.*')} 
                                     icon={PenTool}
                                 >
-                                    Inquiries (RFQ)
+                                    Inquiries
                                 </NavItem>
                                 <NavItem 
                                     href={route('quotations.index')} 
@@ -112,7 +112,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Purchase Orders
                                 </NavItem>
-                                <NavItem href={route('customer.invoices.index')} active={route().current('customer.invoices.*')} icon={History}>Riwayat Tagihan</NavItem>
+                                <NavItem href={route('customer.invoices.index')} active={route().current('customer.invoices.*')} icon={History}>Invoices</NavItem>
                             </div>
                         )}
 
@@ -133,21 +133,21 @@ export default function AuthenticatedLayout({ header, children }) {
                                     active={route().current('dpb.inquiries.*')} 
                                     icon={History}
                                 >
-                                    Daftar Inquiry
+                                    Inquiry
                                 </NavItem>
                                 <NavItem 
                                     href={route('dpb.quotations.index')} 
                                     active={route().current('dpb.quotations.*')} 
                                     icon={PenTool}
                                 >
-                                    Kalkulasi & Quotation
+                                    Quotation
                                 </NavItem>
                                 <NavItem 
                                     href={route('dpb.job-sheets.index')} 
                                     active={route().current('dpb.job-sheets.*')} 
                                     icon={LayoutDashboard}
                                 >
-                                    Registrasi Job Sheet
+                                    Job Sheet
                                 </NavItem>
                             </div>
                         )}

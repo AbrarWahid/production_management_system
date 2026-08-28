@@ -179,7 +179,7 @@ export default function Print({ quotation }) {
                     <div className="mb-6 text-[13.5px]">
                         <p>Syarat pembayaran :</p>
                         <p className="font-bold text-center mt-2 mb-4 text-base tracking-widest uppercase">
-                            COD atau Transfer
+                            {inquiry.details?.terms_of_payment ? inquiry.details.terms_of_payment : 'COD ATAU TRANSFER'}
                         </p>
 
                         <p className="text-center mb-1">Pembayaran dapat dilakukan langsung di Politeknik atau di transfer ke :</p>

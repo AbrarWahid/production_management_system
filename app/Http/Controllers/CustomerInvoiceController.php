@@ -11,7 +11,7 @@ class CustomerInvoiceController extends Controller
 {
     public function index(Request $request)
     {
-        $invoices = Invoice::with(['jobSheet.purchaseOrder.quotation.inquiry'])
+        $invoices = Invoice::with(['jobSheet.purchaseOrder.quotation.inquiry', 'receipt'])
             ->whereHas('jobSheet.purchaseOrder.quotation.inquiry', function ($query) use ($request) {
                 $query->where('customer_id', $request->user()->id);
             })

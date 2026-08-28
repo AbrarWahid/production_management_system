@@ -20,7 +20,7 @@ Route::get('/dashboard', function () {
         \App\Models\User::ROLE_STAFF_LOGISTIK, \App\Models\User::ROLE_KETUA_LOGISTIK => redirect()->route('logistik.outbound-pos.index'),
         \App\Models\User::ROLE_STAFF_FINANCE, \App\Models\User::ROLE_KETUA_FINANCE => redirect()->route('finance.invoices.index'),
         \App\Models\User::ROLE_STAFF_DPB, \App\Models\User::ROLE_KETUA_DPB => redirect()->route('dpb.inquiries.index'),
-        default => Inertia\Inertia::render('Dashboard'),
+        default => Inertia::render('Dashboard'),
     };
 })->middleware(['auth', 'verified'])->name('dashboard');
 

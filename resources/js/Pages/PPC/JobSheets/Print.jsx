@@ -7,7 +7,7 @@ export default function Print({ jobSheet }) {
         // window.print();
     }, []);
 
-    const inquiry = jobSheet.purchaseOrder?.quotation?.inquiry;
+    const inquiry = jobSheet.purchase_order?.quotation?.inquiry;
     const customer = inquiry?.customer;
     const details = inquiry?.details;
 
@@ -56,18 +56,21 @@ export default function Print({ jobSheet }) {
                     {/* Customer Info Row */}
                     <div className="flex justify-between items-start w-full p-2" style={{ borderBottom: '2px solid black' }}>
                         <div>
-                            <div className="flex">
-                                <span className="font-bold w-24">PEMESAN</span>
-                                <span className="font-bold mr-1">:</span>
-                                <span className="font-medium text-black uppercase">
-                                    {customer?.name || 'DIVISI FOUNDRY'}
+                            <div className="flex items-start">
+                                <span className="font-bold w-24 shrink-0">PEMESAN</span>
+                                <span className="font-bold mr-1 shrink-0">:</span>
+                                <span className="font-medium text-black uppercase flex flex-col leading-tight">
+                                    <span className="text-lg font-bold">DIVISI AE</span>
+                                    {customer?.name && (
+                                        <span>{customer.name}</span>
+                                    )}
                                 </span>
                             </div>
                             <div className="flex mt-1">
                                 <span className="font-bold w-24">PIC</span>
                                 <span className="font-bold mr-1">:</span>
                                 <span className="font-medium text-black uppercase">
-                                    {details?.kontak || '-'}
+                                    {jobSheet.pic || '-'}
                                 </span>
                             </div>
                         </div>
@@ -87,13 +90,13 @@ export default function Print({ jobSheet }) {
                                 <td className="p-1 align-middle" style={{ borderRight: '2px solid black' }}>
                                     <div className="whitespace-nowrap">No. Penawaran, tanggal:</div>
                                     <div className="text-black font-normal mt-1">
-                                        {jobSheet.purchaseOrder?.quotation?.quotation_number || '-'}
+                                        {jobSheet.purchase_order?.quotation?.quotation_number || '-'}
                                     </div>
                                 </td>
                                 <td className="p-1 align-middle" style={{ borderRight: '2px solid black' }}>
                                     <div className="whitespace-nowrap">No. Order Pembelian, tanggal:</div>
                                     <div className="text-black font-normal mt-1">
-                                        {jobSheet.purchaseOrder?.po_number || '-'}
+                                        {jobSheet.purchase_order?.po_number || '-'}
                                     </div>
                                 </td>
                                 <td className="p-1 align-middle" style={{ borderRight: '2px solid black' }}>
@@ -105,7 +108,7 @@ export default function Print({ jobSheet }) {
                                 <td className="p-1 align-middle">
                                     <div className="whitespace-nowrap">Tanggal Penyerahan:</div>
                                     <div className="text-black font-normal mt-1">
-                                        {details?.target_delivery || '-'}
+                                        {jobSheet.delivery_date ? new Date(jobSheet.delivery_date).toLocaleDateString('id-ID') : (details?.target_delivery || '-')}
                                     </div>
                                 </td>
                             </tr>
@@ -130,16 +133,27 @@ export default function Print({ jobSheet }) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td className="border border-black p-1 text-center text-black">1</td>
-                                    <td className="border border-black p-1 text-center text-black uppercase">{details?.nama_barang || '-'}</td>
-                                    <td className="border border-black p-1 text-center text-black uppercase">{details?.jumlah || '-'} PCS</td>
-                                    <td className="border border-black p-1"></td>
-                                </tr>
+                                {jobSheet.purchase_order?.quotation?.products && jobSheet.purchase_order.quotation.products.length > 0 ? (
+                                    jobSheet.purchase_order.quotation.products.map((product, idx) => (
+                                        <tr key={idx}>
+                                            <td className="border border-black p-1 text-center text-black">{idx + 1}</td>
+                                            <td className="border border-black p-1 text-center text-black uppercase">{product.name || '-'}</td>
+                                            <td className="border border-black p-1 text-center text-black uppercase">{product.quantity || '-'} PCS</td>
+                                            <td className="border border-black p-1">{product.material || ''}</td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td className="border border-black p-1 text-center text-black">1</td>
+                                        <td className="border border-black p-1 text-center text-black uppercase">{details?.nama_barang || '-'}</td>
+                                        <td className="border border-black p-1 text-center text-black uppercase">{details?.jumlah || '-'} PCS</td>
+                                        <td className="border border-black p-1"></td>
+                                    </tr>
+                                )}
                             </tbody>
                         </table>
 
-                        <p className="text-black mb-4">Catatan : {details?.keterangan || '-'}</p>
+                        <p className="text-black mb-4">Catatan : {jobSheet.details || details?.keterangan || '-'}</p>
 
                         <h3 className="text-black font-bold mb-1 uppercase">SCHEDULE</h3>
                         <table className="w-1/2 border-collapse border border-black text-xs">
@@ -159,10 +173,10 @@ export default function Print({ jobSheet }) {
                             <tbody className="text-black">
                                 <tr><td className="border border-black p-1 text-center">1</td><td className="border border-black p-1">Konsep Design</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
                                 <tr><td className="border border-black p-1 text-center">2</td><td className="border border-black p-1">Material Preparation</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
-                                <tr><td className="border border-black p-1 text-center">3</td><td className="border border-black p-1">Machining</td><td className="border border-black p-1 bg-gray-200"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
+                                <tr><td className="border border-black p-1 text-center">3</td><td className="border border-black p-1">Machining</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
                                 <tr><td className="border border-black p-1 text-center">4</td><td className="border border-black p-1">Assy</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
                                 <tr><td className="border border-black p-1 text-center">5</td><td className="border border-black p-1">Trial/Improve</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
-                                <tr><td className="border border-black p-1 text-center">6</td><td className="border border-black p-1">Delivery</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1 bg-gray-200"></td></tr>
+                                <tr><td className="border border-black p-1 text-center">6</td><td className="border border-black p-1">Delivery</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
                                 <tr><td className="border border-black p-1 text-center">7</td><td className="border border-black p-1">Keuangan</td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td><td className="border border-black p-1"></td></tr>
                             </tbody>
                         </table>

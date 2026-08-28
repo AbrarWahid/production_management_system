@@ -30,10 +30,10 @@ export default function Index({ pendingPOs, jobSheets }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Registrasi Job Sheet (UPM Planner)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Work Order Registration</h2>
             }
         >
-            <Head title="Registrasi Job Sheet - UPM" />
+            <Head title="Work Order Registration - DPB" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
@@ -43,7 +43,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <LayoutDashboard className="w-5 h-5 text-emerald-600" />
-                                Menunggu Registrasi (PO Baru Masuk)
+                                List Registrasion Work Order
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -65,6 +65,19 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                     <span>Proyek: {po.quotation?.inquiry?.request_type}</span>
                                                     <span>-</span>
                                                     <span>Tgl Terbit: {new Date(po.issued_date).toLocaleDateString('id-ID')}</span>
+                                                    {po.document_path && (
+                                                        <>
+                                                            <span>-</span>
+                                                            <a 
+                                                                href={`/storage/${po.document_path}`} 
+                                                                target="_blank" 
+                                                                rel="noopener noreferrer"
+                                                                className="text-blue-600 hover:underline flex items-center gap-1"
+                                                            >
+                                                                Lihat Dokumen PO
+                                                            </a>
+                                                        </>
+                                                    )}
                                                 </div>
                                             </div>
                                             <div className="shrink-0">
@@ -88,7 +101,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <ClipboardList className="w-5 h-5 text-primary" />
-                                Riwayat Job Sheet Diterbitkan
+                                Work Order History
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -101,7 +114,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                     <table className="w-full text-sm text-left">
                                         <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                             <tr>
-                                                <th className="px-6 py-4 font-semibold">Nomor Job Sheet</th>
+                                                <th className="px-6 py-4 font-semibold">Nomor SPK</th>
                                                 <th className="px-6 py-4 font-semibold">Terkait PO</th>
                                                 <th className="px-6 py-4 font-semibold">Tipe Eksekusi</th>
                                                 <th className="px-6 py-4 font-semibold">Status</th>

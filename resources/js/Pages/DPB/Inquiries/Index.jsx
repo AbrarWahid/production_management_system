@@ -39,10 +39,10 @@ export default function Index({ inquiries }) {
 
     const getStatusText = (status) => {
         switch (status) {
-            case 'pending': return 'Menunggu Evaluasi';
-            case 'feasible_inhouse': return 'Feasible (Inhouse)';
-            case 'feasible_outhouse': return 'Feasible (Outhouse)';
-            case 'rejected': return 'Ditolak';
+            case 'pending': return 'Pending Approval';
+            case 'feasible_inhouse': return 'Approved (Inhouse)';
+            case 'feasible_outhouse': return 'Approved (Outhouse)';
+            case 'rejected': return 'Rejected';
             default: return status;
         }
     };
@@ -50,10 +50,10 @@ export default function Index({ inquiries }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Daftar Inquiry (UPM Planner)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Data Inquiry</h2>
             }
         >
-            <Head title="Daftar Inquiry - UPM" />
+            <Head title="List Data Inquiry - DPB" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
@@ -62,24 +62,27 @@ export default function Index({ inquiries }) {
                             <table className="w-full text-sm text-left">
                                 <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                     <tr>
-                                        <th className="px-6 py-4 font-semibold">Tipe Layanan & No RFQ</th>
-                                        <th className="px-6 py-4 font-semibold">Customer / Ringkasan</th>
-                                        <th className="px-6 py-4 font-semibold">Status Feasibility</th>
+                                        <th className="px-6 py-4 font-semibold">No. RFQ</th>
+                                        <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
+                                        <th className="px-6 py-4 font-semibold">Ringkasan Pemesan</th>
+                                        <th className="px-6 py-4 font-semibold">Status</th>
                                         <th className="px-6 py-4 font-semibold text-right">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-100">
                                     {inquiries.length === 0 ? (
                                         <tr>
-                                            <td colSpan="4" className="px-6 py-8 text-center text-slate-500">
+                                            <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
                                                 Belum ada inquiry yang masuk.
                                             </td>
                                         </tr>
                                     ) : inquiries.map((inquiry) => (
                                         <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
+                                            <td className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
+                                                {inquiry.document_number || <span className="text-slate-400 italic text-sm">Menunggu Draft</span>}
+                                            </td>
                                             <td className="px-6 py-4 font-medium text-slate-900">
-                                                <div>{inquiry.request_type}</div>
-                                                <div className="text-xs text-slate-500 font-normal">{inquiry.document_number || 'Menunggu Draft'}</div>
+                                                {inquiry.request_type}
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="font-medium text-slate-900">{inquiry.customer?.name}</div>
@@ -104,14 +107,14 @@ export default function Index({ inquiries }) {
                                                     </Button>
                                                 )}
                                                 <Link href={route('dpb.inquiries.show', inquiry.id)}>
-                                                    <Button variant="outline" size="sm" className={`gap-2 ${inquiry.feasibility_status !== 'pending' ? 'text-blue-600 hover:text-blue-700' : ''}`}>
+                                                    <Button variant="outline" size="sm" className="gap-2 min-w-[105px]">
                                                         {isKetuaDpb ? (
                                                             <>Lihat <ArrowRight className="w-4 h-4" /></>
                                                         ) : inquiry.feasibility_status === 'pending' ? (
-                                                            <>Evaluasi <ArrowRight className="w-4 h-4" /></>
+                                                            <>Review <ArrowRight className="w-4 h-4" /></>
                                                         ) : (
                                                             <><Pencil className="w-4 h-4" /> Edit</>
-                                                        )}
+                                                      )}
                                                     </Button>
                                                 </Link>
                                             </td>

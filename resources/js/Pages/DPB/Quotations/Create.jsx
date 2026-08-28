@@ -20,10 +20,15 @@ import { useState, useEffect } from 'react';
 import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
 
 export default function Create({ inquiry, generatedQuotationNumber }) {
+    const initialProductName = inquiry.details?.nama_barang || inquiry.request_type;
+    const initialQuantity = inquiry.request_type === 'Produksi Rekayasa' && inquiry.details?.jumlah 
+        ? Number(inquiry.details.jumlah) 
+        : '';
+
     const { data, setData, post, processing, errors } = useForm({
         quotation_number: generatedQuotationNumber || '',
         products: [
-            { name: '', quantity: 1, material: '', unit_price: 0, total_price: 0 }
+            { name: initialProductName, quantity: initialQuantity, material: '', unit_price: 0, total_price: 0 }
         ],
         notes: '',
         payment_terms: ''

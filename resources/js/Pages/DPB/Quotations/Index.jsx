@@ -30,10 +30,10 @@ export default function Index({ inquiries, quotations }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Kalkulasi & Quotation (UPM Planner)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Quotation</h2>
             }
         >
-            <Head title="Kalkulasi & Quotation - UPM" />
+            <Head title="Quotation - DPB" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
@@ -43,7 +43,7 @@ export default function Index({ inquiries, quotations }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <Calculator className="w-5 h-5 text-primary" />
-                                Butuh Kalkulasi (Antrean Quotation)
+                                Quotation Queue
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
@@ -87,13 +87,13 @@ export default function Index({ inquiries, quotations }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <Building2 className="w-5 h-5 text-primary" />
-                                Riwayat Quotation yang Dikirim
+                               Quotation History
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">
                             {quotations.length === 0 ? (
                                 <div className="p-6 text-center text-slate-500 text-sm">
-                                    Belum ada quotation yang pernah dibuat.
+                                    No quotations yet.
                                 </div>
                             ) : (
                                 <div className="overflow-x-auto">

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Loader2, ClipboardList, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, ClipboardList, Zap, FileText } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -64,9 +64,19 @@ export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
                                 <div>
                                     <p className="text-slate-400 text-sm font-medium mb-1">REFERENSI KONTRAK KLIEN</p>
                                     <h3 className="text-xl font-semibold mb-1">PO: {purchaseOrder.po_number}</h3>
-                                    <p className="text-slate-300 text-sm">
+                                    <p className="text-slate-300 text-sm mb-1">
                                         Proyek: {inquiry?.request_type} | Klien: {inquiry?.customer?.name}
                                     </p>
+                                    {purchaseOrder.document_path && (
+                                        <a 
+                                            href={`/storage/${purchaseOrder.document_path}`} 
+                                            target="_blank" 
+                                            rel="noopener noreferrer"
+                                            className="inline-flex items-center text-sm font-medium text-emerald-400 hover:text-emerald-300 hover:underline gap-1 mt-1"
+                                        >
+                                            <FileText className="w-4 h-4" /> Lihat Dokumen PO Lampiran
+                                        </a>
+                                    )}
                                 </div>
                                 <div className="shrink-0 text-right">
                                     <p className="text-slate-400 text-sm font-medium mb-1">EKSEKUSI</p>

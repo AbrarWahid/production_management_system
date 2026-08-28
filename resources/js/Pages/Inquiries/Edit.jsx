@@ -99,7 +99,7 @@ export default function Edit({ inquiry }) {
                 <div className="max-w-4xl mx-auto sm:px-6 lg:px-8">
                     <Card className="border-none shadow-md">
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-8">
-                            <CardTitle className="text-2xl text-slate-900">Edit Formulir Request For Quotation (RFQ)</CardTitle>
+                            <CardTitle className="text-2xl text-slate-900">Edit Form RFQ</CardTitle>
                             <CardDescription className="text-slate-500 mt-2">
                                 Perbaiki detail pesanan Anda. (Nomor Dokumen: <strong>{inquiry.document_number}</strong>)
                             </CardDescription>
@@ -127,12 +127,12 @@ export default function Edit({ inquiry }) {
                                     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div className="space-y-3">
-                                                <Label className="text-sm font-semibold text-slate-700">Nama Lengkap / Instansi Pemesan <span className="text-red-500">*</span></Label>
+                                                <Label className="text-sm font-semibold text-slate-700">Nama Lengkap / Instansi<span className="text-red-500">*</span></Label>
                                                 <Input 
                                                     value={data.details.pemesan} 
                                                     onChange={e => handleDetailChange('pemesan', e.target.value)} 
                                                     required 
-                                                    placeholder="Contoh: PT. Maju Bersama"
+                                                    placeholder="Masukkan Nama Lengkap / Instansi"
                                                 />
                                             </div>
                                             <div className="space-y-3">
@@ -141,7 +141,7 @@ export default function Edit({ inquiry }) {
                                                     value={data.details.kontak} 
                                                     onChange={e => handleDetailChange('kontak', e.target.value)} 
                                                     required 
-                                                    placeholder="0812xxxx / email@domain.com"
+                                                    placeholder="Masukkan Kontak Pemesan"
                                                 />
                                             </div>
                                             <div className="space-y-3">
@@ -150,7 +150,7 @@ export default function Edit({ inquiry }) {
                                                     value={data.details.nama_barang} 
                                                     onChange={e => handleDetailChange('nama_barang', e.target.value)} 
                                                     required 
-                                                    placeholder="Contoh: Gear Box Assy"
+                                                    placeholder="Masukkan Nama Barang"
                                                 />
                                             </div>
                                             <div className="space-y-3">
@@ -170,7 +170,7 @@ export default function Edit({ inquiry }) {
                                                     value={data.details.jumlah} 
                                                     onChange={e => handleDetailChange('jumlah', e.target.value)} 
                                                     required 
-                                                    placeholder="10"
+                                                    placeholder="Masukkan Jumlah"
                                                 />
                                             </div>
                                             <div className="space-y-3">
@@ -182,8 +182,21 @@ export default function Edit({ inquiry }) {
                                                     value={data.details.berat} 
                                                     onChange={e => handleDetailChange('berat', e.target.value)} 
                                                     required 
-                                                    placeholder="1.5"
+                                                    placeholder="Masukkan Berat"
                                                 />
+                                            </div>
+                                            <div className="space-y-3">
+                                                <Label className="text-sm font-semibold text-slate-700">Terms of Payment <span className="text-red-500">*</span></Label>
+                                                <select
+                                                    className="flex h-10 w-full items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:ring-offset-2"
+                                                    value={data.details.terms_of_payment}
+                                                    onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                    required
+                                                >
+                                                    <option value="" disabled>-- Pilih Pembayaran --</option>
+                                                    <option value="Transfer">Transfer</option>
+                                                    <option value="COD">Cash on Delivery (COD)</option>
+                                                </select>
                                             </div>
                                         </div>
 
@@ -193,7 +206,7 @@ export default function Edit({ inquiry }) {
                                                 rows={4}
                                                 value={data.details.keterangan} 
                                                 onChange={e => handleDetailChange('keterangan', e.target.value)} 
-                                                placeholder="Informasi tambahan spesifikasi..."
+                                                placeholder="Masukkan Keterangan / Informasi Lanjutan"
                                             />
                                         </div>
                                     </div>
@@ -223,6 +236,20 @@ export default function Edit({ inquiry }) {
                                                     />
                                                 </div>
                                             )}
+                                            
+                                            <div className="space-y-3">
+                                                <Label className="text-sm font-semibold text-slate-700">Terms of Payment <span className="text-red-500">*</span></Label>
+                                                <select
+                                                    className="flex h-10 w-full items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ring-offset-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-950 focus:ring-offset-2"
+                                                    value={data.details.terms_of_payment}
+                                                    onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                    required
+                                                >
+                                                    <option value="" disabled>-- Pilih Pembayaran --</option>
+                                                    <option value="Transfer">Transfer</option>
+                                                    <option value="COD">Cash on Delivery (COD)</option>
+                                                </select>
+                                            </div>
                                         </div>
 
                                         {data.request_type === 'Pelatihan' && (

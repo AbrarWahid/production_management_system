@@ -16,10 +16,10 @@ export default function Index({ inquiries }) {
 
     const getStatusText = (status) => {
         switch (status) {
-            case 'pending': return 'Menunggu UPM';
-            case 'feasible_inhouse': return 'Feasible (Inhouse)';
-            case 'feasible_outhouse': return 'Feasible (Outhouse)';
-            case 'rejected': return 'Ditolak';
+            case 'pending': return 'Pending Approval';
+            case 'feasible_inhouse': return 'Approved (Inhouse)';
+            case 'feasible_outhouse': return 'Approved (Outhouse)';
+            case 'rejected': return 'Rejected';
             default: return status;
         }
     };
@@ -30,11 +30,11 @@ export default function Index({ inquiries }) {
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Daftar Inquiry (RFQ)</h2>
+                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Inquiry</h2>
                     <Link href={route('inquiries.create')}>
                         <Button size="sm" className="gap-2">
                             <PlusCircle className="w-4 h-4" />
-                            Buat Inquiry Baru
+                            Create Inquiry
                         </Button>
                     </Link>
                 </div>
@@ -64,9 +64,10 @@ export default function Index({ inquiries }) {
                                 <table className="w-full text-sm text-left">
                                     <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                         <tr>
-                                            <th className="px-6 py-4 font-semibold">Tipe Layanan & No RFQ</th>
-                                            <th className="px-6 py-4 font-semibold">Ringkasan / Pemesan</th>
-                                            <th className="px-6 py-4 font-semibold">Status Feasibility</th>
+                                            <th className="px-6 py-4 font-semibold">No Rfq</th>
+                                            <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
+                                            <th className="px-6 py-4 font-semibold">Ringkasan Pemesanan</th>
+                                            <th className="px-6 py-4 font-semibold">Status</th>
                                             <th className="px-6 py-4 font-semibold">Tanggal Dibuat</th>
                                             {hasActiveInquiry && (
                                                 <th className="px-6 py-4 font-semibold text-right">Aksi</th>
@@ -76,9 +77,11 @@ export default function Index({ inquiries }) {
                                     <tbody className="divide-y divide-slate-100">
                                         {inquiries.map((inquiry) => (
                                             <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
+                                                <td className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
+                                                    {inquiry.document_number || <span className="text-slate-400 italic text-sm">Menunggu Draft</span>}
+                                                </td>
                                                 <td className="px-6 py-4 font-medium text-slate-900">
-                                                    <div>{inquiry.request_type}</div>
-                                                    <div className="text-xs text-slate-500 font-normal">{inquiry.document_number || 'Menunggu Draft'}</div>
+                                                    {inquiry.request_type}
                                                 </td>
                                                 <td className="px-6 py-4 text-slate-600 max-w-md truncate">
                                                     {inquiry.description || '-'}

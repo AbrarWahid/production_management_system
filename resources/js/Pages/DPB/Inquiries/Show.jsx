@@ -51,11 +51,11 @@ export default function Show({ inquiry, vendors }) {
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Evaluasi Kelayakan (Feasibility)</h2>
+                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Feasibility Review</h2>
                     <Link href={route('dpb.inquiries.index')}>
                         <Button variant="outline" size="sm" className="gap-2">
                             <ArrowLeft className="w-4 h-4" />
-                            Kembali
+                            Back
                         </Button>
                     </Link>
                 </div>
@@ -108,6 +108,9 @@ export default function Show({ inquiry, vendors }) {
                                     {inquiry.details?.tanggal_pelaksanaan && (
                                         <div><span className="block text-xs text-slate-400">Tanggal Pelaksanaan</span><span className="font-medium">{inquiry.details.tanggal_pelaksanaan}</span></div>
                                     )}
+                                    {inquiry.details?.terms_of_payment && (
+                                        <div><span className="block text-xs text-slate-400">Terms of Payment</span><span className="font-medium">{inquiry.details.terms_of_payment}</span></div>
+                                    )}
                                 </div>
 
                                 {inquiry.details?.keterangan && (
@@ -155,9 +158,9 @@ export default function Show({ inquiry, vendors }) {
 
                     <Card className="border-none shadow-sm">
                         <CardHeader>
-                            <CardTitle className="text-xl">Feasibility Produksi (Diisi Staff DPB)</CardTitle>
+                            <CardTitle className="text-xl">Production Feasibility</CardTitle>
                             <CardDescription>
-                                Administrasi Pesanan (Produk Elektrik/Elektronika) (AE)
+                                Order Administration (AE)
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -315,7 +318,10 @@ export default function Show({ inquiry, vendors }) {
                                 <div className="mt-6 pt-6 border-t flex justify-end">
                                     <Button 
                                         type="button"
-                                        onClick={() => setDecisionAction('feasible_inhouse')}
+                                        onClick={() => {
+                                            setData('feasibility_status', 'feasible_inhouse');
+                                            setShowDialog(true);
+                                        }}
                                         disabled={processing}
                                         className="gap-2 bg-blue-600 hover:bg-blue-700 text-white"
                                     >

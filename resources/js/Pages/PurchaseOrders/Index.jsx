@@ -7,7 +7,7 @@ export default function Index({ purchaseOrders }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Purchase Orders (PO)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Purchase Orders</h2>
             }
         >
             <Head title="Purchase Orders" />
@@ -18,7 +18,7 @@ export default function Index({ purchaseOrders }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <Award className="w-5 h-5 text-primary" />
-                                Riwayat Purchase Order Anda
+                                List Data Purchase Order
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">

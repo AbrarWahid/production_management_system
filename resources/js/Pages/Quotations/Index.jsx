@@ -17,7 +17,7 @@ export default function Index({ quotations }) {
     const getStatusText = (status) => {
         switch (status) {
             case 'pending_customer_approval': return 'Menunggu Persetujuan Anda';
-            case 'approved': return 'Disetujui (Menunggu PO)';
+            case 'approved': return 'Disetujui';
             case 'rejected': return 'Ditolak';
             default: return status;
         }
@@ -26,7 +26,7 @@ export default function Index({ quotations }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Penawaran Harga (Quotation)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Quotation</h2>
             }
         >
             <Head title="Quotations" />
@@ -37,7 +37,7 @@ export default function Index({ quotations }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
                             <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                 <FileText className="w-5 h-5 text-primary" />
-                                Kotak Masuk Penawaran
+                                List Data Quotation
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="p-0">

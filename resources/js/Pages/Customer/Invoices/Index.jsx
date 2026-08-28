@@ -53,9 +53,9 @@ export default function Index({ invoices }) {
 
     return (
         <AuthenticatedLayout
-            header={<h2 className="font-semibold text-xl text-slate-800 leading-tight">Tagihan (Invoices)</h2>}
+            header={<h2 className="font-semibold text-xl text-slate-800 leading-tight">List Invoices</h2>}
         >
-            <Head title="Tagihan Saya" />
+            <Head title="Invoices" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
@@ -63,7 +63,7 @@ export default function Index({ invoices }) {
                         <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
                             <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
                                 <Receipt className="w-5 h-5 text-primary" />
-                                Daftar Tagihan
+                                List Data Invoices
                             </CardTitle>
                             <CardDescription>
                                 Kelola dan lakukan pembayaran untuk invoice pesanan Anda yang telah selesai diproduksi.
@@ -116,6 +116,17 @@ export default function Index({ invoices }) {
                                                     >
                                                         {invoice.status === 'payment_failed' ? 'Unggah Ulang Bukti' : 'Bayar Sekarang'}
                                                     </Button>
+                                                )}
+                                                
+                                                {invoice.status === 'paid' && invoice.receipt && (
+                                                    <a 
+                                                        href={route('receipts.print', invoice.receipt.id)} 
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="w-full mt-4 flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 rounded-md text-sm font-medium transition-colors"
+                                                    >
+                                                        <Receipt className="w-4 h-4" /> Lihat Kuitansi Lunas
+                                                    </a>
                                                 )}
                                             </CardContent>
                                         </Card>

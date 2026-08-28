@@ -41,10 +41,13 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => User::ROLE_CUSTOMER,
         ]);
 
         event(new Registered($user));
 
-        return redirect(route('login'))->with('status', 'Account created successfully! Please log in.');
+        Auth::login($user);
+
+        return redirect(route('dashboard'));
     }
 }
