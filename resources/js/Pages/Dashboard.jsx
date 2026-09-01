@@ -1,10 +1,46 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Activity, BookOpen, PenTool, Award, ArrowRight } from 'lucide-react';
+import { Activity, BookOpen, PenTool, Award, ArrowRight, Receipt } from 'lucide-react';
 
 export default function Dashboard({ auth }) {
+    const isCustomer = auth.user.role === 'customer';
+
+    const customerMenus = [
+        {
+            title: "Permintaan (Inquiries)",
+            description: "Ajukan dan pantau status permintaan produk Anda.",
+            icon: BookOpen,
+            color: "text-blue-600",
+            bg: "bg-blue-100",
+            route: route('inquiries.index')
+        },
+        {
+            title: "Penawaran (Quotations)",
+            description: "Lihat dan setujui penawaran harga dari kami.",
+            icon: PenTool,
+            color: "text-indigo-600",
+            bg: "bg-indigo-100",
+            route: route('quotations.index')
+        },
+        {
+            title: "Order Pembelian (POs)",
+            description: "Kelola pesanan resmi dan dokumen Purchase Order Anda.",
+            icon: Award,
+            color: "text-purple-600",
+            bg: "bg-purple-100",
+            route: route('purchase-orders.index')
+        },
+        {
+            title: "Tagihan & Pembayaran",
+            description: "Lihat invoice dan lakukan pembayaran pesanan Anda.",
+            icon: Receipt,
+            color: "text-pink-600",
+            bg: "bg-pink-100",
+            route: route('customer.invoices.index')
+        }
+    ];
+
     const stats = [
         {
             title: "Total Inquiries",
@@ -46,64 +82,96 @@ export default function Dashboard({ auth }) {
         >
             <Head title="Dashboard" />
 
-            <div className="py-4">
+            <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    {/* Stats Grid */}
-                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {stats.map((stat, index) => {
-                            const Icon = stat.icon;
-                            return (
-                                <Card key={index} className="border-none shadow-sm h-full">
-                                    <CardContent className="p-6 h-full flex flex-col justify-between">
-                                        <div className="flex items-center justify-between">
-                                            <div className="space-y-1">
-                                                <p className="text-sm font-medium text-slate-500">{stat.title}</p>
-                                                <p className="text-3xl font-bold text-slate-900">{stat.value}</p>
+                    
+                    {isCustomer ? (
+                        <>
+                            <div className="mb-6">
+                                <h3 className="text-lg font-medium text-slate-900">Menu Utama</h3>
+                                <p className="text-sm text-slate-500">Pilih menu di bawah ini untuk mengelola pesanan Anda.</p>
+                            </div>
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                                {customerMenus.map((menu, index) => {
+                                    const Icon = menu.icon;
+                                    return (
+                                        <Link key={index} href={menu.route} className="block group h-full">
+                                            <Card className="border-none shadow-sm h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                                                <CardContent className="p-6 h-full flex flex-col items-center text-center justify-center space-y-4">
+                                                    <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${menu.bg} ${menu.color} transition-transform group-hover:scale-110`}>
+                                                        <Icon className="h-8 w-8" />
+                                                    </div>
+                                                    <div>
+                                                        <h3 className="text-lg font-bold text-slate-900 mb-2">{menu.title}</h3>
+                                                        <p className="text-sm text-slate-500">{menu.description}</p>
+                                                    </div>
+                                                </CardContent>
+                                            </Card>
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            {/* Stats Grid */}
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                                {stats.map((stat, index) => {
+                                    const Icon = stat.icon;
+                                    return (
+                                        <Card key={index} className="border-none shadow-sm h-full">
+                                            <CardContent className="p-6 h-full flex flex-col justify-between">
+                                                <div className="flex items-center justify-between">
+                                                    <div className="space-y-1">
+                                                        <p className="text-sm font-medium text-slate-500">{stat.title}</p>
+                                                        <p className="text-3xl font-bold text-slate-900">{stat.value}</p>
+                                                    </div>
+                                                    <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${stat.bg} ${stat.color}`}>
+                                                        <Icon className="h-6 w-6" />
+                                                    </div>
+                                                </div>
+                                                <div className="mt-4 flex items-center text-sm text-slate-500">
+                                                    <span>{stat.description}</span>
+                                                </div>
+                                            </CardContent>
+                                        </Card>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Quick Access Area */}
+                            <div className="grid grid-cols-1 gap-6">
+                                <Card className="border-none shadow-sm">
+                                    <CardHeader>
+                                        <CardTitle>Aktivitas Terakhir</CardTitle>
+                                        <CardDescription>Pembaruan terbaru dari permintaan Anda.</CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <div className="space-y-4">
+                                            <div className="flex items-center gap-4 text-sm">
+                                                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                                                <p className="flex-1 text-slate-700">Inquiry baru dari <span className="font-semibold">PT. XYZ Manufacture</span> diterima.</p>
+                                                <span className="text-slate-400">2 jam lalu</span>
                                             </div>
-                                            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${stat.bg} ${stat.color}`}>
-                                                <Icon className="h-6 w-6" />
+                                            <div className="flex items-center gap-4 text-sm">
+                                                <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
+                                                <p className="flex-1 text-slate-700">Quotation untuk <span className="font-semibold">Mesin CNC-01</span> sedang diverifikasi UPM.</p>
+                                                <span className="text-slate-400">1 hari lalu</span>
+                                            </div>
+                                            <div className="flex items-center gap-4 text-sm">
+                                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                                                <p className="flex-1 text-slate-700">Job Sheet <span className="font-semibold">JS-2026-001</span> telah diselesaikan oleh Division.</p>
+                                                <span className="text-slate-400">3 hari lalu</span>
                                             </div>
                                         </div>
-                                        <div className="mt-4 flex items-center text-sm text-slate-500">
-                                            <span>{stat.description}</span>
-                                        </div>
+                                        <Link href="#" className="mt-6 flex items-center text-sm text-primary font-medium hover:underline">
+                                            Lihat semua aktivitas <ArrowRight className="w-4 h-4 ml-1" />
+                                        </Link>
                                     </CardContent>
                                 </Card>
-                            );
-                        })}
-                    </div>
-
-                    {/* Quick Access Area */}
-                    <div className="grid grid-cols-1 gap-6">
-                        <Card className="border-none shadow-sm">
-                            <CardHeader>
-                                <CardTitle>Aktivitas Terakhir</CardTitle>
-                                <CardDescription>Pembaruan terbaru dari permintaan Anda.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4">
-                                    <div className="flex items-center gap-4 text-sm">
-                                        <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                                        <p className="flex-1 text-slate-700">Inquiry baru dari <span className="font-semibold">PT. XYZ Manufacture</span> diterima.</p>
-                                        <span className="text-slate-400">2 jam lalu</span>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-sm">
-                                        <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-                                        <p className="flex-1 text-slate-700">Quotation untuk <span className="font-semibold">Mesin CNC-01</span> sedang diverifikasi UPM.</p>
-                                        <span className="text-slate-400">1 hari lalu</span>
-                                    </div>
-                                    <div className="flex items-center gap-4 text-sm">
-                                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                        <p className="flex-1 text-slate-700">Job Sheet <span className="font-semibold">JS-2026-001</span> telah diselesaikan oleh Division.</p>
-                                        <span className="text-slate-400">3 hari lalu</span>
-                                    </div>
-                                </div>
-                                <Link href="#" className="mt-6 flex items-center text-sm text-primary font-medium hover:underline">
-                                    Lihat semua aktivitas <ArrowRight className="w-4 h-4 ml-1" />
-                                </Link>
-                            </CardContent>
-                        </Card>
-                    </div>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </AuthenticatedLayout>

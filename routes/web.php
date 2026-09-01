@@ -15,7 +15,7 @@ Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::c
 Route::get('/dashboard', function () {
     $role = auth()->user()->role;
     return match ($role) {
-        \App\Models\User::ROLE_CUSTOMER => redirect()->route('inquiries.index'),
+        \App\Models\User::ROLE_CUSTOMER => Inertia::render('Dashboard'),
         \App\Models\User::ROLE_STAFF_PPC, \App\Models\User::ROLE_KETUA_PPC => redirect()->route('ppc.job-sheets.index'),
         \App\Models\User::ROLE_STAFF_LOGISTIK, \App\Models\User::ROLE_KETUA_LOGISTIK => redirect()->route('logistik.outbound-pos.index'),
         \App\Models\User::ROLE_STAFF_FINANCE, \App\Models\User::ROLE_KETUA_FINANCE => redirect()->route('finance.invoices.index'),

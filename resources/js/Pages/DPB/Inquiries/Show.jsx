@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2 } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2, Settings, AlertCircle, Wrench, RefreshCw, PlusCircle, FileText, Box, Lightbulb, CheckSquare, XSquare } from 'lucide-react';
 import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -20,6 +20,28 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
 import { usePage } from '@inertiajs/react';
+
+const RadioCard = ({ value, id, icon: Icon, title, selectedValue, disabled }) => {
+    const isSelected = selectedValue === value;
+    return (
+        <Label
+            htmlFor={id}
+            className={`cursor-pointer border-2 rounded-xl p-3 flex flex-row items-center gap-3 transition-all duration-200 text-left flex-1 min-w-[140px] ${
+                disabled ? 'opacity-50 cursor-not-allowed' : ''
+            } ${
+                isSelected 
+                    ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary/20' 
+                    : 'border-slate-200 hover:border-primary/30 hover:bg-slate-50'
+            }`}
+        >
+            <RadioGroupItem value={value} id={id} className="sr-only" disabled={disabled} />
+            <div className={`p-2 rounded-lg transition-colors duration-300 shrink-0 ${isSelected ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-slate-100 text-slate-500'}`}>
+                {Icon && <Icon className="w-5 h-5" />}
+            </div>
+            <span className={`font-semibold text-sm leading-tight ${isSelected ? 'text-primary' : 'text-slate-700'}`}>{title}</span>
+        </Label>
+    );
+};
 
 export default function Show({ inquiry, vendors }) {
     const { auth } = usePage().props;
@@ -175,34 +197,19 @@ export default function Show({ inquiry, vendors }) {
                                     <RadioGroup
                                         value={data.sifat_pesanan}
                                         onValueChange={(val) => setData('sifat_pesanan', val)}
-                                        className="flex flex-row space-x-4 mt-2"
+                                        className="flex flex-row flex-wrap gap-4 mt-3"
                                         disabled={isKetuaDpb}
                                     >
                                         {isSpecialRequest ? (
                                             <>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pesanan Normal" id="sifat-1" />
-                                                    <Label htmlFor="sifat-1" className="font-normal cursor-pointer">Pesanan Normal</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pesanan Khusus" id="sifat-special-2" />
-                                                    <Label htmlFor="sifat-special-2" className="font-normal cursor-pointer">Pesanan Khusus</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Lainnya" id="sifat-special-3" />
-                                                    <Label htmlFor="sifat-special-3" className="font-normal cursor-pointer">Lainnya</Label>
-                                                </div>
+                                                <RadioCard value="Pesanan Normal" id="sifat-1" title="Pesanan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Pesanan Khusus" id="sifat-special-2" title="Pesanan Khusus" icon={AlertCircle} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Lainnya" id="sifat-special-3" title="Lainnya" icon={PlusCircle} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
                                             </>
                                         ) : (
                                             <>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pekerjaan Normal" id="sifat-1" />
-                                                    <Label htmlFor="sifat-1" className="font-normal cursor-pointer">Pekerjaan Normal</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" />
-                                                    <Label htmlFor="sifat-2" className="font-normal cursor-pointer">Pekerjaan Rekayasa (Engineering)</Label>
-                                                </div>
+                                                <RadioCard value="Pekerjaan Normal" id="sifat-1" title="Pekerjaan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" title="Pekerjaan Rekayasa" icon={Wrench} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
                                             </>
                                         )}
                                     </RadioGroup>
@@ -216,17 +223,11 @@ export default function Show({ inquiry, vendors }) {
                                             <RadioGroup
                                                 value={data.jenis_pesanan}
                                                 onValueChange={(val) => setData('jenis_pesanan', val)}
-                                                className="flex flex-row space-x-4 mt-2"
+                                                className="flex flex-row flex-wrap gap-4 mt-3"
                                                 disabled={isKetuaDpb}
                                             >
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pesanan ulang" id="jenis-1" />
-                                                    <Label htmlFor="jenis-1" className="font-normal cursor-pointer">Pesanan ulang</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Pesanan baru" id="jenis-2" />
-                                                    <Label htmlFor="jenis-2" className="font-normal cursor-pointer">Pesanan baru</Label>
-                                                </div>
+                                                <RadioCard value="Pesanan ulang" id="jenis-1" title="Pesanan Ulang" icon={RefreshCw} selectedValue={data.jenis_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Pesanan baru" id="jenis-2" title="Pesanan Baru" icon={PlusCircle} selectedValue={data.jenis_pesanan} disabled={isKetuaDpb} />
                                             </RadioGroup>
                                             <FieldError>{errors.jenis_pesanan}</FieldError>
                                         </Field>
@@ -236,25 +237,13 @@ export default function Show({ inquiry, vendors }) {
                                             <RadioGroup
                                                 value={data.dasar_pesanan}
                                                 onValueChange={(val) => setData('dasar_pesanan', val)}
-                                                className="flex flex-row flex-wrap gap-4 mt-2"
+                                                className="flex flex-row flex-wrap gap-4 mt-3"
                                                 disabled={isKetuaDpb}
                                             >
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Gambar kerja" id="dasar-1" />
-                                                    <Label htmlFor="dasar-1" className="font-normal cursor-pointer">Gambar kerja</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Contoh barang jadi" id="dasar-2" />
-                                                    <Label htmlFor="dasar-2" className="font-normal cursor-pointer">Contoh barang jadi</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Ide desain produk" id="dasar-3" />
-                                                    <Label htmlFor="dasar-3" className="font-normal cursor-pointer">Ide desain produk</Label>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <RadioGroupItem value="Lainnya" id="dasar-4" />
-                                                    <Label htmlFor="dasar-4" className="font-normal cursor-pointer">Lainnya</Label>
-                                                </div>
+                                                <RadioCard value="Gambar kerja" id="dasar-1" title="Gambar Kerja" icon={FileText} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Contoh barang jadi" id="dasar-2" title="Barang Jadi" icon={Box} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Ide desain produk" id="dasar-3" title="Ide Desain" icon={Lightbulb} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
+                                                <RadioCard value="Lainnya" id="dasar-4" title="Lainnya" icon={PlusCircle} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
                                             </RadioGroup>
                                             <FieldError>{errors.dasar_pesanan}</FieldError>
                                         </Field>
@@ -295,17 +284,11 @@ export default function Show({ inquiry, vendors }) {
                                                 <RadioGroup
                                                     value={data.contoh_benda_jadi}
                                                     onValueChange={(val) => setData('contoh_benda_jadi', val)}
-                                                    className="flex flex-row space-x-4 mt-2"
+                                                    className="flex flex-row flex-wrap gap-4 mt-3"
                                                     disabled={isKetuaDpb}
                                                 >
-                                                    <div className="flex items-center space-x-2">
-                                                        <RadioGroupItem value="Ada" id="benda-1" />
-                                                        <Label htmlFor="benda-1" className="font-normal cursor-pointer">Ada</Label>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <RadioGroupItem value="Tidak ada" id="benda-2" />
-                                                        <Label htmlFor="benda-2" className="font-normal cursor-pointer">Tidak ada</Label>
-                                                    </div>
+                                                    <RadioCard value="Ada" id="benda-1" title="Ada" icon={CheckSquare} selectedValue={data.contoh_benda_jadi} disabled={isKetuaDpb} />
+                                                    <RadioCard value="Tidak ada" id="benda-2" title="Tidak Ada" icon={XSquare} selectedValue={data.contoh_benda_jadi} disabled={isKetuaDpb} />
                                                 </RadioGroup>
                                                 <FieldError>{errors.contoh_benda_jadi}</FieldError>
                                             </Field>
@@ -350,45 +333,45 @@ export default function Show({ inquiry, vendors }) {
                                     {/* Inhouse Card */}
                                     <Label 
                                         htmlFor="decision-inhouse" 
-                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'feasible_inhouse' ? 'border-blue-500 bg-blue-50/50 shadow-md ring-4 ring-blue-500/10 scale-[1.02]' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}`}
+                                        className={`cursor-pointer border-2 rounded-xl p-3 flex flex-row items-center gap-3 transition-all duration-200 text-left flex-1 min-w-[140px] ${data.feasibility_status === 'feasible_inhouse' ? 'border-blue-500 bg-blue-50/50 shadow-sm ring-1 ring-blue-500/20' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}`}
                                     >
                                         <RadioGroupItem value="feasible_inhouse" id="decision-inhouse" className="sr-only" />
-                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'feasible_inhouse' ? 'bg-blue-100' : 'bg-slate-100'}`}>
-                                            <CheckCircle2 className={`w-8 h-8 ${data.feasibility_status === 'feasible_inhouse' ? 'text-blue-600' : 'text-slate-400'}`} />
+                                        <div className={`p-2 rounded-lg transition-colors duration-300 shrink-0 ${data.feasibility_status === 'feasible_inhouse' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}`}>
+                                            <CheckCircle2 className="w-5 h-5" />
                                         </div>
-                                        <div className="text-center">
-                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'feasible_inhouse' ? 'text-blue-700' : 'text-slate-700'}`}>Feasible Inhouse</div>
-                                            <div className="text-xs text-slate-500 font-medium">Dikerjakan oleh Divisi Internal</div>
+                                        <div className="flex flex-col">
+                                            <div className={`font-semibold text-sm leading-tight ${data.feasibility_status === 'feasible_inhouse' ? 'text-blue-700' : 'text-slate-700'}`}>Feasible Inhouse</div>
+                                            <div className="text-xs text-slate-500 mt-0.5">Dikerjakan oleh Divisi Internal</div>
                                         </div>
                                     </Label>
 
                                     {/* Outhouse Card */}
                                     <Label 
                                         htmlFor="decision-outhouse" 
-                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'feasible_outhouse' ? 'border-purple-500 bg-purple-50/50 shadow-md ring-4 ring-purple-500/10 scale-[1.02]' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}`}
+                                        className={`cursor-pointer border-2 rounded-xl p-3 flex flex-row items-center gap-3 transition-all duration-200 text-left flex-1 min-w-[140px] ${data.feasibility_status === 'feasible_outhouse' ? 'border-purple-500 bg-purple-50/50 shadow-sm ring-1 ring-purple-500/20' : 'border-slate-200 hover:border-purple-300 hover:bg-slate-50'}`}
                                     >
                                         <RadioGroupItem value="feasible_outhouse" id="decision-outhouse" className="sr-only" />
-                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'feasible_outhouse' ? 'bg-purple-100' : 'bg-slate-100'}`}>
-                                            <Building2 className={`w-8 h-8 ${data.feasibility_status === 'feasible_outhouse' ? 'text-purple-600' : 'text-slate-400'}`} />
+                                        <div className={`p-2 rounded-lg transition-colors duration-300 shrink-0 ${data.feasibility_status === 'feasible_outhouse' ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}`}>
+                                            <Building2 className="w-5 h-5" />
                                         </div>
-                                        <div className="text-center">
-                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'feasible_outhouse' ? 'text-purple-700' : 'text-slate-700'}`}>Feasible Outhouse</div>
-                                            <div className="text-xs text-slate-500 font-medium">Dilempar ke Vendor Pihak Ketiga</div>
+                                        <div className="flex flex-col">
+                                            <div className={`font-semibold text-sm leading-tight ${data.feasibility_status === 'feasible_outhouse' ? 'text-purple-700' : 'text-slate-700'}`}>Feasible Outhouse</div>
+                                            <div className="text-xs text-slate-500 mt-0.5">Dilempar ke Vendor Pihak Ketiga</div>
                                         </div>
                                     </Label>
 
                                     {/* Reject Card */}
                                     <Label 
                                         htmlFor="decision-rejected" 
-                                        className={`cursor-pointer border-2 rounded-2xl p-6 flex flex-col items-center gap-4 transition-all duration-200 ${data.feasibility_status === 'rejected' ? 'border-red-500 bg-red-50/50 shadow-md ring-4 ring-red-500/10 scale-[1.02]' : 'border-slate-200 hover:border-red-300 hover:bg-slate-50'}`}
+                                        className={`cursor-pointer border-2 rounded-xl p-3 flex flex-row items-center gap-3 transition-all duration-200 text-left flex-1 min-w-[140px] ${data.feasibility_status === 'rejected' ? 'border-red-500 bg-red-50/50 shadow-sm ring-1 ring-red-500/20' : 'border-slate-200 hover:border-red-300 hover:bg-slate-50'}`}
                                     >
                                         <RadioGroupItem value="rejected" id="decision-rejected" className="sr-only" />
-                                        <div className={`p-4 rounded-full ${data.feasibility_status === 'rejected' ? 'bg-red-100' : 'bg-slate-100'}`}>
-                                            <XCircle className={`w-8 h-8 ${data.feasibility_status === 'rejected' ? 'text-red-600' : 'text-slate-400'}`} />
+                                        <div className={`p-2 rounded-lg transition-colors duration-300 shrink-0 ${data.feasibility_status === 'rejected' ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-500'}`}>
+                                            <XCircle className="w-5 h-5" />
                                         </div>
-                                        <div className="text-center">
-                                            <div className={`font-bold text-lg mb-1 ${data.feasibility_status === 'rejected' ? 'text-red-700' : 'text-slate-700'}`}>Tolak (Rejected)</div>
-                                            <div className="text-xs text-slate-500 font-medium">Tidak dapat dikerjakan</div>
+                                        <div className="flex flex-col">
+                                            <div className={`font-semibold text-sm leading-tight ${data.feasibility_status === 'rejected' ? 'text-red-700' : 'text-slate-700'}`}>Tolak (Rejected)</div>
+                                            <div className="text-xs text-slate-500 mt-0.5">Tidak dapat dikerjakan</div>
                                         </div>
                                     </Label>
                                 </RadioGroup>

@@ -15,7 +15,9 @@ import {
     Award,
     PenTool,
     ShoppingCart,
-    Truck
+    Truck,
+    ChevronDown,
+    ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -23,6 +25,19 @@ export default function AuthenticatedLayout({ header, children }) {
     const user = usePage().props.auth.user;
     const { flash } = usePage().props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    
+    // Initialize menu to be open if they are on any related route
+    const [isMenuOpen, setIsMenuOpen] = useState(
+        route().current('dashboard') || 
+        route().current('inquiries.*') || 
+        route().current('quotations.*') || 
+        route().current('purchase-orders.*') || 
+        route().current('customer.invoices.*') ||
+        route().current('dpb.*') ||
+        route().current('ppc.*') ||
+        route().current('logistik.*') ||
+        route().current('finance.*')
+    );
 
     useEffect(() => {
         if (flash?.status) {
@@ -54,7 +69,7 @@ export default function AuthenticatedLayout({ header, children }) {
     };
 
     return (
-        <div className="flex min-h-screen bg-slate-50/50">
+        <div className="flex h-screen overflow-hidden bg-slate-50/50">
             {/* Mobile Sidebar Overlay */}
             {sidebarOpen && (
                 <div 
@@ -91,81 +106,159 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Customer
                                 </p>
-                                <NavItem 
-                                    href={route('inquiries.index')} 
-                                    active={route().current('inquiries.*')} 
-                                    icon={PenTool}
-                                >
-                                    Inquiries
-                                </NavItem>
-                                <NavItem 
-                                    href={route('quotations.index')} 
-                                    active={route().current('quotations.*')} 
-                                    icon={BookOpen}
-                                >
-                                    Quotations
-                                </NavItem>
-                                <NavItem 
-                                    href={route('purchase-orders.index')} 
-                                    active={route().current('purchase-orders.*')} 
-                                    icon={Award}
-                                >
-                                    Purchase Orders
-                                </NavItem>
-                                <NavItem href={route('customer.invoices.index')} active={route().current('customer.invoices.*')} icon={History}>Invoices</NavItem>
+                                
+                                <div className="space-y-1">
+                                    <div className="relative group">
+                                        <NavItem 
+                                            href={route('dashboard')} 
+                                            active={route().current('dashboard')} 
+                                            icon={LayoutDashboard}
+                                        >
+                                            Dashboard
+                                        </NavItem>
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setIsMenuOpen(!isMenuOpen);
+                                            }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                        >
+                                            {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    
+                                    {isMenuOpen && (
+                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                            <NavItem 
+                                                href={route('inquiries.index')} 
+                                                active={route().current('inquiries.*')} 
+                                                icon={PenTool}
+                                            >
+                                                Inquiries
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('quotations.index')} 
+                                                active={route().current('quotations.*')} 
+                                                icon={BookOpen}
+                                            >
+                                                Quotations
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('purchase-orders.index')} 
+                                                active={route().current('purchase-orders.*')} 
+                                                icon={Award}
+                                            >
+                                                Purchase Orders
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('customer.invoices.index')} 
+                                                active={route().current('customer.invoices.*')} 
+                                                icon={History}
+                                            >
+                                                Invoices
+                                            </NavItem>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
 
                         {['staff_dpb', 'ketua_dpb'].includes(user.role) && (
                             <div className="space-y-1">
-                                <NavItem 
-                                    href={route('dashboard')} 
-                                    active={route().current('dashboard')}
-                                    icon={LayoutDashboard}
-                                >
-                                    Dashboard Utama
-                                </NavItem>
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Perencanaan (DPB)
                                 </p>
-                                <NavItem 
-                                    href={route('dpb.inquiries.index')} 
-                                    active={route().current('dpb.inquiries.*')} 
-                                    icon={History}
-                                >
-                                    Inquiry
-                                </NavItem>
-                                <NavItem 
-                                    href={route('dpb.quotations.index')} 
-                                    active={route().current('dpb.quotations.*')} 
-                                    icon={PenTool}
-                                >
-                                    Quotation
-                                </NavItem>
-                                <NavItem 
-                                    href={route('dpb.job-sheets.index')} 
-                                    active={route().current('dpb.job-sheets.*')} 
-                                    icon={LayoutDashboard}
-                                >
-                                    Job Sheet
-                                </NavItem>
+                                
+                                <div className="space-y-1">
+                                    <div className="relative group">
+                                        <NavItem 
+                                            href={route('dashboard')} 
+                                            active={route().current('dashboard')}
+                                            icon={LayoutDashboard}
+                                        >
+                                            Dashboard Utama
+                                        </NavItem>
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setIsMenuOpen(!isMenuOpen);
+                                            }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                        >
+                                            {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    
+                                    {isMenuOpen && (
+                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                            <NavItem 
+                                                href={route('dpb.inquiries.index')} 
+                                                active={route().current('dpb.inquiries.*')} 
+                                                icon={History}
+                                            >
+                                                Inquiry
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('dpb.quotations.index')} 
+                                                active={route().current('dpb.quotations.*')} 
+                                                icon={PenTool}
+                                            >
+                                                Quotation
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('dpb.job-sheets.index')} 
+                                                active={route().current('dpb.job-sheets.*')} 
+                                                icon={LayoutDashboard}
+                                            >
+                                                Job Sheet
+                                            </NavItem>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
-
-
 
                         {['staff_ppc', 'ketua_ppc'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Divisi Produksi (PPC)
                                 </p>
-                                <NavItem 
-                                    href={route('ppc.job-sheets.index')} 
-                                    active={route().current('ppc.job-sheets.*')} 
-                                    icon={LayoutDashboard}
-                                >
-                                    Manajemen Produksi
-                                </NavItem>
+                                
+                                <div className="space-y-1">
+                                    <div className="relative group">
+                                        <NavItem 
+                                            href={route('dashboard')} 
+                                            active={route().current('dashboard')}
+                                            icon={LayoutDashboard}
+                                        >
+                                            Dashboard Utama
+                                        </NavItem>
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setIsMenuOpen(!isMenuOpen);
+                                            }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                        >
+                                            {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    
+                                    {isMenuOpen && (
+                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                            <NavItem 
+                                                href={route('ppc.job-sheets.index')} 
+                                                active={route().current('ppc.job-sheets.*')} 
+                                                icon={LayoutDashboard}
+                                            >
+                                                Manajemen Produksi
+                                            </NavItem>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
 
@@ -174,20 +267,47 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Logistik (UPT Log)
                                 </p>
-                                <NavItem 
-                                    href={route('logistik.outbound-pos.index')} 
-                                    active={route().current('logistik.outbound-pos.*')} 
-                                    icon={ShoppingCart}
-                                >
-                                    Manajemen Vendor
-                                </NavItem>
-                                <NavItem 
-                                    href={route('logistik.delivery-orders.index')} 
-                                    active={route().current('logistik.delivery-orders.*')} 
-                                    icon={Truck}
-                                >
-                                    Pengiriman (DO)
-                                </NavItem>
+                                
+                                <div className="space-y-1">
+                                    <div className="relative group">
+                                        <NavItem 
+                                            href={route('dashboard')} 
+                                            active={route().current('dashboard')}
+                                            icon={LayoutDashboard}
+                                        >
+                                            Dashboard Utama
+                                        </NavItem>
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setIsMenuOpen(!isMenuOpen);
+                                            }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                        >
+                                            {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    
+                                    {isMenuOpen && (
+                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                            <NavItem 
+                                                href={route('logistik.outbound-pos.index')} 
+                                                active={route().current('logistik.outbound-pos.*')} 
+                                                icon={ShoppingCart}
+                                            >
+                                                Manajemen Vendor
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('logistik.delivery-orders.index')} 
+                                                active={route().current('logistik.delivery-orders.*')} 
+                                                icon={Truck}
+                                            >
+                                                Pengiriman (DO)
+                                            </NavItem>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
 
@@ -196,28 +316,54 @@ export default function AuthenticatedLayout({ header, children }) {
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
                                     Menu Keuangan (Finance)
                                 </p>
-                                <NavItem 
-                                    href={route('finance.invoices.index')} 
-                                    active={route().current('finance.invoices.*')} 
-                                    icon={Award}
-                                >
-                                    Invoicing (Tagihan)
-                                </NavItem>
-                                <NavItem 
-                                    href={route('finance.receipts.index')} 
-                                    active={route().current('finance.receipts.*')} 
-                                    icon={History}
-                                >
-                                    Kuitansi (Receipt)
-                                </NavItem>
-                                <NavItem 
-                                    href={route('finance.vendor-payments.index')} 
-                                    active={route().current('finance.vendor-payments.*')} 
-                                    icon={Truck}
-                                >
-                                    Pembayaran Vendor
-                                </NavItem>
-
+                                
+                                <div className="space-y-1">
+                                    <div className="relative group">
+                                        <NavItem 
+                                            href={route('dashboard')} 
+                                            active={route().current('dashboard')}
+                                            icon={LayoutDashboard}
+                                        >
+                                            Dashboard Utama
+                                        </NavItem>
+                                        <button 
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                setIsMenuOpen(!isMenuOpen);
+                                            }}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                        >
+                                            {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    
+                                    {isMenuOpen && (
+                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                            <NavItem 
+                                                href={route('finance.invoices.index')} 
+                                                active={route().current('finance.invoices.*')} 
+                                                icon={Award}
+                                            >
+                                                Invoicing (Tagihan)
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('finance.receipts.index')} 
+                                                active={route().current('finance.receipts.*')} 
+                                                icon={History}
+                                            >
+                                                Kuitansi (Receipt)
+                                            </NavItem>
+                                            <NavItem 
+                                                href={route('finance.vendor-payments.index')} 
+                                                active={route().current('finance.vendor-payments.*')} 
+                                                icon={Truck}
+                                            >
+                                                Pembayaran Vendor
+                                            </NavItem>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         )}
 
@@ -249,7 +395,7 @@ export default function AuthenticatedLayout({ header, children }) {
             </aside>
 
             {/* Main Content */}
-            <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            <main className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-slate-50/50">
                 {/* Top Header (Visible mainly for Mobile Toggle & Page Title) */}
                 <header className="flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white/80 backdrop-blur-md px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 lg:hidden sticky top-0 z-30">
                     <button
