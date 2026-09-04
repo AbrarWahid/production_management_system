@@ -21,6 +21,15 @@ export default function Index({ inquiries }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const [inquiryToDelete, setInquiryToDelete] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredInquiries = inquiries.filter(inquiry => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (inquiry.document_number || '').toLowerCase().includes(q) ||
+               (inquiry.customer?.name || '').toLowerCase().includes(q) ||
+               (inquiry.request_type || '').toLowerCase().includes(q);
+    });
 
     const executeDelete = () => {
         if (inquiryToDelete) {
@@ -67,6 +76,8 @@ export default function Index({ inquiries }) {
                                 type="search"
                                 placeholder="Cari No. RFQ atau Pemesan..."
                                 className="pl-9 bg-white"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
                     </div>
@@ -82,15 +93,15 @@ export default function Index({ inquiries }) {
                             <Table className="w-full caption-bottom text-sm min-w-3xl">
                                 <TableHeader className="bg-slate-50/50">
                                     <TableRow>
-                                        <TableHead className="font-semibold text-slate-600">No. RFQ</TableHead>
-                                        <TableHead className="font-semibold text-slate-600">Tipe Layanan</TableHead>
-                                        <TableHead className="font-semibold text-slate-600">Ringkasan Pemesan</TableHead>
-                                        <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                        <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 w-[20%]">No. RFQ</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 w-[20%]">Tipe Layanan</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 w-[25%]">Ringkasan Pemesan</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 w-[20%]">Status</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 text-right w-[15%]">Aksi</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {inquiries.map((inquiry) => (
+                                    {filteredInquiries.map((inquiry) => (
                                         <TableRow key={inquiry.id}>
                                             <TableCell className="font-bold text-primary">
                                                 {inquiry.document_number || <span className="text-slate-400 italic text-sm font-normal">Menunggu Draft</span>}

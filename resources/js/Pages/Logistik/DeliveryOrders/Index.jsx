@@ -6,7 +6,18 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
+import { useState } from 'react';
+
 export default function Index({ pendingJobSheets, completedDos }) {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredDos = completedDos.filter(doItem => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (doItem.do_number || '').toLowerCase().includes(q) ||
+               (doItem.job_sheet?.job_sheet_number || '').toLowerCase().includes(q) ||
+               (doItem.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name || '').toLowerCase().includes(q);
+    });
     const { auth } = usePage().props;
     const isKetuaLogistik = auth.user.role === 'ketua_logistik';
 
@@ -91,7 +102,13 @@ export default function Index({ pendingJobSheets, completedDos }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari No. DO..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari No. DO atau Customer..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -106,16 +123,16 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Tujuan (Customer)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">No DO</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">No SPK (Ref)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tanggal Kirim</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tujuan (Customer)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">No DO</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">No SPK (Ref)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tanggal Kirim</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[15%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {completedDos.map((doItem) => (
+                                            {filteredDos.map((doItem) => (
                                                 <TableRow key={doItem.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         <div className="flex items-center gap-3">

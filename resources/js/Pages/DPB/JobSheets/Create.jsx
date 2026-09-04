@@ -16,6 +16,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
@@ -160,17 +164,28 @@ export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
                                                 <p className="text-sm text-slate-500">Tentukan batas akhir (deadline) penyerahan hasil produksi.</p>
                                             </div>
                                             <div className="lg:col-span-8 relative">
-                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                                    <CalendarDays className="h-5 w-5 text-slate-400" />
-                                                </div>
-                                                <Input
-                                                    id="delivery_date"
-                                                    type="date"
-                                                    value={data.delivery_date}
-                                                    onChange={e => setData('delivery_date', e.target.value)}
-                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 pl-11 shadow-sm [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full"
-                                                    required
-                                                />
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            variant={"outline"}
+                                                            className={cn(
+                                                                "w-full text-base rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50 h-12 shadow-sm",
+                                                                !data.delivery_date && "text-muted-foreground"
+                                                            )}
+                                                        >
+                                                            <CalendarDays className="mr-2 h-5 w-5 text-slate-400" />
+                                                            {data.delivery_date ? format(new Date(data.delivery_date), "PPP") : <span>Pilih Tanggal</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            selected={data.delivery_date ? new Date(data.delivery_date) : undefined}
+                                                            onSelect={(date) => setData('delivery_date', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                            initialFocus
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
                                                 <FieldError className="mt-2">{errors.delivery_date}</FieldError>
                                             </div>
                                         </div>

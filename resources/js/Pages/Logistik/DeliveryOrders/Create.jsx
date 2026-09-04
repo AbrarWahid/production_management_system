@@ -4,8 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Truck, FileText } from 'lucide-react';
+import { ArrowLeft, Loader2, Truck, FileText, Calendar as CalendarIcon } from 'lucide-react';
 import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -116,13 +120,28 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                 </div>
                                                 <div>
                                                     <FieldLabel htmlFor="delivery_date">Tanggal Pengiriman <span className="text-red-500">*</span></FieldLabel>
-                                                    <Input
-                                                        id="delivery_date"
-                                                        type="date"
-                                                        value={data.delivery_date}
-                                                        onChange={e => setData('delivery_date', e.target.value)}
-                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm"
-                                                    />
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant={"outline"}
+                                                                className={cn(
+                                                                    "mt-1.5 w-full text-base rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50 h-12 shadow-sm",
+                                                                    !data.delivery_date && "text-muted-foreground"
+                                                                )}
+                                                            >
+                                                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                {data.delivery_date ? format(new Date(data.delivery_date), "PPP") : <span>Pilih Tanggal</span>}
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={data.delivery_date ? new Date(data.delivery_date) : undefined}
+                                                                onSelect={(date) => setData('delivery_date', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                initialFocus
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                     <FieldError className="mt-2">{errors.delivery_date}</FieldError>
                                                 </div>
                                             </div>

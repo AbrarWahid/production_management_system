@@ -6,7 +6,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
+import { useState } from 'react';
+
 export default function Index({ inquiries }) {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredInquiries = inquiries.filter(inquiry => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (inquiry.document_number || '').toLowerCase().includes(q) ||
+               (inquiry.request_type || '').toLowerCase().includes(q);
+    });
     const getStatusColor = (status) => {
         switch (status) {
             case 'pending': return 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent';
@@ -35,7 +45,7 @@ export default function Index({ inquiries }) {
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Inquiry</h2>
                     <Link href={route('inquiries.create')}>
-                        <Button size="sm" className="gap-2">
+                        <Button className="h-10 px-5 gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md transition-all font-semibold">
                             <PlusCircle className="w-4 h-4" />
                             Create Inquiry
                         </Button>
@@ -53,7 +63,7 @@ export default function Index({ inquiries }) {
                             <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                             <p className="text-slate-500 font-medium text-base mb-6">Belum ada riwayat Inquiry / RFQ.</p>
                             <Link href={route('inquiries.create')}>
-                                <Button className="h-11 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-md hover:shadow-lg transition-all gap-2 font-semibold mx-auto">
+                                <Button className="h-11 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-md hover:shadow-lg transition-all gap-2 font-semibold mx-auto">
                                     <PlusCircle className="w-4 h-4" />
                                     Buat Inquiry Baru
                                 </Button>
@@ -72,6 +82,8 @@ export default function Index({ inquiries }) {
                                         type="search"
                                         placeholder="Cari No. RFQ..."
                                         className="pl-9 bg-white"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
                                     />
                                 </div>
                             </div>
@@ -81,16 +93,16 @@ export default function Index({ inquiries }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">No Rfq</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tipe Layanan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Ringkasan Pemesanan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tanggal Dibuat</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">No Rfq</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tipe Layanan</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Ringkasan Pemesanan</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tanggal Dibuat</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[10%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {inquiries.map((inquiry) => (
+                                            {filteredInquiries.map((inquiry) => (
                                                 <TableRow key={inquiry.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {inquiry.document_number || <span className="text-slate-400 italic text-sm font-normal">Menunggu Draft</span>}

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FieldLabel, FieldError } from '@/components/ui/field';
-import { Loader2, ArrowLeft, Plus, Trash2, Send, FileSignature, Briefcase, FileText, CheckCircle2 } from 'lucide-react';
+import { Loader2, ArrowLeft, Plus, Trash2, Send, FileSignature, Briefcase, FileText, CheckCircle2, Calendar as CalendarIcon } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -17,6 +17,11 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 export default function Create() {
@@ -83,7 +88,7 @@ export default function Create() {
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Buat Inquiry Baru</h2>
                     <Link href={route('inquiries.index')}>
-                        <Button variant="outline" size="sm" className="gap-2 rounded-xl">
+                        <Button variant="outline" className="h-10 px-5 gap-2 rounded-xl border-slate-200 hover:bg-slate-50 text-slate-700 font-medium transition-all shadow-sm">
                             <ArrowLeft className="w-4 h-4" />
                             Kembali
                         </Button>
@@ -140,18 +145,20 @@ export default function Create() {
                                                 <p className="text-sm text-slate-500">Pilih jenis produk atau layanan yang Anda butuhkan.</p>
                                             </div>
                                             <div className="lg:col-span-8 relative">
-                                                <select
-                                                    id="request_type"
-                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 h-12 px-4 shadow-sm appearance-none bg-white cursor-pointer"
+                                                <Select
                                                     value={data.request_type}
-                                                    onChange={(e) => setData('request_type', e.target.value)}
+                                                    onValueChange={(value) => setData('request_type', value)}
                                                     required
                                                 >
-                                                    <option value="" disabled>-- Pilih Tipe Layanan --</option>
-                                                    {requestTypes.map((type, idx) => (
-                                                        <option key={idx} value={type}>{type}</option>
-                                                    ))}
-                                                </select>
+                                                    <SelectTrigger id="request_type" className={`w-full text-base rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 h-12 px-4 shadow-sm bg-white ${errors.request_type ? "border-destructive ring-destructive" : ""}`}>
+                                                        <SelectValue placeholder="-- Pilih Tipe Layanan --" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="rounded-xl">
+                                                        {requestTypes.map((type, idx) => (
+                                                            <SelectItem key={idx} value={type}>{type}</SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                                 <FieldError className="mt-2">{errors.request_type}</FieldError>
                                             </div>
                                         </div>
@@ -237,26 +244,44 @@ export default function Create() {
                                                         <div className="grid grid-cols-2 gap-4">
                                                             <div>
                                                                 <Label className="text-sm font-semibold text-slate-700">Target Delivery <span className="text-red-500">*</span></Label>
-                                                                <Input 
-                                                                    type="date"
-                                                                    value={data.details.target_delivery} 
-                                                                    onChange={e => handleDetailChange('target_delivery', e.target.value)} 
-                                                                    required 
-                                                                    className="mt-1.5 h-12 rounded-xl border-slate-200"
-                                                                />
+                                                                <Popover>
+                                                                    <PopoverTrigger render={
+                                                                        <Button
+                                                                            variant={"outline"}
+                                                                            className={cn(
+                                                                                "w-full mt-1.5 h-12 rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50",
+                                                                                !data.details.target_delivery && "text-muted-foreground"
+                                                                            )}
+                                                                        >
+                                                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                            {data.details.target_delivery ? format(new Date(data.details.target_delivery), "PPP") : <span>Pilih Tanggal</span>}
+                                                                        </Button>
+                                                                    } />
+                                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                                        <Calendar
+                                                                            mode="single"
+                                                                            selected={data.details.target_delivery ? new Date(data.details.target_delivery) : undefined}
+                                                                            onSelect={(date) => handleDetailChange('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                            initialFocus
+                                                                        />
+                                                                    </PopoverContent>
+                                                                </Popover>
                                                             </div>
                                                             <div>
                                                                 <Label className="text-sm font-semibold text-slate-700">Metode Pembayaran <span className="text-red-500">*</span></Label>
-                                                                <select
-                                                                    className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 h-12 px-4 shadow-sm bg-white"
+                                                                <Select
                                                                     value={data.details.terms_of_payment}
-                                                                    onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                                    onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                     required
                                                                 >
-                                                                    <option value="" disabled>-- Pilih Pembayaran --</option>
-                                                                    <option value="Transfer">Transfer Bank</option>
-                                                                    <option value="COD">Cash on Delivery (COD)</option>
-                                                                </select>
+                                                                    <SelectTrigger className="w-full mt-1.5 h-12 rounded-xl border-slate-200 bg-white hover:bg-slate-50">
+                                                                        <SelectValue placeholder="-- Pilih Pembayaran --" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent className="rounded-xl">
+                                                                        <SelectItem value="Transfer">Transfer Bank</SelectItem>
+                                                                        <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
+                                                                    </SelectContent>
+                                                                </Select>
                                                             </div>
                                                         </div>
                                                         <div>
@@ -312,27 +337,45 @@ export default function Create() {
                                                             {data.request_type === 'Pelatihan' && (
                                                                 <div>
                                                                     <Label className="text-sm font-semibold text-slate-700">Tanggal Pelaksanaan <span className="text-red-500">*</span></Label>
-                                                                    <Input 
-                                                                        type="date"
-                                                                        value={data.details.tanggal_pelaksanaan} 
-                                                                        onChange={e => handleDetailChange('tanggal_pelaksanaan', e.target.value)} 
-                                                                        required 
-                                                                        className="mt-1.5 h-12 rounded-xl border-slate-200"
-                                                                    />
+                                                                    <Popover>
+                                                                        <PopoverTrigger render={
+                                                                            <Button
+                                                                                variant={"outline"}
+                                                                                className={cn(
+                                                                                    "w-full mt-1.5 h-12 rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50",
+                                                                                    !data.details.tanggal_pelaksanaan && "text-muted-foreground"
+                                                                                )}
+                                                                            >
+                                                                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                                {data.details.tanggal_pelaksanaan ? format(new Date(data.details.tanggal_pelaksanaan), "PPP") : <span>Pilih Tanggal</span>}
+                                                                            </Button>
+                                                                        } />
+                                                                        <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                                            <Calendar
+                                                                                mode="single"
+                                                                                selected={data.details.tanggal_pelaksanaan ? new Date(data.details.tanggal_pelaksanaan) : undefined}
+                                                                                onSelect={(date) => handleDetailChange('tanggal_pelaksanaan', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                                initialFocus
+                                                                            />
+                                                                        </PopoverContent>
+                                                                    </Popover>
                                                                 </div>
                                                             )}
-                                                            <div className={data.request_type !== 'Pelatihan' ? 'col-span-2' : ''}>
-                                                                <Label className="text-sm font-semibold text-slate-700">Terms of Payment <span className="text-red-500">*</span></Label>
-                                                                <select
-                                                                    className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 h-12 px-4 shadow-sm bg-white"
+                                                            <div className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
+                                                                <Label className="text-sm font-semibold text-slate-700">Metode Pembayaran <span className="text-red-500">*</span></Label>
+                                                                <Select
                                                                     value={data.details.terms_of_payment}
-                                                                    onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                                    onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                     required
                                                                 >
-                                                                    <option value="" disabled>-- Pilih Pembayaran --</option>
-                                                                    <option value="Transfer">Transfer Bank</option>
-                                                                    <option value="COD">Cash on Delivery (COD)</option>
-                                                                </select>
+                                                                    <SelectTrigger className="w-full mt-1.5 h-12 rounded-xl border-slate-200 bg-white hover:bg-slate-50">
+                                                                        <SelectValue placeholder="-- Pilih Pembayaran --" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent className="rounded-xl">
+                                                                        <SelectItem value="Transfer">Transfer Bank</SelectItem>
+                                                                        <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
+                                                                    </SelectContent>
+                                                                </Select>
                                                             </div>
                                                         </div>
                                                     </div>

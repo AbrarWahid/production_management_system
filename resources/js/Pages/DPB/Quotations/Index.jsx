@@ -21,6 +21,15 @@ export default function Index({ inquiries, quotations }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const [quoteToDelete, setQuoteToDelete] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredQuotations = quotations.filter(quote => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (quote.inquiry?.customer?.name || '').toLowerCase().includes(q) ||
+               (quote.inquiry?.request_type || '').toLowerCase().includes(q) ||
+               (quote.status || '').toLowerCase().includes(q);
+    });
 
     const executeDelete = () => {
         if (quoteToDelete) {
@@ -108,7 +117,13 @@ export default function Index({ inquiries, quotations }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari Quotation..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari Quotation..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -123,16 +138,16 @@ export default function Index({ inquiries, quotations }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Tujuan (Customer)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Proyek</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Total Harga</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tanggal</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tujuan (Customer)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Proyek</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Total Harga</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tanggal</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[10%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {quotations.map((quote) => (
+                                            {filteredQuotations.map((quote) => (
                                                 <TableRow key={quote.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         <p className="text-sm font-bold text-primary">{quote.inquiry?.customer?.name}</p>

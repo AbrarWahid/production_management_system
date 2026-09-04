@@ -5,7 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { FieldLabel } from '@/components/ui/field';
-import { ArrowLeft, Loader2, Receipt, Calculator, Save, FileText, Banknote, MapPin, CalendarDays, ClipboardList } from 'lucide-react';
+import { ArrowLeft, Loader2, Receipt, Calculator, Save, FileText, Banknote, MapPin, CalendarDays, ClipboardList, Calendar as CalendarIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -158,13 +162,28 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                                             </div>
                                             <div className="lg:col-span-8">
                                                 <div className="relative">
-                                                    <CalendarDays className="absolute left-3 top-3 h-5 w-5 text-slate-400" />
-                                                    <Input
-                                                        type="date"
-                                                        value={data.date}
-                                                        onChange={e => setData('date', e.target.value)}
-                                                        className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white h-12 pl-10 shadow-sm"
-                                                    />
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant={"outline"}
+                                                                className={cn(
+                                                                    "w-full text-base rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50 h-12 shadow-sm",
+                                                                    !data.date && "text-muted-foreground"
+                                                                )}
+                                                            >
+                                                                <CalendarIcon className="mr-2 h-5 w-5 text-slate-400" />
+                                                                {data.date ? format(new Date(data.date), "PPP") : <span>Pilih Tanggal</span>}
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                            <Calendar
+                                                                mode="single"
+                                                                selected={data.date ? new Date(data.date) : undefined}
+                                                                onSelect={(date) => setData('date', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                initialFocus
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
                                                 </div>
                                                 {errors.date && <p className="text-sm text-red-500 font-medium mt-2">{errors.date}</p>}
                                             </div>

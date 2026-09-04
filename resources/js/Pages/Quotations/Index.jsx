@@ -6,7 +6,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
+import { useState } from 'react';
+
 export default function Index({ quotations }) {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredQuotations = quotations.filter(quote => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (quote.inquiry?.request_type || '').toLowerCase().includes(q) ||
+               (quote.status || '').toLowerCase().includes(q);
+    });
     const getStatusColor = (status) => {
         switch (status) {
             case 'pending_customer_approval': return 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent';
@@ -49,6 +59,8 @@ export default function Index({ quotations }) {
                                         type="search"
                                         placeholder="Cari Quotation..."
                                         className="pl-9 bg-white"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
                                     />
                                 </div>
                             </div>
@@ -58,15 +70,15 @@ export default function Index({ quotations }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Tipe Layanan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Total Penawaran</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tanggal</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Tipe Layanan</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Total Penawaran</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tanggal</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[10%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {quotations.map((quote) => (
+                                            {filteredQuotations.map((quote) => (
                                                 <TableRow key={quote.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {quote.inquiry?.request_type}

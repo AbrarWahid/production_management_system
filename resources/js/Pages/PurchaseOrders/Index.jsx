@@ -4,7 +4,17 @@ import { FileText, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 
+import { useState } from 'react';
+
 export default function Index({ purchaseOrders }) {
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredPurchaseOrders = purchaseOrders.filter(po => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (po.po_number || '').toLowerCase().includes(q) ||
+               (po.quotation?.inquiry?.request_type || '').toLowerCase().includes(q);
+    });
     return (
         <AuthenticatedLayout
             header={
@@ -29,6 +39,8 @@ export default function Index({ purchaseOrders }) {
                                         type="search"
                                         placeholder="Cari Nomor PO..."
                                         className="pl-9 bg-white"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
                                     />
                                 </div>
                             </div>
@@ -38,14 +50,14 @@ export default function Index({ purchaseOrders }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Nomor PO</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Terkait Proyek</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Total Nilai Kontrak</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tanggal Terbit</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Nomor PO</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[30%]">Terkait Proyek</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Total Nilai Kontrak</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tanggal Terbit</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {purchaseOrders.map((po) => (
+                                            {filteredPurchaseOrders.map((po) => (
                                                 <TableRow key={po.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {po.po_number}

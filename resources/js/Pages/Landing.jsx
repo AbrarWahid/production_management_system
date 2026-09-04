@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Loader2, Boxes, ArrowRight, Factory, FileText, Truck, ShieldCheck, Calendar as CalendarIcon, Plus, Trash2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
@@ -201,19 +202,20 @@ export default function Landing({ auth }) {
                                                 <FieldLabel htmlFor="request_type">
                                                     Tipe Layanan <span className="text-red-500">*</span>
                                                 </FieldLabel>
-                                                <select
-                                                    id="request_type"
+                                                <Select
                                                     value={data.request_type}
-                                                    onChange={(e) => setData('request_type', e.target.value)}
+                                                    onValueChange={(value) => setData('request_type', value)}
                                                     required
-                                                    autoFocus
-                                                    className={`flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${errors.request_type ? "border-destructive text-destructive ring-destructive" : ""}`}
                                                 >
-                                                    <option value="" disabled>-- Pilih Tipe Layanan --</option>
-                                                    <option value="Produksi Rekayasa">Produksi Rekayasa</option>
-                                                    <option value="Konsultasi">Konsultasi</option>
-                                                    <option value="Pelatihan">Pelatihan</option>
-                                                </select>
+                                                    <SelectTrigger id="request_type" className={`h-11 rounded-xl bg-slate-50 border-slate-200 ${errors.request_type ? "border-destructive ring-destructive" : ""}`}>
+                                                        <SelectValue placeholder="-- Pilih Tipe Layanan --" />
+                                                    </SelectTrigger>
+                                                    <SelectContent className="rounded-xl">
+                                                        <SelectItem value="Produksi Rekayasa">Produksi Rekayasa</SelectItem>
+                                                        <SelectItem value="Konsultasi">Konsultasi</SelectItem>
+                                                        <SelectItem value="Pelatihan">Pelatihan</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
                                                 <FieldError>{errors.request_type}</FieldError>
                                             </Field>
 
@@ -261,26 +263,44 @@ export default function Landing({ auth }) {
                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                         <Field>
                                                             <FieldLabel>Target Delivery <span className="text-red-500">*</span></FieldLabel>
-                                                            <Input 
-                                                                type="date"
-                                                                value={data.details.target_delivery} 
-                                                                onChange={e => handleDetailChange('target_delivery', e.target.value)} 
-                                                                required 
-                                                                className="h-11 rounded-xl bg-slate-50"
-                                                            />
+                                                            <Popover>
+                                                                <PopoverTrigger render={
+                                                                    <Button
+                                                                        variant={"outline"}
+                                                                        className={cn(
+                                                                            "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                            !data.details.target_delivery && "text-muted-foreground"
+                                                                        )}
+                                                                    >
+                                                                        <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                        {data.details.target_delivery ? format(new Date(data.details.target_delivery), "PPP") : <span>Pilih Tanggal</span>}
+                                                                    </Button>
+                                                                } />
+                                                                <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                                    <Calendar
+                                                                        mode="single"
+                                                                        selected={data.details.target_delivery ? new Date(data.details.target_delivery) : undefined}
+                                                                        onSelect={(date) => handleDetailChange('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                        initialFocus
+                                                                    />
+                                                                </PopoverContent>
+                                                            </Popover>
                                                         </Field>
                                                         <Field>
                                                             <FieldLabel>Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
-                                                            <select
-                                                                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                                                            <Select
                                                                 value={data.details.terms_of_payment}
-                                                                onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                                onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                 required
                                                             >
-                                                                <option value="" disabled>-- Pilih Pembayaran --</option>
-                                                                <option value="Transfer">Transfer Bank</option>
-                                                                <option value="COD">Cash on Delivery (COD)</option>
-                                                            </select>
+                                                                <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
+                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
+                                                                </SelectTrigger>
+                                                                <SelectContent className="rounded-xl">
+                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
+                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
+                                                                </SelectContent>
+                                                            </Select>
                                                         </Field>
                                                     </div>
 
@@ -329,27 +349,45 @@ export default function Landing({ auth }) {
                                                         {data.request_type === 'Pelatihan' && (
                                                             <Field>
                                                                 <FieldLabel>Tanggal Pelaksanaan <span className="text-red-500">*</span></FieldLabel>
-                                                                <Input 
-                                                                    type="date"
-                                                                    value={data.details.tanggal_pelaksanaan} 
-                                                                    onChange={e => handleDetailChange('tanggal_pelaksanaan', e.target.value)} 
-                                                                    required 
-                                                                    className="h-11 rounded-xl bg-slate-50"
-                                                                />
+                                                                <Popover>
+                                                                    <PopoverTrigger render={
+                                                                        <Button
+                                                                            variant={"outline"}
+                                                                            className={cn(
+                                                                                "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                                !data.details.tanggal_pelaksanaan && "text-muted-foreground"
+                                                                            )}
+                                                                        >
+                                                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                                                            {data.details.tanggal_pelaksanaan ? format(new Date(data.details.tanggal_pelaksanaan), "PPP") : <span>Pilih Tanggal</span>}
+                                                                        </Button>
+                                                                    } />
+                                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                                        <Calendar
+                                                                            mode="single"
+                                                                            selected={data.details.tanggal_pelaksanaan ? new Date(data.details.tanggal_pelaksanaan) : undefined}
+                                                                            onSelect={(date) => handleDetailChange('tanggal_pelaksanaan', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                                            initialFocus
+                                                                        />
+                                                                    </PopoverContent>
+                                                                </Popover>
                                                             </Field>
                                                         )}
                                                         <Field className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
                                                             <FieldLabel>Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
-                                                            <select
-                                                                className="flex h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                                                            <Select
                                                                 value={data.details.terms_of_payment}
-                                                                onChange={e => handleDetailChange('terms_of_payment', e.target.value)}
+                                                                onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                 required
                                                             >
-                                                                <option value="" disabled>-- Pilih Pembayaran --</option>
-                                                                <option value="Transfer">Transfer Bank</option>
-                                                                <option value="COD">Cash on Delivery (COD)</option>
-                                                            </select>
+                                                                <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
+                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
+                                                                </SelectTrigger>
+                                                                <SelectContent className="rounded-xl">
+                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
+                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
+                                                                </SelectContent>
+                                                            </Select>
                                                         </Field>
                                                     </div>
 
@@ -433,10 +471,16 @@ export default function Landing({ auth }) {
 
                                     {/* Step 2 */}
                                     {step === 2 && (
-                                        <>
+                                        <div className="space-y-6 mt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                                            <div className="border-t border-slate-100 pt-6" />
+                                            <div className="mb-6">
+                                                <h3 className="font-bold text-lg text-slate-900">Informasi Akun (Pemesan)</h3>
+                                                <p className="text-sm text-slate-500">Data ini digunakan untuk membuat akun agar Anda dapat memantau status pesanan.</p>
+                                            </div>
+
                                             <Field>
                                                 <FieldLabel htmlFor="name">
-                                                    Pemesan (Nama Lengkap / Divisi / Instansi)
+                                                    Nama Lengkap Pemesan / Instansi <span className="text-red-500">*</span>
                                                 </FieldLabel>
                                                 <Input
                                                     id="name"
@@ -447,6 +491,7 @@ export default function Landing({ auth }) {
                                                     required
                                                     autoFocus
                                                     aria-invalid={!!errors.name}
+                                                    className="h-11 rounded-xl bg-slate-50"
                                                 />
                                                 <FieldError>{errors.name}</FieldError>
                                             </Field>
@@ -454,7 +499,7 @@ export default function Landing({ auth }) {
                                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                 <Field>
                                                     <FieldLabel htmlFor="email">
-                                                        Email
+                                                        Alamat Email <span className="text-red-500">*</span>
                                                     </FieldLabel>
                                                     <Input
                                                         id="email"
@@ -464,12 +509,13 @@ export default function Landing({ auth }) {
                                                         onChange={(e) => setData('email', e.target.value)}
                                                         required
                                                         aria-invalid={!!errors.email}
+                                                        className="h-11 rounded-xl bg-slate-50"
                                                     />
                                                     <FieldError>{errors.email}</FieldError>
                                                 </Field>
                                                 <Field>
                                                     <FieldLabel htmlFor="phone">
-                                                        No. Telp / WhatsApp
+                                                        No. Telp / WhatsApp <span className="text-red-500">*</span>
                                                     </FieldLabel>
                                                     <Input
                                                         id="phone"
@@ -477,42 +523,49 @@ export default function Landing({ auth }) {
                                                         placeholder="0812xxxx"
                                                         value={data.phone}
                                                         onChange={(e) => setData('phone', e.target.value)}
+                                                        required
                                                         aria-invalid={!!errors.phone}
+                                                        className="h-11 rounded-xl bg-slate-50"
                                                     />
                                                     <FieldError>{errors.phone}</FieldError>
                                                 </Field>
                                             </div>
 
-                                            <Field>
-                                                <FieldLabel htmlFor="password">
-                                                    Password
-                                                </FieldLabel>
-                                                <Input
-                                                    id="password"
-                                                    type="password"
-                                                    placeholder="Minimal 8 karakter"
-                                                    value={data.password}
-                                                    onChange={(e) => setData('password', e.target.value)}
-                                                    required
-                                                    aria-invalid={!!errors.password}
-                                                />
-                                                <FieldError>{errors.password}</FieldError>
-                                            </Field>
-                                            <Field>
-                                                <FieldLabel htmlFor="password_confirmation">
-                                                    Konfirmasi Password
-                                                </FieldLabel>
-                                                <Input
-                                                    id="password_confirmation"
-                                                    type="password"
-                                                    value={data.password_confirmation}
-                                                    onChange={(e) => setData('password_confirmation', e.target.value)}
-                                                    required
-                                                    aria-invalid={!!errors.password_confirmation}
-                                                />
-                                                <FieldError>{errors.password_confirmation}</FieldError>
-                                            </Field>
-                                        </>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <Field>
+                                                    <FieldLabel htmlFor="password">
+                                                        Password <span className="text-red-500">*</span>
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="password"
+                                                        type="password"
+                                                        placeholder="Minimal 8 karakter"
+                                                        value={data.password}
+                                                        onChange={(e) => setData('password', e.target.value)}
+                                                        required
+                                                        aria-invalid={!!errors.password}
+                                                        className="h-11 rounded-xl bg-slate-50"
+                                                    />
+                                                    <FieldError>{errors.password}</FieldError>
+                                                </Field>
+                                                <Field>
+                                                    <FieldLabel htmlFor="password_confirmation">
+                                                        Konfirmasi Password <span className="text-red-500">*</span>
+                                                    </FieldLabel>
+                                                    <Input
+                                                        id="password_confirmation"
+                                                        type="password"
+                                                        placeholder="Ulangi password"
+                                                        value={data.password_confirmation}
+                                                        onChange={(e) => setData('password_confirmation', e.target.value)}
+                                                        required
+                                                        aria-invalid={!!errors.password_confirmation}
+                                                        className="h-11 rounded-xl bg-slate-50"
+                                                    />
+                                                    <FieldError>{errors.password_confirmation}</FieldError>
+                                                </Field>
+                                            </div>
+                                        </div>
                                     )}
                                     </FieldGroup>
                                 </CardContent>

@@ -20,6 +20,15 @@ import {
 export default function Index({ pendingJobSheets, outboundPos }) {
     const { auth } = usePage().props;
     const isKetuaLogistik = auth.user.role === 'ketua_logistik';
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredOutboundPos = outboundPos.filter(po => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (po.po_number || '').toLowerCase().includes(q) ||
+               (po.vendor_name || '').toLowerCase().includes(q) ||
+               (po.job_sheet?.job_sheet_number || '').toLowerCase().includes(q);
+    });
     const updateStatus = (id, newStatus) => {
         router.patch(route('logistik.outbound-pos.status', id), {
             status: newStatus
@@ -115,7 +124,13 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari Nomor PO..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari Nomor PO..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -130,16 +145,16 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Nomor PO Keluar</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Vendor (Pihak Ke-3)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Referensi JS</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Nilai (Rp)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Nomor PO Keluar</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Vendor (Pihak Ke-3)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Referensi JS</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Nilai (Rp)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[15%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {outboundPos.map((po) => (
+                                            {filteredOutboundPos.map((po) => (
                                                 <TableRow key={po.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {po.po_number}

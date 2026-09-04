@@ -21,6 +21,15 @@ export default function Index({ pendingPOs, jobSheets }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const [jobSheetToDelete, setJobSheetToDelete] = useState(null);
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredJobSheets = jobSheets.filter(js => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (js.job_sheet_number || '').toLowerCase().includes(q) ||
+               (js.purchase_order?.po_number || '').toLowerCase().includes(q) ||
+               (js.execution_type || '').toLowerCase().includes(q);
+    });
 
     const executeDelete = () => {
         if (jobSheetToDelete) {
@@ -110,7 +119,13 @@ export default function Index({ pendingPOs, jobSheets }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari Nomor SPK..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari Nomor SPK..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -125,15 +140,15 @@ export default function Index({ pendingPOs, jobSheets }) {
                                     <Table className="w-full caption-bottom text-sm min-w-3xl">
                                         <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Nomor SPK</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Terkait PO</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Tipe Eksekusi</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Nomor SPK</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Terkait PO</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tipe Eksekusi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right w-[15%]">Aksi</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {jobSheets.map((js) => (
+                                            {filteredJobSheets.map((js) => (
                                                 <TableRow key={js.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {js.job_sheet_number}

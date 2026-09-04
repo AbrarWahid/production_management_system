@@ -5,7 +5,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft, Calendar as CalendarIcon } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -94,7 +98,28 @@ export default function Create({ requestType }) {
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="space-y-2">
                                                 <Label>Target Selesai</Label>
-                                                <Input type="date" className="bg-white border-transparent" value={data.details.target_date || ''} onChange={(e) => handleDetailChange('target_date', e.target.value)} />
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            variant={"outline"}
+                                                            className={cn(
+                                                                "w-full bg-white border-transparent justify-start text-left font-normal",
+                                                                !data.details.target_date && "text-muted-foreground"
+                                                            )}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                                            {data.details.target_date ? format(new Date(data.details.target_date), "PPP") : <span>Pilih Tanggal</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            selected={data.details.target_date ? new Date(data.details.target_date) : undefined}
+                                                            onSelect={(date) => handleDetailChange('target_date', date ? format(date, 'yyyy-MM-dd') : '')}
+                                                            initialFocus
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
                                             </div>
                                             <div className="space-y-2">
                                                 <Label>Estimasi Budget</Label>
