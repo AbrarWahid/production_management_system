@@ -1,9 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Truck, CheckCircle2, Factory, Loader2 } from 'lucide-react';
+import { Truck, CheckCircle2, Factory, Loader2, Search } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 export default function Index({ vendorPayments }) {
     const { auth } = usePage().props;
@@ -35,93 +36,94 @@ export default function Index({ vendorPayments }) {
                         </p>
                     </div>
 
-                    <Card className="border-border shadow-sm bg-card text-card-foreground">
-                        <CardHeader className="bg-muted/30 border-b border-border pb-4">
-                            <CardTitle className="text-lg flex items-center gap-2">
+                    <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <Truck className="w-5 h-5 text-primary" />
                                 Daftar Tagihan Aktif
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            {vendorPayments.length === 0 ? (
-                                <div className="p-12 text-center flex flex-col items-center">
-                                    <div className="w-16 h-16 bg-muted flex items-center justify-center rounded-full mb-4">
-                                        <CheckCircle2 className="w-8 h-8 text-muted-foreground" />
-                                    </div>
-                                    <h3 className="text-lg font-semibold mb-2">Belum ada tagihan</h3>
-                                    <p className="text-muted-foreground text-sm max-w-sm">
-                                        Semua pesanan vendor telah dibayar, atau belum ada pesanan Outhouse yang selesai.
-                                    </p>
-                                </div>
-                            ) : (
+                            </h3>
+                            <div className="relative w-full sm:w-64">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                                <Input type="search" placeholder="Cari Vendor/PO..." className="pl-9 bg-white" />
+                            </div>
+                        </div>
+
+                        {vendorPayments.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <Factory className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                <p className="text-slate-500 font-medium text-base">Belum ada tagihan pembayaran vendor.</p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm text-left">
-                                        <thead className="text-xs text-muted-foreground uppercase bg-muted/50 border-b border-border">
-                                            <tr>
-                                                <th className="px-6 py-4 font-semibold">Vendor</th>
-                                                <th className="px-6 py-4 font-semibold">No. PO Keluar</th>
-                                                <th className="px-6 py-4 font-semibold">Terkait Job Sheet</th>
-                                                <th className="px-6 py-4 font-semibold">Nilai Tagihan</th>
-                                                <th className="px-6 py-4 font-semibold">Status Pembayaran</th>
-                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-border">
+                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
+                                        <TableHeader className="bg-slate-50/50">
+                                            <TableRow>
+                                                <TableHead className="font-semibold text-slate-600">Vendor</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">No. PO Keluar</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Terkait Job Sheet</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Nilai Tagihan</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Status Pembayaran</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
                                             {vendorPayments.map((payment) => (
-                                                <tr key={payment.id} className="hover:bg-muted/20 transition-colors">
-                                                    <td className="px-6 py-4 font-bold text-primary">
+                                                <TableRow key={payment.id}>
+                                                    <TableCell className="font-bold text-primary">
                                                         {payment.vendor?.name}
-                                                    </td>
-                                                    <td className="px-6 py-4 font-medium">
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-600 font-medium">
                                                         {payment.po_number}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className="text-xs bg-muted text-muted-foreground px-2 py-1 rounded">
-                                                            {payment.job_sheet?.job_sheet_number}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 font-bold text-lg">
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-500">
+                                                        {payment.job_sheet?.job_sheet_number}
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-900 font-bold">
                                                         Rp {Number(payment.amount).toLocaleString('id-ID')}
-                                                    </td>
-                                                    <td className="px-6 py-4">
+                                                    </TableCell>
+                                                    <TableCell>
                                                         {payment.payment_status === 'paid' ? (
-                                                            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+                                                            <Badge className="bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent shadow-none font-medium">
                                                                 Lunas
                                                             </Badge>
                                                         ) : (
-                                                            <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">
+                                                            <Badge className="bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent shadow-none font-medium">
                                                                 Belum Dibayar
                                                             </Badge>
                                                         )}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
+                                                    </TableCell>
+                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
                                                         {payment.payment_status === 'unpaid' ? (
                                                             !isKetuaFinance ? (
-                                                                <Button 
-                                                                    size="sm" 
-                                                                    onClick={() => handlePay(payment.id)}
-                                                                    disabled={processing}
-                                                                    className="gap-2"
-                                                                >
-                                                                    Tandai Lunas
-                                                                </Button>
+                                                                <>
+                                                                    {processing ? (
+                                                                        <Loader2 className="w-5 h-5 text-slate-400 animate-spin" />
+                                                                    ) : (
+                                                                        <CheckCircle2 
+                                                                            className="w-5 h-5 cursor-pointer text-slate-400 hover:text-emerald-600 transition-colors inline-block" 
+                                                                            title="Tandai Lunas"
+                                                                            onClick={() => handlePay(payment.id)}
+                                                                        />
+                                                                    )}
+                                                                </>
                                                             ) : (
-                                                                <span className="text-sm text-amber-600 italic">Menunggu Pembayaran</span>
+                                                                <span className="text-sm text-orange-500 italic">Menunggu</span>
                                                             )
                                                         ) : (
-                                                            <span className="text-sm text-muted-foreground italic flex items-center justify-end gap-1">
-                                                                <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Selesai
+                                                            <span className="text-sm text-slate-400 italic flex items-center justify-end gap-1">
+                                                                <CheckCircle2 className="w-4 h-4 text-teal-500" /> Selesai
                                                             </span>
                                                         )}
-                                                    </td>
-                                                </tr>
+                                                    </TableCell>
+                                                </TableRow>
                                             ))}
-                                        </tbody>
-                                    </table>
+                                        </TableBody>
+                                    </Table>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>

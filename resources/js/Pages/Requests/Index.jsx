@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { FileText } from 'lucide-react';
 
 export default function Index({ requests }) {
     const getTypeBadge = (type) => {
@@ -44,27 +45,28 @@ export default function Index({ requests }) {
                         </CardHeader>
                         <CardContent>
                             {requests.length === 0 ? (
-                                <div className="text-center py-12 text-slate-500">
-                                    Belum ada permintaan. Silakan buat permintaan baru.
+                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                    <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                    <p className="text-slate-500 font-medium text-base">Belum ada riwayat Permintaan.</p>
                                 </div>
                             ) : (
                                 <div className="rounded-md border">
-                                    <Table>
-                                        <TableHeader>
+                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
+                                        <TableHeader className="bg-slate-50/50">
                                             <TableRow>
-                                                <TableHead>Judul</TableHead>
-                                                <TableHead>Tipe</TableHead>
-                                                <TableHead>Status</TableHead>
-                                                <TableHead>Tanggal</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Judul</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Tipe</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Tanggal</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
                                             {requests.map((req) => (
                                                 <TableRow key={req.id}>
-                                                    <TableCell className="font-medium">{req.title}</TableCell>
+                                                    <TableCell className="font-bold text-primary">{req.title}</TableCell>
                                                     <TableCell>{getTypeBadge(req.type)}</TableCell>
                                                     <TableCell>{getStatusBadge(req.status)}</TableCell>
-                                                    <TableCell>{new Date(req.created_at).toLocaleDateString('id-ID')}</TableCell>
+                                                    <TableCell className="text-slate-500 h-[60px] flex items-center">{new Date(req.created_at).toLocaleDateString('id-ID')}</TableCell>
                                                 </TableRow>
                                             ))}
                                         </TableBody>

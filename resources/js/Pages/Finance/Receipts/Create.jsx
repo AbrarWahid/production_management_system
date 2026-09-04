@@ -3,9 +3,9 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, Save, BadgeDollarSign, Paperclip } from 'lucide-react';
-import { Field, FieldLabel, FieldError } from '@/components/ui/field';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { FieldLabel } from '@/components/ui/field';
+import { ArrowLeft, Loader2, Save, BadgeDollarSign, Paperclip, CheckCircle2, XCircle, FileText, Banknote, User, Ban } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -16,7 +16,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 // Fungsi Konversi Angka ke Huruf (Terbilang Bahasa Indonesia)
 function terbilang(angka) {
@@ -103,157 +103,198 @@ export default function Create({ invoice, initialPaymentFor }) {
             <Head title="Buat Kuitansi" />
 
             <div className="py-8">
-                <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
-                    <Card className="border-none shadow-sm relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -translate-y-32 translate-x-32 blur-3xl" />
+                    {/* Header Referensi Kuitansi */}
+                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                            <BadgeDollarSign className="w-48 h-48" />
+                        </div>
+                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
+                                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                    Pembuatan Kuitansi (Official Receipt)
+                                </div>
+                                <h3 className="text-3xl font-bold mb-2 tracking-tight">Menunggu Verifikasi</h3>
+                                <p className="text-slate-400 text-sm font-medium">Customer: <span className="text-white">{customerName}</span></p>
+                            </div>
+                            <div className="shrink-0 text-left md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8 flex flex-col gap-2">
+                                <div>
+                                    <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-1">Invoice No.</p>
+                                    <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                        {invoice.invoice_number}
+                                    </span>
+                                </div>
+                                <div>
+                                    <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-1">Our Ref (SPK)</p>
+                                    <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                        {invoice.job_sheet?.job_sheet_number || '-'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={submit} className="space-y-8">
                         
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
-                            <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
-                                <BadgeDollarSign className="w-6 h-6 text-primary" />
-                                Form Kuitansi Resmi (Official Receipt)
-                            </CardTitle>
-                            <CardDescription>
-                                Kuitansi ini berlaku sebagai bukti pembayaran yang sah setelah invoice dilunasi oleh pelanggan.
-                            </CardDescription>
-                        </CardHeader>
-                        
-                        <CardContent className="pt-8">
-                            <form onSubmit={submit} className="space-y-6 relative z-10">
-                                
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Your Ref. No (PO)</p>
-                                        <p className="font-medium text-slate-900">{invoice.job_sheet?.purchase_order?.po_number || '-'}</p>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Our Ref. No (SPK)</p>
-                                        <p className="font-medium text-slate-900">{invoice.job_sheet?.job_sheet_number || '-'}</p>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Invoice No.</p>
-                                        <p className="font-medium text-slate-900">{invoice.invoice_number}</p>
-                                    </div>
-                                    {invoice.payment_method_preference && (
-                                        <div className="space-y-1">
-                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Opsi Pembayaran Customer</p>
-                                            <div className="flex items-center gap-2">
-                                                <p className="font-medium text-slate-900">{invoice.payment_method_preference}</p>
-                                                {invoice.payment_proof_path && (
-                                                    <a 
-                                                        href={`/storage/${invoice.payment_proof_path}`} 
-                                                        target="_blank" 
-                                                        rel="noreferrer"
-                                                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 underline bg-blue-50 px-2 py-1 rounded"
-                                                    >
-                                                        <Paperclip className="w-3 h-3" />
-                                                        Lihat Bukti
-                                                    </a>
-                                                )}
+                        {/* Informasi Dokumen & Bukti */}
+                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
+                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-primary" />
+                                    Data Pembayaran & Bukti
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-8">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    
+                                    <div className="space-y-6">
+                                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Metode Pembayaran Customer</p>
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-blue-100 text-blue-600 p-2 rounded-lg">
+                                                    <Banknote className="w-5 h-5" />
+                                                </div>
+                                                <p className="font-bold text-slate-900 text-lg">{invoice.payment_method_preference || '-'}</p>
                                             </div>
                                         </div>
-                                    )}
-                                </div>
 
-                                <Field>
-                                    <FieldLabel htmlFor="received_from">Sudah diterima dari</FieldLabel>
-                                    <Input
-                                        id="received_from"
-                                        value={data.received_from}
-                                        readOnly
-                                        className="font-medium bg-slate-50 cursor-not-allowed"
-                                    />
-                                </Field>
-
-                                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-                                    <div className="md:col-span-1">
-                                        <Field>
-                                            <FieldLabel>Nominal Angka</FieldLabel>
+                                        <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-5">
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Bukti Pembayaran (File)</p>
+                                            {invoice.payment_proof_path ? (
+                                                <a 
+                                                    href={`/storage/${invoice.payment_proof_path}`} 
+                                                    target="_blank" 
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900 bg-white border border-blue-200 shadow-sm px-4 py-2.5 rounded-xl transition-colors w-full"
+                                                >
+                                                    <Paperclip className="w-4 h-4" />
+                                                    Lihat Lampiran Bukti
+                                                </a>
+                                            ) : (
+                                                <div className="text-sm text-slate-500 italic px-2 py-2">
+                                                    Tidak ada bukti yang dilampirkan (misal: COD).
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="space-y-6">
+                                        <div className="space-y-2">
+                                            <FieldLabel className="text-base font-bold text-slate-900">Sudah diterima dari (Customer)</FieldLabel>
                                             <div className="relative">
-                                                <span className="absolute left-3 top-2.5 font-medium text-slate-500">Rp</span>
+                                                <User className="absolute left-4 top-3.5 h-5 w-5 text-slate-400" />
+                                                <Input
+                                                    value={data.received_from}
+                                                    readOnly
+                                                    className="w-full text-base font-semibold rounded-xl border-slate-200 bg-slate-50 cursor-not-allowed h-12 pl-11 shadow-sm"
+                                                />
+                                            </div>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <FieldLabel className="text-base font-bold text-slate-900">Guna Membayar (Payment For)</FieldLabel>
+                                            <Textarea
+                                                value={data.payment_for}
+                                                readOnly
+                                                rows={4}
+                                                className="w-full text-base rounded-xl border-slate-200 bg-slate-50 cursor-not-allowed px-4 py-3 shadow-sm min-h-[100px]"
+                                            />
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Rincian Nominal */}
+                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
+                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                                    <Banknote className="w-5 h-5 text-primary" />
+                                    Rincian Nominal Kuitansi
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-8">
+                                <div className="space-y-6">
+                                    
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                        <div className="lg:col-span-4 space-y-1">
+                                            <FieldLabel className="text-base font-bold text-slate-900">Uang Sejumlah (Terbilang)</FieldLabel>
+                                            <p className="text-sm text-slate-500">Nilai nominal dalam bentuk huruf teks untuk keperluan legalitas.</p>
+                                        </div>
+                                        <div className="lg:col-span-8">
+                                            <Textarea
+                                                value={data.amount_text}
+                                                readOnly
+                                                rows={2}
+                                                className="w-full text-lg font-medium italic text-slate-700 rounded-xl border-slate-200 bg-slate-50 cursor-not-allowed px-4 py-3 shadow-sm"
+                                            />
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="border-t border-slate-100" />
+                                    
+                                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                                        <div className="lg:col-span-4 space-y-1">
+                                            <FieldLabel className="text-base font-bold text-slate-900">Nominal Angka</FieldLabel>
+                                        </div>
+                                        <div className="lg:col-span-8">
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <span className="text-slate-500 font-bold text-xl">Rp</span>
+                                                </div>
                                                 <Input
                                                     type="text"
                                                     value={Number(data.amount).toLocaleString('id-ID')}
-                                                    className="pl-10 font-bold bg-slate-50"
                                                     readOnly
+                                                    className="w-full text-2xl font-extrabold rounded-xl border-slate-200 bg-slate-50 cursor-not-allowed h-14 pl-14 shadow-sm text-slate-900"
                                                 />
                                             </div>
-                                        </Field>
+                                        </div>
                                     </div>
-                                    
-                                    <div className="md:col-span-3">
-                                        <Field>
-                                            <FieldLabel htmlFor="amount_text">Sejumlah uang (Terbilang)</FieldLabel>
-                                            <Input
-                                                id="amount_text"
-                                                value={data.amount_text}
-                                                readOnly
-                                                className="italic text-slate-700 bg-slate-50 cursor-not-allowed border-slate-200"
-                                            />
-                                        </Field>
-                                    </div>
+
                                 </div>
+                            </CardContent>
+                        </Card>
 
-                                <Field>
-                                    <FieldLabel htmlFor="payment_for">Untuk pembayaran</FieldLabel>
-                                    <Textarea
-                                        id="payment_for"
-                                        value={data.payment_for}
-                                        readOnly
-                                        rows={3}
-                                        className="bg-slate-50 cursor-not-allowed"
-                                    />
-                                </Field>
+                        {/* Action Bar */}
+                        <div className="mt-8 p-6 lg:p-8 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-8 z-20">
+                            <Button 
+                                type="button" 
+                                onClick={() => setIsRejecting(true)}
+                                disabled={processing} 
+                                variant="destructive"
+                                className="w-full sm:w-auto h-12 px-8 font-semibold rounded-xl transition-all"
+                            >
+                                <XCircle className="w-4 h-4 mr-2" /> Tolak Pembayaran
+                            </Button>
 
-                                <Field>
-                                    <FieldLabel htmlFor="payment_method">Pembayaran Melalui</FieldLabel>
-                                    <Input
-                                        id="payment_method"
-                                        value={data.payment_method}
-                                        readOnly
-                                        className="bg-slate-50 cursor-not-allowed"
-                                        placeholder="-"
-                                    />
-                                </Field>
-
-                                <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
-                                    <Button 
-                                        type="button" 
-                                        onClick={() => setIsRejecting(true)}
-                                        disabled={processing} 
-                                        variant="destructive"
-                                        className="h-11 px-8"
-                                    >
-                                        Tolak Pembayaran
-                                    </Button>
-
-                                    <Button 
-                                        type="button" 
-                                        onClick={() => setIsConfirming(true)}
-                                        disabled={processing} 
-                                        className="h-11 px-8 bg-slate-900 hover:bg-slate-800 text-white"
-                                    >
-                                        {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                                        Terbitkan Kuitansi
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                            <Button 
+                                type="button" 
+                                onClick={() => setIsConfirming(true)}
+                                disabled={processing} 
+                                className="w-full sm:w-auto h-12 px-8 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md shadow-emerald-200 transition-all hover:scale-[1.02] active:scale-95"
+                            >
+                                {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-4 h-4 mr-2" />}
+                                Verifikasi & Terbitkan Kuitansi
+                            </Button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
             <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Terbitkan Kuitansi Resmi?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Terbitkan Kuitansi Resmi?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Tindakan ini akan mengonfirmasi bahwa pembayaran sebesar <strong>Rp {Number(data.amount).toLocaleString('id-ID')}</strong> telah diterima dengan sah. Status Invoice terkait secara otomatis akan berubah menjadi <strong>Lunas (Paid)</strong>.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-primary hover:bg-primary/90 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Cek Kembali</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
                             Ya, Terbitkan
                         </AlertDialogAction>
                     </AlertDialogFooter>
@@ -261,17 +302,19 @@ export default function Create({ invoice, initialPaymentFor }) {
             </AlertDialog>
 
             <AlertDialog open={isRejecting} onOpenChange={setIsRejecting}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl border-red-100">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Tolak Bukti Pembayaran?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Tindakan ini akan membatalkan konfirmasi pembayaran saat ini dan mengubah statusnya menjadi <strong>Gagal</strong>. Customer harus mengunggah ulang bukti pembayaran yang valid.
+                        <AlertDialogTitle className="text-xl text-red-600 flex items-center gap-2">
+                            <Ban className="w-5 h-5" /> Tolak Bukti Pembayaran?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
+                            Tindakan ini akan membatalkan konfirmasi pembayaran saat ini dan mengubah statusnya menjadi <strong>Gagal</strong>. Customer akan diminta untuk mengunggah ulang bukti pembayaran yang valid.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={submitReject} disabled={processing} className="bg-red-600 hover:bg-red-700 text-white">
-                            Ya, Tolak
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={submitReject} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
+                            Ya, Tolak Pembayaran
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

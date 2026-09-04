@@ -215,16 +215,16 @@ export default function Edit({ jobSheet }) {
             </div>
 
             <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Konfirmasi Pembaruan Job Sheet</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Konfirmasi Pembaruan Job Sheet</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Apakah Anda yakin ingin menyimpan perubahan Surat Perintah Kerja ini?
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-blue-600 hover:bg-blue-700 text-white">
                             Ya, Simpan Perubahan
                         </AlertDialogAction>
                     </AlertDialogFooter>

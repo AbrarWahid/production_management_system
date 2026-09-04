@@ -1,24 +1,43 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Loader2, Factory, Truck } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { FieldLabel, FieldError } from '@/components/ui/field';
+import { ArrowLeft, ArrowRight, Loader2, Factory, Truck, CheckCircle2, ChevronDown, FileText, Banknote, Briefcase } from 'lucide-react';
+import { useState } from 'react';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
-export default function Create({ jobSheet, vendors }) {
+export default function Create({ jobSheet, vendors, selectedVendor }) {
     const { data, setData, post, processing, errors } = useForm({
-        vendor_id: '',
+        vendor_id: selectedVendor ? selectedVendor.id : '',
         po_number: '',
         amount: ''
     });
+    
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
 
-    const submit = (e) => {
+    const handleFormSubmit = (e) => {
         e.preventDefault();
-        post(route('logistik.outbound-pos.store', jobSheet.id));
+        // Buka modal konfirmasi terlebih dahulu
+        setIsAlertOpen(true);
     };
 
-    const inquiry = jobSheet.purchaseOrder?.quotation?.inquiry;
+    const confirmSubmit = () => {
+        post(route('logistik.outbound-pos.store', jobSheet.id));
+        setIsAlertOpen(false);
+    };
+
+    const inquiry = jobSheet.purchase_order?.quotation?.inquiry;
 
     return (
         <AuthenticatedLayout
@@ -26,9 +45,9 @@ export default function Create({ jobSheet, vendors }) {
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Terbitkan Outbound PO</h2>
                     <Link href={route('logistik.outbound-pos.index')}>
-                        <Button variant="outline" size="sm" className="gap-2">
+                        <Button variant="outline" size="sm" className="gap-2 rounded-xl">
                             <ArrowLeft className="w-4 h-4" />
-                            Batal
+                            Kembali
                         </Button>
                     </Link>
                 </div>
@@ -37,111 +56,165 @@ export default function Create({ jobSheet, vendors }) {
             <Head title="Terbitkan PO Vendor" />
 
             <div className="py-8">
-                <div className="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    {/* Ringkasan Job Sheet Outhouse */}
-                    <Card className="border-none shadow-sm bg-purple-900 text-white">
-                        <CardContent className="p-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
+                    
+                    {/* Header Referensi Job Sheet (Premium Dark Card) */}
+                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                            <Briefcase className="w-48 h-48" />
+                        </div>
+                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
+                                    <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                                    Referensi Job Sheet (Outhouse)
+                                </div>
+                                <h3 className="text-3xl font-bold mb-2 tracking-tight">JS: {jobSheet.job_sheet_number}</h3>
+                                <p className="text-slate-400 text-sm font-medium">Proyek: <span className="text-white">{inquiry?.request_type}</span> &nbsp;&bull;&nbsp; Klien Induk: <span className="text-white">{inquiry?.customer?.name}</span></p>
+                            </div>
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">Status Saat Ini</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                    MENUNGGU VENDOR
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleFormSubmit} className="space-y-8">
+                        {/* Pengaturan Form Outbound PO (Advanced Split Layout) */}
+                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
+                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                                    <Truck className="w-5 h-5 text-purple-600" />
+                                    Penerbitan Outbound Purchase Order (PO)
+                                </CardTitle>
+                                <CardDescription>Tentukan mitra vendor dan detail pemesanan ke pihak ketiga.</CardDescription>
+                            </CardHeader>
+                            
+                            <CardContent className="p-8">
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+                                    <div className="lg:col-span-12 space-y-8">
+                                        
+                                        {/* Pilih Vendor */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Mitra Vendor / Subkontraktor</FieldLabel>
+                                                <p className="text-sm text-slate-500">Vendor tujuan telah ditetapkan oleh tim DPB pada tahap verifikasi kelayakan (Feasibility Check).</p>
+                                            </div>
+                                            <div className="lg:col-span-8 relative">
+                                                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-inner flex items-center gap-4">
+                                                    <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-sm text-purple-600">
+                                                        <Factory className="h-6 w-6" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-sm text-slate-500 font-medium mb-1">Ditetapkan untuk Vendor:</p>
+                                                        <p className="text-lg font-bold text-slate-900">{selectedVendor ? selectedVendor.name : 'Vendor Tidak Ditemukan'}</p>
+                                                    </div>
+                                                </div>
+                                                {/* Hidden input for vendor_id */}
+                                                <input type="hidden" name="vendor_id" value={data.vendor_id} />
+                                                <FieldError className="mt-2">{errors.vendor_id}</FieldError>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* No Seri Outbound PO */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Nomor Seri Outbound PO <span className="text-red-500">*</span></FieldLabel>
+                                                <p className="text-sm text-slate-500">Masukkan nomor dokumen surat pemesanan resmi yang Anda terbitkan untuk Vendor.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 relative">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <FileText className="h-5 w-5 text-slate-400" />
+                                                </div>
+                                                <Input
+                                                    id="po_number"
+                                                    type="text"
+                                                    value={data.po_number}
+                                                    onChange={e => setData('po_number', e.target.value)}
+                                                    placeholder="Contoh: PO-OUT/2026/001"
+                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-purple-600 focus:border-purple-600 h-12 pl-11 shadow-sm font-medium uppercase placeholder:normal-case"
+                                                    required
+                                                />
+                                                <FieldError className="mt-2">{errors.po_number}</FieldError>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* Total Nilai Tagihan Vendor */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Total Nilai Penawaran Vendor <span className="text-red-500">*</span></FieldLabel>
+                                                <p className="text-sm text-slate-500">Total harga kesepakatan produksi yang nantinya akan ditagihkan oleh Vendor kepada perusahaan.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 relative">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <span className="text-slate-400 font-semibold text-sm">Rp</span>
+                                                </div>
+                                                <Input
+                                                    id="amount"
+                                                    type="number"
+                                                    min="0"
+                                                    step="1"
+                                                    value={data.amount}
+                                                    onChange={e => setData('amount', e.target.value)}
+                                                    placeholder="0"
+                                                    className="w-full text-lg rounded-xl border-slate-200 focus:ring-purple-600 focus:border-purple-600 h-14 pl-12 pr-4 shadow-sm font-bold text-slate-900"
+                                                    required
+                                                />
+                                                <FieldError className="mt-2">{errors.amount}</FieldError>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Action Bar */}
+                        <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
+                            <div className="flex items-center gap-4 w-full md:w-auto">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-purple-100 text-purple-600">
+                                    <Banknote className="w-6 h-6" />
+                                </div>
                                 <div>
-                                    <p className="text-purple-300 text-sm font-medium mb-1">REFERENSI JOB SHEET (OUTHOUSE)</p>
-                                    <h3 className="text-xl font-semibold mb-1">JS: {jobSheet.job_sheet_number}</h3>
-                                    <p className="text-purple-200 text-sm">
-                                        Proyek: {inquiry?.request_type} | Klien: {inquiry?.customer?.name}
+                                    <p className="text-sm font-semibold text-slate-900">Integrasi Pembayaran</p>
+                                    <p className="text-xs text-slate-500">
+                                        Data ini akan otomatis diteruskan ke antrean <strong className="text-purple-600">Finance Vendor Payment</strong>.
                                     </p>
                                 </div>
-                                <div className="shrink-0 text-right">
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/30 text-purple-200 border border-purple-500/50">
-                                        MENUNGGU VENDOR
-                                    </span>
-                                </div>
                             </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Form Input PO Keluar */}
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
-                            <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
-                                <Truck className="w-5 h-5 text-purple-600" />
-                                Detail Purchase Order (Ke Pihak ke-3)
-                            </CardTitle>
-                            <CardDescription>
-                                Pilih vendor yang akan mengeksekusi pesanan ini dan masukkan Nomor Surat Outbound PO resmi dari institusi Anda.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-8">
-                            <form onSubmit={submit} className="space-y-6">
-                                
-                                <div className="space-y-3">
-                                    <Label htmlFor="vendor_id" className="text-sm font-semibold text-slate-700">Pilih Vendor / Subkontraktor <span className="text-red-500">*</span></Label>
-                                    <div className="relative">
-                                        <select
-                                            id="vendor_id"
-                                            className="w-full h-12 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                            value={data.vendor_id}
-                                            onChange={(e) => setData('vendor_id', e.target.value)}
-                                            required
-                                        >
-                                            <option value="" disabled>-- Pilih Vendor --</option>
-                                            {vendors.map(vendor => (
-                                                <option key={vendor.id} value={vendor.id}>
-                                                    {vendor.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <Factory className="absolute right-3 top-3.5 w-5 h-5 text-slate-400 pointer-events-none" />
-                                    </div>
-                                    {errors.vendor_id && <p className="text-sm text-red-500 font-medium">{errors.vendor_id}</p>}
-                                </div>
-
-                                <div className="space-y-3">
-                                    <Label htmlFor="po_number" className="text-sm font-semibold text-slate-700">Nomor Seri Outbound PO <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        id="po_number"
-                                        type="text"
-                                        className="h-12 text-lg font-medium"
-                                        placeholder="Contoh: PO-OUT/2026/001"
-                                        value={data.po_number}
-                                        onChange={(e) => setData('po_number', e.target.value)}
-                                        required
-                                    />
-                                    {errors.po_number && <p className="text-sm text-red-500 font-medium">{errors.po_number}</p>}
-                                </div>
-
-                                <div className="space-y-3">
-                                    <Label htmlFor="amount" className="text-sm font-semibold text-slate-700">Total Nilai Tagihan Vendor (Rp) <span className="text-red-500">*</span></Label>
-                                    <Input
-                                        id="amount"
-                                        type="number"
-                                        min="0"
-                                        step="1"
-                                        className="h-12 text-lg font-medium"
-                                        placeholder="Contoh: 15000000"
-                                        value={data.amount}
-                                        onChange={(e) => setData('amount', e.target.value)}
-                                        required
-                                    />
-                                    <p className="text-xs text-slate-500">Nilai ini akan diteruskan ke bagian Finance untuk pelunasan ke Vendor.</p>
-                                    {errors.amount && <p className="text-sm text-red-500 font-medium">{errors.amount}</p>}
-                                </div>
-
-                                <div className="pt-6 border-t border-slate-100 flex justify-end">
-                                    <Button type="submit" disabled={processing} className="min-w-[160px] gap-2 h-11 text-base bg-purple-600 hover:bg-purple-700">
-                                        {processing ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Memproses...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Kirim ke Vendor <ArrowRight className="w-5 h-5" />
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                            <Button 
+                                type="submit" 
+                                disabled={processing} 
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                            >
+                                {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
+                                Konfirmasi & Kirim ke Vendor
+                            </Button>
+                        </div>
+                    </form>
+                    
+                    <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+                        <AlertDialogContent className="rounded-2xl">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle className="text-xl">Terbitkan Outbound PO?</AlertDialogTitle>
+                                <AlertDialogDescription className="text-base mt-2 text-slate-600">
+                                    Pastikan <strong>Nomor Seri Outbound PO</strong> dan <strong>Total Nilai Penawaran</strong> sudah benar. Setelah diterbitkan, data ini akan diteruskan ke Finance untuk pelunasan tagihan.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter className="mt-6">
+                                <AlertDialogCancel className="rounded-xl font-semibold">Cek Lagi</AlertDialogCancel>
+                                <AlertDialogAction onClick={confirmSubmit} className="rounded-xl font-semibold bg-purple-600 hover:bg-purple-700 text-white">
+                                    Ya, Terbitkan PO
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             </div>
         </AuthenticatedLayout>

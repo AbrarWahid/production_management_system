@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote, HelpCircle, User } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -45,13 +45,13 @@ export default function Show({ quotation }) {
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Detail Penawaran Harga</h2>
                     <div className="flex items-center gap-3">
                         <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer">
-                            <Button variant="outline" size="sm" className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50">
+                            <Button variant="outline" size="sm" className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50 rounded-xl">
                                 <FileText className="w-4 h-4" />
                                 Lihat Format Cetak
                             </Button>
                         </a>
                         <Link href={route('quotations.index')}>
-                            <Button variant="outline" size="sm" className="gap-2">
+                            <Button variant="outline" size="sm" className="gap-2 rounded-xl">
                                 <ArrowLeft className="w-4 h-4" />
                                 Kembali
                             </Button>
@@ -63,57 +63,59 @@ export default function Show({ quotation }) {
             <Head title={`Quotation #${quotation.quotation_number || quotation.id}`} />
 
             <div className="py-8">
-                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
                     {/* Invoice-like Card */}
-                    <Card className="border-none shadow-md overflow-hidden relative">
+                    <Card className="border-none shadow-xl rounded-2xl overflow-hidden relative bg-white">
                         {/* Decorative top border */}
-                        <div className="h-2 w-full bg-primary" />
+                        <div className="h-3 w-full bg-gradient-to-r from-blue-600 to-indigo-600" />
                         
-                        <CardHeader className="pb-8 pt-8 px-8 sm:px-12 flex flex-col md:flex-row md:justify-between border-b border-slate-100 gap-6">
+                        <CardHeader className="pb-8 pt-10 px-8 sm:px-12 flex flex-col md:flex-row md:justify-between border-b border-slate-100 gap-6">
                             <div>
-                                <CardTitle className="text-3xl text-slate-900 tracking-tight mb-2">QUOTATION</CardTitle>
-                                <CardDescription className="text-base text-slate-500">
+                                <CardTitle className="text-4xl text-slate-900 font-extrabold tracking-tight mb-2">QUOTATION</CardTitle>
+                                <CardDescription className="text-base text-slate-500 font-medium">
                                     Dokumen Penawaran Resmi POLMAN
                                 </CardDescription>
                                 {quotation.quotation_number && (
-                                    <div className="mt-4 font-mono text-sm px-3 py-1 bg-slate-100 text-slate-700 inline-block rounded border border-slate-200">
+                                    <div className="mt-5 font-mono text-sm px-4 py-1.5 bg-slate-100 text-slate-700 inline-block rounded-lg border border-slate-200 shadow-inner font-semibold">
                                         No. {quotation.quotation_number}
                                     </div>
                                 )}
                             </div>
                             <div className="text-left md:text-right">
-                                <p className="text-sm font-semibold text-slate-400 tracking-wider uppercase mb-1">Status</p>
+                                <p className="text-sm font-semibold text-slate-400 tracking-wider uppercase mb-2">Status Penawaran</p>
                                 {quotation.status === 'pending_customer_approval' && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800">
+                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-yellow-100 text-yellow-800 border border-yellow-200">
                                         Menunggu Persetujuan
                                     </span>
                                 )}
                                 {quotation.status === 'approved' && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">
+                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-emerald-100 text-emerald-800 border border-emerald-200">
                                         Disetujui
                                     </span>
                                 )}
                                 {quotation.status === 'rejected' && (
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
+                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-red-100 text-red-800 border border-red-200">
                                         Ditolak
                                     </span>
                                 )}
                             </div>
                         </CardHeader>
                         
-                        <CardContent className="p-8 sm:p-12 space-y-10">
+                        <CardContent className="p-8 sm:p-12 space-y-12">
                             {/* Proyek Info */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-slate-50 p-8 rounded-2xl border border-slate-100 shadow-sm">
                                 <div>
-                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Ditujukan Kepada</h4>
-                                    <p className="text-slate-900 font-bold text-lg">{quotation.inquiry?.customer?.name}</p>
-                                    <p className="text-slate-600 mt-1">Ref RFQ: {quotation.inquiry?.document_number}</p>
-                                    <p className="text-slate-600">Proyek: {quotation.inquiry?.request_type}</p>
+                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                                        <User className="w-4 h-4" /> Ditujukan Kepada
+                                    </h4>
+                                    <p className="text-slate-900 font-bold text-2xl mb-1">{quotation.inquiry?.customer?.name}</p>
+                                    <p className="text-slate-600 font-medium mt-2"><span className="text-slate-400">Ref RFQ:</span> {quotation.inquiry?.document_number}</p>
+                                    <p className="text-slate-600 font-medium mt-1"><span className="text-slate-400">Proyek:</span> {quotation.inquiry?.request_type}</p>
                                 </div>
-                                <div>
-                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Tanggal Terbit</h4>
-                                    <p className="text-slate-900 font-medium text-lg">
+                                <div className="md:text-right">
+                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Tanggal Terbit</h4>
+                                    <p className="text-slate-900 font-bold text-lg bg-white inline-block px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
                                         {new Date(quotation.created_at).toLocaleDateString('id-ID', {
                                             weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
                                         })}
@@ -128,30 +130,30 @@ export default function Show({ quotation }) {
                                 </h4>
                                 
                                 {quotation.products && quotation.products.length > 0 ? (
-                                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                                    <div className="overflow-x-auto border border-slate-200 rounded-2xl shadow-sm">
                                         <table className="w-full text-sm text-left">
                                             <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
                                                 <tr>
-                                                    <th className="px-6 py-4 font-semibold w-12">No</th>
-                                                    <th className="px-6 py-4 font-semibold">Produk / Layanan</th>
-                                                    <th className="px-6 py-4 font-semibold">Material</th>
-                                                    <th className="px-6 py-4 font-semibold text-right">Qty</th>
-                                                    <th className="px-6 py-4 font-semibold text-right">Harga Satuan</th>
-                                                    <th className="px-6 py-4 font-semibold text-right">Total</th>
+                                                    <th className="px-6 py-5 font-bold w-12">No</th>
+                                                    <th className="px-6 py-5 font-bold">Produk / Layanan</th>
+                                                    <th className="px-6 py-5 font-bold">Material</th>
+                                                    <th className="px-6 py-5 font-bold text-right">Qty</th>
+                                                    <th className="px-6 py-5 font-bold text-right">Harga Satuan</th>
+                                                    <th className="px-6 py-5 font-bold text-right">Total</th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="divide-y divide-slate-100">
+                                            <tbody className="divide-y divide-slate-100 bg-white">
                                                 {quotation.products.map((product, index) => (
-                                                    <tr key={index} className="hover:bg-slate-50/50">
-                                                        <td className="px-6 py-4 text-slate-500">{index + 1}</td>
-                                                        <td className="px-6 py-4 font-medium text-slate-900">{product.name}</td>
-                                                        <td className="px-6 py-4 text-slate-600">{product.material || '-'}</td>
-                                                        <td className="px-6 py-4 text-slate-900 text-right">{product.quantity}</td>
-                                                        <td className="px-6 py-4 text-slate-600 text-right">
-                                                            {Number(product.unit_price).toLocaleString('id-ID')}
+                                                    <tr key={index} className="hover:bg-blue-50/30 transition-colors">
+                                                        <td className="px-6 py-5 text-slate-500 font-medium">{index + 1}</td>
+                                                        <td className="px-6 py-5 font-bold text-slate-900">{product.name}</td>
+                                                        <td className="px-6 py-5 text-slate-600 font-medium">{product.material || '-'}</td>
+                                                        <td className="px-6 py-5 text-slate-900 text-right font-bold">{product.quantity}</td>
+                                                        <td className="px-6 py-5 text-slate-600 text-right font-medium">
+                                                            Rp {Number(product.unit_price).toLocaleString('id-ID')}
                                                         </td>
-                                                        <td className="px-6 py-4 font-medium text-slate-900 text-right">
-                                                            {Number(product.total_price).toLocaleString('id-ID')}
+                                                        <td className="px-6 py-5 font-bold text-slate-900 text-right">
+                                                            Rp {Number(product.total_price).toLocaleString('id-ID')}
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -165,13 +167,13 @@ export default function Show({ quotation }) {
                                 )}
                             </div>
 
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4">
                                 {/* Catatan & Pembayaran */}
                                 <div className="space-y-6">
                                     {quotation.notes && (
                                         <div>
                                             <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Catatan</h4>
-                                            <div className="text-slate-600 text-sm bg-blue-50/50 p-4 rounded-lg border border-blue-100/50 whitespace-pre-wrap">
+                                            <div className="text-slate-700 font-medium text-sm bg-blue-50/80 p-5 rounded-2xl border border-blue-100 whitespace-pre-wrap leading-relaxed shadow-inner">
                                                 {quotation.notes}
                                             </div>
                                         </div>
@@ -179,7 +181,7 @@ export default function Show({ quotation }) {
                                     {quotation.payment_terms && (
                                         <div>
                                             <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Syarat Pembayaran</h4>
-                                            <div className="text-slate-600 text-sm bg-orange-50/50 p-4 rounded-lg border border-orange-100/50 whitespace-pre-wrap">
+                                            <div className="text-slate-700 font-medium text-sm bg-orange-50/80 p-5 rounded-2xl border border-orange-100 whitespace-pre-wrap leading-relaxed shadow-inner">
                                                 {quotation.payment_terms}
                                             </div>
                                         </div>
@@ -187,65 +189,81 @@ export default function Show({ quotation }) {
                                 </div>
 
                                 {/* Total Harga */}
-                                <div className="flex flex-col items-end pt-6 lg:pt-0 lg:border-t-0 border-t border-slate-100">
-                                    <p className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Total Penawaran</p>
-                                    <div className="flex items-center gap-3">
-                                        <Banknote className="w-8 h-8 text-primary" />
-                                        <span className="text-4xl font-bold text-slate-900 tracking-tight">
-                                            Rp {Number(quotation.total_amount).toLocaleString('id-ID')}
-                                        </span>
+                                <div className="flex flex-col items-end justify-start pt-6 lg:pt-0 lg:border-t-0 border-t border-slate-100">
+                                    <div className="bg-blue-50/50 text-slate-900 p-8 rounded-2xl shadow-sm w-full max-w-sm ml-auto border border-blue-100">
+                                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Total Penawaran</p>
+                                        <div className="flex items-center gap-4 mt-2">
+                                            <div className="p-3 bg-white text-blue-600 rounded-xl shadow-sm border border-slate-100">
+                                                <Banknote className="w-8 h-8" />
+                                            </div>
+                                            <span className="text-3xl font-extrabold tracking-tight text-slate-900">
+                                                Rp {Number(quotation.total_amount).toLocaleString('id-ID')}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-
                         </CardContent>
+                    </Card>
 
-                        {/* Action Buttons (Only if pending) */}
-                        {quotation.status === 'pending_customer_approval' && (
-                            <div className="bg-slate-50 p-6 sm:px-12 flex flex-col sm:flex-row items-center justify-end gap-4 border-t border-slate-100">
+                    {/* Action Buttons (Sticky Footer Style) */}
+                    {quotation.status === 'pending_customer_approval' && (
+                        <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
+                            <div className="flex items-center gap-4 w-full md:w-auto">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-blue-100 text-blue-600">
+                                    <HelpCircle className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-0.5">Keputusan Penawaran</p>
+                                    <p className="text-xs text-slate-500">
+                                        Tentukan apakah Anda menyetujui atau menolak penawaran harga ini.
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
                                 <Button 
                                     variant="outline" 
                                     size="lg"
                                     onClick={() => setIsConfirmReject(true)}
                                     disabled={processing}
-                                    className="w-full sm:w-auto text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 rounded-xl transition-all"
                                 >
-                                    {processing && data.status === 'rejected' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <XCircle className="w-4 h-4 mr-2" />}
+                                    {processing && data.status === 'rejected' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <XCircle className="w-5 h-5 mr-2" />}
                                     Tolak Penawaran
                                 </Button>
                                 <Button 
                                     size="lg"
                                     onClick={() => setIsConfirmApprove(true)}
                                     disabled={processing}
-                                    className="w-full sm:w-auto bg-green-600 hover:bg-green-700"
+                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
                                 >
-                                    {processing && data.status === 'approved' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />}
+                                    {processing && data.status === 'approved' ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />}
                                     Setujui & Terbitkan PO
                                 </Button>
                             </div>
-                        )}
-                        
-                        {/* Status Message (If already acted upon) */}
-                        {quotation.status === 'approved' && (
-                            <div className="bg-green-50 p-6 flex flex-col sm:flex-row items-center justify-between border-t border-green-100 gap-4">
-                                <p className="text-green-800 font-medium flex items-center gap-2">
-                                    <CheckCircle2 className="w-5 h-5" /> Penawaran ini telah Anda setujui dan PO telah diterbitkan.
-                                </p>
-                                <Link href={route('purchase-orders.index')}>
-                                    <Button className="bg-emerald-600 hover:bg-emerald-700">
-                                        Lihat Purchase Order
-                                    </Button>
-                                </Link>
-                            </div>
-                        )}
-                        {quotation.status === 'rejected' && (
-                            <div className="bg-red-50 p-6 text-center border-t border-red-100">
-                                <p className="text-red-800 font-medium flex items-center justify-center gap-2">
-                                    <XCircle className="w-5 h-5" /> Penawaran ini telah Anda tolak.
-                                </p>
-                            </div>
-                        )}
-                    </Card>
+                        </div>
+                    )}
+                    
+                    {/* Status Message (If already acted upon) */}
+                    {quotation.status === 'approved' && (
+                        <div className="p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 bg-emerald-50 border border-emerald-100 mt-6">
+                            <p className="text-emerald-800 font-semibold flex items-center gap-3 text-lg">
+                                <CheckCircle2 className="w-6 h-6" /> Penawaran ini telah disetujui. Purchase Order (PO) telah diterbitkan.
+                            </p>
+                            <Link href={route('purchase-orders.index')}>
+                                <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 rounded-xl font-semibold shadow-sm">
+                                    Lihat Purchase Order
+                                </Button>
+                            </Link>
+                        </div>
+                    )}
+                    {quotation.status === 'rejected' && (
+                        <div className="p-6 rounded-2xl shadow-sm text-center bg-red-50 border border-red-100 mt-6">
+                            <p className="text-red-800 font-semibold flex items-center justify-center gap-3 text-lg">
+                                <XCircle className="w-6 h-6" /> Anda telah menolak penawaran ini. Proses dihentikan.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -253,10 +271,10 @@ export default function Show({ quotation }) {
                 setIsConfirmApprove(open);
                 if (!open) clearErrors();
             }}>
-                <AlertDialogContent className="sm:max-w-md">
+                <AlertDialogContent className="sm:max-w-md rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Terbitkan Purchase Order (PO)</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Terbitkan Purchase Order (PO)</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Anda menyetujui total penawaran harga Rp {Number(quotation.total_amount).toLocaleString('id-ID')}. Silakan isi nomor Purchase Order Anda dan lampirkan dokumen jika ada.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
@@ -290,12 +308,12 @@ export default function Show({ quotation }) {
                         </div>
                     </div>
 
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
                         <Button 
                             onClick={() => handleAction('approved')} 
                             disabled={processing} 
-                            className="bg-green-600 hover:bg-green-700 text-white"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-11 px-6 font-semibold"
                         >
                             {processing && data.status === 'approved' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                             Setujui & Terbitkan
@@ -305,19 +323,19 @@ export default function Show({ quotation }) {
             </AlertDialog>
 
             <AlertDialog open={isConfirmReject} onOpenChange={setIsConfirmReject}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Tolak Penawaran (Quotation)?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Tolak Penawaran (Quotation)?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Apakah Anda yakin ingin menolak penawaran harga ini? Keputusan ini bersifat final dan tidak dapat dibatalkan.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
                         <AlertDialogAction onClick={() => {
                             setIsConfirmReject(false);
                             handleAction('rejected');
-                        }} disabled={processing} className="bg-red-600 hover:bg-red-700 text-white">
+                        }} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
                             Ya, Tolak Penawaran
                         </AlertDialogAction>
                     </AlertDialogFooter>

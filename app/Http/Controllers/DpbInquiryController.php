@@ -35,7 +35,7 @@ class DpbInquiryController extends Controller
         
         $rules = [
             'feasibility_status' => 'required|in:feasible_inhouse,feasible_outhouse,rejected',
-            'vendor_id' => 'required_if:feasibility_status,feasible_outhouse|nullable|exists:vendors,id',
+            'vendor_id' => 'required_if:feasibility_status,feasible_outhouse|nullable|string',
             'sifat_pesanan' => 'required|string',
         ];
 
@@ -60,10 +60,13 @@ class DpbInquiryController extends Controller
         ]);
 
         // Jika Outhouse, otomatis buat record permintaan penawaran ke Vendor
-        if ($validated['feasibility_status'] === 'feasible_outhouse' && $validated['vendor_id']) {
+        if ($validated['feasibility_status'] === 'feasible_outhouse' && !empty($validated['vendor_id'])) {
+            // Karena dari frontend yang dikirim adalah string nama vendor
+            $vendor = Vendor::firstOrCreate(['name' => $validated['vendor_id']]);
+
             VendorQuotation::firstOrCreate([
                 'inquiry_id' => $inquiry->id,
-                'vendor_id' => $validated['vendor_id']
+                'vendor_id' => $vendor->id
             ]);
         }
 

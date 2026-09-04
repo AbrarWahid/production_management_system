@@ -48,7 +48,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Buat Delivery Order (DO)</h2>
                     <Link href={route('logistik.delivery-orders.index')}>
-                        <Button variant="outline" size="sm" className="gap-2">
+                        <Button variant="outline" size="sm" className="gap-2 rounded-xl">
                             <ArrowLeft className="w-4 h-4" />
                             Kembali
                         </Button>
@@ -59,160 +59,165 @@ export default function Create({ jobSheet, generatedDoNumber }) {
             <Head title="Buat Delivery Order" />
 
             <div className="py-8">
-                <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
-                    {/* Informasi Proyek */}
-                    <Card className="border-none shadow-sm bg-slate-900 text-white">
-                        <CardContent className="p-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-slate-400 text-sm font-medium mb-1">PROYEK CUSTOMER</p>
-                                    <h3 className="text-xl font-semibold mb-2">{jobSheet.purchase_order?.quotation?.inquiry?.request_type}</h3>
-                                    <p className="text-slate-300 text-sm">Ref SPK: {jobSheet.job_sheet_number} | PIC: {jobSheet.pic}</p>
+                    {/* Header Referensi Job Sheet (Premium Dark Card) */}
+                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                            <Truck className="w-48 h-48" />
+                        </div>
+                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
+                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Customer: {customerName}
                                 </div>
-                                <div className="shrink-0 text-right">
-                                    <p className="text-slate-400 text-sm font-medium mb-1">CUSTOMER</p>
-                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                        {customerName}
-                                    </span>
+                                <h3 className="text-3xl font-bold mb-2 tracking-tight">Proyek: {jobSheet.purchase_order?.quotation?.inquiry?.request_type}</h3>
+                                <p className="text-slate-400 text-sm font-medium">Ref SPK: <span className="text-white">{jobSheet.job_sheet_number}</span> &nbsp;&bull;&nbsp; PIC: <span className="text-white">{jobSheet.pic}</span></p>
+                            </div>
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">No. PO Customer</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                    {poNumber}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={submit} className="space-y-8">
+                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
+                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-emerald-600" />
+                                    Form Surat Jalan (Delivery Order)
+                                </CardTitle>
+                                <CardDescription>Masukkan rincian barang yang akan dikirim ke customer berdasarkan pesanan.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-8">
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+                                    <div className="lg:col-span-12 space-y-8">
+                                        
+                                        {/* No DO & Tanggal */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Informasi Dokumen</FieldLabel>
+                                                <p className="text-sm text-slate-500">Nomor seri pengiriman otomatis (bisa diubah bila perlu) dan estimasi tanggal kirim.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 space-y-4">
+                                                <div>
+                                                    <FieldLabel htmlFor="do_number">Nomor Delivery Order <span className="text-red-500">*</span></FieldLabel>
+                                                    <Input
+                                                        id="do_number"
+                                                        value={data.do_number}
+                                                        onChange={e => setData('do_number', e.target.value)}
+                                                        className="mt-1.5 bg-slate-50 text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-semibold uppercase placeholder:normal-case"
+                                                    />
+                                                    <FieldError className="mt-2">{errors.do_number}</FieldError>
+                                                </div>
+                                                <div>
+                                                    <FieldLabel htmlFor="delivery_date">Tanggal Pengiriman <span className="text-red-500">*</span></FieldLabel>
+                                                    <Input
+                                                        id="delivery_date"
+                                                        type="date"
+                                                        value={data.delivery_date}
+                                                        onChange={e => setData('delivery_date', e.target.value)}
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm"
+                                                    />
+                                                    <FieldError className="mt-2">{errors.delivery_date}</FieldError>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* Spesifikasi Pengiriman */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Detail Pengiriman Barang</FieldLabel>
+                                                <p className="text-sm text-slate-500">Kuantitas, deskripsi rincian barang fisik yang akan diserahterimakan, beserta instruksinya.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 space-y-4">
+                                                <div>
+                                                    <FieldLabel htmlFor="quantity">Quantity (Kuantitas) <span className="text-red-500">*</span></FieldLabel>
+                                                    <Input
+                                                        id="quantity"
+                                                        value={data.quantity}
+                                                        onChange={e => setData('quantity', e.target.value)}
+                                                        placeholder="Contoh: 5 Box, 10 Pcs, 1 Set"
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-medium"
+                                                    />
+                                                    <FieldError className="mt-2">{errors.quantity}</FieldError>
+                                                </div>
+                                                <div>
+                                                    <FieldLabel htmlFor="description">Description (Deskripsi Barang) <span className="text-red-500">*</span></FieldLabel>
+                                                    <Textarea
+                                                        id="description"
+                                                        value={data.description}
+                                                        onChange={e => setData('description', e.target.value)}
+                                                        placeholder="Rincian deskripsi barang yang dikirim..."
+                                                        rows={4}
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm"
+                                                    />
+                                                    <FieldError className="mt-2">{errors.description}</FieldError>
+                                                </div>
+                                                <div>
+                                                    <FieldLabel htmlFor="forwarding_instructions">Forwarding Instructions (Opsional)</FieldLabel>
+                                                    <Textarea
+                                                        id="forwarding_instructions"
+                                                        value={data.forwarding_instructions}
+                                                        onChange={e => setData('forwarding_instructions', e.target.value)}
+                                                        placeholder="Instruksi pengiriman (contoh: Jangan dibanting, Via Kurir JNE, dll)..."
+                                                        rows={3}
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm"
+                                                    />
+                                                    <FieldError className="mt-2">{errors.forwarding_instructions}</FieldError>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Action Bar */}
+                        <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
+                            <div className="flex items-center gap-4 w-full md:w-auto">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-emerald-100 text-emerald-600">
+                                    <Truck className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-900">Penerbitan Dokumen</p>
+                                    <p className="text-xs text-slate-500">
+                                        Data ini akan tersimpan dan siap untuk dicetak sebagai surat jalan resmi pengiriman ke customer.
+                                    </p>
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
-                            <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
-                                <Truck className="w-5 h-5 text-primary" />
-                                Form Surat Jalan (Delivery Order)
-                            </CardTitle>
-                            <CardDescription>
-                                Masukkan rincian barang yang akan dikirim ke customer.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-8">
-                            <form onSubmit={submit} className="space-y-6">
-                                
-                                <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <Field>
-                                        <FieldLabel htmlFor="customer">Nama Pemesan</FieldLabel>
-                                        <Input
-                                            id="customer"
-                                            value={customerName}
-                                            className="bg-slate-100 text-slate-600 font-medium"
-                                            readOnly
-                                        />
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="do_number">No DO <span className="text-red-500">*</span></FieldLabel>
-                                        <Input
-                                            id="do_number"
-                                            value={data.do_number}
-                                            onChange={e => setData('do_number', e.target.value)}
-                                            className="bg-slate-50 font-medium"
-                                            readOnly
-                                        />
-                                        <FieldError>{errors.do_number}</FieldError>
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="delivery_date">Tanggal Pengiriman <span className="text-red-500">*</span></FieldLabel>
-                                        <Input
-                                            id="delivery_date"
-                                            type="date"
-                                            value={data.delivery_date}
-                                            onChange={e => setData('delivery_date', e.target.value)}
-                                        />
-                                        <FieldError>{errors.delivery_date}</FieldError>
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="po_number">No PO (Dari Customer)</FieldLabel>
-                                        <Input
-                                            id="po_number"
-                                            value={poNumber}
-                                            className="bg-slate-100 text-slate-600"
-                                            readOnly
-                                        />
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="ref_no">Our Ref. No (No SPK)</FieldLabel>
-                                        <Input
-                                            id="ref_no"
-                                            value={jobSheet.job_sheet_number}
-                                            className="bg-slate-100 text-slate-600 font-medium"
-                                            readOnly
-                                        />
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="quantity">Quantity (Kuantitas) <span className="text-red-500">*</span></FieldLabel>
-                                        <Input
-                                            id="quantity"
-                                            value={data.quantity}
-                                            onChange={e => setData('quantity', e.target.value)}
-                                            placeholder="Contoh: 5 Box, 10 Pcs, 1 Set"
-                                        />
-                                        <FieldError>{errors.quantity}</FieldError>
-                                    </Field>
-                                </FieldGroup>
-
-                                <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100">
-                                    <Field>
-                                        <FieldLabel htmlFor="description">Description (Deskripsi Barang) <span className="text-red-500">*</span></FieldLabel>
-                                        <Textarea
-                                            id="description"
-                                            value={data.description}
-                                            onChange={e => setData('description', e.target.value)}
-                                            placeholder="Rincian deskripsi barang yang dikirim..."
-                                            rows={5}
-                                        />
-                                        <FieldError>{errors.description}</FieldError>
-                                    </Field>
-
-                                    <Field>
-                                        <FieldLabel htmlFor="forwarding_instructions">Forwarding Instructions (Opsional)</FieldLabel>
-                                        <Textarea
-                                            id="forwarding_instructions"
-                                            value={data.forwarding_instructions}
-                                            onChange={e => setData('forwarding_instructions', e.target.value)}
-                                            placeholder="Instruksi pengiriman (contoh: Jangan dibanting, Via Kurir JNE, dll)..."
-                                            rows={5}
-                                        />
-                                        <FieldError>{errors.forwarding_instructions}</FieldError>
-                                    </Field>
-                                </FieldGroup>
-
-                                <div className="mt-8 flex items-center justify-end border-t border-slate-100 pt-6">
-                                    <Button 
-                                        type="button" 
-                                        onClick={() => setIsConfirming(true)}
-                                        disabled={processing} 
-                                        className="h-11 px-8 bg-slate-900 hover:bg-slate-800"
-                                    >
-                                        {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <FileText className="w-4 h-4 mr-2" />}
-                                        Terbitkan Delivery Order
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                            <Button 
+                                type="button" 
+                                onClick={() => setIsConfirming(true)}
+                                disabled={processing} 
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                            >
+                                {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
+                                Terbitkan Delivery Order
+                            </Button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
             <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Terbitkan Delivery Order?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Terbitkan Delivery Order?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base mt-2 text-slate-600">
                             Pastikan data kuantitas dan deskripsi barang sudah benar. Dokumen Delivery Order dengan nomor <strong>{data.do_number}</strong> ini akan disimpan secara permanen.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Cek Kembali</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-primary hover:bg-primary/90 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold">Cek Kembali</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
                             Ya, Terbitkan
                         </AlertDialogAction>
                     </AlertDialogFooter>

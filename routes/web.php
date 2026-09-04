@@ -13,15 +13,7 @@ Route::get('/', function () {
 Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->name('public-inquiry.store');
 
 Route::get('/dashboard', function () {
-    $role = auth()->user()->role;
-    return match ($role) {
-        \App\Models\User::ROLE_CUSTOMER => Inertia::render('Dashboard'),
-        \App\Models\User::ROLE_STAFF_PPC, \App\Models\User::ROLE_KETUA_PPC => redirect()->route('ppc.job-sheets.index'),
-        \App\Models\User::ROLE_STAFF_LOGISTIK, \App\Models\User::ROLE_KETUA_LOGISTIK => redirect()->route('logistik.outbound-pos.index'),
-        \App\Models\User::ROLE_STAFF_FINANCE, \App\Models\User::ROLE_KETUA_FINANCE => redirect()->route('finance.invoices.index'),
-        \App\Models\User::ROLE_STAFF_DPB, \App\Models\User::ROLE_KETUA_DPB => redirect()->route('dpb.inquiries.index'),
-        default => Inertia::render('Dashboard'),
-    };
+    return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -66,8 +58,10 @@ Route::middleware('auth')->group(function () {
     // Purchaser Routes (Logistik)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_LOGISTIK . ',' . \App\Models\User::ROLE_KETUA_LOGISTIK)->prefix('logistik')->name('logistik.')->group(function () {
         Route::get('/outbound-pos', [\App\Http\Controllers\LogistikOutboundPoController::class, 'index'])->name('outbound-pos.index');
-        Route::get('/outbound-pos/{outbound_po}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
-        Route::post('/outbound-pos/{outbound_po}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
+        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
+        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
+        Route::get('/outbound-pos/{outbound_po}/edit', [\App\Http\Controllers\LogistikOutboundPoController::class, 'edit'])->name('outbound-pos.edit');
+        Route::patch('/outbound-pos/{outbound_po}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'update'])->name('outbound-pos.update');
         Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\LogistikOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
 
         // Delivery Orders (Pengiriman)

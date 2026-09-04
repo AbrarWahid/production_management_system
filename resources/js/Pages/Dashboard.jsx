@@ -5,6 +5,7 @@ import { Activity, BookOpen, PenTool, Award, ArrowRight, Receipt } from 'lucide-
 
 export default function Dashboard({ auth }) {
     const isCustomer = auth.user.role === 'customer';
+    const isDpb = ['staff_dpb', 'ketua_dpb'].includes(auth.user.role);
 
     const customerMenus = [
         {
@@ -38,6 +39,33 @@ export default function Dashboard({ auth }) {
             color: "text-pink-600",
             bg: "bg-pink-100",
             route: route('customer.invoices.index')
+        }
+    ];
+
+    const dpbMenus = [
+        {
+            title: "Inquiry",
+            description: "Kelola permintaan masuk dan tentukan kelayakan produksi.",
+            icon: BookOpen,
+            color: "text-emerald-600",
+            bg: "bg-emerald-100",
+            route: route('dpb.inquiries.index')
+        },
+        {
+            title: "Quotation",
+            description: "Buat dan kirim penawaran harga kepada pelanggan.",
+            icon: PenTool,
+            color: "text-amber-600",
+            bg: "bg-amber-100",
+            route: route('dpb.quotations.index')
+        },
+        {
+            title: "Job Sheet",
+            description: "Terbitkan surat perintah kerja (SPK) untuk divisi lain.",
+            icon: Activity,
+            color: "text-sky-600",
+            bg: "bg-sky-100",
+            route: route('dpb.job-sheets.index')
         }
     ];
 
@@ -114,6 +142,35 @@ export default function Dashboard({ auth }) {
                         </>
                     ) : (
                         <>
+                            {isDpb && (
+                                <div className="mb-10">
+                                    <div className="mb-6">
+                                        <h3 className="text-lg font-medium text-slate-900">Menu Utama (DPB)</h3>
+                                        <p className="text-sm text-slate-500">Pilih menu di bawah ini untuk mengelola operasional divisi.</p>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                        {dpbMenus.map((menu, index) => {
+                                            const Icon = menu.icon;
+                                            return (
+                                                <Link key={index} href={menu.route} className="block group h-full">
+                                                    <Card className="border-none shadow-sm h-full transition-all duration-200 group-hover:shadow-md group-hover:-translate-y-1">
+                                                        <CardContent className="p-6 h-full flex flex-col items-center text-center justify-center space-y-4">
+                                                            <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${menu.bg} ${menu.color} transition-transform group-hover:scale-110`}>
+                                                                <Icon className="h-8 w-8" />
+                                                            </div>
+                                                            <div>
+                                                                <h3 className="text-lg font-bold text-slate-900 mb-2">{menu.title}</h3>
+                                                                <p className="text-sm text-slate-500">{menu.description}</p>
+                                                            </div>
+                                                        </CardContent>
+                                                    </Card>
+                                                </Link>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Stats Grid */}
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {stats.map((stat, index) => {
@@ -137,38 +194,6 @@ export default function Dashboard({ auth }) {
                                         </Card>
                                     );
                                 })}
-                            </div>
-
-                            {/* Quick Access Area */}
-                            <div className="grid grid-cols-1 gap-6">
-                                <Card className="border-none shadow-sm">
-                                    <CardHeader>
-                                        <CardTitle>Aktivitas Terakhir</CardTitle>
-                                        <CardDescription>Pembaruan terbaru dari permintaan Anda.</CardDescription>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="space-y-4">
-                                            <div className="flex items-center gap-4 text-sm">
-                                                <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                                                <p className="flex-1 text-slate-700">Inquiry baru dari <span className="font-semibold">PT. XYZ Manufacture</span> diterima.</p>
-                                                <span className="text-slate-400">2 jam lalu</span>
-                                            </div>
-                                            <div className="flex items-center gap-4 text-sm">
-                                                <div className="w-2 h-2 rounded-full bg-yellow-500"></div>
-                                                <p className="flex-1 text-slate-700">Quotation untuk <span className="font-semibold">Mesin CNC-01</span> sedang diverifikasi UPM.</p>
-                                                <span className="text-slate-400">1 hari lalu</span>
-                                            </div>
-                                            <div className="flex items-center gap-4 text-sm">
-                                                <div className="w-2 h-2 rounded-full bg-green-500"></div>
-                                                <p className="flex-1 text-slate-700">Job Sheet <span className="font-semibold">JS-2026-001</span> telah diselesaikan oleh Division.</p>
-                                                <span className="text-slate-400">3 hari lalu</span>
-                                            </div>
-                                        </div>
-                                        <Link href="#" className="mt-6 flex items-center text-sm text-primary font-medium hover:underline">
-                                            Lihat semua aktivitas <ArrowRight className="w-4 h-4 ml-1" />
-                                        </Link>
-                                    </CardContent>
-                                </Card>
                             </div>
                         </>
                     )}

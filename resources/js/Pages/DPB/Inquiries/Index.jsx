@@ -1,7 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Clock, CheckCircle2, ArrowRight, Trash2, Pencil } from 'lucide-react';
+import { Clock, CheckCircle2, Trash2, Pencil, Eye, Search } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -29,11 +32,11 @@ export default function Index({ inquiries }) {
 
     const getStatusColor = (status) => {
         switch (status) {
-            case 'pending': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-            case 'feasible_inhouse': return 'bg-blue-100 text-blue-800 border-blue-200';
-            case 'feasible_outhouse': return 'bg-purple-100 text-purple-800 border-purple-200';
-            case 'rejected': return 'bg-red-100 text-red-800 border-red-200';
-            default: return 'bg-slate-100 text-slate-800 border-slate-200';
+            case 'pending': return 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent';
+            case 'feasible_inhouse': return 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent';
+            case 'feasible_outhouse': return 'bg-purple-400/10 text-purple-500 hover:bg-purple-400/20 border-transparent';
+            case 'rejected': return 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-transparent';
+            default: return 'bg-slate-100 text-slate-800 border-transparent';
         }
     };
 
@@ -57,87 +60,92 @@ export default function Index({ inquiries }) {
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm text-left">
-                                <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-                                    <tr>
-                                        <th className="px-6 py-4 font-semibold">No. RFQ</th>
-                                        <th className="px-6 py-4 font-semibold">Tipe Layanan</th>
-                                        <th className="px-6 py-4 font-semibold">Ringkasan Pemesan</th>
-                                        <th className="px-6 py-4 font-semibold">Status</th>
-                                        <th className="px-6 py-4 font-semibold text-right">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-100">
-                                    {inquiries.length === 0 ? (
-                                        <tr>
-                                            <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
-                                                Belum ada inquiry yang masuk.
-                                            </td>
-                                        </tr>
-                                    ) : inquiries.map((inquiry) => (
-                                        <tr key={inquiry.id} className="hover:bg-slate-50/50 transition-colors">
-                                            <td className="px-6 py-4 font-medium text-slate-900 whitespace-nowrap">
-                                                {inquiry.document_number || <span className="text-slate-400 italic text-sm">Menunggu Draft</span>}
-                                            </td>
-                                            <td className="px-6 py-4 font-medium text-slate-900">
-                                                {inquiry.request_type}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="font-medium text-slate-900">{inquiry.customer?.name}</div>
-                                                <div className="text-xs text-slate-500 max-w-[200px] truncate">{inquiry.description || '-'}</div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(inquiry.feasibility_status)}`}>
-                                                    {inquiry.feasibility_status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
-                                                    {inquiry.feasibility_status !== 'pending' && <CheckCircle2 className="w-3 h-3 mr-1" />}
-                                                    {getStatusText(inquiry.feasibility_status)}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 flex items-center justify-end gap-2">
-                                                {!isKetuaDpb && (
-                                                    <Button 
-                                                        variant="destructive" 
-                                                        size="sm" 
-                                                        className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
-                                                        onClick={() => setInquiryToDelete(inquiry.id)}
-                                                    >
-                                                        <Trash2 className="w-4 h-4" /> Hapus
-                                                    </Button>
-                                                )}
-                                                <Link href={route('dpb.inquiries.show', inquiry.id)}>
-                                                    <Button variant="outline" size="sm" className="gap-2 min-w-[105px]">
-                                                        {isKetuaDpb ? (
-                                                            <>Lihat <ArrowRight className="w-4 h-4" /></>
-                                                        ) : inquiry.feasibility_status === 'pending' ? (
-                                                            <>Review <ArrowRight className="w-4 h-4" /></>
-                                                        ) : (
-                                                            <><Pencil className="w-4 h-4" /> Edit</>
-                                                      )}
-                                                    </Button>
-                                                </Link>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
+                    <div className="flex items-center justify-between">
+                        <div className="relative w-64">
+                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                            <Input
+                                type="search"
+                                placeholder="Cari No. RFQ atau Pemesan..."
+                                className="pl-9 bg-white"
+                            />
                         </div>
                     </div>
+                    
+                    {inquiries.length === 0 ? (
+                        <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                            <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                            <p className="text-slate-500 font-medium text-base">Belum ada riwayat Inquiry yang masuk.</p>
+                        </div>
+                    ) : (
+                        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="overflow-x-auto">
+                            <Table className="w-full caption-bottom text-sm min-w-3xl">
+                                <TableHeader className="bg-slate-50/50">
+                                    <TableRow>
+                                        <TableHead className="font-semibold text-slate-600">No. RFQ</TableHead>
+                                        <TableHead className="font-semibold text-slate-600">Tipe Layanan</TableHead>
+                                        <TableHead className="font-semibold text-slate-600">Ringkasan Pemesan</TableHead>
+                                        <TableHead className="font-semibold text-slate-600">Status</TableHead>
+                                        <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {inquiries.map((inquiry) => (
+                                        <TableRow key={inquiry.id}>
+                                            <TableCell className="font-bold text-primary">
+                                                {inquiry.document_number || <span className="text-slate-400 italic text-sm font-normal">Menunggu Draft</span>}
+                                            </TableCell>
+                                            <TableCell className="text-slate-600">
+                                                {inquiry.request_type}
+                                            </TableCell>
+                                            <TableCell>
+                                                <div>
+                                                    <p className="text-sm font-medium text-slate-900">{inquiry.customer?.name}</p>
+                                                    <p className="text-xs text-slate-500 max-w-[200px] truncate">{inquiry.description || '-'}</p>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge className={`${getStatusColor(inquiry.feasibility_status)} shadow-none font-medium`}>
+                                                    {getStatusText(inquiry.feasibility_status)}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
+                                                {!isKetuaDpb && (
+                                                    <Trash2 
+                                                        className="w-4 h-4 cursor-pointer text-slate-400 hover:text-red-500 transition-colors" 
+                                                        onClick={() => setInquiryToDelete(inquiry.id)}
+                                                        title="Hapus"
+                                                    />
+                                                )}
+                                                <Link href={route('dpb.inquiries.show', inquiry.id)}>
+                                                    {isKetuaDpb || inquiry.feasibility_status === 'pending' ? (
+                                                        <Eye className="w-4 h-4 cursor-pointer text-slate-400 hover:text-slate-800 transition-colors" title="Lihat" />
+                                                    ) : (
+                                                        <Pencil className="w-4 h-4 cursor-pointer text-slate-400 hover:text-slate-800 transition-colors" title="Edit" />
+                                                    )}
+                                                </Link>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </div>
+                    )}
                 </div>
             </div>
 
             <AlertDialog open={!!inquiryToDelete} onOpenChange={(open) => !open && setInquiryToDelete(null)}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Hapus Inquiry Secara Permanen?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Hapus Inquiry Secara Permanen?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Tindakan ini tidak dapat dibatalkan. Data Inquiry dan riwayat permintaannya akan dihapus sepenuhnya dari server.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={executeDelete} className="bg-red-600 hover:bg-red-700 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={executeDelete} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
                             Ya, Hapus
                         </AlertDialogAction>
                     </AlertDialogFooter>

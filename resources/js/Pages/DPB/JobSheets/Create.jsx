@@ -1,11 +1,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, ArrowRight, Loader2, ClipboardList, Zap, FileText } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { FieldLabel, FieldError } from '@/components/ui/field';
+import { ArrowLeft, ArrowRight, Loader2, ClipboardList, Zap, FileText, Briefcase, CalendarDays, User, Building2 } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -17,7 +17,6 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
-import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
 
 export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -56,183 +55,190 @@ export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
             <Head title="Buat Job Sheet" />
 
             <div className="py-8">
-                <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    {/* Ringkasan PO */}
-                    <Card className="border-none shadow-sm bg-slate-900 text-white">
-                        <CardContent className="p-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-slate-400 text-sm font-medium mb-1">REFERENSI KONTRAK KLIEN</p>
-                                    <h3 className="text-xl font-semibold mb-1">PO: {purchaseOrder.po_number}</h3>
-                                    <p className="text-slate-300 text-sm mb-1">
-                                        Proyek: {inquiry?.request_type} | Klien: {inquiry?.customer?.name}
-                                    </p>
-                                    {purchaseOrder.document_path && (
-                                        <a 
-                                            href={`/storage/${purchaseOrder.document_path}`} 
-                                            target="_blank" 
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center text-sm font-medium text-emerald-400 hover:text-emerald-300 hover:underline gap-1 mt-1"
-                                        >
-                                            <FileText className="w-4 h-4" /> Lihat Dokumen PO Lampiran
-                                        </a>
-                                    )}
+                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
+                    
+                    {/* Header Referensi Kontrak Klien (Premium Dark Card) */}
+                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
+                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                            <Briefcase className="w-48 h-48" />
+                        </div>
+                        <div className="relative z-10 flex flex-col md:flex-row justify-between gap-6">
+                            <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
+                                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                    Referensi Kontrak PO
                                 </div>
-                                <div className="shrink-0 text-right">
-                                    <p className="text-slate-400 text-sm font-medium mb-1">EKSEKUSI</p>
-                                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${isOuthouse ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'}`}>
-                                        {isOuthouse ? 'VENDOR (OUTHOUSE)' : 'INTERNAL (INHOUSE)'}
-                                    </span>
+                                <h3 className="text-3xl font-bold mb-2 tracking-tight">PO: {purchaseOrder.po_number}</h3>
+                                <p className="text-slate-400 text-sm font-medium">Proyek: <span className="text-white">{inquiry?.request_type}</span> &nbsp;&bull;&nbsp; Klien: <span className="text-white">{inquiry?.customer?.name}</span></p>
+                                
+                                {purchaseOrder.document_path && (
+                                    <a 
+                                        href={`/storage/${purchaseOrder.document_path}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center text-sm font-medium text-emerald-400 hover:text-emerald-300 hover:bg-emerald-400/10 rounded-full px-3 py-1.5 transition-colors gap-2 mt-4 border border-emerald-400/20"
+                                    >
+                                        <FileText className="w-4 h-4" /> Lihat Dokumen PO Lampiran
+                                    </a>
+                                )}
+                            </div>
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">Metode Eksekusi</p>
+                                <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm ${
+                                    isOuthouse 
+                                        ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' 
+                                        : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                                }`}>
+                                    {isOuthouse ? 'VENDOR (OUTHOUSE)' : 'INTERNAL (INHOUSE)'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form onSubmit={submit} className="space-y-8">
+                        {/* Pengaturan Form Job Sheet (Advanced Split Layout) */}
+                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
+                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
+                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                                    <ClipboardList className="w-5 h-5 text-primary" />
+                                    Penerbitan Surat Perintah Kerja (Job Sheet)
+                                </CardTitle>
+                                <CardDescription>Lengkapi detail operasional kerja berdasarkan kesepakatan kontrak.</CardDescription>
+                            </CardHeader>
+                            
+                            <CardContent className="p-8">
+                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+                                    <div className="lg:col-span-12 space-y-8">
+                                        
+                                        {/* No Job Sheet */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">No. Job Sheet</FieldLabel>
+                                                <p className="text-sm text-slate-500">Nomor seri unik yang dihasilkan secara otomatis oleh sistem.</p>
+                                            </div>
+                                            <div className="lg:col-span-8">
+                                                <Input
+                                                    value={data.job_sheet_number}
+                                                    onChange={e => setData('job_sheet_number', e.target.value)}
+                                                    className="w-full text-base rounded-xl border-slate-200 bg-slate-50 h-12 px-4 shadow-none font-medium text-slate-700"
+                                                    readOnly
+                                                />
+                                                <FieldError className="mt-2">{errors.job_sheet_number}</FieldError>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* Person in Charge */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Penanggung Jawab (PIC) <span className="text-red-500">*</span></FieldLabel>
+                                                <p className="text-sm text-slate-500">Ketikkan nama staf yang ditugaskan sebagai PIC utama proyek ini.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 relative">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <User className="h-5 w-5 text-slate-400" />
+                                                </div>
+                                                <Input
+                                                    id="pic"
+                                                    value={data.pic}
+                                                    onChange={e => setData('pic', e.target.value)}
+                                                    placeholder="Nama lengkap PIC"
+                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 pl-11 shadow-sm"
+                                                    required
+                                                />
+                                                <FieldError className="mt-2">{errors.pic}</FieldError>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* Delivery Date */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Tenggat Waktu / Delivery <span className="text-red-500">*</span></FieldLabel>
+                                                <p className="text-sm text-slate-500">Tentukan batas akhir (deadline) penyerahan hasil produksi.</p>
+                                            </div>
+                                            <div className="lg:col-span-8 relative">
+                                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                                    <CalendarDays className="h-5 w-5 text-slate-400" />
+                                                </div>
+                                                <Input
+                                                    id="delivery_date"
+                                                    type="date"
+                                                    value={data.delivery_date}
+                                                    onChange={e => setData('delivery_date', e.target.value)}
+                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 pl-11 shadow-sm [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:w-full"
+                                                    required
+                                                />
+                                                <FieldError className="mt-2">{errors.delivery_date}</FieldError>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-t border-slate-100" />
+                                        
+                                        {/* Detail Keterangan */}
+                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                            <div className="lg:col-span-4 space-y-1">
+                                                <FieldLabel className="text-base font-bold text-slate-900">Instruksi Kerja & Detail Tambahan</FieldLabel>
+                                                <p className="text-sm text-slate-500">Tuliskan instruksi teknis, prioritas, atau catatan penting untuk divisi produksi/vendor.</p>
+                                            </div>
+                                            <div className="lg:col-span-8">
+                                                <Textarea
+                                                    id="details"
+                                                    value={data.details}
+                                                    onChange={e => setData('details', e.target.value)}
+                                                    placeholder="Ketik instruksi atau detail operasional di sini..."
+                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary px-4 py-4 shadow-sm min-h-[120px]"
+                                                />
+                                                <FieldError className="mt-2">{errors.details}</FieldError>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Action Bar */}
+                        <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
+                            <div className="flex items-center gap-4 w-full md:w-auto">
+                                <div className={`p-3 rounded-2xl shadow-inner shrink-0 ${isOuthouse ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600'}`}>
+                                    <Zap className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-900">Alur Sistem Otomatis</p>
+                                    <p className="text-xs text-slate-500">
+                                        Job Sheet ini akan diteruskan otomatis ke jalur <strong className={isOuthouse ? 'text-purple-600' : 'text-blue-600'}>{isOuthouse ? 'Outhouse (Vendor)' : 'Inhouse (Divisi Produksi)'}</strong>.
+                                    </p>
                                 </div>
                             </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Form Input Job Sheet */}
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
-                            <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
-                                <ClipboardList className="w-5 h-5 text-primary" />
-                                Surat Perintah Kerja
-                            </CardTitle>
-                            <CardDescription>
-                                Lengkapi form berikut untuk menerbitkan Surat Perintah Kerja (Job Sheet).
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-8">
-                            <form onSubmit={submit} className="space-y-8">
-                                <FieldGroup className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* Kolom 1 */}
-                                    <div className="space-y-6">
-                                        <Field>
-                                            <FieldLabel>Pemesan</FieldLabel>
-                                            <Input
-                                                type="text"
-                                                value={inquiry?.customer?.name || ''}
-                                                readOnly
-                                                className="bg-slate-50 border-slate-200"
-                                            />
-                                        </Field>
-
-                                        <Field>
-                                            <FieldLabel htmlFor="pic">PIC <span className="text-red-500">*</span></FieldLabel>
-                                            <Input
-                                                id="pic"
-                                                type="text"
-                                                value={data.pic}
-                                                onChange={(e) => setData('pic', e.target.value)}
-                                                placeholder="Nama PIC"
-                                                required
-                                            />
-                                            <FieldError>{errors.pic}</FieldError>
-                                        </Field>
-
-                                        <Field>
-                                            <FieldLabel>No. RFQ</FieldLabel>
-                                            <Input
-                                                type="text"
-                                                value={inquiry?.document_number || '-'}
-                                                readOnly
-                                                className="bg-slate-50 border-slate-200"
-                                            />
-                                        </Field>
-
-                                        <Field>
-                                            <FieldLabel>No. Order Pembelian (PO)</FieldLabel>
-                                            <Input
-                                                type="text"
-                                                value={purchaseOrder.po_number || ''}
-                                                readOnly
-                                                className="bg-slate-50 border-slate-200"
-                                            />
-                                        </Field>
-                                    </div>
-
-                                    {/* Kolom 2 */}
-                                    <div className="space-y-6">
-                                        <Field>
-                                            <FieldLabel htmlFor="job_sheet_number">No. Pesanan <span className="text-red-500">*</span></FieldLabel>
-                                            <Input
-                                                id="job_sheet_number"
-                                                type="text"
-                                                value={data.job_sheet_number}
-                                                onChange={(e) => setData('job_sheet_number', e.target.value)}
-                                                className="font-medium bg-slate-50 border-slate-200"
-                                                readOnly
-                                            />
-                                            <p className="text-xs text-slate-500 mt-1">Dibuat otomatis oleh sistem sesuai tipe layanan, tahun, dan urutan pesanan.</p>
-                                            <FieldError>{errors.job_sheet_number}</FieldError>
-                                        </Field>
-
-                                        <Field>
-                                            <FieldLabel htmlFor="delivery_date">Tanggal Penyerahan <span className="text-red-500">*</span></FieldLabel>
-                                            <Input
-                                                id="delivery_date"
-                                                type="date"
-                                                value={data.delivery_date}
-                                                onChange={(e) => setData('delivery_date', e.target.value)}
-                                                required
-                                            />
-                                            <FieldError>{errors.delivery_date}</FieldError>
-                                        </Field>
-                                    </div>
-                                </FieldGroup>
-
-                                <Field>
-                                    <FieldLabel htmlFor="details">Detail Keterangan</FieldLabel>
-                                    <Textarea
-                                        id="details"
-                                        value={data.details}
-                                        onChange={(e) => setData('details', e.target.value)}
-                                        placeholder="Informasi detail terkait Surat Perintah Kerja..."
-                                        rows={4}
-                                    />
-                                    <FieldError>{errors.details}</FieldError>
-                                </Field>
-
-                                <div className={`p-4 rounded-lg flex gap-3 text-sm ${isOuthouse ? 'bg-purple-50 text-purple-800 border border-purple-100' : 'bg-blue-50 text-blue-800 border border-blue-100'}`}>
-                                    <Zap className={`w-5 h-5 shrink-0 ${isOuthouse ? 'text-purple-600' : 'text-blue-600'}`} />
-                                    <p>
-                                        Sistem akan otomatis mengatur mode eksekusi menjadi <strong>{isOuthouse ? 'Outhouse (Vendor)' : 'Inhouse (Divisi Produksi)'}</strong>.
-                                    </p>
-                                </div>
-
-                                <div className="pt-6 border-t border-slate-100 flex justify-end">
-                                    <Button 
-                                        type="button" 
-                                        onClick={() => setIsConfirming(true)}
-                                        disabled={processing} 
-                                        className="min-w-[160px] gap-2 h-11 text-base bg-slate-900 hover:bg-slate-800"
-                                    >
-                                        {processing ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Menyimpan...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Buat SPK <ArrowRight className="w-5 h-5" />
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
+                            <Button 
+                                type="button" 
+                                onClick={() => setIsConfirming(true)}
+                                disabled={processing} 
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                            >
+                                {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <ClipboardList className="w-5 h-5" />}
+                                Terbitkan Job Sheet Sekarang
+                            </Button>
+                        </div>
+                    </form>
                 </div>
             </div>
 
+            {/* Konfirmasi Dialog */}
             <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Konfirmasi Terbitkan Job Sheet</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Apakah data Surat Perintah Kerja yang dimasukkan sudah benar? Job Sheet ini akan diteruskan ke Divisi terkait (PPC).
+                        <AlertDialogTitle className="text-xl">Terbitkan Job Sheet?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed">
+                            Pastikan data seperti <strong>PIC</strong> dan <strong>Tanggal Delivery</strong> sudah tepat. Dokumen Surat Perintah Kerja akan diterbitkan secara resmi ke jalur produksi.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Periksa Kembali</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6">Periksa Kembali</AlertDialogCancel>
+                        <AlertDialogAction onClick={submit} disabled={processing} className="bg-primary hover:bg-primary/90 text-white rounded-xl h-11 px-6">
                             Ya, Terbitkan
                         </AlertDialogAction>
                     </AlertDialogFooter>

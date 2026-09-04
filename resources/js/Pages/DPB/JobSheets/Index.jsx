@@ -1,8 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LayoutDashboard, ArrowRight, ClipboardList, Pencil, Trash2 } from 'lucide-react';
+import { LayoutDashboard, ArrowRight, ClipboardList, Pencil, Trash2, Search } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -39,52 +41,55 @@ export default function Index({ pendingPOs, jobSheets }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
                     {/* Antrean PO dari Customer */}
-                    <Card className="border-none shadow-sm border-l-4 border-l-emerald-500">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
-                            <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                <LayoutDashboard className="w-5 h-5 text-emerald-600" />
-                                List Registrasion Work Order
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
+                    <div className="space-y-4">
+                        <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
+                            <LayoutDashboard className="w-5 h-5 text-emerald-600" />
+                            List Registrasion Work Order
+                        </h3>
+                        <div className="w-full">
                             {pendingPOs.length === 0 ? (
-                                <div className="p-8 text-center text-slate-500 text-sm">
-                                    Tidak ada antrean Purchase Order baru dari Klien.
+                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                    <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean Purchase Order baru dari Klien.</p>
                                 </div>
                             ) : (
-                                <div className="divide-y divide-slate-100">
+                                <div className="space-y-4">
                                     {pendingPOs.map(po => (
-                                        <div key={po.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
-                                            <div>
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <span className="font-semibold text-slate-900 text-lg">{po.po_number}</span>
-                                                    <span className="text-slate-300">•</span>
-                                                    <span className="text-sm font-medium text-slate-600">{po.quotation?.inquiry?.customer?.name}</span>
+                                        <div key={po.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+                                            {/* Decorative Background Element */}
+                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-emerald-500/10 group-hover:scale-150 pointer-events-none" />
+                                            
+                                            <div className="relative z-10 flex-1">
+                                                <div className="flex flex-wrap items-center gap-3 mb-2">
+                                                    <span className="font-semibold text-slate-900">{po.quotation?.inquiry?.customer?.name}</span>
+                                                    <span className="text-slate-300 hidden sm:inline">•</span>
+                                                    <span className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
+                                                        po.quotation?.inquiry?.feasibility_status === 'feasible_inhouse' 
+                                                            ? 'bg-blue-50 text-blue-700 border border-blue-200' 
+                                                            : 'bg-purple-50 text-purple-700 border border-purple-200'
+                                                    }`}>
+                                                        {po.quotation?.inquiry?.feasibility_status === 'feasible_inhouse' ? 'Inhouse' : 'Outhouse'}
+                                                    </span>
+                                                    <span className="text-slate-300 hidden sm:inline">•</span>
+                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
+                                                        Ref PO: {po.po_number}
+                                                    </span>
                                                 </div>
-                                                <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                    <span>Proyek: {po.quotation?.inquiry?.request_type}</span>
-                                                    <span>-</span>
-                                                    <span>Tgl Terbit: {new Date(po.issued_date).toLocaleDateString('id-ID')}</span>
-                                                    {po.document_path && (
-                                                        <>
-                                                            <span>-</span>
-                                                            <a 
-                                                                href={`/storage/${po.document_path}`} 
-                                                                target="_blank" 
-                                                                rel="noopener noreferrer"
-                                                                className="text-blue-600 hover:underline flex items-center gap-1"
-                                                            >
-                                                                Lihat Dokumen PO
-                                                            </a>
-                                                        </>
-                                                    )}
-                                                </div>
+                                                
+                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-emerald-500 transition-colors">
+                                                    {po.quotation?.inquiry?.request_type}
+                                                </h4>
+                                                
+                                                <p className="text-sm text-slate-500 line-clamp-1 leading-relaxed">
+                                                    {po.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
+                                                </p>
                                             </div>
-                                            <div className="shrink-0">
+                                            
+                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto">
                                                 {!isKetuaDpb && (
-                                                    <Link href={route('dpb.job-sheets.create', po.id)}>
-                                                        <Button className="w-full md:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700">
-                                                            Terbitkan Job Sheet <ArrowRight className="w-4 h-4" />
+                                                    <Link href={route('dpb.job-sheets.create', po.id)} className="w-full md:w-auto">
+                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-emerald-500 shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
+                                                            Registrasi <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>
                                                 )}
@@ -93,100 +98,101 @@ export default function Index({ pendingPOs, jobSheets }) {
                                     ))}
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
 
                     {/* Riwayat Job Sheet */}
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
-                            <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                    <div className="space-y-4 pt-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <ClipboardList className="w-5 h-5 text-primary" />
                                 Work Order History
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            {jobSheets.length === 0 ? (
-                                <div className="p-6 text-center text-slate-500 text-sm">
-                                    Belum ada Job Sheet yang diregistrasi.
-                                </div>
-                            ) : (
+                            </h3>
+                            <div className="relative w-full sm:w-64">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                                <Input type="search" placeholder="Cari Nomor SPK..." className="pl-9 bg-white" />
+                            </div>
+                        </div>
+
+                        {jobSheets.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat Job Sheet yang diregistrasi.</p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm text-left">
-                                        <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-                                            <tr>
-                                                <th className="px-6 py-4 font-semibold">Nomor SPK</th>
-                                                <th className="px-6 py-4 font-semibold">Terkait PO</th>
-                                                <th className="px-6 py-4 font-semibold">Tipe Eksekusi</th>
-                                                <th className="px-6 py-4 font-semibold">Status</th>
-                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
+                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
+                                        <TableHeader className="bg-slate-50/50">
+                                            <TableRow>
+                                                <TableHead className="font-semibold text-slate-600">Nomor SPK</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Terkait PO</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Tipe Eksekusi</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
                                             {jobSheets.map((js) => (
-                                                <tr key={js.id} className="hover:bg-slate-50/50 transition-colors">
-                                                    <td className="px-6 py-4 font-bold text-primary">
+                                                <TableRow key={js.id}>
+                                                    <TableCell className="font-bold text-primary">
                                                         {js.job_sheet_number}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-slate-600">
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-600">
                                                         {js.purchase_order?.po_number}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${js.execution_type === 'inhouse' ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-purple-100 text-purple-800 border-purple-200'}`}>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge className={`${js.execution_type === 'inhouse' ? 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent' : 'bg-purple-400/10 text-purple-500 hover:bg-purple-400/20 border-transparent'} shadow-none font-medium`}>
                                                             {js.execution_type.toUpperCase()}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
-                                                            js.status === 'pending' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' :
-                                                            js.status === 'in_progress' ? 'bg-blue-100 text-blue-800 border-blue-200' :
-                                                            'bg-green-100 text-green-800 border-green-200'
-                                                        }`}>
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge className={`${
+                                                            js.status === 'pending' ? 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent' :
+                                                            js.status === 'in_progress' ? 'bg-blue-400/10 text-blue-500 hover:bg-blue-400/20 border-transparent' :
+                                                            'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent'
+                                                        } shadow-none font-medium`}>
                                                             {js.status === 'pending' ? 'Pending (Menunggu PPC)' : 
                                                              js.status === 'in_progress' ? 'Sedang Dikerjakan' : 'Selesai'}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
                                                         {js.status === 'pending' && !isKetuaDpb && (
                                                             <>
                                                                 <Link href={route('dpb.job-sheets.edit', js.id)}>
-                                                                    <Button variant="outline" size="sm" className="gap-2 text-blue-600 hover:text-blue-700">
-                                                                        <Pencil className="w-4 h-4" /> Edit
-                                                                    </Button>
+                                                                    <Pencil className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Edit" />
                                                                 </Link>
-                                                                <Button 
-                                                                    variant="destructive" 
-                                                                    size="sm" 
-                                                                    className="gap-2 bg-red-600 hover:bg-red-700 text-white" 
+                                                                <Trash2 
+                                                                    className="w-4 h-4 cursor-pointer text-slate-400 hover:text-red-500 transition-colors inline-block" 
+                                                                    title="Hapus"
                                                                     onClick={() => setJobSheetToDelete(js.id)}
-                                                                >
-                                                                    <Trash2 className="w-4 h-4" /> Hapus
-                                                                </Button>
+                                                                />
                                                             </>
                                                         )}
-                                                    </td>
-                                                </tr>
+                                                    </TableCell>
+                                                </TableRow>
                                             ))}
-                                        </tbody>
-                                    </table>
+                                        </TableBody>
+                                    </Table>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </div>
+                        )}
+                    </div>
 
                 </div>
             </div>
 
             <AlertDialog open={!!jobSheetToDelete} onOpenChange={(open) => !open && setJobSheetToDelete(null)}>
-                <AlertDialogContent>
+                <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Hapus Registrasi Job Sheet?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                        <AlertDialogTitle className="text-xl">Hapus Registrasi Job Sheet?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
                             Tindakan ini tidak dapat dibatalkan. Data Job Sheet akan dihapus dan PO akan kembali berstatus "Menunggu Registrasi".
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={executeDelete} className="bg-red-600 hover:bg-red-700 text-white">
+                    <AlertDialogFooter className="mt-6">
+                        <AlertDialogCancel className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
+                        <AlertDialogAction onClick={executeDelete} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
                             Ya, Hapus
                         </AlertDialogAction>
                     </AlertDialogFooter>

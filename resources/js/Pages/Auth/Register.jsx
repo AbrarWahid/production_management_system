@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
+import { Loader2, UserPlus } from 'lucide-react';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -34,17 +34,17 @@ export default function Register() {
         <GuestLayout>
             <Head title="Register" />
 
-            <Card className="w-full border-none shadow-xl bg-white">
-                <CardHeader className="space-y-1">
-                    <CardTitle className="text-2xl font-bold">Create an account</CardTitle>
-                    <CardDescription>
-                        Enter your information to create an account
+            <Card className="w-full border border-slate-100 shadow-2xl shadow-slate-200/40 bg-white/95 backdrop-blur-xl rounded-3xl sm:p-2">
+                <CardHeader className="space-y-2 pb-6">
+                    <CardTitle className="text-3xl font-bold text-slate-900 tracking-tight">Buat Akun</CardTitle>
+                    <CardDescription className="text-base text-slate-500">
+                        Lengkapi form di bawah ini untuk mendaftar
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={submit}>
-                    <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                            <Label htmlFor="name" className={errors.name ? "text-destructive" : ""}>Name</Label>
+                    <CardContent className="space-y-5">
+                        <div className="space-y-2.5">
+                            <Label htmlFor="name" className={errors.name ? "text-destructive" : "text-slate-700 font-semibold"}>Nama Lengkap</Label>
                             <Input
                                 id="name"
                                 name="name"
@@ -53,14 +53,14 @@ export default function Register() {
                                 autoFocus
                                 required
                                 onChange={(e) => setData('name', e.target.value)}
-                                placeholder="John Doe"
-                                className={errors.name ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                                placeholder="Tulis nama lengkap Anda"
+                                className={`h-11 rounded-xl transition-all ${errors.name ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="email" className={errors.email ? "text-destructive" : ""}>Email</Label>
+                        <div className="space-y-2.5">
+                            <Label htmlFor="email" className={errors.email ? "text-destructive" : "text-slate-700 font-semibold"}>Alamat Email</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -69,14 +69,14 @@ export default function Register() {
                                 autoComplete="username"
                                 required
                                 onChange={(e) => setData('email', e.target.value)}
-                                placeholder="m@example.com"
-                                className={errors.email ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                                placeholder="nama@polman-bandung.ac.id"
+                                className={`h-11 rounded-xl transition-all ${errors.email ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.email && <p className="text-sm font-medium text-destructive">{errors.email}</p>}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="password" className={errors.password ? "text-destructive" : ""}>Password</Label>
+                        <div className="space-y-2.5">
+                            <Label htmlFor="password" className={errors.password ? "text-destructive" : "text-slate-700 font-semibold"}>Kata Sandi</Label>
                             <Input
                                 id="password"
                                 type="password"
@@ -85,13 +85,13 @@ export default function Register() {
                                 autoComplete="new-password"
                                 required
                                 onChange={(e) => setData('password', e.target.value)}
-                                className={errors.password ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                                className={`h-11 rounded-xl transition-all ${errors.password ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.password && <p className="text-sm font-medium text-destructive">{errors.password}</p>}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label htmlFor="password_confirmation" className={errors.password_confirmation ? "text-destructive" : ""}>Confirm Password</Label>
+                        <div className="space-y-2.5">
+                            <Label htmlFor="password_confirmation" className={errors.password_confirmation ? "text-destructive" : "text-slate-700 font-semibold"}>Konfirmasi Kata Sandi</Label>
                             <Input
                                 id="password_confirmation"
                                 type="password"
@@ -100,30 +100,33 @@ export default function Register() {
                                 autoComplete="new-password"
                                 required
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
-                                className={errors.password_confirmation ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : ""}
+                                className={`h-11 rounded-xl transition-all ${errors.password_confirmation ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.password_confirmation && <p className="text-sm font-medium text-destructive">{errors.password_confirmation}</p>}
                         </div>
                     </CardContent>
                     
-                    <CardFooter className="flex flex-col space-y-4">
-                        <Button className="w-full" type="submit" disabled={processing}>
+                    <CardFooter className="flex flex-col space-y-5 pt-2 pb-6">
+                        <Button className="w-full h-12 text-base font-semibold rounded-xl shadow-md transition-all hover:shadow-lg active:scale-[0.98]" type="submit" disabled={processing}>
                             {processing ? (
                                 <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Please wait...
+                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                    Memproses...
                                 </>
                             ) : (
-                                "Register"
+                                <>
+                                    <UserPlus className="mr-2 h-5 w-5" />
+                                    Daftar Sekarang
+                                </>
                             )}
                         </Button>
-                        <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
+                        <div className="text-center text-sm text-slate-500">
+                            Sudah memiliki akun?{' '}
                             <Link
                                 href={route('login')}
-                                className="underline underline-offset-4 hover:text-primary"
+                                className="font-semibold text-primary hover:text-primary/80 transition-colors"
                             >
-                                Log in
+                                Masuk di sini
                             </Link>
                         </div>
                     </CardFooter>

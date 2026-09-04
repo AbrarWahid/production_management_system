@@ -32,11 +32,17 @@ class LogistikOutboundPoController extends Controller
     public function create(JobSheet $jobSheet)
     {
         $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
+        
+        $inquiryId = $jobSheet->purchaseOrder->quotation->inquiry_id;
+        $vendorQuotation = \App\Models\VendorQuotation::where('inquiry_id', $inquiryId)->first();
+        $selectedVendor = $vendorQuotation ? \App\Models\Vendor::find($vendorQuotation->vendor_id) : null;
+        
         $vendors = Vendor::all();
 
         return Inertia::render('Logistik/OutboundPos/Create', [
             'jobSheet' => $jobSheet,
-            'vendors' => $vendors
+            'vendors' => $vendors,
+            'selectedVendor' => $selectedVendor
         ]);
     }
 
@@ -56,6 +62,31 @@ class LogistikOutboundPoController extends Controller
         ]);
 
         return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor.');
+    }
+
+    public function edit(OutboundPo $outboundPo)
+    {
+        $outboundPo->load('jobSheet.purchaseOrder.quotation.inquiry.customer', 'vendor');
+        
+        return Inertia::render('Logistik/OutboundPos/Edit', [
+            'outboundPo' => $outboundPo,
+            'selectedVendor' => $outboundPo->vendor,
+        ]);
+    }
+
+    public function update(Request $request, OutboundPo $outboundPo)
+    {
+        $validated = $request->validate([
+            'po_number' => 'required|string|max:255|unique:outbound_pos,po_number,' . $outboundPo->id,
+            'amount' => 'required|numeric|min:0',
+        ]);
+
+        $outboundPo->update([
+            'po_number' => $validated['po_number'],
+            'amount' => $validated['amount'],
+        ]);
+
+        return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil diperbarui.');
     }
 
     public function updateStatus(Request $request, OutboundPo $outboundPo)

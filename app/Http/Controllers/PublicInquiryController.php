@@ -23,10 +23,8 @@ class PublicInquiryController extends Controller
             
             // Data RFQ
             'request_type' => 'required|string|max:255',
-            'quantity' => 'required|integer|min:1',
-            'weight' => 'nullable|numeric|min:0',
-            'target_delivery' => 'nullable|date',
-            'description' => 'required|string',
+            'details' => 'nullable|array',
+            'attachment' => 'nullable|file|max:10240',
         ]);
 
         // Cek apakah user dengan email tersebut sudah ada
@@ -72,14 +70,26 @@ class PublicInquiryController extends Controller
         }
         $documentNumber = 'RFQ' . $year2Digit . '.' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
+        $details = $validated['details'] ?? [];
+        $description = '';
+        if ($validated['request_type'] === 'Produksi Rekayasa') {
+            $description = $details['nama_barang'] ?? '';
+        } else {
+            $description = $details['pemesan'] ?? '';
+        }
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('inquiries', 'public');
+        }
+
         // Buat Inquiry
         $user->inquiries()->create([
             'document_number' => $documentNumber,
             'request_type' => $validated['request_type'],
-            'quantity' => $validated['quantity'],
-            'weight' => $validated['weight'] ?? null,
-            'target_delivery' => $validated['target_delivery'] ?? null,
-            'description' => $validated['description'],
+            'description' => $description,
+            'details' => $details,
+            'attachment_path' => $attachmentPath,
             'feasibility_status' => 'pending',
         ]);
 

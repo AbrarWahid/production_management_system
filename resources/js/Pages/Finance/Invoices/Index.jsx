@@ -1,8 +1,10 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Receipt, ArrowRight, CheckCircle2, User, FileText, Printer } from 'lucide-react';
+import { Receipt, ArrowRight, CheckCircle2, User, FileText, Printer, Search } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 
 export default function Index({ pendingInvoices, completedInvoices }) {
     const { auth } = usePage().props;
@@ -20,41 +22,53 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
                     {/* Antrean Invoice (Job Sheet yang sudah di-DO) */}
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
-                            <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                <FileText className="w-5 h-5 text-primary" />
-                                Antrean Penagihan (Siap Buat Invoice)
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
+                    <div className="space-y-4">
+                        <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
+                            <FileText className="w-5 h-5 text-primary" />
+                            Antrean Penagihan (Siap Buat Invoice)
+                        </h3>
+                        <div className="space-y-4">
                             {pendingInvoices.length === 0 ? (
-                                <div className="p-6 text-center text-slate-500 text-sm">
-                                    Tidak ada antrean penagihan.
+                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                    <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean penagihan (Invoice).</p>
                                 </div>
                             ) : (
-                                <div className="divide-y divide-slate-100">
+                                <div className="space-y-4">
                                     {pendingInvoices.map(job => (
-                                        <div key={job.id} className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
-                                            <div>
-                                                <div className="flex items-center gap-2 mb-1">
+                                        <div key={job.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+                                            {/* Decorative Background Element */}
+                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
+                                            
+                                            <div className="relative z-10 flex-1">
+                                                <div className="flex flex-wrap items-center gap-3 mb-2">
                                                     <span className="font-semibold text-slate-900">{job.purchase_order?.quotation?.inquiry?.customer?.name}</span>
-                                                    <span className="text-slate-300">•</span>
-                                                    <span className="text-sm font-medium text-slate-600">No. DO: {job.delivery_order?.do_number}</span>
-                                                    <span className="text-slate-300">•</span>
-                                                    <span className="text-sm text-slate-500">Ref PO: {job.purchase_order?.po_number}</span>
+                                                    <span className="text-slate-300 hidden sm:inline">•</span>
+                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
+                                                        Ref DO: {job.delivery_order?.do_number}
+                                                    </span>
+                                                    <span className="text-slate-300 hidden sm:inline">•</span>
+                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
+                                                        Ref PO: {job.purchase_order?.po_number}
+                                                    </span>
                                                 </div>
-                                                <p className="text-sm text-slate-500 max-w-2xl truncate">Proyek: {job.purchase_order?.quotation?.inquiry?.request_type}</p>
+                                                
+                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-primary transition-colors">
+                                                    {job.purchase_order?.quotation?.inquiry?.request_type}
+                                                </h4>
+                                                
+                                                <p className="text-sm text-slate-500 line-clamp-1 leading-relaxed">
+                                                    {job.purchase_order?.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
+                                                </p>
                                             </div>
-                                            <div className="shrink-0 flex gap-2">
-                                                <a href={route('delivery-orders.print', job.delivery_order?.id)} target="_blank" rel="noreferrer">
-                                                    <Button variant="outline" className="w-full md:w-auto gap-2 border-slate-200 text-slate-700 hover:bg-slate-50">
-                                                        <Printer className="w-4 h-4" /> Lihat DO
-                                                    </Button>
+                                            
+                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto gap-3">
+                                                <a href={route('delivery-orders.print', job.delivery_order?.id)} target="_blank" rel="noreferrer" className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 transition-all">
+                                                    <Printer className="w-4 h-4 text-slate-500" title="Lihat DO" />
                                                 </a>
                                                 {!isKetuaFinance && (
-                                                    <Link href={route('finance.invoices.create', job.id)}>
-                                                        <Button className="w-full md:w-auto gap-2 bg-primary hover:bg-primary/90 text-white">
+                                                    <Link href={route('finance.invoices.create', job.id)} className="w-full md:w-auto">
+                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-primary shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
                                                             Buat Invoice <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>
@@ -64,74 +78,83 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                     ))}
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
 
                     {/* Riwayat Invoices */}
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-4">
-                            <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
+                    <div className="space-y-4 pt-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <Receipt className="w-5 h-5 text-primary" />
                                 Riwayat Invoice Diterbitkan
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            {completedInvoices.length === 0 ? (
-                                <div className="p-6 text-center text-slate-500 text-sm">
-                                    Belum ada Invoice yang diterbitkan.
-                                </div>
-                            ) : (
+                            </h3>
+                            <div className="relative w-full sm:w-64">
+                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                                <Input type="search" placeholder="Cari No. Invoice..." className="pl-9 bg-white" />
+                            </div>
+                        </div>
+
+                        {completedInvoices.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat Invoice yang diterbitkan.</p>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full text-sm text-left">
-                                        <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-                                            <tr>
-                                                <th className="px-6 py-4 font-semibold">Tujuan (Customer)</th>
-                                                <th className="px-6 py-4 font-semibold">No Invoice</th>
-                                                <th className="px-6 py-4 font-semibold">No DO (Ref)</th>
-                                                <th className="px-6 py-4 font-semibold">Grand Total</th>
-                                                <th className="px-6 py-4 font-semibold">Status</th>
-                                                <th className="px-6 py-4 font-semibold text-right">Aksi</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
+                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
+                                        <TableHeader className="bg-slate-50/50">
+                                            <TableRow>
+                                                <TableHead className="font-semibold text-slate-600">Tujuan (Customer)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">No Invoice</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">No DO (Ref)</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Grand Total</TableHead>
+                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
+                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
                                             {completedInvoices.map((inv) => (
-                                                <tr key={inv.id} className="hover:bg-slate-50/50 transition-colors">
-                                                    <td className="px-6 py-4 font-medium text-slate-900 flex items-center gap-2">
-                                                        <User className="w-4 h-4 text-slate-400" />
-                                                        {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-slate-600 font-semibold">
+                                                <TableRow key={inv.id}>
+                                                    <TableCell className="font-bold text-primary">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px] border border-slate-200 shrink-0">
+                                                                {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name?.substring(0, 2).toUpperCase() || 'NA'}
+                                                            </div>
+                                                            <div>
+                                                                <p className="text-sm font-bold text-primary">{inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}</p>
+                                                            </div>
+                                                        </div>
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-600 font-semibold">
                                                         {inv.invoice_number}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-slate-500">
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-500">
                                                         {inv.job_sheet?.delivery_order?.do_number}
-                                                    </td>
-                                                    <td className="px-6 py-4 text-slate-900 font-bold">
+                                                    </TableCell>
+                                                    <TableCell className="text-slate-900 font-bold">
                                                         Rp {Number(inv.grand_total).toLocaleString('id-ID')}
-                                                    </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border gap-1 ${
-                                                            inv.status === 'paid' ? 'bg-green-100 text-green-800 border-green-200' : 'bg-yellow-100 text-yellow-800 border-yellow-200'
-                                                        }`}>
-                                                            {inv.status === 'paid' ? <CheckCircle2 className="w-3 h-3" /> : null}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge className={`${
+                                                            inv.status === 'paid' ? 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent' : 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent'
+                                                        } shadow-none font-medium`}>
                                                             {inv.status === 'paid' ? 'Lunas' : 'Belum Lunas'}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-6 py-4 text-right">
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
                                                         <a href={route('delivery-orders.print', inv.job_sheet?.delivery_order?.id)} target="_blank" rel="noreferrer">
-                                                            <Button size="sm" variant="outline" className="gap-2 border-slate-200 text-slate-700 hover:bg-slate-50">
-                                                                <Printer className="w-4 h-4" /> Lihat DO
-                                                            </Button>
+                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Lihat DO" />
                                                         </a>
-                                                    </td>
-                                                </tr>
+                                                    </TableCell>
+                                                </TableRow>
                                             ))}
-                                        </tbody>
-                                    </table>
+                                        </TableBody>
+                                    </Table>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </div>
+                        )}
+                    </div>
 
                 </div>
             </div>

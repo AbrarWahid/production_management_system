@@ -26,6 +26,12 @@ export default function AuthenticatedLayout({ header, children }) {
     const { flash } = usePage().props;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     
+    const handleToggleMenu = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsMenuOpen(prev => !prev);
+    };
+
     // Initialize menu to be open if they are on any related route
     const [isMenuOpen, setIsMenuOpen] = useState(
         route().current('dashboard') || 
@@ -108,28 +114,26 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </p>
                                 
                                 <div className="space-y-1">
-                                    <div className="relative group">
-                                        <NavItem 
+                                    <div className={`flex items-center justify-between rounded-md transition-all group ${isMenuOpen ? 'bg-slate-100' : 'hover:bg-slate-100'}`}>
+                                        <Link 
                                             href={route('dashboard')} 
-                                            active={route().current('dashboard')} 
-                                            icon={LayoutDashboard}
+                                            className={`flex-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium ${route().current('dashboard') ? 'text-primary' : 'text-slate-600 group-hover:text-slate-900'}`}
+                                            onClick={() => setSidebarOpen(false)}
                                         >
+                                            <LayoutDashboard className={`w-5 h-5 ${route().current('dashboard') ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'}`} />
                                             Dashboard
-                                        </NavItem>
+                                        </Link>
                                         <button 
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setIsMenuOpen(!isMenuOpen);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                            onClick={handleToggleMenu}
+                                            className="p-2.5 text-slate-400 hover:text-slate-600 rounded-r-md flex items-center justify-center cursor-pointer"
                                         >
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
                                     
-                                    {isMenuOpen && (
-                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
+                                        <div className="overflow-hidden">
+                                            <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 py-1">
                                             <NavItem 
                                                 href={route('inquiries.index')} 
                                                 active={route().current('inquiries.*')} 
@@ -158,8 +162,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                             >
                                                 Invoices
                                             </NavItem>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -171,28 +176,26 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </p>
                                 
                                 <div className="space-y-1">
-                                    <div className="relative group">
-                                        <NavItem 
+                                    <div className={`flex items-center justify-between rounded-md transition-all group ${isMenuOpen ? 'bg-slate-100' : 'hover:bg-slate-100'}`}>
+                                        <Link 
                                             href={route('dashboard')} 
-                                            active={route().current('dashboard')}
-                                            icon={LayoutDashboard}
+                                            className={`flex-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium ${route().current('dashboard') ? 'text-primary' : 'text-slate-600 group-hover:text-slate-900'}`}
+                                            onClick={() => setSidebarOpen(false)}
                                         >
-                                            Dashboard Utama
-                                        </NavItem>
+                                            <LayoutDashboard className={`w-5 h-5 ${route().current('dashboard') ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                                            Dashboard
+                                        </Link>
                                         <button 
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setIsMenuOpen(!isMenuOpen);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                            onClick={handleToggleMenu}
+                                            className="p-2.5 text-slate-400 hover:text-slate-600 rounded-r-md flex items-center justify-center cursor-pointer"
                                         >
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
                                     
-                                    {isMenuOpen && (
-                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
+                                        <div className="overflow-hidden">
+                                            <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 py-1">
                                             <NavItem 
                                                 href={route('dpb.inquiries.index')} 
                                                 active={route().current('dpb.inquiries.*')} 
@@ -214,8 +217,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                             >
                                                 Job Sheet
                                             </NavItem>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -227,28 +231,26 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </p>
                                 
                                 <div className="space-y-1">
-                                    <div className="relative group">
-                                        <NavItem 
+                                    <div className={`flex items-center justify-between rounded-md transition-all group ${isMenuOpen ? 'bg-slate-100' : 'hover:bg-slate-100'}`}>
+                                        <Link 
                                             href={route('dashboard')} 
-                                            active={route().current('dashboard')}
-                                            icon={LayoutDashboard}
+                                            className={`flex-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium ${route().current('dashboard') ? 'text-primary' : 'text-slate-600 group-hover:text-slate-900'}`}
+                                            onClick={() => setSidebarOpen(false)}
                                         >
-                                            Dashboard Utama
-                                        </NavItem>
+                                            <LayoutDashboard className={`w-5 h-5 ${route().current('dashboard') ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                                            Dashboard
+                                        </Link>
                                         <button 
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setIsMenuOpen(!isMenuOpen);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                            onClick={handleToggleMenu}
+                                            className="p-2.5 text-slate-400 hover:text-slate-600 rounded-r-md flex items-center justify-center cursor-pointer"
                                         >
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
                                     
-                                    {isMenuOpen && (
-                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
+                                        <div className="overflow-hidden">
+                                            <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 py-1">
                                             <NavItem 
                                                 href={route('ppc.job-sheets.index')} 
                                                 active={route().current('ppc.job-sheets.*')} 
@@ -256,8 +258,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                             >
                                                 Manajemen Produksi
                                             </NavItem>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -269,28 +272,26 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </p>
                                 
                                 <div className="space-y-1">
-                                    <div className="relative group">
-                                        <NavItem 
+                                    <div className={`flex items-center justify-between rounded-md transition-all group ${isMenuOpen ? 'bg-slate-100' : 'hover:bg-slate-100'}`}>
+                                        <Link 
                                             href={route('dashboard')} 
-                                            active={route().current('dashboard')}
-                                            icon={LayoutDashboard}
+                                            className={`flex-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium ${route().current('dashboard') ? 'text-primary' : 'text-slate-600 group-hover:text-slate-900'}`}
+                                            onClick={() => setSidebarOpen(false)}
                                         >
-                                            Dashboard Utama
-                                        </NavItem>
+                                            <LayoutDashboard className={`w-5 h-5 ${route().current('dashboard') ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                                            Dashboard
+                                        </Link>
                                         <button 
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setIsMenuOpen(!isMenuOpen);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                            onClick={handleToggleMenu}
+                                            className="p-2.5 text-slate-400 hover:text-slate-600 rounded-r-md flex items-center justify-center cursor-pointer"
                                         >
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
                                     
-                                    {isMenuOpen && (
-                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
+                                        <div className="overflow-hidden">
+                                            <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 py-1">
                                             <NavItem 
                                                 href={route('logistik.outbound-pos.index')} 
                                                 active={route().current('logistik.outbound-pos.*')} 
@@ -305,8 +306,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                             >
                                                 Pengiriman (DO)
                                             </NavItem>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -318,28 +320,26 @@ export default function AuthenticatedLayout({ header, children }) {
                                 </p>
                                 
                                 <div className="space-y-1">
-                                    <div className="relative group">
-                                        <NavItem 
+                                    <div className={`flex items-center justify-between rounded-md transition-all group ${isMenuOpen ? 'bg-slate-100' : 'hover:bg-slate-100'}`}>
+                                        <Link 
                                             href={route('dashboard')} 
-                                            active={route().current('dashboard')}
-                                            icon={LayoutDashboard}
+                                            className={`flex-1 flex items-center gap-3 px-3 py-2.5 text-sm font-medium ${route().current('dashboard') ? 'text-primary' : 'text-slate-600 group-hover:text-slate-900'}`}
+                                            onClick={() => setSidebarOpen(false)}
                                         >
-                                            Dashboard Utama
-                                        </NavItem>
+                                            <LayoutDashboard className={`w-5 h-5 ${route().current('dashboard') ? 'text-primary' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                                            Dashboard
+                                        </Link>
                                         <button 
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.preventDefault();
-                                                setIsMenuOpen(!isMenuOpen);
-                                            }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md hover:bg-slate-200/50 transition-colors z-10"
+                                            onClick={handleToggleMenu}
+                                            className="p-2.5 text-slate-400 hover:text-slate-600 rounded-r-md flex items-center justify-center cursor-pointer"
                                         >
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
                                     
-                                    {isMenuOpen && (
-                                        <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 mt-1 animate-in slide-in-from-top-2 fade-in duration-200">
+                                    <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
+                                        <div className="overflow-hidden">
+                                            <div className="pl-4 ml-4 space-y-1 border-l-2 border-slate-100 py-1">
                                             <NavItem 
                                                 href={route('finance.invoices.index')} 
                                                 active={route().current('finance.invoices.*')} 
@@ -361,8 +361,9 @@ export default function AuthenticatedLayout({ header, children }) {
                                             >
                                                 Pembayaran Vendor
                                             </NavItem>
+                                            </div>
                                         </div>
-                                    )}
+                                    </div>
                                 </div>
                             </div>
                         )}
