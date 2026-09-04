@@ -34,11 +34,7 @@ const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, d
                     : 'border-slate-200 bg-white shadow-sm'
             } ${className}`}
         >
-            {isSelected && (
-                <div className="absolute top-4 right-4 text-primary animate-in zoom-in duration-200">
-                    <CheckCircle2 className="w-5 h-5" />
-                </div>
-            )}
+
             <div className="flex items-start gap-4 w-full">
                 <div className="mt-1 shrink-0">
                     <RadioGroupItem value={value} id={id} disabled={disabled} />
