@@ -370,7 +370,7 @@ export default function Show({ inquiry, vendors }) {
                                                     onClick={() => setShowDialog(true)}
                                                     disabled={processing || !data.feasibility_status}
                                                     size="lg"
-                                                    className="px-10 h-14 text-base font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xl shadow-slate-900/20 w-full sm:w-auto rounded-xl"
+                                                    className="px-10 h-14 text-base font-semibold w-full sm:w-auto rounded-xl shadow-lg"
                                                 >
                                                     {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
                                                     Konfirmasi Evaluasi
@@ -407,7 +407,7 @@ export default function Show({ inquiry, vendors }) {
                                                     }}
                                                     disabled={processing}
                                                     size="lg"
-                                                    className="px-10 h-14 text-base font-semibold w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white shadow-xl shadow-blue-900/20 rounded-xl"
+                                                    className="px-10 h-14 text-base font-semibold w-full sm:w-auto rounded-xl shadow-lg"
                                                 >
                                                     {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />} 
                                                     Simpan Evaluasi Khusus
