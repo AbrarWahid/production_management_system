@@ -1,8 +1,8 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head } from '@inertiajs/react';
-import { FileText, Search } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FileText, Search, Clock, CheckCircle2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 
 import { useState } from 'react';
 
@@ -16,11 +16,7 @@ export default function Index({ purchaseOrders }) {
                (po.quotation?.inquiry?.request_type || '').toLowerCase().includes(q);
     });
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Purchase Orders</h2>
-            }
-        >
+        <CustomerLayout>
             <Head title="Purchase Orders" />
 
             <div className="py-8">
@@ -32,55 +28,73 @@ export default function Index({ purchaseOrders }) {
                         </div>
                     ) : (
                         <>
-                            <div className="flex items-center justify-between">
-                                <div className="relative w-64">
-                                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                                <h3 className="text-2xl font-bold text-slate-800 flex items-center">
+                                    <CheckCircle2 className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                                    Daftar Purchase Orders
+                                </h3>
+                                <div className="relative w-full sm:w-64">
+                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                                     <Input
                                         type="search"
                                         placeholder="Cari Nomor PO..."
-                                        className="pl-9 bg-white"
+                                        className="pl-10 h-11 bg-white rounded-xl border-slate-200"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
                                 </div>
                             </div>
 
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
-                                        <TableHeader className="bg-slate-50/50">
-                                            <TableRow>
-                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Nomor PO</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[30%]">Terkait Proyek</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Total Nilai Kontrak</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tanggal Terbit</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredPurchaseOrders.map((po) => (
-                                                <TableRow key={po.id}>
-                                                    <TableCell className="font-bold text-primary">
-                                                        {po.po_number}
-                                                    </TableCell>
-                                                    <TableCell className="font-medium text-slate-900">
-                                                        {po.quotation?.inquiry?.request_type}
-                                                    </TableCell>
-                                                    <TableCell className="font-semibold text-slate-900">
-                                                        Rp {Number(po.quotation?.total_amount).toLocaleString('id-ID')}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-500 h-[60px]">
-                                                        {new Date(po.issued_date).toLocaleDateString('id-ID')}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
+                            {filteredPurchaseOrders.length === 0 ? (
+                                <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
+                                    <p className="text-slate-500 font-medium">Tidak ada Purchase Order yang sesuai dengan pencarian Anda.</p>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredPurchaseOrders.map((po) => (
+                                        <div key={po.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+                                            <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
+                                                <div className="flex gap-3">
+                                                    <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                        <FileText className="w-5 h-5" />
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NOMOR PO</p>
+                                                        <p className="font-bold text-slate-900 text-base">{po.po_number}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="p-5 space-y-4">
+                                                <div>
+                                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Terkait Proyek</p>
+                                                    <p className="font-medium text-slate-800">{po.quotation?.inquiry?.request_type || '-'}</p>
+                                                </div>
+                                                
+                                                <div>
+                                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Nilai Kontrak</p>
+                                                    <p className="text-xl font-extrabold text-slate-900">
+                                                        <span className="text-sm text-slate-400 font-medium mr-1">Rp</span>
+                                                        {Number(po.quotation?.total_amount).toLocaleString('id-ID')}
+                                                    </p>
+                                                </div>
+                                                
+                                                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                                    <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
+                                                        <Clock className="w-4 h-4" />
+                                                        Tanggal Terbit: {new Date(po.issued_date).toLocaleDateString('id-ID', {
+                                                            day: 'numeric', month: 'short', year: 'numeric'
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </>
                     )}
                 </div>
             </div>
-        </AuthenticatedLayout>
+        </CustomerLayout>
     );
 }

@@ -69,7 +69,7 @@ export default function Register() {
                                 autoComplete="username"
                                 required
                                 onChange={(e) => setData('email', e.target.value)}
-                                placeholder="nama@polman-bandung.ac.id"
+                                placeholder="Masukkan Email"
                                 className={`h-11 rounded-xl transition-all ${errors.email ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.email && <p className="text-sm font-medium text-destructive">{errors.email}</p>}
@@ -85,6 +85,7 @@ export default function Register() {
                                 autoComplete="new-password"
                                 required
                                 onChange={(e) => setData('password', e.target.value)}
+                                placeholder="Masukan password"
                                 className={`h-11 rounded-xl transition-all ${errors.password ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.password && <p className="text-sm font-medium text-destructive">{errors.password}</p>}

@@ -1,4 +1,4 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,7 +39,7 @@ export default function Show({ quotation }) {
     };
 
     return (
-        <AuthenticatedLayout
+        <CustomerLayout
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Detail Penawaran Harga</h2>
@@ -341,6 +341,6 @@ export default function Show({ quotation }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </AuthenticatedLayout>
+        </CustomerLayout>
     );
 }

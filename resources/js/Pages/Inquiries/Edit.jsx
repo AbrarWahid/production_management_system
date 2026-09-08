@@ -1,4 +1,4 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,7 +87,7 @@ export default function Edit({ inquiry }) {
     ];
 
     return (
-        <AuthenticatedLayout
+        <CustomerLayout
             header={
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Edit Inquiry (RFQ)</h2>
@@ -540,6 +540,6 @@ export default function Edit({ inquiry }) {
                     </AlertDialog>
                 </div>
             </div>
-        </AuthenticatedLayout>
+        </CustomerLayout>
     );
 }

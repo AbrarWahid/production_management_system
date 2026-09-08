@@ -1,4 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, BookOpen, PenTool, Award, ArrowRight, Receipt } from 'lucide-react';
@@ -104,8 +105,10 @@ export default function Dashboard({ auth }) {
         }
     ];
 
+    const Layout = isCustomer ? CustomerLayout : AuthenticatedLayout;
+
     return (
-        <AuthenticatedLayout
+        <Layout
             header={<h2 className="font-semibold text-xl text-slate-800 leading-tight">Beranda</h2>}
         >
             <Head title="Dashboard" />
@@ -199,6 +202,6 @@ export default function Dashboard({ auth }) {
                     )}
                 </div>
             </div>
-        </AuthenticatedLayout>
+        </Layout>
     );
 }

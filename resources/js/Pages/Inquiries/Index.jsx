@@ -1,21 +1,40 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Search, Clock, FileText, CheckCircle2, Pencil } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 
 import { useState } from 'react';
 
 export default function Index({ inquiries }) {
     const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+
+    const tabs = [
+        { id: 'all', label: 'Semua' },
+        { id: 'pending', label: 'Proses' },
+        { id: 'inhouse', label: 'Inhouse' },
+        { id: 'outhouse', label: 'Outhouse' },
+        { id: 'selesai', label: 'Selesai' },
+    ];
 
     const filteredInquiries = inquiries.filter(inquiry => {
-        if (!searchQuery) return true;
-        const q = searchQuery.toLowerCase();
-        return (inquiry.document_number || '').toLowerCase().includes(q) ||
-               (inquiry.request_type || '').toLowerCase().includes(q);
+        let matchesSearch = true;
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            matchesSearch = (inquiry.document_number || '').toLowerCase().includes(q) ||
+                            (inquiry.request_type || '').toLowerCase().includes(q);
+        }
+                              
+        let matchesStatus = true;
+        if (statusFilter === 'pending') matchesStatus = inquiry.feasibility_status === 'pending';
+        if (statusFilter === 'inhouse') matchesStatus = inquiry.feasibility_status === 'feasible_inhouse';
+        if (statusFilter === 'outhouse') matchesStatus = inquiry.feasibility_status === 'feasible_outhouse';
+        if (statusFilter === 'selesai') matchesStatus = ['completed', 'selesai'].includes(inquiry.feasibility_status);
+        
+        return matchesSearch && matchesStatus;
     });
     const getStatusColor = (status) => {
         switch (status) {
@@ -23,6 +42,9 @@ export default function Index({ inquiries }) {
             case 'feasible_inhouse': return 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent';
             case 'feasible_outhouse': return 'bg-purple-400/10 text-purple-500 hover:bg-purple-400/20 border-transparent';
             case 'rejected': return 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-transparent';
+            case 'completed': 
+            case 'selesai': 
+                return 'bg-green-400/10 text-green-600 hover:bg-green-400/20 border-transparent';
             default: return 'bg-slate-100 text-slate-800 border-transparent';
         }
     };
@@ -33,6 +55,9 @@ export default function Index({ inquiries }) {
             case 'feasible_inhouse': return 'Approved (Inhouse)';
             case 'feasible_outhouse': return 'Approved (Outhouse)';
             case 'rejected': return 'Rejected';
+            case 'completed':
+            case 'selesai':
+                return 'Selesai';
             default: return status;
         }
     };
@@ -40,19 +65,7 @@ export default function Index({ inquiries }) {
     const hasActiveInquiry = inquiries.some(inq => inq.feasibility_status === 'pending');
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">List Inquiry</h2>
-                    <Link href={route('inquiries.create')}>
-                        <Button className="h-10 px-5 gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md transition-all font-semibold">
-                            <PlusCircle className="w-4 h-4" />
-                            Create Inquiry
-                        </Button>
-                    </Link>
-                </div>
-            }
-        >
+        <CustomerLayout>
             <Head title="Inquiries" />
 
             <div className="py-8">
@@ -71,78 +84,110 @@ export default function Index({ inquiries }) {
                         </div>
                     ) : (
                         <>
-                            <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-lg font-bold text-slate-800">
-                                    <FileText className="w-5 h-5 inline-block mr-2 text-primary" />
-                                    Daftar Inquiry / RFQ
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                                <h3 className="text-2xl font-bold text-slate-800 flex items-center shrink-0">
+                                    <FileText className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                                    Daftar Inquiry
                                 </h3>
-                                <div className="relative w-full sm:w-64">
-                                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                    <Input
-                                        type="search"
-                                        placeholder="Cari No. RFQ..."
-                                        className="pl-9 bg-white"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
+                                <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
+                                    <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                        {tabs.map(tab => (
+                                            <button
+                                                key={tab.id}
+                                                onClick={() => setStatusFilter(tab.id)}
+                                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0 ${
+                                                    statusFilter === tab.id 
+                                                        ? 'bg-white text-blue-600 shadow-sm' 
+                                                        : 'text-slate-500 hover:text-slate-700'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                                        <div className="relative w-full sm:w-64">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Cari No. RFQ..."
+                                            className="pl-10 h-11 bg-white rounded-xl border-slate-200"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                    </div>
+                                    <Link href={route('inquiries.create')} className="shrink-0">
+                                        <Button className="h-11 px-5 gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all font-semibold">
+                                            <PlusCircle className="w-4 h-4" />
+                                            Buat Inquiry
+                                        </Button>
+                                    </Link>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
-                                        <TableHeader className="bg-slate-50/50">
-                                            <TableRow>
-                                                <TableHead className="font-semibold text-slate-600 w-[15%]">No Rfq</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tipe Layanan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[25%]">Ringkasan Pemesanan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tanggal Dibuat</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right w-[10%]">Aksi</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredInquiries.map((inquiry) => (
-                                                <TableRow key={inquiry.id}>
-                                                    <TableCell className="font-bold text-primary">
-                                                        {inquiry.document_number || <span className="text-slate-400 italic text-sm font-normal">Menunggu Draft</span>}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-600">
-                                                        {inquiry.request_type}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-600">
-                                                        <div className="max-w-[200px] truncate">
-                                                            {inquiry.description || '-'}
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={`${getStatusColor(inquiry.feasibility_status)} shadow-none font-medium`}>
-                                                            {getStatusText(inquiry.feasibility_status)}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-500">
-                                                        {new Date(inquiry.created_at).toLocaleDateString('id-ID', {
-                                                            day: 'numeric', month: 'short', year: 'numeric'
-                                                        })}
-                                                    </TableCell>
-                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
-                                                        {inquiry.feasibility_status === 'pending' && (
-                                                            <Link href={route('inquiries.edit', inquiry.id)}>
-                                                                <Pencil className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Edit" />
-                                                            </Link>
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
+                            {filteredInquiries.length === 0 ? (
+                                <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
+                                    <p className="text-slate-500 font-medium">Tidak ada inquiry yang sesuai dengan filter/pencarian Anda.</p>
                                 </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {filteredInquiries.map((inquiry) => (
+                                    <div key={inquiry.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+                                        <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
+                                            <div className="flex gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                    <FileText className="w-5 h-5" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NO. RFQ</p>
+                                                    {inquiry.document_number ? (
+                                                        <p className="font-bold text-slate-900 text-base">{inquiry.document_number}</p>
+                                                    ) : (
+                                                        <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-500 uppercase tracking-wider">Menunggu Draft</span>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <Badge className={`${getStatusColor(inquiry.feasibility_status)} shadow-none font-medium`}>
+                                                {getStatusText(inquiry.feasibility_status)}
+                                            </Badge>
+                                        </div>
+                                        <div className="p-5 space-y-4">
+                                            <div>
+                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tipe Layanan</p>
+                                                <p className="font-medium text-slate-800">{inquiry.request_type}</p>
+                                            </div>
+                                            
+                                            <div>
+                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Ringkasan</p>
+                                                <p className="text-sm text-slate-600 line-clamp-2">{inquiry.description || '-'}</p>
+                                            </div>
+                                            
+                                            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                                <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
+                                                    <Clock className="w-4 h-4" />
+                                                    {new Date(inquiry.created_at).toLocaleDateString('id-ID', {
+                                                        day: 'numeric', month: 'short', year: 'numeric'
+                                                    })}
+                                                </div>
+                                                {inquiry.feasibility_status === 'pending' && (
+                                                    <Link href={route('inquiries.edit', inquiry.id)}>
+                                                        <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-blue-600 border-blue-200 hover:bg-blue-50">
+                                                            <Pencil className="w-3.5 h-3.5" /> Edit
+                                                        </Button>
+                                                    </Link>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
+                            )}
                         </>
                     )}
 
                 </div>
             </div>
-        </AuthenticatedLayout>
+        </CustomerLayout>
     );
 }

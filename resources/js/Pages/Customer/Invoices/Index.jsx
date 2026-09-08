@@ -1,4 +1,4 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -52,25 +52,19 @@ export default function Index({ invoices }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={<h2 className="font-semibold text-xl text-slate-800 leading-tight">List Invoices</h2>}
-        >
+        <CustomerLayout>
             <Head title="Invoices" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <Card className="border-none shadow-sm">
-                        <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6">
-                            <CardTitle className="text-xl text-slate-900 flex items-center gap-2">
-                                <Receipt className="w-5 h-5 text-primary" />
-                                List Data Invoices
-                            </CardTitle>
-                            <CardDescription>
-                                Kelola dan lakukan pembayaran untuk invoice pesanan Anda yang telah selesai diproduksi.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="pt-6">
-                            {invoices.length === 0 ? (
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                        <h3 className="text-2xl font-bold text-slate-800 flex items-center">
+                            <Receipt className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                            Daftar Tagihan (Invoice)
+                        </h3>
+                    </div>
+
+                    {invoices.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <Receipt className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                                     <p className="text-slate-500 font-medium text-base">Belum ada tagihan Invoice untuk Anda.</p>
@@ -160,8 +154,6 @@ export default function Index({ invoices }) {
                                     ))}
                                 </div>
                             )}
-                        </CardContent>
-                    </Card>
                 </div>
             </div>
 
@@ -274,6 +266,6 @@ export default function Index({ invoices }) {
                     </form>
                 </AlertDialogContent>
             </AlertDialog>
-        </AuthenticatedLayout>
+        </CustomerLayout>
     );
 }
