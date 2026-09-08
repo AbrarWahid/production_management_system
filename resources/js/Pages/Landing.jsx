@@ -1,4 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
+import { motion } from 'framer-motion';
+import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Loader2, Boxes, ArrowRight, Factory, FileText, Truck, ShieldCheck, Calendar as CalendarIcon, Plus, Trash2, Wrench, MessageSquare, GraduationCap, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useState, Fragment } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { Dialog, Transition, TransitionChild, DialogPanel } from '@headlessui/react';
@@ -53,6 +55,15 @@ const serviceOptions = [
 export default function Landing({ auth }) {
     const [step, setStep] = useState(1);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [imageLoaded, setImageLoaded] = useState(false);
+
+    useEffect(() => {
+        const img = new Image();
+        img.src = '/images/PolmanBandung.png';
+        img.onload = () => {
+            setImageLoaded(true);
+        };
+    }, []);
     
     const { data, setData, post, processing, errors } = useForm({
         request_type: '',
@@ -134,42 +145,88 @@ export default function Landing({ auth }) {
             <Head title="Produksi Polman - Sistem Manajemen Produksi" />
 
             {/* Navbar */}
-            <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-xl shadow-sm">
-                <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-10 w-10 object-contain drop-shadow-sm" />
-                        <span className="font-extrabold text-xl text-slate-900 tracking-tight">Produksi Polman</span>
-                    </div>
-                    <div className="flex items-center gap-3">
+            <header className="sticky top-0 z-50 w-full bg-slate-50/80 backdrop-blur-md">
+                <div className="flex items-center justify-between px-4 lg:px-8 py-4 max-w-7xl mx-auto">
+                    {/* Left: Brand Logo */}
+                    <Link href="/" className="shrink-0">
+                        <ApplicationLogo className="block h-8 w-auto" />
+                    </Link>
+
+                    {/* Right: CTA Button */}
+                    <div className="flex items-center justify-end">
                         {auth.user ? (
                             <Link href={route('dashboard')}>
-                                <Button className="font-semibold rounded-full px-6">Dashboard</Button>
+                                <Button className="group relative flex items-center h-10 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium overflow-hidden cursor-pointer shadow-md w-full sm:w-auto">
+                                    <div className="absolute right-1 group-hover:right-[calc(100%-36px)] flex items-center justify-center w-8 h-8 rounded-full bg-primary-foreground text-primary transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
+                                        <ArrowRight className="w-4 h-4" />
+                                    </div>
+                                    <span className="whitespace-nowrap font-bold pl-4 pr-11 group-hover:translate-x-9 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                                        Dashboard
+                                    </span>
+                                </Button>
                             </Link>
                         ) : (
                             <Link href={route('login')}>
-                                <Button variant="outline" className="font-semibold rounded-full px-6 border-slate-300">Login</Button>
+                                <Button className="group relative flex items-center h-10 rounded-full bg-black text-white text-sm font-medium overflow-hidden cursor-pointer shadow-md hover:bg-black/90 w-full sm:w-auto">
+                                    <div className="absolute right-1 group-hover:right-[calc(100%-36px)] flex items-center justify-center w-8 h-8 rounded-full bg-white text-black transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
+                                        <ArrowRight className="w-4 h-4" />
+                                    </div>
+                                    <span className="whitespace-nowrap font-bold pl-4 pr-11 group-hover:translate-x-9 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                                        Login
+                                    </span>
+                                </Button>
                             </Link>
                         )}
                     </div>
                 </div>
-            </nav>
+            </header>
 
             {/* Hero Section */}
-            <section className="relative border-b border-slate-100 py-20 lg:py-32 bg-cover bg-center overflow-hidden" style={{ backgroundImage: "url('/images/PolmanBandung.png')" }}>
+            <section className="relative border-b border-slate-100 py-16 lg:py-20 bg-slate-900 overflow-hidden">
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: imageLoaded ? 1 : 0 }}
+                    transition={{ duration: 1.5, ease: "easeInOut" }}
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: "url('/images/PolmanBandung.png')" }}
+                />
                 <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-[2px] z-0"></div>
-                <div className="relative z-10 max-w-6xl mx-auto px-6 py-16 text-center">
-                    <span className="inline-block text-xs font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-4 py-1.5 rounded-full mb-8 shadow-sm tracking-wide uppercase">
+                <div className="relative z-10 max-w-6xl mx-auto px-6 py-8 text-center">
+                    <motion.span 
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="inline-block text-xs font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-4 py-1.5 rounded-full mb-8 shadow-sm tracking-wide uppercase"
+                    >
                         Sistem Manajemen Produksi Terpadu
-                    </span>
-                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-8 max-w-4xl mx-auto tracking-tight drop-shadow-md">
+                    </motion.span>
+                    
+                    <motion.h1 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.1 }}
+                        className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-8 max-w-4xl mx-auto tracking-tight drop-shadow-md"
+                    >
                         Solusi Manufaktur &amp; Produksi untuk Kebutuhan Anda
-                    </h1>
-                    <p className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-12 leading-relaxed font-medium drop-shadow-sm">
+                    </motion.h1>
+                    
+                    <motion.p 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.2 }}
+                        className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-12 leading-relaxed font-medium drop-shadow-sm"
+                    >
                         Polman menyediakan layanan manufaktur presisi, mulai dari pembuatan mold, 
                         komponen mekanik, hingga peralatan bantu pendidikan. Ajukan permintaan penawaran 
                         Anda sekarang.
-                    </p>
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    </motion.p>
+                    
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 0.3, type: 'spring', stiffness: 200 }}
+                        className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                    >
                         <Button onClick={scrollToForm} size="lg" className="h-14 px-8 text-base font-bold rounded-full shadow-lg shadow-primary/30 transition-all hover:scale-105 active:scale-95">
                             Ajukan Penawaran <ArrowRight className="ml-2 w-5 h-5" />
                         </Button>
@@ -178,7 +235,7 @@ export default function Landing({ auth }) {
                                 Login
                             </Button>
                         </Link>
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -187,31 +244,58 @@ export default function Landing({ auth }) {
                 <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
                 <div className="relative z-10 max-w-6xl mx-auto px-6 py-12">
-                    <div className="text-center mb-16">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        transition={{ duration: 0.6 }}
+                        className="text-center mb-16"
+                    >
                         <h2 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Alur Kerja Kami</h2>
                         <p className="text-xl text-slate-600 max-w-2xl mx-auto font-medium">
                             Dari permintaan hingga pengiriman, semua dikelola secara transparan, profesional, dan terstruktur.
                         </p>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    </motion.div>
+                    
+                    <motion.div 
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, margin: "-50px" }}
+                        variants={{
+                            hidden: { opacity: 0 },
+                            visible: {
+                                opacity: 1,
+                                transition: { staggerChildren: 0.15 }
+                            }
+                        }}
+                        className="grid grid-cols-1 md:grid-cols-4 gap-6"
+                    >
                         {[
                             { icon: FileText, title: 'Inquiry', desc: 'Customer mengajukan permintaan kebutuhan produksi.', color: 'text-blue-600', bg: 'bg-blue-100' },
                             { icon: ShieldCheck, title: 'Quotation', desc: 'Tim UPM melakukan studi kelayakan dan menyusun penawaran.', color: 'text-emerald-600', bg: 'bg-emerald-100' },
                             { icon: Factory, title: 'Produksi', desc: 'Pekerjaan dieksekusi secara Inhouse atau melalui Vendor.', color: 'text-purple-600', bg: 'bg-purple-100' },
                             { icon: Truck, title: 'Pengiriman', desc: 'Produk selesai diserahterimakan dan tagihan diterbitkan.', color: 'text-orange-600', bg: 'bg-orange-100' },
                         ].map((item, i) => (
-                            <Card key={i} className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 text-center bg-white rounded-3xl overflow-hidden group">
-                                <CardContent className="pt-10 pb-8 px-6 relative">
-                                    <div className={`absolute top-0 left-0 w-full h-1 ${item.bg} group-hover:h-2 transition-all duration-300`}></div>
-                                    <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${item.bg} ${item.color} mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300`}>
-                                        <item.icon className="h-8 w-8" />
-                                    </div>
-                                    <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">{item.title}</h3>
-                                    <p className="text-slate-500 font-medium leading-relaxed">{item.desc}</p>
-                                </CardContent>
-                            </Card>
+                            <motion.div 
+                                key={i}
+                                variants={{
+                                    hidden: { opacity: 0, y: 30 },
+                                    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }
+                                }}
+                            >
+                                <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 text-center bg-white rounded-3xl overflow-hidden group h-full">
+                                    <CardContent className="pt-10 pb-8 px-6 relative h-full">
+                                        <div className={`absolute top-0 left-0 w-full h-1 ${item.bg} group-hover:h-2 transition-all duration-300`}></div>
+                                        <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${item.bg} ${item.color} mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300`}>
+                                            <item.icon className="h-8 w-8" />
+                                        </div>
+                                        <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">{item.title}</h3>
+                                        <p className="text-slate-500 font-medium leading-relaxed">{item.desc}</p>
+                                    </CardContent>
+                                </Card>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -220,20 +304,41 @@ export default function Landing({ auth }) {
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-100/40 rounded-full blur-3xl -z-10 opacity-70 pointer-events-none" />
                 
                 <div className="max-w-6xl mx-auto px-6 py-12">
-                    <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-100px" }}
+                        transition={{ duration: 0.6 }}
+                        className="text-center max-w-2xl mx-auto mb-16 space-y-4"
+                    >
                         <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">Request for Quotation</h2>
                         <p className="text-xl text-slate-600 font-medium">
                             Pilih jenis layanan yang Anda butuhkan di bawah ini untuk mengajukan permintaan penawaran.
                         </p>
-                    </div>
+                    </motion.div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <motion.div 
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, margin: "-50px" }}
+                        variants={{
+                            hidden: { opacity: 0 },
+                            visible: {
+                                opacity: 1,
+                                transition: { staggerChildren: 0.2 }
+                            }
+                        }}
+                        className="grid grid-cols-1 md:grid-cols-3 gap-8"
+                    >
                         {serviceOptions.map((service, index) => (
-                            <div 
+                            <motion.div 
                                 key={service.id}
+                                variants={{
+                                    hidden: { opacity: 0, y: 40 },
+                                    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }
+                                }}
                                 onClick={() => openServiceModal(service.id)}
-                                className={`group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-white p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8`}
-                                style={{ animationDelay: `${index * 150}ms`, animationFillMode: 'both' }}
+                                className={`group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-white p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2`}
                             >
                                 <div className={`absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl transition-all duration-500 group-hover:scale-150 ${service.bg} opacity-50`} />
                                 
@@ -251,9 +356,9 @@ export default function Landing({ auth }) {
                                         <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-2" />
                                     </div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 </div>
             </section>
 
@@ -694,7 +799,13 @@ export default function Landing({ auth }) {
             </Transition>
 
             {/* Footer */}
-            <footer className="border-t border-slate-200 bg-slate-50">
+            <motion.footer 
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8 }}
+                className="border-t border-slate-200 bg-slate-50"
+            >
                 <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <img src="/images/logo-polman.png" alt="Polman Logo" className="h-5 w-5 object-contain" />
@@ -706,7 +817,7 @@ export default function Landing({ auth }) {
                         <a href="#" className="hover:text-slate-900 transition-colors">Contact</a>
                     </div>
                 </div>
-            </footer>
+            </motion.footer>
         </div>
     );
 }
