@@ -78,6 +78,31 @@ class LogistikDeliveryOrderController extends Controller
             ->with('status', 'Delivery Order berhasil diterbitkan.');
     }
 
+    public function edit(DeliveryOrder $deliveryOrder)
+    {
+        $deliveryOrder->load('jobSheet.purchaseOrder.quotation.inquiry.customer');
+        
+        return Inertia::render('Logistik/DeliveryOrders/Edit', [
+            'deliveryOrder' => $deliveryOrder
+        ]);
+    }
+
+    public function update(Request $request, DeliveryOrder $deliveryOrder)
+    {
+        $validated = $request->validate([
+            'delivery_date' => 'required|date',
+            'forwarding_instructions' => 'nullable|string'
+        ]);
+
+        $deliveryOrder->update([
+            'delivery_date' => $validated['delivery_date'],
+            'forwarding_instructions' => $validated['forwarding_instructions'],
+        ]);
+
+        return redirect()->route('logistik.delivery-orders.index')
+            ->with('status', 'Delivery Order berhasil diperbarui.');
+    }
+
     private function generateDoNumber()
     {
         $year = date('y'); // 2 digits year

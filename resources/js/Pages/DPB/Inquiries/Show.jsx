@@ -352,7 +352,7 @@ export default function Show({ inquiry, vendors }) {
                                                                     <Input
                                                                         type="text"
                                                                         className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white h-12 px-4 shadow-sm placeholder:text-slate-400 text-slate-900"
-                                                                        placeholder="Contoh: PT Vendor Maju Jaya..."
+                                                                        placeholder="Masukkan Nama Vendor"
                                                                         value={data.vendor_id}
                                                                         onChange={e => setData('vendor_id', e.target.value)}
                                                                     />

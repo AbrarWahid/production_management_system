@@ -68,6 +68,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/delivery-orders', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'index'])->name('delivery-orders.index');
         Route::get('/delivery-orders/{job_sheet}/create', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'create'])->name('delivery-orders.create');
         Route::post('/delivery-orders/{job_sheet}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'store'])->name('delivery-orders.store');
+        Route::get('/delivery-orders/{delivery_order}/edit', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'edit'])->name('delivery-orders.edit');
+        Route::patch('/delivery-orders/{delivery_order}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'update'])->name('delivery-orders.update');
     });
 
     // Finance Routes

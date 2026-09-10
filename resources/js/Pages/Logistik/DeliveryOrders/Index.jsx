@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Truck, ArrowRight, CheckCircle2, User, FileText, Printer, Search } from 'lucide-react';
+import { Truck, ArrowRight, CheckCircle2, User, FileText, Printer, Search, Pencil } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -159,6 +159,11 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
+                                                        {!isKetuaLogistik && (
+                                                            <Link href={route('logistik.delivery-orders.edit', doItem.id)}>
+                                                                <Pencil className="w-4 h-4 cursor-pointer text-slate-400 hover:text-emerald-600 transition-colors inline-block" title="Edit DO" />
+                                                            </Link>
+                                                        )}
                                                         <a href={route('delivery-orders.print', doItem.id)} target="_blank" rel="noreferrer">
                                                             <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Cetak DO" />
                                                         </a>

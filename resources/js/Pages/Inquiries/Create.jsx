@@ -157,7 +157,7 @@ export default function Create() {
                                     Formulir Permintaan Penawaran (RFQ)
                                 </div>
                                 <h3 className="text-4xl font-extrabold mb-3 tracking-tight">Ajukan Kebutuhan Anda</h3>
-                                <p className="text-slate-400 text-base font-medium max-w-xl">Pilih salah satu layanan di bawah ini. Tim UPM akan segera melakukan evaluasi kelayakan (Feasibility Check) setelah RFQ Anda dikirim.</p>
+                                <p className="text-slate-400 text-base font-medium max-w-xl">Pilih salah satu layanan di bawah ini. DPB akan segera melakukan evaluasi kelayakan (Feasibility Check) setelah RFQ Anda dikirim.</p>
                             </div>
                         </div>
                     </div>
@@ -560,7 +560,7 @@ export default function Create() {
                             <AlertDialogHeader>
                                 <AlertDialogTitle className="text-xl">Kirim Inquiry (RFQ) Sekarang?</AlertDialogTitle>
                                 <AlertDialogDescription className="text-base mt-2 text-slate-600">
-                                    Apakah Anda yakin detail form <strong>{data.request_type}</strong> yang Anda masukkan sudah benar? Tim UPM akan segera meninjau permohonan ini.
+                                    Apakah Anda yakin detail form <strong>{data.request_type}</strong> yang Anda masukkan sudah benar? DPB akan segera meninjau permohonan ini.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="mt-6">

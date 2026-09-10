@@ -25,6 +25,13 @@ import { useState } from 'react';
 export default function Create({ jobSheet, generatedDoNumber }) {
     const customerName = jobSheet.purchase_order?.quotation?.inquiry?.customer?.name || '-';
     const poNumber = jobSheet.purchase_order?.po_number || '-';
+    const inquiry = jobSheet.purchase_order?.quotation?.inquiry;
+    
+    const rawQuantity = inquiry?.quantity || inquiry?.details?.jumlah || '';
+    const defaultQuantity = String(rawQuantity);
+    
+    const rawDescription = inquiry?.details?.nama_barang || inquiry?.description || '';
+    const defaultDescription = String(rawDescription);
     
     // Default format date YYYY-MM-DD
     const today = new Date().toISOString().split('T')[0];
@@ -32,8 +39,8 @@ export default function Create({ jobSheet, generatedDoNumber }) {
     const { data, setData, post, processing, errors } = useForm({
         do_number: generatedDoNumber || '',
         delivery_date: today,
-        quantity: '',
-        description: '',
+        quantity: defaultQuantity,
+        description: defaultDescription,
         forwarding_instructions: ''
     });
 
@@ -114,7 +121,8 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         id="do_number"
                                                         value={data.do_number}
                                                         onChange={e => setData('do_number', e.target.value)}
-                                                        className="mt-1.5 bg-slate-50 text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-semibold uppercase placeholder:normal-case"
+                                                        readOnly
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-semibold uppercase bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.do_number}</FieldError>
                                                 </div>
@@ -163,7 +171,8 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         value={data.quantity}
                                                         onChange={e => setData('quantity', e.target.value)}
                                                         placeholder="Contoh: 5 Box, 10 Pcs, 1 Set"
-                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-medium"
+                                                        readOnly
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-medium bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.quantity}</FieldError>
                                                 </div>
@@ -175,7 +184,8 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         onChange={e => setData('description', e.target.value)}
                                                         placeholder="Rincian deskripsi barang yang dikirim..."
                                                         rows={4}
-                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm"
+                                                        readOnly
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.description}</FieldError>
                                                 </div>

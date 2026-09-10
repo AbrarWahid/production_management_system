@@ -167,7 +167,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                             js.status === 'in_progress' ? 'bg-blue-400/10 text-blue-500 hover:bg-blue-400/20 border-transparent' :
                                                             'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent'
                                                         } shadow-none font-medium`}>
-                                                            {js.status === 'pending' ? 'Pending (Menunggu PPC)' : 
+                                                            {js.status === 'pending' ? 'Pending (Menunggu Logistik)' : 
                                                              js.status === 'in_progress' ? 'Sedang Dikerjakan' : 'Selesai'}
                                                         </Badge>
                                                     </TableCell>
