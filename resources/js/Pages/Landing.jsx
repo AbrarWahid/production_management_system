@@ -167,8 +167,8 @@ export default function Landing({ auth }) {
                             </Link>
                         ) : (
                             <Link href={route('login')}>
-                                <Button className="group relative flex items-center h-10 rounded-full bg-black text-white text-sm font-medium overflow-hidden cursor-pointer shadow-md hover:bg-black/90 w-full sm:w-auto">
-                                    <div className="absolute right-1 group-hover:right-[calc(100%-36px)] flex items-center justify-center w-8 h-8 rounded-full bg-white text-black transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
+                                <Button className="group relative flex items-center h-10 rounded-full text-sm font-medium overflow-hidden cursor-pointer shadow-md hover:shadow-lg w-full sm:w-auto">
+                                    <div className="absolute right-1 group-hover:right-[calc(100%-36px)] flex items-center justify-center w-8 h-8 rounded-full bg-white text-primary transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
                                         <ArrowRight className="w-4 h-4" />
                                     </div>
                                     <span className="whitespace-nowrap font-bold pl-4 pr-11 group-hover:translate-x-9 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
