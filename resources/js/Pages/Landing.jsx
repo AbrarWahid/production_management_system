@@ -249,51 +249,57 @@ export default function Landing({ auth }) {
                         transition={{ duration: 0.6 }}
                         className="text-center mb-16"
                     >
-                        <h2 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Alur Kerja Kami</h2>
+                        <h2 className="text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">Bagaimana Proses Layanan Kami?</h2>
                         <p className="text-xl text-slate-600 max-w-2xl mx-auto font-medium">
-                            Dari permintaan hingga pengiriman, semua dikelola secara transparan, profesional, dan terstruktur.
+                            Dari pemilihan layanan hingga layanan selesai, setiap kebutuhan Anda dikelola secara terstruktur dan transparan.
                         </p>
                     </motion.div>
 
-                    <motion.div
-                        initial="hidden"
-                        whileInView="visible"
-                        viewport={{ once: true, margin: "-50px" }}
-                        variants={{
-                            hidden: { opacity: 0 },
-                            visible: {
-                                opacity: 1,
-                                transition: { staggerChildren: 0.15 }
-                            }
-                        }}
-                        className="grid grid-cols-1 md:grid-cols-4 gap-6"
-                    >
-                        {[
-                            { icon: FileText, title: 'Inquiry', desc: 'Customer mengajukan permintaan kebutuhan produksi.', color: 'text-blue-600', bg: 'bg-blue-100' },
-                            { icon: ShieldCheck, title: 'Quotation', desc: 'Tim UPM melakukan studi kelayakan dan menyusun penawaran.', color: 'text-emerald-600', bg: 'bg-emerald-100' },
-                            { icon: Factory, title: 'Produksi', desc: 'Pekerjaan dieksekusi secara Inhouse atau melalui Vendor.', color: 'text-purple-600', bg: 'bg-purple-100' },
-                            { icon: Truck, title: 'Pengiriman', desc: 'Produk selesai diserahterimakan dan tagihan diterbitkan.', color: 'text-orange-600', bg: 'bg-orange-100' },
-                        ].map((item, i) => (
-                            <motion.div
-                                key={i}
-                                variants={{
-                                    hidden: { opacity: 0, y: 30 },
-                                    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }
-                                }}
-                            >
-                                <Card className="border-none shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-2 text-center bg-white rounded-3xl overflow-hidden group h-full">
-                                    <CardContent className="pt-10 pb-8 px-6 relative h-full">
-                                        <div className={`absolute top-0 left-0 w-full h-1 ${item.bg} group-hover:h-2 transition-all duration-300`}></div>
-                                        <div className={`flex h-16 w-16 items-center justify-center rounded-2xl ${item.bg} ${item.color} mx-auto mb-6 transform group-hover:scale-110 transition-transform duration-300`}>
-                                            <item.icon className="h-8 w-8" />
+                        <motion.div
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, margin: "-50px" }}
+                            variants={{
+                                hidden: { opacity: 0 },
+                                visible: {
+                                    opacity: 1,
+                                    transition: { staggerChildren: 0.15 }
+                                }
+                            }}
+                            className="grid grid-cols-1 md:grid-cols-4 gap-x-6 gap-y-12 relative mt-16"
+                        >
+                            {/* Horizontal Line for Desktop */}
+                            <div className="hidden md:block absolute top-12 left-[12%] right-[12%] h-[3px] bg-slate-200 z-0 rounded-full"></div>
+                            
+                            {[
+                                { num: '1', icon: FileText, title: 'Pilih Layanan', desc: 'Tentukan layanan yang sesuai dengan kebutuhan Anda, mulai dari produksi, pelatihan, hingga konsultasi.', color: 'text-blue-600', bg: 'bg-blue-100', border: 'border-blue-200' },
+                                { num: '2', icon: ShieldCheck, title: 'Sampaikan Kebutuhan', desc: 'Lengkapi informasi dan kebutuhan yang diperlukan agar kami dapat memahami permintaan Anda dengan tepat.', color: 'text-emerald-600', bg: 'bg-emerald-100', border: 'border-emerald-200' },
+                                { num: '3', icon: Factory, title: 'Proses & Konfirmasi', desc: 'Tim kami meninjau kebutuhan, memberikan informasi terkait layanan, dan mengonfirmasi proses pelaksanaannya.', color: 'text-purple-600', bg: 'bg-purple-100', border: 'border-purple-200' },
+                                { num: '4', icon: Truck, title: 'Layanan Selesai', desc: 'Layanan dilaksanakan sesuai kesepakatan hingga kebutuhan Anda terpenuhi.', color: 'text-orange-600', bg: 'bg-orange-100', border: 'border-orange-200' },
+                            ].map((item, i) => (
+                                <motion.div
+                                    key={i}
+                                    variants={{
+                                        hidden: { opacity: 0, y: 30 },
+                                        visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }
+                                    }}
+                                    className="relative z-10 flex flex-col items-center text-center group"
+                                >
+                                    {/* Icon Circle */}
+                                    <div className={`w-24 h-24 rounded-full bg-white border-4 ${item.border} shadow-xl flex items-center justify-center mb-6 relative group-hover:scale-110 transition-transform duration-500 ease-out z-10`}>
+                                        <item.icon className={`w-10 h-10 ${item.color} group-hover:animate-bounce`} />
+                                        
+                                        {/* Step Number Badge */}
+                                        <div className={`absolute -top-2 -right-2 w-9 h-9 rounded-full ${item.bg} ${item.color} font-black text-sm flex items-center justify-center shadow-md border-[3px] border-white`}>
+                                            {item.num}
                                         </div>
-                                        <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">{item.title}</h3>
-                                        <p className="text-slate-500 font-medium leading-relaxed">{item.desc}</p>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                                    </div>
+                                    
+                                    <h3 className="text-xl font-bold text-slate-900 mb-3 tracking-tight">{item.title}</h3>
+                                    <p className="text-slate-500 font-medium leading-relaxed max-w-[260px]">{item.desc}</p>
+                                </motion.div>
+                            ))}
+                        </motion.div>
                 </div>
             </section>
 
