@@ -815,11 +815,6 @@ export default function Landing({ auth }) {
                         <img src="/images/logo-polman.png" alt="Polman Logo" className="h-5 w-5 object-contain" />
                         <span>© 2024 Politeknik Manufaktur Bandung. All rights reserved.</span>
                     </div>
-                    <div className="flex items-center gap-4 text-sm font-medium text-slate-500">
-                        <a href="#" className="hover:text-slate-900 transition-colors">Privacy Policy</a>
-                        <a href="#" className="hover:text-slate-900 transition-colors">Terms of Service</a>
-                        <a href="#" className="hover:text-slate-900 transition-colors">Contact</a>
-                    </div>
                 </div>
             </motion.footer>
         </div>
