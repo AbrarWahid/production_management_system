@@ -20,7 +20,7 @@ const serviceOptions = [
     {
         id: 'Produksi Rekayasa',
         title: 'Produksi Rekayasa',
-        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain Anda.',
+        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai dengan kebutuhan dan desain Anda.',
         icon: Wrench,
         color: 'from-blue-500 to-indigo-600',
         bg: 'bg-blue-50',
@@ -31,7 +31,7 @@ const serviceOptions = [
     {
         id: 'Konsultasi',
         title: 'Konsultasi',
-        description: 'Layanan diskusi teknis dengan pakar kami mengenai desain dan manufaktur.',
+        description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk mendukung kebutuhan desain dan manufaktur Anda.',
         icon: MessageSquare,
         color: 'from-emerald-500 to-teal-600',
         bg: 'bg-emerald-50',
@@ -42,7 +42,7 @@ const serviceOptions = [
     {
         id: 'Pelatihan',
         title: 'Pelatihan',
-        description: 'Peningkatan kompetensi melalui pelatihan khusus bidang teknologi dan manufaktur.',
+        description: 'Tingkatkan kompetensi dan keterampilan melalui program pelatihan di bidang teknologi dan manufaktur.',
         icon: GraduationCap,
         color: 'from-orange-500 to-rose-600',
         bg: 'bg-orange-50',
@@ -64,7 +64,7 @@ export default function Landing({ auth }) {
             setImageLoaded(true);
         };
     }, []);
-    
+
     const { data, setData, post, processing, errors } = useForm({
         request_type: '',
         details: {
@@ -90,7 +90,7 @@ export default function Landing({ auth }) {
 
     const submit = (e) => {
         e.preventDefault();
-        post(route('public-inquiry.store'), { 
+        post(route('public-inquiry.store'), {
             forceFormData: true,
             onSuccess: () => setIsModalOpen(false)
         });
@@ -183,7 +183,7 @@ export default function Landing({ auth }) {
 
             {/* Hero Section */}
             <section className="relative border-b border-slate-100 py-16 lg:py-20 bg-slate-900 overflow-hidden">
-                <motion.div 
+                <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: imageLoaded ? 1 : 0 }}
                     transition={{ duration: 1.5, ease: "easeInOut" }}
@@ -192,43 +192,41 @@ export default function Landing({ auth }) {
                 />
                 <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-[2px] z-0"></div>
                 <div className="relative z-10 max-w-6xl mx-auto px-6 py-8 text-center">
-                    <motion.span 
+                    <motion.span
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                         className="inline-block text-xs font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-4 py-1.5 rounded-full mb-8 shadow-sm tracking-wide uppercase"
                     >
-                        Sistem Manajemen Produksi Terpadu
+                        Layanan Produksi & Pengembangan Kompetensi
                     </motion.span>
-                    
-                    <motion.h1 
+
+                    <motion.h1
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, delay: 0.1 }}
                         className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-white leading-tight mb-8 max-w-4xl mx-auto tracking-tight drop-shadow-md"
                     >
-                        Solusi Manufaktur &amp; Produksi untuk Kebutuhan Anda
+                        Solusi Produksi, &amp; Pelatihan & Konsultasi untuk Kebutuhan Anda
                     </motion.h1>
-                    
-                    <motion.p 
+
+                    <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
                         className="text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto mb-12 leading-relaxed font-medium drop-shadow-sm"
                     >
-                        Polman menyediakan layanan manufaktur presisi, mulai dari pembuatan mold, 
-                        komponen mekanik, hingga peralatan bantu pendidikan. Ajukan permintaan penawaran 
-                        Anda sekarang.
+                        Dapatkan layanan produksi, pelatihan, dan konsultasi yang mendukung kebutuhan industri, pendidikan, dan pengembangan kompetensi.
                     </motion.p>
-                    
-                    <motion.div 
+
+                    <motion.div
                         initial={{ opacity: 0, scale: 0.9 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ duration: 0.5, delay: 0.3, type: 'spring', stiffness: 200 }}
                         className="flex flex-col sm:flex-row items-center justify-center gap-4"
                     >
                         <Button onClick={scrollToForm} size="lg" className="h-14 px-8 text-base font-bold rounded-full shadow-lg shadow-primary/30 transition-all hover:scale-105 active:scale-95">
-                            Ajukan Penawaran <ArrowRight className="ml-2 w-5 h-5" />
+                            Jelajahi Layanan <ArrowRight className="ml-2 w-5 h-5" />
                         </Button>
                         <Link href={route('login')} className="w-full sm:w-auto">
                             <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 text-base font-bold rounded-full bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white transition-all backdrop-blur-sm">
@@ -244,7 +242,7 @@ export default function Landing({ auth }) {
                 <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
                 <div className="relative z-10 max-w-6xl mx-auto px-6 py-12">
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, margin: "-100px" }}
@@ -256,8 +254,8 @@ export default function Landing({ auth }) {
                             Dari permintaan hingga pengiriman, semua dikelola secara transparan, profesional, dan terstruktur.
                         </p>
                     </motion.div>
-                    
-                    <motion.div 
+
+                    <motion.div
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, margin: "-50px" }}
@@ -276,7 +274,7 @@ export default function Landing({ auth }) {
                             { icon: Factory, title: 'Produksi', desc: 'Pekerjaan dieksekusi secara Inhouse atau melalui Vendor.', color: 'text-purple-600', bg: 'bg-purple-100' },
                             { icon: Truck, title: 'Pengiriman', desc: 'Produk selesai diserahterimakan dan tagihan diterbitkan.', color: 'text-orange-600', bg: 'bg-orange-100' },
                         ].map((item, i) => (
-                            <motion.div 
+                            <motion.div
                                 key={i}
                                 variants={{
                                     hidden: { opacity: 0, y: 30 },
@@ -302,22 +300,22 @@ export default function Landing({ auth }) {
             {/* RFQ Form Section - Using Animated Cards */}
             <section id="rfq-section" className="bg-white py-16 lg:py-28 relative">
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-100/40 rounded-full blur-3xl -z-10 opacity-70 pointer-events-none" />
-                
+
                 <div className="max-w-6xl mx-auto px-6 py-12">
-                    <motion.div 
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true, margin: "-100px" }}
                         transition={{ duration: 0.6 }}
                         className="text-center max-w-2xl mx-auto mb-16 space-y-4"
                     >
-                        <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">Request for Quotation</h2>
+                        <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">Jelajahi Layanan Kami</h2>
                         <p className="text-xl text-slate-600 font-medium">
-                            Pilih jenis layanan yang Anda butuhkan di bawah ini untuk mengajukan permintaan penawaran.
+                            Temukan layanan yang sesuai dengan kebutuhan Anda, mulai dari produksi rekayasa, konsultasi, hingga pelatihan di bidang teknologi dan manufaktur.
                         </p>
                     </motion.div>
 
-                    <motion.div 
+                    <motion.div
                         initial="hidden"
                         whileInView="visible"
                         viewport={{ once: true, margin: "-50px" }}
@@ -331,7 +329,7 @@ export default function Landing({ auth }) {
                         className="grid grid-cols-1 md:grid-cols-3 gap-8"
                     >
                         {serviceOptions.map((service, index) => (
-                            <motion.div 
+                            <motion.div
                                 key={service.id}
                                 variants={{
                                     hidden: { opacity: 0, y: 40 },
@@ -341,7 +339,7 @@ export default function Landing({ auth }) {
                                 className={`group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-white p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2`}
                             >
                                 <div className={`absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl transition-all duration-500 group-hover:scale-150 ${service.bg} opacity-50`} />
-                                
+
                                 <div className="relative z-10 h-full flex flex-col">
                                     <div className={`mb-8 inline-flex h-20 w-20 items-center justify-center rounded-3xl ${service.bg} ${service.iconColor} shadow-inner transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}>
                                         <service.icon className="h-10 w-10" />
@@ -350,9 +348,9 @@ export default function Landing({ auth }) {
                                     <p className="text-slate-500 leading-relaxed font-medium flex-1">
                                         {service.description}
                                     </p>
-                                    
+
                                     <div className={`mt-8 flex items-center text-sm font-bold text-slate-400 transition-colors duration-300 group-hover:${service.iconColor}`}>
-                                        Pilih Layanan Ini
+                                        Lihat Detail
                                         <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-2" />
                                     </div>
                                 </div>
@@ -390,7 +388,7 @@ export default function Landing({ auth }) {
                             >
                                 <DialogPanel className="w-full max-w-3xl transform overflow-hidden rounded-[2rem] bg-white text-left align-middle shadow-2xl transition-all">
                                     <form onSubmit={step === 1 ? nextStep : submit} className="flex flex-col max-h-[85vh]">
-                                        
+
                                         {/* Modal Header */}
                                         <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
                                             <div>
@@ -407,8 +405,8 @@ export default function Landing({ auth }) {
                                                 <span className="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 hidden sm:block">
                                                     Langkah {step}/2
                                                 </span>
-                                                <button 
-                                                    type="button" 
+                                                <button
+                                                    type="button"
                                                     onClick={closeServiceModal}
                                                     className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition-colors"
                                                 >
@@ -423,17 +421,17 @@ export default function Landing({ auth }) {
                                                 {/* Step 1: Request Details */}
                                                 {step === 1 && (
                                                     <div className="space-y-6 animate-in fade-in duration-500">
-                                                        
+
                                                         {data.request_type === 'Produksi Rekayasa' && (
                                                             <div className="space-y-6">
                                                                 <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Pekerjaan</h3>
-                                                                
+
                                                                 <Field>
                                                                     <FieldLabel>Nama Barang / Subjek Pesanan <span className="text-red-500">*</span></FieldLabel>
-                                                                    <Input 
-                                                                        value={data.details.nama_barang} 
-                                                                        onChange={e => handleDetailChange('nama_barang', e.target.value)} 
-                                                                        required 
+                                                                    <Input
+                                                                        value={data.details.nama_barang}
+                                                                        onChange={e => handleDetailChange('nama_barang', e.target.value)}
+                                                                        required
                                                                         placeholder="Masukkan Nama Barang"
                                                                         className="h-11 rounded-xl bg-slate-50"
                                                                     />
@@ -442,22 +440,22 @@ export default function Landing({ auth }) {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <Field>
                                                                         <FieldLabel>Jumlah <span className="text-red-500">*</span></FieldLabel>
-                                                                        <Input 
+                                                                        <Input
                                                                             type="number" min="1"
-                                                                            value={data.details.jumlah} 
-                                                                            onChange={e => handleDetailChange('jumlah', e.target.value)} 
-                                                                            required 
+                                                                            value={data.details.jumlah}
+                                                                            onChange={e => handleDetailChange('jumlah', e.target.value)}
+                                                                            required
                                                                             placeholder="Masukkan Jumlah Unit"
                                                                             className="h-11 rounded-xl bg-slate-50"
                                                                         />
                                                                     </Field>
                                                                     <Field>
                                                                         <FieldLabel>Berat (kg) <span className="text-red-500">*</span></FieldLabel>
-                                                                        <Input 
+                                                                        <Input
                                                                             type="number" step="0.01" min="0"
-                                                                            value={data.details.berat} 
-                                                                            onChange={e => handleDetailChange('berat', e.target.value)} 
-                                                                            required 
+                                                                            value={data.details.berat}
+                                                                            onChange={e => handleDetailChange('berat', e.target.value)}
+                                                                            required
                                                                             placeholder="Masukkan Estimasi Berat"
                                                                             className="h-11 rounded-xl bg-slate-50"
                                                                         />
@@ -510,10 +508,10 @@ export default function Landing({ auth }) {
 
                                                                 <Field>
                                                                     <FieldLabel>Keterangan / Informasi Lanjutan</FieldLabel>
-                                                                    <Textarea 
+                                                                    <Textarea
                                                                         rows={3}
-                                                                        value={data.details.keterangan} 
-                                                                        onChange={e => handleDetailChange('keterangan', e.target.value)} 
+                                                                        value={data.details.keterangan}
+                                                                        onChange={e => handleDetailChange('keterangan', e.target.value)}
                                                                         placeholder="Masukkan Keterangan Lanjutan"
                                                                         className="rounded-xl bg-slate-50"
                                                                     />
@@ -522,8 +520,8 @@ export default function Landing({ auth }) {
                                                                 <Field>
                                                                     <FieldLabel>Unggah Gambar Kerja <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
                                                                     <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
-                                                                        <Input 
-                                                                            type="file" 
+                                                                        <Input
+                                                                            type="file"
                                                                             className="cursor-pointer border-none shadow-none bg-transparent"
                                                                             onChange={e => setData('attachment', e.target.files[0])}
                                                                             accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.png,.jpg,.jpeg"
@@ -536,13 +534,13 @@ export default function Landing({ auth }) {
                                                         {(data.request_type === 'Konsultasi' || data.request_type === 'Pelatihan') && (
                                                             <div className="space-y-6">
                                                                 <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Kegiatan</h3>
-                                                                
+
                                                                 <Field>
                                                                     <FieldLabel>Nama Pemesan / Instansi <span className="text-red-500">*</span></FieldLabel>
-                                                                    <Input 
-                                                                        value={data.details.pemesan} 
-                                                                        onChange={e => handleDetailChange('pemesan', e.target.value)} 
-                                                                        required 
+                                                                    <Input
+                                                                        value={data.details.pemesan}
+                                                                        onChange={e => handleDetailChange('pemesan', e.target.value)}
+                                                                        required
                                                                         placeholder="Masukkan Nama / Instansi"
                                                                         className="h-11 rounded-xl bg-slate-50"
                                                                     />
@@ -597,11 +595,11 @@ export default function Landing({ auth }) {
                                                                 {data.request_type === 'Pelatihan' && (
                                                                     <Field>
                                                                         <FieldLabel>Terms of References / Materi <span className="text-red-500">*</span></FieldLabel>
-                                                                        <Textarea 
+                                                                        <Textarea
                                                                             rows={3}
-                                                                            value={data.details.terms_of_reference} 
-                                                                            onChange={e => handleDetailChange('terms_of_reference', e.target.value)} 
-                                                                            required 
+                                                                            value={data.details.terms_of_reference}
+                                                                            onChange={e => handleDetailChange('terms_of_reference', e.target.value)}
+                                                                            required
                                                                             placeholder="Masukkan Referensi Kegiatan"
                                                                             className="rounded-xl bg-slate-50"
                                                                         />
@@ -615,14 +613,14 @@ export default function Landing({ auth }) {
                                                                             <Plus className="w-4 h-4" /> Tambah
                                                                         </Button>
                                                                     </div>
-                                                                    
+
                                                                     <div className="space-y-4">
                                                                         {data.details.descriptions.map((desc, idx) => (
                                                                             <div key={idx} className="flex flex-col sm:flex-row gap-4 items-start bg-white p-4 rounded-xl border border-slate-200">
                                                                                 <div className="w-full sm:w-1/3 space-y-2">
                                                                                     <Label className="text-xs font-semibold text-slate-500 uppercase">Judul Aspek</Label>
-                                                                                    <Input 
-                                                                                        placeholder="Masukkan Judul Aspek" 
+                                                                                    <Input
+                                                                                        placeholder="Masukkan Judul Aspek"
                                                                                         value={desc.judul}
                                                                                         onChange={e => handleDescriptionChange(idx, 'judul', e.target.value)}
                                                                                         required
@@ -631,8 +629,8 @@ export default function Landing({ auth }) {
                                                                                 </div>
                                                                                 <div className="w-full sm:flex-1 space-y-2">
                                                                                     <Label className="text-xs font-semibold text-slate-500 uppercase">Deskripsi</Label>
-                                                                                    <Textarea 
-                                                                                        placeholder="Masukkan Deskripsi Lengkap" 
+                                                                                    <Textarea
+                                                                                        placeholder="Masukkan Deskripsi Lengkap"
                                                                                         rows={2}
                                                                                         value={desc.deskripsi}
                                                                                         onChange={e => handleDescriptionChange(idx, 'deskripsi', e.target.value)}
@@ -641,10 +639,10 @@ export default function Landing({ auth }) {
                                                                                     />
                                                                                 </div>
                                                                                 {data.details.descriptions.length > 1 && (
-                                                                                    <Button 
-                                                                                        type="button" 
-                                                                                        variant="ghost" 
-                                                                                        size="icon" 
+                                                                                    <Button
+                                                                                        type="button"
+                                                                                        variant="ghost"
+                                                                                        size="icon"
                                                                                         className="mt-6 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg shrink-0"
                                                                                         onClick={() => removeDescriptionRow(idx)}
                                                                                     >
@@ -659,8 +657,8 @@ export default function Landing({ auth }) {
                                                                 <Field>
                                                                     <FieldLabel>Unggah Dokumen Pendukung <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
                                                                     <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
-                                                                        <Input 
-                                                                            type="file" 
+                                                                        <Input
+                                                                            type="file"
                                                                             className="cursor-pointer border-none shadow-none bg-transparent"
                                                                             onChange={e => setData('attachment', e.target.files[0])}
                                                                             accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"
@@ -799,7 +797,7 @@ export default function Landing({ auth }) {
             </Transition>
 
             {/* Footer */}
-            <motion.footer 
+            <motion.footer
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
