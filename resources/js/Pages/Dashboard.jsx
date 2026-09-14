@@ -19,15 +19,15 @@ export default function Dashboard({ auth }) {
         },
         {
             title: "Penawaran (Quotations)",
-            description: "Lihat dan setujui penawaran harga dari kami.",
+            description: "Lihat dan tinjau penawaran yang diberikan untuk kebutuhan Anda.",
             icon: PenTool,
             color: "text-indigo-600",
             bg: "bg-indigo-100",
             route: route('quotations.index')
         },
         {
-            title: "Order Pembelian (POs)",
-            description: "Kelola pesanan resmi dan dokumen Purchase Order Anda.",
+            title: "Order Pembelian (PO)",
+            description: "Kelola pesanan dan dokumen pemesanan Anda.",
             icon: Award,
             color: "text-purple-600",
             bg: "bg-purple-100",
@@ -35,7 +35,7 @@ export default function Dashboard({ auth }) {
         },
         {
             title: "Tagihan & Pembayaran",
-            description: "Lihat invoice dan lakukan pembayaran pesanan Anda.",
+            description: "Lihat tagihan dan pantau status pembayaran Anda.",
             icon: Receipt,
             color: "text-pink-600",
             bg: "bg-pink-100",
@@ -119,8 +119,8 @@ export default function Dashboard({ auth }) {
                     {isCustomer ? (
                         <>
                             <div className="mb-6">
-                                <h3 className="text-lg font-medium text-slate-900">Menu Utama</h3>
-                                <p className="text-sm text-slate-500">Pilih menu di bawah ini untuk mengelola pesanan Anda.</p>
+                                <h3 className="text-lg font-medium text-slate-900">Selamat Datang di Beranda</h3>
+                                <p className="text-sm text-slate-500">Kelola kebutuhan layanan Anda, mulai dari permintaan, penawaran, hingga proses pemesanan dan pembayaran.</p>
                             </div>
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                                 {customerMenus.map((menu, index) => {
