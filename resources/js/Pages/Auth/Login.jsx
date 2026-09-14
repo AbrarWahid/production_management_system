@@ -44,7 +44,7 @@ export default function Login({ status, canResetPassword }) {
                 <CardHeader className="space-y-2 pb-6">
                     <CardTitle className="text-3xl font-bold text-slate-900 tracking-tight">Selamat Datang</CardTitle>
                     <CardDescription className="text-base text-slate-500">
-                        Silakan masuk dengan akun Anda untuk melanjutkan
+                        Silakan masuk untuk mengakses dan mengelola layanan Anda.
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={submit}>

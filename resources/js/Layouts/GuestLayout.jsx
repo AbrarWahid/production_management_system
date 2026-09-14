@@ -18,10 +18,10 @@ export default function GuestLayout({ children }) {
                 </div>
                 <div className="relative z-10 space-y-6 max-w-lg drop-shadow-lg">
                     <h1 className="text-4xl font-bold leading-tight">
-                        Automate your production workflows effortlessly.
+                        Akses Layanan Polman
                     </h1>
                     <p className="text-lg text-white/90">
-                        Manage requests, standardize teaching aids, coordinate training, and handle certifications all in one unified platform.
+                        Akses layanan produksi, pelatihan, dan konsultasi dalam satu platform terintegrasi. Ajukan kebutuhan, pantau proses, dan kelola layanan Anda dengan lebih mudah.
                     </p>
                 </div>
                 <div className="relative z-10 text-sm text-white/70 font-medium">

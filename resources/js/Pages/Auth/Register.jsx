@@ -53,7 +53,7 @@ export default function Register() {
                                 autoFocus
                                 required
                                 onChange={(e) => setData('name', e.target.value)}
-                                placeholder="Tulis nama lengkap Anda"
+                                placeholder="Masukkan nama lengkap"
                                 className={`h-11 rounded-xl transition-all ${errors.name ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.name && <p className="text-sm font-medium text-destructive">{errors.name}</p>}
@@ -101,6 +101,7 @@ export default function Register() {
                                 autoComplete="new-password"
                                 required
                                 onChange={(e) => setData('password_confirmation', e.target.value)}
+                                placeholder="Masukan ulang password"
                                 className={`h-11 rounded-xl transition-all ${errors.password_confirmation ? "ring-2 ring-destructive bg-red-50 text-destructive focus-visible:ring-destructive" : "bg-slate-50 focus-visible:ring-primary focus-visible:bg-white"}`}
                             />
                             {errors.password_confirmation && <p className="text-sm font-medium text-destructive">{errors.password_confirmation}</p>}
