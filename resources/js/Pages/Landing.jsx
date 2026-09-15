@@ -20,7 +20,7 @@ const serviceOptions = [
     {
         id: 'Produksi Rekayasa',
         title: 'Produksi Rekayasa',
-        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai dengan kebutuhan dan desain Anda.',
+        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain dan kebutuhan Anda.',
         icon: Wrench,
         color: 'from-blue-500 to-indigo-600',
         bg: 'bg-blue-50',
@@ -31,7 +31,7 @@ const serviceOptions = [
     {
         id: 'Konsultasi',
         title: 'Konsultasi',
-        description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk mendukung kebutuhan desain dan manufaktur Anda.',
+        description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk kebutuhan desain, manufaktur, dan teknologi.',
         icon: MessageSquare,
         color: 'from-emerald-500 to-teal-600',
         bg: 'bg-emerald-50',
@@ -42,7 +42,7 @@ const serviceOptions = [
     {
         id: 'Pelatihan',
         title: 'Pelatihan',
-        description: 'Tingkatkan kompetensi dan keterampilan melalui program pelatihan di bidang teknologi dan manufaktur.',
+        description: 'Tingkatkan kompetensi melalui program pelatihan di bidang teknologi, manufaktur, dan keahlian terkait.',
         icon: GraduationCap,
         color: 'from-orange-500 to-rose-600',
         bg: 'bg-orange-50',
@@ -403,8 +403,8 @@ export default function Landing({ auth }) {
                                                 </h3>
                                                 <p className="text-slate-500 text-sm mt-1">
                                                     {step === 1
-                                                        ? `Formulir RFQ: ${data.request_type}`
-                                                        : 'Lengkapi data diri untuk membuat akun dan memantau pesanan Anda.'}
+                                                        ? <>Lengkapi informasi untuk <strong>{data.request_type}</strong></>
+                                                        : 'Lengkapi informasi Anda untuk menyelesaikan pendaftaran.'}
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-4">
@@ -680,8 +680,8 @@ export default function Landing({ auth }) {
                                                 {step === 2 && (
                                                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                                                         <div className="mb-2">
-                                                            <h3 className="font-bold text-lg text-slate-900">Informasi Akun (Pemesan)</h3>
-                                                            <p className="text-sm text-slate-500">Data ini digunakan untuk membuat akun agar Anda dapat memantau status pesanan.</p>
+                                                            <h3 className="font-bold text-lg text-slate-900">Informasi Akun</h3>
+                                                            <p className="text-sm text-slate-500">Data ini digunakan untuk membuat akun dan memudahkan Anda mengelola layanan serta memantau proses pengajuan.</p>
                                                         </div>
 
                                                         <Field>
@@ -789,7 +789,7 @@ export default function Landing({ auth }) {
                                                     </Button>
                                                     <Button type="submit" disabled={processing} className="w-2/3 h-12 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all active:scale-[0.98]">
                                                         {processing && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-                                                        Kirim RFQ Sekarang
+                                                        Buat Akun & Kirim Pengajuan
                                                     </Button>
                                                 </div>
                                             )}

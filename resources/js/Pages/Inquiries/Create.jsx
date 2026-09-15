@@ -28,7 +28,7 @@ const serviceOptions = [
     {
         id: 'Produksi Rekayasa',
         title: 'Produksi Rekayasa',
-        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain Anda.',
+        description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain dan kebutuhan Anda.',
         icon: Wrench,
         color: 'from-blue-500 to-indigo-600',
         bg: 'bg-blue-50',
@@ -39,7 +39,7 @@ const serviceOptions = [
     {
         id: 'Konsultasi',
         title: 'Konsultasi',
-        description: 'Layanan diskusi teknis dengan pakar kami mengenai desain dan manufaktur.',
+        description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk kebutuhan desain, manufaktur, dan teknologi.',
         icon: MessageSquare,
         color: 'from-emerald-500 to-teal-600',
         bg: 'bg-emerald-50',
@@ -50,7 +50,7 @@ const serviceOptions = [
     {
         id: 'Pelatihan',
         title: 'Pelatihan',
-        description: 'Peningkatan kompetensi melalui pelatihan khusus bidang teknologi dan manufaktur.',
+        description: 'Tingkatkan kompetensi melalui program pelatihan di bidang teknologi, manufaktur, dan keahlian terkait.',
         icon: GraduationCap,
         color: 'from-orange-500 to-rose-600',
         bg: 'bg-orange-50',
@@ -154,10 +154,10 @@ export default function Create() {
                             <div>
                                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
                                     <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
-                                    Formulir Permintaan Penawaran (RFQ)
+                                    Pengajuan Layanan
                                 </div>
-                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight">Ajukan Kebutuhan Anda</h3>
-                                <p className="text-slate-400 text-base font-medium max-w-xl">Pilih salah satu layanan di bawah ini. DPB akan segera melakukan evaluasi kelayakan (Feasibility Check) setelah RFQ Anda dikirim.</p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight">Sampaikan Kebutuhan Anda</h3>
+                                <p className="text-slate-400 text-base font-medium max-w-xl">Sampaikan kebutuhan Anda melalui layanan yang tersedia. Kami akan meninjau permintaan dan memberikan informasi mengenai proses layanan selanjutnya.</p>
                             </div>
                         </div>
                     </div>
@@ -227,7 +227,7 @@ export default function Create() {
                                                             Detail Kebutuhan
                                                         </h3>
                                                         <p className="text-slate-500 text-sm mt-1">
-                                                            Formulir RFQ: <strong>{data.request_type}</strong>
+                                                            Lengkapi informasi untuk <strong>{data.request_type}</strong>
                                                         </p>
                                                     </div>
                                                     <div className="flex items-center gap-4">
@@ -248,7 +248,7 @@ export default function Create() {
                                                             
                                                             {data.request_type === 'Produksi Rekayasa' && (
                                                                 <div className="space-y-6">
-                                                                    <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Pekerjaan</h3>
+                                                                    <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Kebutuhan</h3>
                                                                     
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
@@ -274,12 +274,12 @@ export default function Create() {
                                                                     </div>
 
                                                                     <Field>
-                                                                        <FieldLabel>Nama Barang / Subjek Pesanan <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel>Nama Produk / Kebutuhan <span className="text-red-500">*</span></FieldLabel>
                                                                         <Input 
                                                                             value={data.details.nama_barang} 
                                                                             onChange={e => handleDetailChange('nama_barang', e.target.value)} 
                                                                             required 
-                                                                            placeholder="Masukkan Nama Barang"
+                                                                            placeholder="Masukkan Nama Produk / Kebutuhan"
                                                                             className="h-11 rounded-xl bg-slate-50"
                                                                         />
                                                                     </Field>
@@ -297,7 +297,7 @@ export default function Create() {
                                                                             />
                                                                         </Field>
                                                                         <Field>
-                                                                            <FieldLabel>Berat (kg) <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Estimasi Berat (kg) <span className="text-red-500">*</span></FieldLabel>
                                                                             <Input 
                                                                                 type="number" step="0.01" min="0"
                                                                                 value={data.details.berat} 
@@ -366,7 +366,7 @@ export default function Create() {
                                                                     </Field>
 
                                                                     <Field>
-                                                                        <FieldLabel>Unggah Gambar Kerja <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
+                                                                        <FieldLabel>Unggah Gambar / Dokumen Pendukung <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
                                                                         <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
                                                                             <Input 
                                                                                 type="file" 
@@ -544,7 +544,7 @@ export default function Create() {
                                                         type="submit" 
                                                         className="w-full sm:w-auto h-12 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all active:scale-[0.98] gap-2 px-8"
                                                     >
-                                                        Kirim RFQ
+                                                        Kirim Permintaan
                                                     </Button>
                                                 </div>
                                             </form>
@@ -558,16 +558,16 @@ export default function Create() {
                     <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
                         <AlertDialogContent className="rounded-2xl z-[100]">
                             <AlertDialogHeader>
-                                <AlertDialogTitle className="text-xl">Kirim Inquiry (RFQ) Sekarang?</AlertDialogTitle>
+                                <AlertDialogTitle className="text-xl">Konfirmasi Pengajuan</AlertDialogTitle>
                                 <AlertDialogDescription className="text-base mt-2 text-slate-600">
-                                    Apakah Anda yakin detail form <strong>{data.request_type}</strong> yang Anda masukkan sudah benar? DPB akan segera meninjau permohonan ini.
+                                    Pastikan seluruh informasi yang anda masukkan sudah benar. Pengajuan akan diteruskan kepada tim kami untuk proses peninjauan.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="mt-6">
                                 <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</AlertDialogCancel>
                                 <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white">
                                     {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-                                    Ya, Kirim Sekarang
+                                    Konfirmasi & Kirim
                                 </AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>

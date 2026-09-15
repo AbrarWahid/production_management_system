@@ -87,7 +87,7 @@ export default function Index({ inquiries }) {
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                                 <h3 className="text-2xl font-bold text-slate-800 flex items-center shrink-0">
                                     <FileText className="w-6 h-6 inline-block mr-3 text-blue-600" />
-                                    Daftar Inquiry
+                                    Daftar Pengajuan
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
                                     <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
@@ -119,7 +119,7 @@ export default function Index({ inquiries }) {
                                     <Link href={route('inquiries.create')} className="shrink-0">
                                         <Button className="h-11 px-5 gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all font-semibold">
                                             <PlusCircle className="w-4 h-4" />
-                                            Buat Inquiry
+                                            Ajukan Layanan
                                         </Button>
                                     </Link>
                                     </div>
@@ -154,12 +154,12 @@ export default function Index({ inquiries }) {
                                         </div>
                                         <div className="p-5 space-y-4">
                                             <div>
-                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tipe Layanan</p>
+                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Layanan</p>
                                                 <p className="font-medium text-slate-800">{inquiry.request_type}</p>
                                             </div>
                                             
                                             <div>
-                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Ringkasan</p>
+                                                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Kebutuhan</p>
                                                 <p className="text-sm text-slate-600 line-clamp-2">{inquiry.description || '-'}</p>
                                             </div>
                                             
