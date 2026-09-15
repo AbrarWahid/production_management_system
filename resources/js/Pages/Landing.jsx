@@ -396,7 +396,7 @@ export default function Landing({ auth }) {
                                     <form onSubmit={step === 1 ? nextStep : submit} className="flex flex-col max-h-[85vh]">
 
                                         {/* Modal Header */}
-                                        <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
+                                        <div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
                                             <div>
                                                 <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
                                                     {step === 1 ? 'Detail Kebutuhan' : 'Buat Akun'}
@@ -408,7 +408,7 @@ export default function Landing({ auth }) {
                                                 </p>
                                             </div>
                                             <div className="flex items-center gap-4">
-                                                <span className="text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 hidden sm:block">
+                                                <span className="text-sm font-bold text-primary bg-primary/10 px-3 py-1 rounded-full border border-primary/20 hidden sm:block">
                                                     Langkah {step}/2
                                                 </span>
                                                 <button
@@ -422,7 +422,7 @@ export default function Landing({ auth }) {
                                         </div>
 
                                         {/* Modal Body (Scrollable) */}
-                                        <div className="px-8 py-8 overflow-y-auto flex-1 custom-scrollbar">
+                                        <div className="px-8 py-2 overflow-y-auto flex-1 custom-scrollbar">
                                             <FieldGroup>
                                                 {/* Step 1: Request Details */}
                                                 {step === 1 && (
@@ -779,7 +779,7 @@ export default function Landing({ auth }) {
                                         {/* Modal Footer */}
                                         <div className="px-8 py-5 border-t border-slate-100 bg-white flex flex-col shrink-0 rounded-b-[2rem]">
                                             {step === 1 ? (
-                                                <Button className="w-full h-12 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all active:scale-[0.98]" type="submit">
+                                                <Button className="w-full h-12 text-base font-semibold rounded-xl shadow-md transition-all active:scale-[0.98]" type="submit">
                                                     Lanjutkan ke Data Diri
                                                 </Button>
                                             ) : (
@@ -787,7 +787,7 @@ export default function Landing({ auth }) {
                                                     <Button type="button" variant="outline" className="w-1/3 h-12 text-base font-semibold rounded-xl border-slate-200 hover:bg-slate-50" onClick={() => setStep(1)}>
                                                         Kembali
                                                     </Button>
-                                                    <Button type="submit" disabled={processing} className="w-2/3 h-12 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all active:scale-[0.98]">
+                                                    <Button type="submit" disabled={processing} className="w-2/3 h-12 text-base font-semibold rounded-xl shadow-md transition-all active:scale-[0.98]">
                                                         {processing && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                                                         Buat Akun & Kirim Pengajuan
                                                     </Button>

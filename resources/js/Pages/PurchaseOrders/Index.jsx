@@ -30,7 +30,7 @@ export default function Index({ purchaseOrders }) {
                         <>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                                 <h3 className="text-2xl font-bold text-slate-800 flex items-center">
-                                    <CheckCircle2 className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                                    <CheckCircle2 className="w-6 h-6 inline-block mr-3 text-primary" />
                                     Daftar Purchase Orders
                                 </h3>
                                 <div className="relative w-full sm:w-64">
@@ -55,7 +55,7 @@ export default function Index({ purchaseOrders }) {
                                         <div key={po.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                                             <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
                                                 <div className="flex gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <FileText className="w-5 h-5" />
                                                     </div>
                                                     <div>

@@ -59,7 +59,7 @@ export default function Index({ invoices }) {
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                         <h3 className="text-2xl font-bold text-slate-800 flex items-center">
-                            <Receipt className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                            <Receipt className="w-6 h-6 inline-block mr-3 text-primary" />
                             Daftar Tagihan (Invoice)
                         </h3>
                     </div>
@@ -75,7 +75,7 @@ export default function Index({ invoices }) {
                                         <div key={invoice.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                                             <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
                                                 <div className="flex gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <Receipt className="w-5 h-5" />
                                                     </div>
                                                     <div>
@@ -185,9 +185,9 @@ export default function Index({ invoices }) {
                                     <RadioGroupItem value="Transfer" id="Transfer" className="peer sr-only" />
                                     <Label
                                         htmlFor="Transfer"
-                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-blue-600 peer-data-checked:bg-blue-50/50 peer-data-checked:text-blue-700 cursor-pointer transition-all"
+                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-primary peer-data-checked:bg-primary/5 peer-data-checked:text-primary cursor-pointer transition-all"
                                     >
-                                        <CreditCard className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-blue-600" />
+                                        <CreditCard className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-primary" />
                                         <span className="font-semibold text-sm">Transfer Bank</span>
                                     </Label>
                                 </div>
@@ -206,14 +206,14 @@ export default function Index({ invoices }) {
 
                         {data.payment_method_preference === 'Transfer' && (
                             <div className="space-y-5 animate-in fade-in slide-in-from-top-2">
-                                <div className="bg-blue-50/80 border border-blue-100 p-5 rounded-xl flex items-start gap-4">
-                                    <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                                <div className="bg-primary/5 border border-primary/20 p-5 rounded-xl flex items-start gap-4">
+                                    <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                     <div>
-                                        <p className="font-semibold text-blue-900 text-sm mb-1">Instruksi Transfer Bank BRI</p>
-                                        <p className="font-mono bg-white px-3 py-1.5 rounded-lg border border-blue-100 inline-block my-2 font-bold text-lg text-slate-800 shadow-sm tracking-widest">
+                                        <p className="font-semibold text-primary text-sm mb-1">Instruksi Transfer Bank BRI</p>
+                                        <p className="font-mono bg-white px-3 py-1.5 rounded-lg border border-primary/20 inline-block my-2 font-bold text-lg text-slate-800 shadow-sm tracking-widest">
                                             04050 100177 8303
                                         </p>
-                                        <p className="text-sm text-blue-800">Atas Nama: <strong className="font-bold text-blue-900">RPL 022 BLU Polman Bdg Utk Ops P2KR</strong></p>
+                                        <p className="text-sm text-slate-600">Atas Nama: <strong className="font-bold text-slate-800">RPL 022 BLU Polman Bdg Utk Ops P2KR</strong></p>
                                     </div>
                                 </div>
                                 
@@ -226,7 +226,7 @@ export default function Index({ invoices }) {
                                             accept="image/png, image/jpeg, image/jpg, application/pdf"
                                             onChange={e => setData('payment_proof', e.target.files[0])}
                                             required
-                                            className="h-11 p-0 w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm cursor-pointer text-sm text-slate-600 file:h-11 file:cursor-pointer file:border-0 file:bg-blue-600 file:text-white file:text-sm file:font-semibold file:px-4 file:mr-4 file:rounded-l-xl file:rounded-r-none hover:file:bg-blue-700 transition-all"
+                                            className="h-11 p-0 w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm cursor-pointer text-sm text-slate-600 file:h-11 file:cursor-pointer file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-semibold file:px-4 file:mr-4 file:rounded-l-xl file:rounded-r-none hover:file:bg-primary/90 transition-all"
                                         />
                                     </div>
                                     {errors.payment_proof && <p className="text-red-500 text-xs font-medium mt-1">{errors.payment_proof}</p>}
@@ -249,7 +249,7 @@ export default function Index({ invoices }) {
                                 disabled={processing} 
                                 className={`h-11 px-6 rounded-xl font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 flex items-center ${
                                     data.payment_method_preference === 'Transfer' 
-                                        ? 'bg-blue-600 hover:bg-blue-700 hover:shadow-blue-200' 
+                                        ? 'bg-primary hover:bg-primary/90 hover:shadow-primary/20' 
                                         : 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
                                 }`}
                             >

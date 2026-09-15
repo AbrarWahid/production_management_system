@@ -86,7 +86,7 @@ export default function Index({ inquiries }) {
                         <>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                                 <h3 className="text-2xl font-bold text-slate-800 flex items-center shrink-0">
-                                    <FileText className="w-6 h-6 inline-block mr-3 text-blue-600" />
+                                    <FileText className="w-6 h-6 inline-block mr-3 text-primary" />
                                     Daftar Pengajuan
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
@@ -97,7 +97,7 @@ export default function Index({ inquiries }) {
                                                 onClick={() => setStatusFilter(tab.id)}
                                                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0 ${
                                                     statusFilter === tab.id 
-                                                        ? 'bg-white text-blue-600 shadow-sm' 
+                                                        ? 'bg-white text-primary shadow-sm' 
                                                         : 'text-slate-500 hover:text-slate-700'
                                                 }`}
                                             >
@@ -136,7 +136,7 @@ export default function Index({ inquiries }) {
                                     <div key={inquiry.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                                         <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
                                             <div className="flex gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                                                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                     <FileText className="w-5 h-5" />
                                                 </div>
                                                 <div>
@@ -172,7 +172,7 @@ export default function Index({ inquiries }) {
                                                 </div>
                                                 {inquiry.feasibility_status === 'pending' && (
                                                     <Link href={route('inquiries.edit', inquiry.id)}>
-                                                        <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-blue-600 border-blue-200 hover:bg-blue-50">
+                                                        <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-primary border-primary/20 hover:bg-primary/10">
                                                             <Pencil className="w-3.5 h-3.5" /> Edit
                                                         </Button>
                                                     </Link>

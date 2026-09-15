@@ -533,11 +533,7 @@ export default function Show({ inquiry, vendors }) {
                         <AlertDialogAction 
                             onClick={submit} 
                             disabled={processing}
-                            className={`rounded-xl h-11 px-6 font-semibold text-white ${
-                                data.feasibility_status === 'feasible_inhouse' ? "bg-blue-600 hover:bg-blue-700" :
-                                data.feasibility_status === 'feasible_outhouse' ? "bg-purple-600 hover:bg-purple-700" :
-                                "bg-red-600 hover:bg-red-700"
-                            }`}
+                            className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
                             Ya, Simpan Keputusan
                         </AlertDialogAction>

@@ -59,13 +59,13 @@ export default function CustomerLayout({ header, children }) {
                             <Link
                                 key={item.name}
                                 href={item.href}
-                                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2 ${
+                                className={`group px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 flex items-center gap-2 ${
                                     item.current 
-                                        ? 'bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200' 
-                                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-white/50'
+                                        ? 'bg-white text-primary shadow-sm ring-1 ring-primary/20' 
+                                        : 'text-zinc-600 hover:text-primary hover:bg-white/50'
                                 }`}
                             >
-                                <item.icon className={`w-4 h-4 ${item.current ? 'text-blue-600' : 'text-zinc-400'}`} />
+                                <item.icon className={`w-4 h-4 transition-colors ${item.current ? 'text-primary' : 'text-zinc-400 group-hover:text-primary/70'}`} />
                                 {item.name}
                             </Link>
                         ))}
@@ -155,13 +155,13 @@ export default function CustomerLayout({ header, children }) {
                                 <Link
                                     key={item.name}
                                     href={item.href}
-                                    className={`flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold ${
+                                    className={`group flex items-center gap-3 px-3 py-3 rounded-xl text-base font-semibold transition-colors ${
                                         item.current
-                                        ? 'bg-blue-50 text-blue-700'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                                        ? 'bg-primary/10 text-primary'
+                                        : 'text-slate-600 hover:bg-slate-50 hover:text-primary'
                                     }`}
                                 >
-                                    <item.icon className={`w-5 h-5 ${item.current ? 'text-blue-700' : 'text-slate-400'}`} />
+                                    <item.icon className={`w-5 h-5 transition-colors ${item.current ? 'text-primary' : 'text-slate-400 group-hover:text-primary/70'}`} />
                                     {item.name}
                                 </Link>
                             ))}

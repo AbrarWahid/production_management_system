@@ -145,19 +145,19 @@ export default function Create() {
             <div className="py-8">
                 <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
-                    {/* Header Referensi (Premium Dark Card) */}
-                    <div className="bg-slate-900 rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden text-white border border-slate-800">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
+                    {/* Header Referensi */}
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
                             <FileSignature className="w-64 h-64" />
                         </div>
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
-                                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
                                     Pengajuan Layanan
                                 </div>
-                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight">Sampaikan Kebutuhan Anda</h3>
-                                <p className="text-slate-400 text-base font-medium max-w-xl">Sampaikan kebutuhan Anda melalui layanan yang tersedia. Kami akan meninjau permintaan dan memberikan informasi mengenai proses layanan selanjutnya.</p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">Sampaikan Kebutuhan Anda</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Sampaikan kebutuhan Anda melalui layanan yang tersedia. Kami akan meninjau permintaan dan memberikan informasi mengenai proses layanan selanjutnya.</p>
                             </div>
                         </div>
                     </div>
@@ -221,7 +221,7 @@ export default function Create() {
                                             <form onSubmit={(e) => { e.preventDefault(); setIsConfirming(true); }} className="flex flex-col max-h-[85vh]">
                                                 
                                                 {/* Modal Header */}
-                                                <div className="px-8 py-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
+                                                <div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
                                                     <div>
                                                         <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
                                                             Detail Kebutuhan
@@ -242,7 +242,7 @@ export default function Create() {
                                                 </div>
 
                                                 {/* Modal Body (Scrollable) */}
-                                                <div className="px-8 py-8 overflow-y-auto flex-1 custom-scrollbar">
+                                                <div className="px-8 py-2 overflow-y-auto flex-1 custom-scrollbar">
                                                     <FieldGroup>
                                                         <div className="space-y-6 animate-in fade-in duration-500">
                                                             
@@ -537,12 +537,12 @@ export default function Create() {
                                                 {/* Modal Footer */}
                                                 <div className="px-8 py-5 border-t border-slate-100 bg-white flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 rounded-b-[2rem]">
                                                     <div className="flex items-center gap-2 text-sm text-slate-500">
-                                                        <CheckCircle2 className="w-5 h-5 text-blue-500" />
+                                                        <CheckCircle2 className="w-5 h-5 text-primary" />
                                                         Semua data yang bertanda (*) wajib diisi.
                                                     </div>
                                                     <Button 
                                                         type="submit" 
-                                                        className="w-full sm:w-auto h-12 text-base font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all active:scale-[0.98] gap-2 px-8"
+                                                        className="w-full sm:w-auto h-12 text-base font-semibold rounded-xl shadow-md transition-all active:scale-[0.98] gap-2 px-8"
                                                     >
                                                         Kirim Permintaan
                                                     </Button>

@@ -106,22 +106,22 @@ export default function Edit({ inquiry }) {
                 <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
                     {/* Header Referensi (Premium Dark Card) */}
-                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                            <FileSignature className="w-48 h-48" />
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
+                            <FileSignature className="w-64 h-64" />
                         </div>
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
-                                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
                                     Revisi Formulir Permintaan Penawaran
                                 </div>
-                                <h3 className="text-3xl font-bold mb-2 tracking-tight">Nomor RFQ: {inquiry.document_number}</h3>
-                                <p className="text-slate-400 text-sm font-medium">Ubah rincian permintaan Anda sebelum DPB memulai tahapan evaluasi.</p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">Nomor RFQ: {inquiry.document_number}</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Ubah rincian permintaan Anda sebelum DPB memulai tahapan evaluasi.</p>
                             </div>
-                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
-                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">Tipe Permintaan Saat Ini</p>
-                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">Tipe Permintaan Saat Ini</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
                                     {data.request_type || 'Belum Dipilih'}
                                 </span>
                             </div>
@@ -469,9 +469,9 @@ export default function Edit({ inquiry }) {
                                                             <Label className="text-sm font-semibold text-slate-700">Unggah Dokumen Pendukung Lanjutan (Pengganti) <span className="text-slate-400 font-normal">(Opsional)</span></Label>
                                                             
                                                             {inquiry.attachment_path && (
-                                                                <div className="mt-2 mb-3 bg-blue-50/50 p-3 rounded-lg border border-blue-100 flex justify-between items-center">
-                                                                    <p className="text-sm text-blue-800">Lampiran Lama Tersimpan</p>
-                                                                    <a href={`/storage/${inquiry.attachment_path}`} target="_blank" className="text-xs bg-white text-blue-600 font-semibold px-3 py-1.5 rounded-full border border-blue-200 hover:bg-blue-600 hover:text-white transition-colors" rel="noreferrer">
+                                                                <div className="mt-2 mb-3 bg-primary/10 p-3 rounded-lg border border-primary/20 flex justify-between items-center">
+                                                                    <p className="text-sm text-primary">Lampiran Lama Tersimpan</p>
+                                                                    <a href={`/storage/${inquiry.attachment_path}`} target="_blank" className="text-xs bg-white text-primary font-semibold px-3 py-1.5 rounded-full border border-primary/20 hover:bg-primary hover:text-primary-foreground transition-colors" rel="noreferrer">
                                                                         Lihat Lampiran
                                                                     </a>
                                                                 </div>
@@ -480,7 +480,7 @@ export default function Edit({ inquiry }) {
                                                             <div className="p-1 border border-slate-200 rounded-xl bg-white shadow-sm flex items-center">
                                                                 <Input 
                                                                     type="file" 
-                                                                    className="cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border-none shadow-none"
+                                                                    className="cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 border-none shadow-none"
                                                                     onChange={e => setData('attachment', e.target.files[0])}
                                                                     accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"
                                                                 />
@@ -501,20 +501,20 @@ export default function Edit({ inquiry }) {
                         {/* Action Bar */}
                         <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
                             <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-blue-100 text-blue-600">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
                                     <Send className="w-6 h-6" />
                                 </div>
                                 <div>
                                     <p className="text-sm font-semibold text-slate-900">Perbarui RFQ ke DPB</p>
                                     <p className="text-xs text-slate-500">
-                                        Perubahan data ini akan dimutakhirkan ke antrean <strong className="text-blue-600">Divisi Pengembangan Bisnis</strong>.
+                                        Perubahan data ini akan dimutakhirkan ke antrean <strong className="text-primary">Divisi Pengembangan Bisnis</strong>.
                                     </p>
                                 </div>
                             </div>
                             <Button 
                                 type="submit" 
                                 disabled={processing || !data.request_type} 
-                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
                             >
                                 {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                                 Simpan Perubahan RFQ

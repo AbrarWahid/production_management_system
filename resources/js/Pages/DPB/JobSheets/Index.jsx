@@ -52,7 +52,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                     {/* Antrean PO dari Customer */}
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                            <LayoutDashboard className="w-5 h-5 text-emerald-600" />
+                            <LayoutDashboard className="w-5 h-5 text-primary" />
                             List Registrasion Work Order
                         </h3>
                         <div className="w-full">
@@ -64,19 +64,15 @@ export default function Index({ pendingPOs, jobSheets }) {
                             ) : (
                                 <div className="space-y-4">
                                     {pendingPOs.map(po => (
-                                        <div key={po.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-emerald-500/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+                                        <div key={po.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
                                             {/* Decorative Background Element */}
-                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-emerald-500/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-emerald-500/10 group-hover:scale-150 pointer-events-none" />
+                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
                                             
                                             <div className="relative z-10 flex-1">
                                                 <div className="flex flex-wrap items-center gap-3 mb-2">
                                                     <span className="font-semibold text-slate-900">{po.quotation?.inquiry?.customer?.name}</span>
                                                     <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                                                        po.quotation?.inquiry?.feasibility_status === 'feasible_inhouse' 
-                                                            ? 'bg-blue-50 text-blue-700 border border-blue-200' 
-                                                            : 'bg-purple-50 text-purple-700 border border-purple-200'
-                                                    }`}>
+                                                    <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
                                                         {po.quotation?.inquiry?.feasibility_status === 'feasible_inhouse' ? 'Inhouse' : 'Outhouse'}
                                                     </span>
                                                     <span className="text-slate-300 hidden sm:inline">•</span>
@@ -85,7 +81,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                     </span>
                                                 </div>
                                                 
-                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-emerald-500 transition-colors">
+                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-primary transition-colors">
                                                     {po.quotation?.inquiry?.request_type}
                                                 </h4>
                                                 
@@ -97,7 +93,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                             <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto">
                                                 {!isKetuaDpb && (
                                                     <Link href={route('dpb.job-sheets.create', po.id)} className="w-full md:w-auto">
-                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-emerald-500 shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
+                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
                                                             Registrasi <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>

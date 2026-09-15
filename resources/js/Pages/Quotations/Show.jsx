@@ -45,7 +45,7 @@ export default function Show({ quotation }) {
                     <h2 className="font-semibold text-xl text-slate-800 leading-tight">Detail Penawaran Harga</h2>
                     <div className="flex items-center gap-3">
                         <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer">
-                            <Button variant="outline" size="sm" className="gap-2 text-blue-600 border-blue-200 hover:bg-blue-50 rounded-xl">
+                            <Button variant="outline" size="sm" className="gap-2 text-primary border-primary/20 hover:bg-primary/10 rounded-xl">
                                 <FileText className="w-4 h-4" />
                                 Lihat Format Cetak
                             </Button>
@@ -68,7 +68,7 @@ export default function Show({ quotation }) {
                     {/* Invoice-like Card */}
                     <Card className="border-none shadow-xl rounded-2xl overflow-hidden relative bg-white">
                         {/* Decorative top border */}
-                        <div className="h-3 w-full bg-gradient-to-r from-blue-600 to-indigo-600" />
+                        <div className="h-3 w-full bg-primary" />
                         
                         <CardHeader className="pb-8 pt-10 px-8 sm:px-12 flex flex-col md:flex-row md:justify-between border-b border-slate-100 gap-6">
                             <div>
@@ -90,7 +90,7 @@ export default function Show({ quotation }) {
                                     </span>
                                 )}
                                 {quotation.status === 'approved' && (
-                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
                                         Disetujui
                                     </span>
                                 )}
@@ -144,7 +144,7 @@ export default function Show({ quotation }) {
                                             </thead>
                                             <tbody className="divide-y divide-slate-100 bg-white">
                                                 {quotation.products.map((product, index) => (
-                                                    <tr key={index} className="hover:bg-blue-50/30 transition-colors">
+                                                    <tr key={index} className="hover:bg-primary/5 transition-colors">
                                                         <td className="px-6 py-5 text-slate-500 font-medium">{index + 1}</td>
                                                         <td className="px-6 py-5 font-bold text-slate-900">{product.name}</td>
                                                         <td className="px-6 py-5 text-slate-600 font-medium">{product.material || '-'}</td>
@@ -173,7 +173,7 @@ export default function Show({ quotation }) {
                                     {quotation.notes && (
                                         <div>
                                             <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Catatan</h4>
-                                            <div className="text-slate-700 font-medium text-sm bg-blue-50/80 p-5 rounded-2xl border border-blue-100 whitespace-pre-wrap leading-relaxed shadow-inner">
+                                            <div className="text-slate-700 font-medium text-sm bg-primary/5 p-5 rounded-2xl border border-primary/20 whitespace-pre-wrap leading-relaxed shadow-inner">
                                                 {quotation.notes}
                                             </div>
                                         </div>
@@ -181,7 +181,7 @@ export default function Show({ quotation }) {
                                     {quotation.payment_terms && (
                                         <div>
                                             <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Syarat Pembayaran</h4>
-                                            <div className="text-slate-700 font-medium text-sm bg-orange-50/80 p-5 rounded-2xl border border-orange-100 whitespace-pre-wrap leading-relaxed shadow-inner">
+                                            <div className="text-slate-700 font-medium text-sm bg-slate-50 p-5 rounded-2xl border border-slate-100 whitespace-pre-wrap leading-relaxed shadow-sm">
                                                 {quotation.payment_terms}
                                             </div>
                                         </div>
@@ -190,10 +190,10 @@ export default function Show({ quotation }) {
 
                                 {/* Total Harga */}
                                 <div className="flex flex-col items-end justify-start pt-6 lg:pt-0 lg:border-t-0 border-t border-slate-100">
-                                    <div className="bg-blue-50/50 text-slate-900 p-8 rounded-2xl shadow-sm w-full max-w-sm ml-auto border border-blue-100">
+                                    <div className="bg-slate-50 text-slate-900 p-8 rounded-2xl shadow-sm w-full max-w-sm ml-auto border border-slate-100">
                                         <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Total Penawaran</p>
                                         <div className="flex items-center gap-4 mt-2">
-                                            <div className="p-3 bg-white text-blue-600 rounded-xl shadow-sm border border-slate-100">
+                                            <div className="p-3 bg-white text-primary rounded-xl shadow-sm border border-slate-100">
                                                 <Banknote className="w-8 h-8" />
                                             </div>
                                             <span className="text-3xl font-extrabold tracking-tight text-slate-900">
@@ -210,7 +210,7 @@ export default function Show({ quotation }) {
                     {quotation.status === 'pending_customer_approval' && (
                         <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
                             <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-blue-100 text-blue-600">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
                                     <HelpCircle className="w-6 h-6" />
                                 </div>
                                 <div>
@@ -235,7 +235,7 @@ export default function Show({ quotation }) {
                                     size="lg"
                                     onClick={() => setIsConfirmApprove(true)}
                                     disabled={processing}
-                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
+                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
                                 >
                                     {processing && data.status === 'approved' ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />}
                                     Setujui & Terbitkan PO
@@ -246,12 +246,12 @@ export default function Show({ quotation }) {
                     
                     {/* Status Message (If already acted upon) */}
                     {quotation.status === 'approved' && (
-                        <div className="p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 bg-emerald-50 border border-emerald-100 mt-6">
-                            <p className="text-emerald-800 font-semibold flex items-center gap-3 text-lg">
+                        <div className="p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 bg-primary/5 border border-primary/20 mt-6">
+                            <p className="text-primary font-semibold flex items-center gap-3 text-lg">
                                 <CheckCircle2 className="w-6 h-6" /> Penawaran ini telah disetujui. Purchase Order (PO) telah diterbitkan.
                             </p>
                             <Link href={route('purchase-orders.index')}>
-                                <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 rounded-xl font-semibold shadow-sm">
+                                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold shadow-sm">
                                     Lihat Purchase Order
                                 </Button>
                             </Link>
@@ -313,7 +313,7 @@ export default function Show({ quotation }) {
                         <Button 
                             onClick={() => handleAction('approved')} 
                             disabled={processing} 
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-11 px-6 font-semibold"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-11 px-6 font-semibold"
                         >
                             {processing && data.status === 'approved' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                             Setujui & Terbitkan
