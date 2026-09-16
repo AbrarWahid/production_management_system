@@ -565,7 +565,7 @@ export default function Create() {
                             </AlertDialogHeader>
                             <AlertDialogFooter className="mt-6">
                                 <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</AlertDialogCancel>
-                                <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white">
+                                <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                                     {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                                     Konfirmasi & Kirim
                                 </AlertDialogAction>
