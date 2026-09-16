@@ -46,7 +46,7 @@ export default function Dashboard({ auth }) {
     const dpbMenus = [
         {
             title: "Inquiry",
-            description: "Kelola permintaan masuk dan tentukan kelayakan produksi.",
+            description: "Kelola pengajuan dan kebutuhan layanan dari customer.",
             icon: BookOpen,
             color: "text-emerald-600",
             bg: "bg-emerald-100",
@@ -54,7 +54,7 @@ export default function Dashboard({ auth }) {
         },
         {
             title: "Quotation",
-            description: "Buat dan kirim penawaran harga kepada pelanggan.",
+            description: "Kelola penawaran dan estimasi layanan kepada customer.",
             icon: PenTool,
             color: "text-amber-600",
             bg: "bg-amber-100",
@@ -62,7 +62,7 @@ export default function Dashboard({ auth }) {
         },
         {
             title: "Job Sheet",
-            description: "Terbitkan surat perintah kerja (SPK) untuk divisi lain.",
+            description: "Kelola pelaksanaan dan progres pekerjaan layanan.",
             icon: Activity,
             color: "text-sky-600",
             bg: "bg-sky-100",
@@ -72,7 +72,7 @@ export default function Dashboard({ auth }) {
 
     const stats = [
         {
-            title: "Total Inquiries",
+            title: "Total Pengajuan",
             value: "12",
             description: "Permintaan masuk bulan ini",
             icon: BookOpen,
@@ -80,25 +80,25 @@ export default function Dashboard({ auth }) {
             bg: "bg-blue-100",
         },
         {
-            title: "Active Quotations",
+            title: "Quotation Aktif",
             value: "8",
-            description: "Menunggu persetujuan",
+            description: "Penawaran yang sedang diproses",
             icon: PenTool,
             color: "text-indigo-600",
             bg: "bg-indigo-100",
         },
         {
-            title: "Pending POs",
+            title: "PO Menunggu Proses",
             value: "5",
-            description: "Purchase Order baru",
+            description: "PO yang perlu ditindaklanjuti",
             icon: Award,
             color: "text-purple-600",
             bg: "bg-purple-100",
         },
         {
-            title: "Job Sheets",
+            title: "Job Sheet Aktif",
             value: "24",
-            description: "Sedang dikerjakan (In/Out)",
+            description: "Pekerjaan yang sedang berjalan",
             icon: Activity,
             color: "text-pink-600",
             bg: "bg-pink-100",
@@ -148,8 +148,8 @@ export default function Dashboard({ auth }) {
                             {isDpb && (
                                 <div className="mb-10">
                                     <div className="mb-6">
-                                        <h3 className="text-lg font-medium text-slate-900">Menu Utama (DPB)</h3>
-                                        <p className="text-sm text-slate-500">Pilih menu di bawah ini untuk mengelola operasional divisi.</p>
+                                        <h3 className="text-lg font-medium text-slate-900">Menu Utama</h3>
+                                        <p className="text-sm text-slate-500">Kelola dan pantau seluruh proses layanan secara terintegrasi.</p>
                                     </div>
                                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                                         {dpbMenus.map((menu, index) => {
