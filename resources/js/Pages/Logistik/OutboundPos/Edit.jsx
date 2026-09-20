@@ -59,23 +59,23 @@ export default function Edit({ outboundPo, selectedVendor }) {
             <div className="py-8">
                 <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
-                    {/* Header Referensi Job Sheet (Premium Dark Card) */}
-                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                            <Briefcase className="w-48 h-48" />
+                    {/* Header Referensi Job Sheet (Premium Light Card) */}
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200 shadow-sm">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
+                            <Briefcase className="w-64 h-64" />
                         </div>
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
-                                    <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
                                     Referensi Job Sheet (Outhouse)
                                 </div>
-                                <h3 className="text-3xl font-bold mb-2 tracking-tight">JS: {jobSheet?.job_sheet_number}</h3>
-                                <p className="text-slate-400 text-sm font-medium">Proyek: <span className="text-white">{inquiry?.request_type}</span> &nbsp;&bull;&nbsp; Klien Induk: <span className="text-white">{inquiry?.customer?.name}</span></p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">JS: {jobSheet?.job_sheet_number}</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Proyek: <span className="text-slate-900">{inquiry?.request_type}</span> &nbsp;&bull;&nbsp; Klien Induk: <span className="text-slate-900">{inquiry?.customer?.name}</span></p>
                             </div>
-                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
-                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">Status Saat Ini</p>
-                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">Status Saat Ini</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
                                     {outboundPo.status === 'pending' ? 'MENUNGGU VENDOR' : 'SELESAI'}
                                 </span>
                             </div>
@@ -87,7 +87,7 @@ export default function Edit({ outboundPo, selectedVendor }) {
                         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
                             <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
                                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <Truck className="w-5 h-5 text-purple-600" />
+                                    <Truck className="w-5 h-5 text-primary" />
                                     Edit Outbound Purchase Order (PO)
                                 </CardTitle>
                                 <CardDescription>Ubah detail pemesanan ke pihak ketiga.</CardDescription>
@@ -105,7 +105,7 @@ export default function Edit({ outboundPo, selectedVendor }) {
                                             </div>
                                             <div className="lg:col-span-8 relative">
                                                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 shadow-inner flex items-center gap-4">
-                                                    <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-sm text-purple-600">
+                                                    <div className="p-3 bg-white border border-slate-200 rounded-lg shadow-sm text-primary">
                                                         <Factory className="h-6 w-6" />
                                                     </div>
                                                     <div>
@@ -137,7 +137,7 @@ export default function Edit({ outboundPo, selectedVendor }) {
                                                     value={data.po_number}
                                                     onChange={e => setData('po_number', e.target.value)}
                                                     placeholder="Contoh: PO-OUT/2026/001"
-                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-purple-600 focus:border-purple-600 h-12 pl-11 shadow-sm font-medium uppercase placeholder:normal-case"
+                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 pl-11 shadow-sm font-medium uppercase placeholder:normal-case"
                                                     required
                                                 />
                                                 <FieldError className="mt-2">{errors.po_number}</FieldError>
@@ -164,7 +164,7 @@ export default function Edit({ outboundPo, selectedVendor }) {
                                                     value={data.amount}
                                                     onChange={e => setData('amount', e.target.value)}
                                                     placeholder="0"
-                                                    className="w-full text-lg rounded-xl border-slate-200 focus:ring-purple-600 focus:border-purple-600 h-14 pl-12 pr-4 shadow-sm font-bold text-slate-900"
+                                                    className="w-full text-lg rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-14 pl-12 pr-4 shadow-sm font-bold text-slate-900"
                                                     required
                                                 />
                                                 <FieldError className="mt-2">{errors.amount}</FieldError>
@@ -179,20 +179,20 @@ export default function Edit({ outboundPo, selectedVendor }) {
                         {/* Action Bar */}
                         <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
                             <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-purple-100 text-purple-600">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
                                     <Banknote className="w-6 h-6" />
                                 </div>
                                 <div>
                                     <p className="text-sm font-semibold text-slate-900">Pembaruan Data</p>
                                     <p className="text-xs text-slate-500">
-                                        Data ini akan otomatis diperbarui juga pada layar tim <strong className="text-purple-600">Finance</strong>.
+                                        Data ini akan otomatis diperbarui juga pada layar tim <strong className="text-primary">Finance</strong>.
                                     </p>
                                 </div>
                             </div>
                             <Button 
                                 type="submit" 
                                 disabled={processing} 
-                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
                             >
                                 {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
                                 Simpan Perubahan PO
@@ -210,7 +210,7 @@ export default function Edit({ outboundPo, selectedVendor }) {
                             </AlertDialogHeader>
                             <AlertDialogFooter className="mt-6">
                                 <AlertDialogCancel className="rounded-xl font-semibold">Cek Lagi</AlertDialogCancel>
-                                <AlertDialogAction onClick={confirmSubmit} className="rounded-xl font-semibold bg-purple-600 hover:bg-purple-700 text-white">
+                                <AlertDialogAction onClick={confirmSubmit} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                                     Ya, Simpan Perubahan
                                 </AlertDialogAction>
                             </AlertDialogFooter>

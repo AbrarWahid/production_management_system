@@ -125,7 +125,7 @@ export default function Index({ invoices }) {
                                                             className={`w-full rounded-xl shadow-sm transition-all h-11 font-semibold ${
                                                                 invoice.status === 'payment_failed' 
                                                                     ? 'bg-red-600 hover:bg-red-700 text-white'
-                                                                    : 'bg-slate-900 hover:bg-slate-800 text-white'
+                                                                    : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                                                             }`}
                                                         >
                                                             {invoice.status === 'payment_failed' ? 'Unggah Ulang Bukti' : 'Bayar Sekarang'}
@@ -137,7 +137,7 @@ export default function Index({ invoices }) {
                                                             href={route('receipts.print', invoice.receipt.id)} 
                                                             target="_blank"
                                                             rel="noopener noreferrer"
-                                                            className="w-full flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 h-11 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+                                                            className="w-full flex items-center justify-center gap-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 h-11 rounded-xl text-sm font-semibold transition-colors shadow-sm"
                                                         >
                                                             <Receipt className="w-4 h-4" /> Lihat Kuitansi Lunas
                                                         </a>
@@ -159,16 +159,16 @@ export default function Index({ invoices }) {
 
             <AlertDialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
                 <AlertDialogContent className="sm:max-w-[550px] rounded-2xl overflow-hidden p-0 border-none shadow-2xl">
-                    <div className="bg-slate-900 px-6 py-8 text-white relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+                    <div className="bg-white border-b border-slate-100 px-6 py-8 text-slate-900 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5 text-slate-900 pointer-events-none">
                             <Wallet className="w-32 h-32" />
                         </div>
                         <AlertDialogHeader className="relative z-10">
                             <AlertDialogTitle className="text-2xl font-bold flex items-center gap-2">
                                 Pembayaran Invoice
                             </AlertDialogTitle>
-                            <AlertDialogDescription className="text-slate-300 text-sm mt-1">
-                                Pilih metode pembayaran untuk tagihan <strong className="text-white font-semibold">{selectedInvoice?.invoice_number}</strong>
+                            <AlertDialogDescription className="text-slate-500 text-sm mt-1">
+                                Pilih metode pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong>
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                     </div>
@@ -195,9 +195,9 @@ export default function Index({ invoices }) {
                                     <RadioGroupItem value="COD" id="COD" className="peer sr-only" />
                                     <Label
                                         htmlFor="COD"
-                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-emerald-600 peer-data-checked:bg-emerald-50/50 peer-data-checked:text-emerald-700 cursor-pointer transition-all"
+                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-primary peer-data-checked:bg-primary/5 peer-data-checked:text-primary cursor-pointer transition-all"
                                     >
-                                        <Banknote className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-emerald-600" />
+                                        <Banknote className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-primary" />
                                         <span className="font-semibold text-sm">Cash on Delivery</span>
                                     </Label>
                                 </div>
@@ -247,11 +247,7 @@ export default function Index({ invoices }) {
                             <Button 
                                 type="submit" 
                                 disabled={processing} 
-                                className={`h-11 px-6 rounded-xl font-semibold text-white shadow-md transition-all hover:scale-[1.02] active:scale-95 flex items-center ${
-                                    data.payment_method_preference === 'Transfer' 
-                                        ? 'bg-primary hover:bg-primary/90 hover:shadow-primary/20' 
-                                        : 'bg-emerald-600 hover:bg-emerald-700 hover:shadow-emerald-200'
-                                }`}
+                                className="h-11 px-6 rounded-xl font-semibold text-primary-foreground bg-primary hover:bg-primary/90 hover:shadow-primary/20 shadow-md transition-all hover:scale-[1.02] active:scale-95 flex items-center"
                             >
                                 {processing ? (
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

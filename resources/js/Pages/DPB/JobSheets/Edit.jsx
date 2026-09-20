@@ -64,25 +64,27 @@ export default function Edit({ jobSheet }) {
             <div className="py-8">
                 <div className="max-w-4xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {/* Ringkasan PO */}
-                    <Card className="border-none shadow-sm bg-slate-900 text-white">
-                        <CardContent className="p-6">
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div>
-                                    <p className="text-slate-400 text-sm font-medium mb-1">REFERENSI KONTRAK KLIEN</p>
-                                    <h3 className="text-xl font-semibold mb-1">PO: {purchaseOrder.po_number}</h3>
-                                    <p className="text-slate-300 text-sm">
-                                        Proyek: {inquiry?.request_type} | Klien: {inquiry?.customer?.name}
-                                    </p>
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200 shadow-sm">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
+                            <ClipboardList className="w-64 h-64" />
+                        </div>
+                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
+                                    Referensi Kontrak Klien
                                 </div>
-                                <div className="shrink-0 text-right">
-                                    <p className="text-slate-400 text-sm font-medium mb-1">EKSEKUSI</p>
-                                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${isOuthouse ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'}`}>
-                                        {isOuthouse ? 'VENDOR (OUTHOUSE)' : 'INTERNAL (INHOUSE)'}
-                                    </span>
-                                </div>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">PO: {purchaseOrder.po_number}</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Proyek: <span className="text-slate-900">{inquiry?.request_type}</span> &nbsp;&bull;&nbsp; Klien: <span className="text-slate-900">{inquiry?.customer?.name}</span></p>
                             </div>
-                        </CardContent>
-                    </Card>
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">Eksekusi</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
+                                    {isOuthouse ? 'VENDOR (OUTHOUSE)' : 'INTERNAL (INHOUSE)'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
 
                     {/* Form Input Job Sheet */}
                     <Card className="border-none shadow-sm">
@@ -201,8 +203,8 @@ export default function Edit({ jobSheet }) {
                                     <FieldError>{errors.details}</FieldError>
                                 </Field>
 
-                                <div className={`p-4 rounded-lg flex gap-3 text-sm ${isOuthouse ? 'bg-purple-50 text-purple-800 border border-purple-100' : 'bg-blue-50 text-blue-800 border border-blue-100'}`}>
-                                    <Zap className={`w-5 h-5 shrink-0 ${isOuthouse ? 'text-purple-600' : 'text-blue-600'}`} />
+                                <div className="p-4 rounded-xl flex gap-3 text-sm bg-primary/10 text-primary border border-primary/20 shadow-sm">
+                                    <Zap className="w-5 h-5 shrink-0 text-primary" />
                                     <p>
                                         Sistem akan otomatis mengatur mode eksekusi menjadi <strong>{isOuthouse ? 'Outhouse (Vendor)' : 'Inhouse (Divisi Produksi)'}</strong>.
                                     </p>
@@ -213,7 +215,7 @@ export default function Edit({ jobSheet }) {
                                         type="button" 
                                         onClick={() => setIsConfirming(true)}
                                         disabled={processing} 
-                                        className="min-w-[160px] gap-2 h-11 text-base bg-slate-900 hover:bg-slate-800"
+                                        className="min-w-[160px] gap-2 h-11 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
                                     >
                                         {processing ? (
                                             <>
@@ -243,7 +245,7 @@ export default function Edit({ jobSheet }) {
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">
                         <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-blue-600 hover:bg-blue-700 text-white">
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                             Ya, Simpan Perubahan
                         </AlertDialogAction>
                     </AlertDialogFooter>

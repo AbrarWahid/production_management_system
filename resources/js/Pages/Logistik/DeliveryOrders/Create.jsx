@@ -72,23 +72,23 @@ export default function Create({ jobSheet, generatedDoNumber }) {
             <div className="py-8">
                 <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     
-                    {/* Header Referensi Job Sheet (Premium Dark Card) */}
-                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                            <Truck className="w-48 h-48" />
+                    {/* Header Referensi Job Sheet (Premium Light Card) */}
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200 shadow-sm">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
+                            <Truck className="w-64 h-64" />
                         </div>
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
-                                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
                                     Customer: {customerName}
                                 </div>
-                                <h3 className="text-3xl font-bold mb-2 tracking-tight">Proyek: {jobSheet.purchase_order?.quotation?.inquiry?.request_type}</h3>
-                                <p className="text-slate-400 text-sm font-medium">Ref SPK: <span className="text-white">{jobSheet.job_sheet_number}</span> &nbsp;&bull;&nbsp; PIC: <span className="text-white">{jobSheet.pic}</span></p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">Proyek: {jobSheet.purchase_order?.quotation?.inquiry?.request_type}</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Ref SPK: <span className="text-slate-900">{jobSheet.job_sheet_number}</span> &nbsp;&bull;&nbsp; PIC: <span className="text-slate-900">{jobSheet.pic}</span></p>
                             </div>
-                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
-                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">No. PO Customer</p>
-                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">No. PO Customer</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
                                     {poNumber}
                                 </span>
                             </div>
@@ -99,7 +99,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
                             <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
                                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <FileText className="w-5 h-5 text-emerald-600" />
+                                    <FileText className="w-5 h-5 text-primary" />
                                     Form Surat Jalan (Delivery Order)
                                 </CardTitle>
                                 <CardDescription>Masukkan rincian barang yang akan dikirim ke customer berdasarkan pesanan.</CardDescription>
@@ -122,7 +122,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         value={data.do_number}
                                                         onChange={e => setData('do_number', e.target.value)}
                                                         readOnly
-                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-semibold uppercase bg-slate-100 text-slate-700 cursor-not-allowed"
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 shadow-sm font-semibold uppercase bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.do_number}</FieldError>
                                                 </div>
@@ -172,7 +172,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         onChange={e => setData('quantity', e.target.value)}
                                                         placeholder="Contoh: 5 Box, 10 Pcs, 1 Set"
                                                         readOnly
-                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 h-12 shadow-sm font-medium bg-slate-100 text-slate-700 cursor-not-allowed"
+                                                        className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 shadow-sm font-medium bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.quantity}</FieldError>
                                                 </div>
@@ -185,7 +185,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         placeholder="Rincian deskripsi barang yang dikirim..."
                                                         rows={4}
                                                         readOnly
-                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm bg-slate-100 text-slate-700 cursor-not-allowed"
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-primary focus:border-primary shadow-sm bg-slate-100 text-slate-700 cursor-not-allowed"
                                                     />
                                                     <FieldError className="mt-2">{errors.description}</FieldError>
                                                 </div>
@@ -197,7 +197,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                                         onChange={e => setData('forwarding_instructions', e.target.value)}
                                                         placeholder="Instruksi pengiriman (contoh: Jangan dibanting, Via Kurir JNE, dll)..."
                                                         rows={3}
-                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-emerald-600 focus:border-emerald-600 shadow-sm"
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-primary focus:border-primary shadow-sm"
                                                     />
                                                     <FieldError className="mt-2">{errors.forwarding_instructions}</FieldError>
                                                 </div>
@@ -212,7 +212,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                         {/* Action Bar */}
                         <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
                             <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-emerald-100 text-emerald-600">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
                                     <Truck className="w-6 h-6" />
                                 </div>
                                 <div>
@@ -226,7 +226,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                                 type="button" 
                                 onClick={() => setIsConfirming(true)}
                                 disabled={processing} 
-                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
                             >
                                 {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
                                 Terbitkan Delivery Order
@@ -246,7 +246,7 @@ export default function Create({ jobSheet, generatedDoNumber }) {
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">
                         <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold">Cek Kembali</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                             Ya, Terbitkan
                         </AlertDialogAction>
                     </AlertDialogFooter>

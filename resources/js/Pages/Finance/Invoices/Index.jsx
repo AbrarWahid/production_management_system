@@ -68,7 +68,7 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                 </a>
                                                 {!isKetuaFinance && (
                                                     <Link href={route('finance.invoices.create', job.id)} className="w-full md:w-auto">
-                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-primary shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
+                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
                                                             Buat Invoice <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>

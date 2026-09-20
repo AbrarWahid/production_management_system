@@ -96,22 +96,22 @@ export default function Edit({ quotation }) {
             <div className="py-8">
                 <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
                     {/* Referensi Proyek */}
-                    <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden text-white border border-slate-800">
-                        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-                            <FileText className="w-48 h-48" />
+                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200">
+                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
+                            <FileText className="w-64 h-64" />
                         </div>
                         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 mb-4">
-                                    <span className="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
+                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
                                     Pemesan: {inquiry.customer?.name}
                                 </div>
-                                <h3 className="text-3xl font-bold mb-2 tracking-tight">Proyek: {inquiry.request_type}</h3>
-                                <p className="text-slate-400 text-sm font-medium">Ref RFQ: <span className="text-white">{inquiry.document_number}</span></p>
+                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">Proyek: {inquiry.request_type}</h3>
+                                <p className="text-slate-500 text-base font-medium max-w-xl">Ref RFQ: <span className="text-slate-900">{inquiry.document_number}</span></p>
                             </div>
-                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-700/50 pt-4 md:pt-0 md:pl-8">
-                                <p className="text-slate-400 text-xs font-semibold tracking-wider uppercase mb-2">Mode Pengerjaan</p>
-                                <span className={`inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm ${inquiry.feasibility_status === 'feasible_inhouse' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'}`}>
+                            <div className="shrink-0 md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8">
+                                <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">Mode Pengerjaan</p>
+                                <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
                                     {inquiry.feasibility_status === 'feasible_inhouse' ? 'INTERNAL (INHOUSE)' : 'VENDOR (OUTHOUSE)'}
                                 </span>
                             </div>
@@ -123,7 +123,7 @@ export default function Edit({ quotation }) {
                         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
                             <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
                                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <FileText className="w-5 h-5 text-blue-600" />
+                                    <FileText className="w-5 h-5 text-primary" />
                                     Edit Quotation / Kalkulasi Harga
                                 </CardTitle>
                                 <CardDescription>
@@ -146,7 +146,7 @@ export default function Edit({ quotation }) {
                                                     id="quotation_number"
                                                     value={data.quotation_number}
                                                     onChange={e => setData('quotation_number', e.target.value)}
-                                                    className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 h-12 shadow-sm font-semibold uppercase placeholder:normal-case"
+                                                    className="mt-1.5 w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary h-12 shadow-sm font-semibold uppercase placeholder:normal-case"
                                                 />
                                                 <FieldError className="mt-2">{errors.quotation_number}</FieldError>
                                             </div>
@@ -165,7 +165,7 @@ export default function Edit({ quotation }) {
                                             </div>
                                             <div className="lg:col-span-9 space-y-4">
                                                 {data.products.map((product, index) => (
-                                                    <div key={index} className="p-5 bg-white rounded-xl shadow-sm border border-slate-200 relative group transition-all hover:border-blue-200 hover:shadow-md">
+                                                    <div key={index} className="p-5 bg-white rounded-xl shadow-sm border border-slate-200 relative group transition-all hover:border-primary/40 hover:shadow-md">
                                                         <div className="absolute -top-3 -right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                                                             {data.products.length > 1 && (
                                                                 <Button type="button" onClick={() => removeProduct(index)} variant="destructive" size="icon" className="h-8 w-8 rounded-full shadow-sm hover:scale-105 transition-transform">
@@ -218,7 +218,7 @@ export default function Edit({ quotation }) {
                                                             </div>
                                                             <div className="md:col-span-6 space-y-1.5">
                                                                 <Label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Harga</Label>
-                                                                <div className="h-10 flex items-center px-4 rounded-lg bg-blue-50/50 border border-blue-100 text-sm font-bold text-blue-700 w-full overflow-hidden text-ellipsis whitespace-nowrap shadow-inner">
+                                                                <div className="h-10 flex items-center px-4 rounded-lg bg-primary/5 border border-primary/20 text-sm font-bold text-primary w-full overflow-hidden text-ellipsis whitespace-nowrap shadow-inner">
                                                                     Rp {Number(product.total_price).toLocaleString('id-ID')}
                                                                 </div>
                                                             </div>
@@ -246,7 +246,7 @@ export default function Edit({ quotation }) {
                                                         onChange={e => setData('notes', e.target.value)}
                                                         placeholder="Informasi spesifikasi tambahan, toleransi ukuran, dll..."
                                                         rows={4}
-                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 shadow-sm"
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-primary focus:border-primary shadow-sm"
                                                     />
                                                     <FieldError className="mt-2">{errors.notes}</FieldError>
                                                 </div>
@@ -258,7 +258,7 @@ export default function Edit({ quotation }) {
                                                         onChange={e => setData('payment_terms', e.target.value)}
                                                         placeholder="Cth: DP 50%, Pelunasan sebelum pengiriman..."
                                                         rows={3}
-                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-blue-600 focus:border-blue-600 shadow-sm"
+                                                        className="mt-1.5 rounded-xl border-slate-200 focus:ring-primary focus:border-primary shadow-sm"
                                                     />
                                                     <FieldError className="mt-2">{errors.payment_terms}</FieldError>
                                                 </div>
@@ -273,7 +273,7 @@ export default function Edit({ quotation }) {
                         {/* Sticky Action Bar */}
                         <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
                             <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-blue-100 text-blue-600">
+                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
                                     <Banknote className="w-6 h-6" />
                                 </div>
                                 <div>
@@ -287,7 +287,7 @@ export default function Edit({ quotation }) {
                                 type="button" 
                                 onClick={() => setIsConfirming(true)}
                                 disabled={processing || data.products.length === 0} 
-                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-slate-900 hover:bg-slate-800 rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
+                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95 gap-2"
                             >
                                 {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Save className="w-5 h-5" />}
                                 Simpan Perubahan Quotation
@@ -307,7 +307,7 @@ export default function Edit({ quotation }) {
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">
                         <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold">Cek Kembali</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-blue-600 hover:bg-blue-700 text-white">
+                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                             Ya, Simpan Perubahan
                         </AlertDialogAction>
                     </AlertDialogFooter>

@@ -61,7 +61,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                     {/* Antrean Eksekusi Outhouse */}
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                            <ShoppingCart className="w-5 h-5 text-purple-600" />
+                            <ShoppingCart className="w-5 h-5 text-primary" />
                             Menunggu PO Vendor (Antrean Outhouse)
                         </h3>
                         <div className="space-y-4">
@@ -73,15 +73,15 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                             ) : (
                                 <div className="space-y-4">
                                     {pendingJobSheets.map(js => (
-                                        <div key={js.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-purple-500/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
+                                        <div key={js.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
                                             {/* Decorative Background Element */}
-                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-purple-500/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-purple-500/10 group-hover:scale-150 pointer-events-none" />
+                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
                                             
                                             <div className="relative z-10 flex-1">
                                                 <div className="flex flex-wrap items-center gap-3 mb-2">
                                                     <span className="font-semibold text-slate-900">{js.purchase_order?.quotation?.inquiry?.customer?.name}</span>
                                                     <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-purple-50 text-purple-700 border border-purple-200">
+                                                    <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
                                                         OUTHOUSE
                                                     </span>
                                                     <span className="text-slate-300 hidden sm:inline">•</span>
@@ -90,7 +90,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                     </span>
                                                 </div>
                                                 
-                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-purple-600 transition-colors">
+                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-primary transition-colors">
                                                     {js.purchase_order?.quotation?.inquiry?.request_type}
                                                 </h4>
                                                 
@@ -102,7 +102,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                             <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto">
                                                 {!isKetuaLogistik && (
                                                     <Link href={route('logistik.outbound-pos.create', js.id)} className="w-full md:w-auto">
-                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-purple-600 shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
+                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
                                                             Terbitkan Outbound PO <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>
@@ -180,12 +180,12 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                             <>
                                                                 <Link href={route('logistik.outbound-pos.edit', po.id)}>
                                                                     <Pencil 
-                                                                        className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" 
+                                                                        className="w-4 h-4 cursor-pointer text-slate-400 hover:text-primary transition-colors inline-block" 
                                                                         title="Edit Outbound PO"
                                                                     />
                                                                 </Link>
                                                                 <CheckCircle2 
-                                                                    className="w-5 h-5 cursor-pointer text-slate-400 hover:text-emerald-600 transition-colors inline-block" 
+                                                                    className="w-5 h-5 cursor-pointer text-slate-400 hover:text-primary transition-colors inline-block" 
                                                                     title="Konfirmasi Terima Barang"
                                                                     onClick={() => setConfirmId(po.id)}
                                                                 />
@@ -215,7 +215,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">
                         <AlertDialogCancel className="rounded-xl font-semibold">Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleConfirm} className="rounded-xl font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <AlertDialogAction onClick={handleConfirm} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                             Ya, Sudah Diterima
                         </AlertDialogAction>
                     </AlertDialogFooter>
