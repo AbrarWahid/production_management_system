@@ -141,15 +141,16 @@ export default function Landing({ auth }) {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="flex flex-col min-h-screen bg-white">
             <Head title="Produksi Polman - Sistem Manajemen Produksi" />
 
             {/* Navbar */}
             <header className="sticky top-0 z-50 w-full bg-slate-50/80 backdrop-blur-md">
                 <div className="flex items-center justify-between px-4 lg:px-8 py-4 max-w-7xl mx-auto">
                     {/* Left: Brand Logo */}
-                    <Link href="/" className="shrink-0">
-                        <ApplicationLogo className="block h-8 w-auto" />
+                    <Link href="/" className="shrink-0 flex items-center gap-4">
+                        <img src="/images/logo-polman-teks.webp" alt="Logo Polman" className="h-8 md:h-10 w-auto object-contain" />
+                        <img src="/images/logo-blu-speed.png" alt="Logo BLU Speed" className="h-10 md:h-12 w-auto object-contain" />
                     </Link>
 
                     {/* Right: CTA Button */}
@@ -167,7 +168,7 @@ export default function Landing({ auth }) {
                             </Link>
                         ) : (
                             <Link href={route('login')}>
-                                <Button className="group relative flex items-center h-10 rounded-full text-sm font-medium overflow-hidden cursor-pointer shadow-md hover:shadow-lg w-full sm:w-auto">
+                                <Button className="group relative flex items-center h-10 rounded-full bg-primary hover:bg-primary text-primary-foreground text-sm font-medium overflow-hidden cursor-pointer shadow-md hover:shadow-lg w-full sm:w-auto">
                                     <div className="absolute right-1 group-hover:right-[calc(100%-36px)] flex items-center justify-center w-8 h-8 rounded-full bg-white text-primary transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] z-10">
                                         <ArrowRight className="w-4 h-4" />
                                     </div>
@@ -181,8 +182,11 @@ export default function Landing({ auth }) {
                 </div>
             </header>
 
-            {/* Hero Section */}
-            <section className="relative border-b border-slate-100 py-16 lg:py-20 bg-slate-900 overflow-hidden">
+
+            {/* Main Content Area */}
+            <main className="flex-1 flex flex-col">
+                {/* Hero Section */}
+                <section className="relative flex-1 flex flex-col justify-center border-b border-slate-100 py-16 lg:py-20 bg-slate-900 overflow-hidden">
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: imageLoaded ? 1 : 0 }}
@@ -238,7 +242,7 @@ export default function Landing({ auth }) {
             </section>
 
             {/* Layanan Section */}
-            <section className="relative border-b border-slate-100 bg-slate-50 py-16 lg:py-28 overflow-hidden">
+            <section className="relative flex-1 flex flex-col justify-center border-b border-slate-100 bg-slate-50 py-16 lg:py-28 overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
                 <div className="relative z-10 max-w-6xl mx-auto px-6 py-12">
@@ -304,7 +308,7 @@ export default function Landing({ auth }) {
             </section>
 
             {/* RFQ Form Section - Using Animated Cards */}
-            <section id="rfq-section" className="bg-white py-16 lg:py-28 relative">
+            <section id="rfq-section" className="relative flex-1 flex flex-col justify-center bg-white py-16 lg:py-28">
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-100/40 rounded-full blur-3xl -z-10 opacity-70 pointer-events-none" />
 
                 <div className="max-w-6xl mx-auto px-6 py-12">
@@ -802,18 +806,32 @@ export default function Landing({ auth }) {
                 </Dialog>
             </Transition>
 
+            </main>
+
             {/* Footer */}
             <motion.footer
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8 }}
-                className="border-t border-slate-200 bg-slate-50"
+                className="mt-auto bg-primary text-primary-foreground"
             >
-                <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-5 w-5 object-contain" />
-                        <span>© 2024 Politeknik Manufaktur Bandung. All rights reserved.</span>
+                <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between gap-12">
+                    {/* Logo & Copyright */}
+                    <div className="flex flex-col gap-6 md:w-1/2">
+                        <img src="/images/logo-banner.png" alt="Polman Logo Banner" className="h-16 w-auto object-contain object-left" />
+                        <div className="text-sm font-medium text-primary-foreground/80">
+                            © 2024 Politeknik Manufaktur Bandung. All rights reserved.
+                        </div>
+                    </div>
+
+                    {/* Address Info */}
+                    <div className="flex flex-col gap-2 text-sm text-primary-foreground/90 md:w-1/2 md:text-right">
+                        <h4 className="font-bold text-lg text-white mb-2">Alamat Kampus</h4>
+                        <p>Jl. Kanayakan No. 21, Dago, Kecamatan Coblong</p>
+                        <p>Kota Bandung, Jawa Barat 40135</p>
+                        <p>Telepon: (022) 2500241</p>
+                        <p>Surel: sekretariat@polman-bandung.ac.id</p>
                     </div>
                 </div>
             </motion.footer>

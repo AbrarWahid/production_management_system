@@ -49,8 +49,9 @@ export default function CustomerLayout({ header, children }) {
             <header className="sticky top-0 z-50 w-full bg-slate-50/80 backdrop-blur-md">
                 <div className="flex items-center justify-between px-4 lg:px-8 py-4 max-w-7xl mx-auto">
                     {/* Left: Brand Logo */}
-                    <Link href="/" className="flex-shrink-0 flex items-center">
-                        <ApplicationLogo className="block h-8 w-auto" />
+                    <Link href="/" className="flex-shrink-0 flex items-center gap-3">
+                        <img src="/images/logo-polman-teks.webp" alt="Logo Polman" className="h-7 w-auto object-contain" />
+                        <img src="/images/logo-blu-speed.png" alt="Logo BLU Speed" className="h-8 w-auto object-contain" />
                     </Link>
 
                     {/* Center: Floating Pill Navigation (Desktop) */}
@@ -129,6 +130,7 @@ export default function CustomerLayout({ header, children }) {
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             className="w-10 h-10 rounded-full bg-white border border-zinc-200 flex items-center justify-center text-zinc-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 transition-all"
                         >
+                            
                             <span className="sr-only">Buka menu utama</span>
                             {mobileMenuOpen ? (
                                 <X className="block h-5 w-5" aria-hidden="true" />

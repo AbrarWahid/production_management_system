@@ -9,12 +9,10 @@ export default function GuestLayout({ children }) {
                 className="hidden w-1/2 flex-col justify-between p-12 text-white lg:flex relative overflow-hidden bg-cover bg-center"
                 style={{ backgroundImage: "url('/images/PolmanBandung.png')" }}
             >
+                
                 <div className="absolute inset-0 bg-slate-900/70 z-0"></div>
-                <div className="relative z-10 flex items-center gap-3 font-bold text-2xl drop-shadow-md">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/20 backdrop-blur-md border border-white/10 shadow-sm">
-                        <img src="/images/logo-polman.png" alt="Polman Logo" className="h-7 w-7 object-contain" />
-                    </div>
-                    Produksi Polman
+                <div className="relative z-10 flex items-center drop-shadow-md">
+                    <img src="/images/logo-banner.png" alt="Polman Logo" className="h-12 w-auto object-contain" />
                 </div>
                 <div className="relative z-10 space-y-6 max-w-lg drop-shadow-lg">
                     <h1 className="text-4xl font-bold leading-tight">

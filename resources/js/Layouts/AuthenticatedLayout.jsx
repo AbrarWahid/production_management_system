@@ -92,8 +92,9 @@ export default function AuthenticatedLayout({ header, children }) {
             >
                 {/* Sidebar Header */}
                 <div className="flex h-16 shrink-0 items-center justify-between px-6 border-b border-slate-100">
-                    <Link href="/">
-                        <ApplicationLogo className="w-auto h-8" />
+                    <Link href="/" className="flex items-center gap-2">
+                        <img src="/images/logo-polman-teks.webp" alt="Logo Polman" className="h-6 w-auto object-contain" />
+                        <img src="/images/logo-blu-speed.png" alt="Logo BLU Speed" className="h-7 w-auto object-contain" />
                     </Link>
                     <button 
                         className="lg:hidden text-slate-500 hover:text-slate-700"
@@ -247,6 +248,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                             {isMenuOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
                                         </button>
                                     </div>
+                                    
                                     
                                     <div className={`grid transition-all duration-300 ease-in-out ${isMenuOpen ? 'grid-rows-[1fr] opacity-100 mt-1' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
                                         <div className="overflow-hidden">
