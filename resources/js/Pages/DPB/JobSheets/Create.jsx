@@ -23,10 +23,12 @@ import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
+    const inquiry = purchaseOrder.quotation?.inquiry;
+
     const { data, setData, post, processing, errors } = useForm({
         job_sheet_number: generatedJobSheetNumber || '',
         pic: '',
-        delivery_date: '',
+        delivery_date: inquiry?.target_delivery || inquiry?.details?.target_delivery || '',
         details: ''
     });
 
@@ -39,7 +41,6 @@ export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
         });
     };
 
-    const inquiry = purchaseOrder.quotation?.inquiry;
     const isOuthouse = inquiry?.feasibility_status === 'feasible_outhouse';
 
     return (

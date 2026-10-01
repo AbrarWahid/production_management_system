@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Calculator, ArrowRight, Building2, User, Pencil, Trash2, Search } from 'lucide-react';
+import { Calculator, ArrowRight, Building2, User, Pencil, Trash2, Search, Printer } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -183,6 +183,9 @@ export default function Index({ inquiries, quotations }) {
                                                                 />
                                                             </>
                                                         )}
+                                                        <a href={route('dpb.quotations.print', quote.id)} target="_blank" rel="noopener noreferrer">
+                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-primary transition-colors inline-block" title="Print" />
+                                                        </a>
                                                     </TableCell>
                                                 </TableRow>
                                             ))}

@@ -85,7 +85,7 @@ export default function Show({ inquiry, vendors }) {
         <AuthenticatedLayout
             header={
                 <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Feasibility Review</h2>
+                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Evaluasi Kelayakan</h2>
                     <Link href={route('dpb.inquiries.index')}>
                         <Button variant="outline" size="sm" className="gap-2">
                             <ArrowLeft className="w-4 h-4" />
@@ -103,8 +103,8 @@ export default function Show({ inquiry, vendors }) {
                     {/* HEADER HERO SECTION */}
                     <div className="mb-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
                         <div className="space-y-2">
-                            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Checkout Evaluasi</h1>
-                            <p className="text-slate-500 max-w-lg">Selesaikan form evaluasi di bawah dengan hati-hati. Data inquiry dapat Anda pantau di sisi kanan layar Anda.</p>
+                            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Evaluasi Kelayakan Pesanan</h1>
+                            <p className="text-slate-500 max-w-lg">Evaluasi detail pesanan dan tentukan metode pengerjaan yang sesuai.</p>
                         </div>
                     </div>
 
@@ -119,7 +119,7 @@ export default function Show({ inquiry, vendors }) {
                                         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-bold text-xl border border-primary/20 shadow-sm">1</div>
                                         <div>
                                             <CardTitle className="text-xl">Detail Evaluasi Produksi</CardTitle>
-                                            <CardDescription className="text-sm mt-1">Lengkapi parameter teknis untuk pesanan ini sebelum menentukan kelayakan.</CardDescription>
+                                            <CardDescription className="text-sm mt-1">Lengkapi informasi pesanan untuk menentukan kelayakan produksi.</CardDescription>
                                         </div>
                                     </div>
                                 </CardHeader>
@@ -129,8 +129,8 @@ export default function Show({ inquiry, vendors }) {
                                         {/* ROW 1: Sifat Pesanan */}
                                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                                             <div className="lg:col-span-4 space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Sifat Pesanan</FieldLabel>
-                                                <p className="text-sm text-slate-500">Tentukan sifat prioritas atau jenis rekayasa pesanan.</p>
+                                                <FieldLabel className="text-base font-bold text-slate-900">Jenis Pekerjaan</FieldLabel>
+                                                <p className="text-sm text-slate-500">Tentukan jenis pekerjaan yang sesuai dengan kebutuhan pesanan.</p>
                                             </div>
                                             <div className="lg:col-span-8">
                                                 <Field>
@@ -165,8 +165,8 @@ export default function Show({ inquiry, vendors }) {
                                                 {/* ROW 2: Jenis Pesanan */}
                                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                                                     <div className="lg:col-span-4 space-y-1">
-                                                        <FieldLabel className="text-base font-bold text-slate-900">Jenis Pesanan</FieldLabel>
-                                                        <p className="text-sm text-slate-500">Apakah ini pesanan ulang atau produk baru?</p>
+                                                        <FieldLabel className="text-base font-bold text-slate-900">Tipe Pesanan</FieldLabel>
+                                                        <p className="text-sm text-slate-500">Pilih apakah pesanan merupakan produk baru atau pesanan ulang.</p>
                                                     </div>
                                                     <div className="lg:col-span-8">
                                                         <Field>
@@ -189,8 +189,8 @@ export default function Show({ inquiry, vendors }) {
                                                 {/* ROW 3: Pesanan Berdasarkan */}
                                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                                                     <div className="lg:col-span-4 space-y-1">
-                                                        <FieldLabel className="text-base font-bold text-slate-900">Dasar Pesanan</FieldLabel>
-                                                        <p className="text-sm text-slate-500">Pilih sumber referensi utama untuk pesanan ini.</p>
+                                                        <FieldLabel className="text-base font-bold text-slate-900">Acuan Pengerjaan</FieldLabel>
+                                                        <p className="text-sm text-slate-500">Pilih referensi yang menjadi dasar pengerjaan pesanan.</p>
                                                     </div>
                                                     <div className="lg:col-span-8 space-y-6">
                                                         <Field>
@@ -291,8 +291,8 @@ export default function Show({ inquiry, vendors }) {
                                         <div className="flex items-center gap-4">
                                             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-slate-700 font-bold text-xl border border-slate-300 shadow-sm">2</div>
                                             <div>
-                                                <CardTitle className="text-xl">Keputusan Kelayakan Final</CardTitle>
-                                                <CardDescription className="text-sm mt-1">Tentukan metode penyelesaian pesanan ini dan konfirmasi.</CardDescription>
+                                                <CardTitle className="text-xl">Keputusan Kelayakan</CardTitle>
+                                                <CardDescription className="text-sm mt-1">Tentukan metode penyelesaian berdasarkan hasil evaluasi kelayakan pesanan.</CardDescription>
                                             </div>
                                         </div>
                                     </CardHeader>
@@ -302,8 +302,8 @@ export default function Show({ inquiry, vendors }) {
                                             {/* Final Decision Layout */}
                                             <div className="space-y-4">
                                                 <div className="space-y-1">
-                                                    <FieldLabel className="text-base font-bold text-slate-900">Metode Pengerjaan</FieldLabel>
-                                                    <p className="text-sm text-slate-500">Pilih inhouse, vendor outhouse, atau tolak pesanan ini sepenuhnya.</p>
+                                                    <FieldLabel className="text-base font-bold text-slate-900">Metode Penyelesaian</FieldLabel>
+                                                    <p className="text-sm text-slate-500">Tentukan metode penyelesaian pesanan berdasarkan hasil evaluasi kelayakan.</p>
                                                 </div>
                                                 <div className="pt-2">
                                                     <RadioGroup 
@@ -315,24 +315,24 @@ export default function Show({ inquiry, vendors }) {
                                                             value="feasible_inhouse"
                                                             id="decision-inhouse"
                                                             icon={CheckCircle2}
-                                                            title="Feasible Inhouse"
-                                                            description="Dikerjakan Internal"
+                                                            title="Internal"
+                                                            description="Dikerjakan oleh tim internal."
                                                             selectedValue={data.feasibility_status}
                                                         />
                                                         <RadioCard
                                                             value="feasible_outhouse"
                                                             id="decision-outhouse"
                                                             icon={Building2}
-                                                            title="Feasible Outhouse"
-                                                            description="Lempar ke Vendor"
+                                                            title="Eksternal"
+                                                            description="Dikerjakan oleh vendor eksternal."
                                                             selectedValue={data.feasibility_status}
                                                         />
                                                         <RadioCard
                                                             value="rejected"
                                                             id="decision-rejected"
                                                             icon={XCircle}
-                                                            title="Tolak (Rejected)"
-                                                            description="Tidak dikerjakan"
+                                                            title="Tidak Dilanjutkan"
+                                                            description="Pesanan tidak dapat diproses lebih lanjut."
                                                             selectedValue={data.feasibility_status}
                                                         />
                                                     </RadioGroup>
@@ -373,7 +373,7 @@ export default function Show({ inquiry, vendors }) {
                                                     className="px-10 h-14 text-base font-semibold w-full sm:w-auto rounded-xl shadow-lg"
                                                 >
                                                     {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
-                                                    Konfirmasi Evaluasi
+                                                    Konfirmasi Keputusan
                                                 </Button>
                                             </div>
                                         </div>
@@ -523,9 +523,9 @@ export default function Show({ inquiry, vendors }) {
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-xl">Konfirmasi Keputusan</AlertDialogTitle>
                         <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            {data.feasibility_status === 'feasible_inhouse' && "Apakah Anda yakin ingin menetapkan status Inhouse? Proyek ini akan diproses untuk dikerjakan secara internal."}
-                            {data.feasibility_status === 'feasible_outhouse' && "Apakah Anda yakin ingin melempar pesanan ini ke Vendor Outhouse? Pastikan vendor tujuan yang Anda pilih sudah benar."}
-                            {data.feasibility_status === 'rejected' && "Apakah Anda yakin ingin menolak pesanan ini secara permanen?"}
+                            {data.feasibility_status === 'feasible_inhouse' && "Apakah Anda yakin memilih Dikerjakan Internal? Pesanan ini akan diproses oleh tim internal."}
+                            {data.feasibility_status === 'feasible_outhouse' && "Apakah Anda yakin memilih Dikerjakan Eksternal? Pesanan ini akan diproses melalui vendor atau mitra eksternal. Pastikan vendor yang dipilih sudah sesuai."}
+                            {data.feasibility_status === 'rejected' && "Apakah Anda yakin memilih Tidak Dilanjutkan? Pesanan ini tidak akan dilanjutkan ke tahap selanjutnya."}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">
@@ -535,7 +535,7 @@ export default function Show({ inquiry, vendors }) {
                             disabled={processing}
                             className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
-                            Ya, Simpan Keputusan
+                            Simpan Keputusan    
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
