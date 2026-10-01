@@ -2,7 +2,7 @@ import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText } from 'lucide-react';
+import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText, Printer } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogContent,
@@ -118,7 +118,15 @@ export default function Index({ invoices }) {
                                                     </div>
                                                 )}
                                                 
-                                                <div className="pt-2">
+                                                <div className="pt-2 flex flex-col gap-2">
+                                                    <a 
+                                                        href={route('invoices.print', invoice.id)} 
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 h-11 rounded-xl text-sm font-semibold transition-colors border border-slate-200"
+                                                    >
+                                                        <Printer className="w-4 h-4" /> Cetak Invoice
+                                                    </a>
                                                     {(invoice.status === 'unpaid' || invoice.status === 'payment_failed') && (
                                                         <Button 
                                                             onClick={() => openPaymentModal(invoice)} 

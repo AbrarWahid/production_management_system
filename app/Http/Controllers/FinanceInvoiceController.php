@@ -131,14 +131,14 @@ class FinanceInvoiceController extends Controller
         return "{$prefix}.{$paddedSequence}";
     }
 
-    public function printReceipt(Invoice $invoice)
+    public function print(Invoice $invoice)
     {
         $invoice->load([
             'jobSheet.purchaseOrder.quotation.inquiry.customer',
             'jobSheet.deliveryOrder'
         ]);
         
-        return Inertia::render('Finance/Invoices/PrintReceipt', [
+        return Inertia::render('Finance/Invoices/Print', [
             'invoice' => $invoice
         ]);
     }

@@ -140,4 +140,13 @@ class DpbQuotationController extends Controller
 
         return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil dihapus secara permanen.');
     }
+
+    public function print(Quotation $quotation)
+    {
+        $quotation->load('inquiry.customer');
+
+        return Inertia::render('Quotations/Print', [
+            'quotation' => $quotation
+        ]);
+    }
 }

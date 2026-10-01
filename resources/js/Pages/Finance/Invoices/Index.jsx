@@ -5,10 +5,20 @@ import { Receipt, ArrowRight, CheckCircle2, User, FileText, Printer, Search } fr
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { useState } from 'react';
 
 export default function Index({ pendingInvoices, completedInvoices }) {
     const { auth } = usePage().props;
     const isKetuaFinance = auth.user.role === 'ketua_finance';
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredInvoices = completedInvoices.filter(inv => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (inv.invoice_number || '').toLowerCase().includes(q) ||
+               (inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name || '').toLowerCase().includes(q) ||
+               (inv.job_sheet?.delivery_order?.do_number || '').toLowerCase().includes(q);
+    });
 
     return (
         <AuthenticatedLayout
@@ -90,7 +100,13 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari No. Invoice..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari No. Invoice/Customer..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -98,6 +114,10 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                                 <p className="text-slate-500 font-medium text-base">Belum ada riwayat Invoice yang diterbitkan.</p>
+                            </div>
+                        ) : filteredInvoices.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan riwayat Invoice untuk pencarian tersebut.</p>
                             </div>
                         ) : (
                             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -114,17 +134,10 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {completedInvoices.map((inv) => (
+                                            {filteredInvoices.map((inv) => (
                                                 <TableRow key={inv.id}>
                                                     <TableCell className="font-bold text-primary">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px] border border-slate-200 shrink-0">
-                                                                {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name?.substring(0, 2).toUpperCase() || 'NA'}
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-sm font-bold text-primary">{inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}</p>
-                                                            </div>
-                                                        </div>
+                                                        {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}
                                                     </TableCell>
                                                     <TableCell className="text-slate-600 font-semibold">
                                                         {inv.invoice_number}
@@ -143,8 +156,8 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                         </Badge>
                                                     </TableCell>
                                                     <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
-                                                        <a href={route('delivery-orders.print', inv.job_sheet?.delivery_order?.id)} target="_blank" rel="noreferrer">
-                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Lihat DO" />
+                                                        <a href={route('invoices.print', inv.id)} target="_blank" rel="noreferrer">
+                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Cetak Invoice" />
                                                         </a>
                                                     </TableCell>
                                                 </TableRow>

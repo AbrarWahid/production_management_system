@@ -1,7 +1,7 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { FileText, ArrowRight, CheckCircle2, Clock, XCircle, Search, Eye } from 'lucide-react';
+import { FileText, ArrowRight, CheckCircle2, Clock, XCircle, Search, Eye, Printer } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -139,11 +139,18 @@ export default function Index({ quotations }) {
                                                             day: 'numeric', month: 'short', year: 'numeric'
                                                         })}
                                                     </div>
-                                                    <Link href={route('quotations.show', quote.id)}>
-                                                        <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-primary border-primary/20 hover:bg-primary/10">
-                                                            <Eye className="w-3.5 h-3.5" /> Lihat Detail
-                                                        </Button>
-                                                    </Link>
+                                                    <div className="flex gap-2">
+                                                        <a href={route('quotations.print', quote.id)} target="_blank" rel="noopener noreferrer">
+                                                            <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-slate-500 border-slate-200 hover:bg-slate-100">
+                                                                <Printer className="w-3.5 h-3.5" /> Cetak
+                                                            </Button>
+                                                        </a>
+                                                        <Link href={route('quotations.show', quote.id)}>
+                                                            <Button variant="outline" size="sm" className="h-8 gap-2 rounded-lg text-primary border-primary/20 hover:bg-primary/10">
+                                                                <Eye className="w-3.5 h-3.5" /> Detail
+                                                            </Button>
+                                                        </Link>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

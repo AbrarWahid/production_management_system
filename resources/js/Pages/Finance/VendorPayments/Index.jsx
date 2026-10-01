@@ -5,11 +5,21 @@ import { Truck, CheckCircle2, Factory, Loader2, Search } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { useState } from 'react';
 
 export default function Index({ vendorPayments }) {
     const { auth } = usePage().props;
     const isKetuaFinance = auth.user.role === 'ketua_finance';
     const { patch, processing } = useForm();
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredPayments = vendorPayments.filter(payment => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (payment.vendor?.name || '').toLowerCase().includes(q) ||
+               (payment.po_number || '').toLowerCase().includes(q) ||
+               (payment.job_sheet?.job_sheet_number || '').toLowerCase().includes(q);
+    });
 
     const handlePay = (id) => {
         if (confirm('Tandai tagihan vendor ini sebagai lunas?')) {
@@ -44,7 +54,13 @@ export default function Index({ vendorPayments }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari Vendor/PO..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari Vendor/PO..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -52,6 +68,10 @@ export default function Index({ vendorPayments }) {
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <Factory className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                                 <p className="text-slate-500 font-medium text-base">Belum ada tagihan pembayaran vendor.</p>
+                            </div>
+                        ) : filteredPayments.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan tagihan vendor untuk pencarian tersebut.</p>
                             </div>
                         ) : (
                             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -68,7 +88,7 @@ export default function Index({ vendorPayments }) {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {vendorPayments.map((payment) => (
+                                            {filteredPayments.map((payment) => (
                                                 <TableRow key={payment.id}>
                                                     <TableCell className="font-bold text-primary">
                                                         {payment.vendor?.name}

@@ -5,10 +5,19 @@ import { ReceiptText, ArrowRight, CheckCircle2, User, FileText, Paperclip, Print
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { useState } from 'react';
 
 export default function Index({ pendingInvoices, receipts }) {
     const { auth } = usePage().props;
     const isKetuaFinance = auth.user.role === 'ketua_finance';
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const filteredReceipts = receipts.filter(rec => {
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        return (rec.invoice?.invoice_number || '').toLowerCase().includes(q) ||
+               (rec.received_from || '').toLowerCase().includes(q);
+    });
 
     return (
         <AuthenticatedLayout
@@ -109,7 +118,13 @@ export default function Index({ pendingInvoices, receipts }) {
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input type="search" placeholder="Cari Kuitansi..." className="pl-9 bg-white" />
+                                <Input 
+                                    type="search" 
+                                    placeholder="Cari Kuitansi..." 
+                                    className="pl-9 bg-white" 
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
                             </div>
                         </div>
 
@@ -117,6 +132,10 @@ export default function Index({ pendingInvoices, receipts }) {
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                                 <p className="text-slate-500 font-medium text-base">Belum ada riwayat kuitansi yang diterbitkan.</p>
+                            </div>
+                        ) : filteredReceipts.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan riwayat kuitansi untuk pencarian tersebut.</p>
                             </div>
                         ) : (
                             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -133,17 +152,10 @@ export default function Index({ pendingInvoices, receipts }) {
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {receipts.map((rec) => (
+                                            {filteredReceipts.map((rec) => (
                                                 <TableRow key={rec.id}>
                                                     <TableCell className="font-bold text-primary">
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px] border border-slate-200 shrink-0">
-                                                                {rec.received_from?.substring(0, 2).toUpperCase() || 'NA'}
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-sm font-bold text-primary">{rec.received_from}</p>
-                                                            </div>
-                                                        </div>
+                                                        {rec.received_from}
                                                     </TableCell>
                                                     <TableCell className="text-slate-600 font-semibold">
                                                         {rec.invoice?.invoice_number}

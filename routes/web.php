@@ -24,6 +24,7 @@ Route::middleware('auth')->group(function () {
     // Shared Print Routes
     Route::get('/delivery-orders/{delivery_order}/print', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'print'])->name('delivery-orders.print');
     Route::get('/receipts/{receipt}/print', [\App\Http\Controllers\FinanceReceiptController::class, 'print'])->name('receipts.print');
+    Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\FinanceInvoiceController::class, 'print'])->name('invoices.print');
 
     // Customer
     Route::middleware('role:' . \App\Models\User::ROLE_CUSTOMER)->group(function () {
@@ -93,6 +94,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/inquiries', [\App\Http\Controllers\DpbInquiryController::class, 'index'])->name('inquiries.index');
         Route::get('/inquiries/{inquiry}', [\App\Http\Controllers\DpbInquiryController::class, 'show'])->name('inquiries.show');
         Route::get('/quotations', [\App\Http\Controllers\DpbQuotationController::class, 'index'])->name('quotations.index');
+        Route::get('/quotations/{quotation}/print', [\App\Http\Controllers\DpbQuotationController::class, 'print'])->name('quotations.print');
         Route::get('/job-sheets', [\App\Http\Controllers\DpbJobSheetController::class, 'index'])->name('job-sheets.index');
 
         // Action routes (accessible ONLY by Staff)
