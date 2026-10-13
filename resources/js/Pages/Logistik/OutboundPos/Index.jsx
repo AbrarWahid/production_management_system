@@ -49,10 +49,10 @@ export default function Index({ pendingJobSheets, outboundPos }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Manajemen Pengadaan (Purchaser)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Pengadaan Vendor</h2>
             }
         >
-            <Head title="Manajemen Pengadaan - Purchaser" />
+            <Head title="Pengadaan Vendor" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
@@ -62,13 +62,13 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                             <ShoppingCart className="w-5 h-5 text-primary" />
-                            Menunggu PO Vendor (Antrean Outhouse)
+                            Antrean PO Vendor
                         </h3>
                         <div className="space-y-4">
                             {pendingJobSheets.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <ShoppingCart className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Saat ini tidak ada Job Sheet bersatus Outhouse yang menunggu penerbitan PO ke Vendor.</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada pesanan yang perlu dibuatkan PO vendor.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -120,7 +120,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <Truck className="w-5 h-5 text-primary" />
-                                Daftar Pesanan ke Vendor
+                                Riwayat PO Vendor
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
@@ -137,7 +137,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                         {outboundPos.length === 0 ? (
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat pemesanan Outbound PO.</p>
+                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat PO vendor.</p>
                             </div>
                         ) : (
                             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

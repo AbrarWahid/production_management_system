@@ -15,7 +15,7 @@ import { format } from 'date-fns';
  *
  *  Ganti FONT di bawah jika punya font dot-matrix (mis. 'Dot Matrix', 'Epson1').
  */
-const FONT = "'Courier New', Courier, 'Liberation Mono', monospace";
+const FONT = 'Arial, Helvetica, sans-serif';
 const SANS = 'Arial, Helvetica, sans-serif';
 const LINE = '#3a3a3a'; // warna garis
 const GT_H = 34; // tinggi baris Grand Total (px)
@@ -98,9 +98,9 @@ export default function Print({ invoice }) {
                 </div>
 
                 {/* Header: logo + nama instansi (rata kiri dengan tabel) */}
-                <div className="flex items-end gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-2">
                     <img src="/images/logo-polman.png" alt="Polman Logo" className="w-12 h-12 object-contain" />
-                    <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-gray-600 pb-1" style={{ fontFamily: SANS }}>
+                    <div className="text-[11px] font-bold tracking-[0.18em] uppercase text-gray-600" style={{ fontFamily: SANS }}>
                         Politeknik Manufaktur Bandung
                     </div>
                 </div>
@@ -136,10 +136,11 @@ export default function Print({ invoice }) {
                             <p>T. 022 - 2500241 &nbsp; F. 022 - 2502649</p>
                         </div>
                         <div
-                            className="absolute left-5 right-0 bottom-[60px] text-center text-[17px] tracking-[0.2em] text-gray-600"
-                            style={{ fontFamily: FONT }}
+                            className="absolute left-5 right-0 bottom-[60px] text-center"
                         >
-                            FAKTUR/INVOICE
+                            <div className="text-2xl font-bold tracking-widest text-gray-400 font-sans inline-block" style={{ transform: 'scaleY(1.1)', fontFamily: SANS }}>
+                                FAKTUR/INVOICE
+                            </div>
                         </div>
                     </div>
                 </div>

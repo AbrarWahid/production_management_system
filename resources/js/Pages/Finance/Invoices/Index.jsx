@@ -23,7 +23,7 @@ export default function Index({ pendingInvoices, completedInvoices }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Invoicing (Penagihan)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Invoice</h2>
             }
         >
             <Head title="Invoicing - Finance" />
@@ -35,13 +35,13 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                             <FileText className="w-5 h-5 text-primary" />
-                            Antrean Penagihan (Siap Buat Invoice)
+                            Antrean Invoice
                         </h3>
                         <div className="space-y-4">
                             {pendingInvoices.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean penagihan (Invoice).</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada Pesanan yang siap dibuatkan Invoice.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -96,7 +96,7 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <Receipt className="w-5 h-5 text-primary" />
-                                Riwayat Invoice Diterbitkan
+                                Riwayat Invoice
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
@@ -113,7 +113,7 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                         {completedInvoices.length === 0 ? (
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat Invoice yang diterbitkan.</p>
+                                <p className="text-slate-500 font-medium text-base">Belum ada Invoice yang diterbitkan.</p>
                             </div>
                         ) : filteredInvoices.length === 0 ? (
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">

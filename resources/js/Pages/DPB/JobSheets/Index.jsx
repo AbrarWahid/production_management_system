@@ -59,7 +59,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                             {pendingPOs.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean Purchase Order baru dari Klien.</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada Purchase Order yang perlu diproses.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">

@@ -42,7 +42,7 @@ export default function Index({ pendingJobSheets, completedDos }) {
                             {pendingJobSheets.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Saat ini tidak ada Job Sheet yang telah selesai diproduksi dan menunggu pengiriman.</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada Delivery Order yang perlu diproses.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">

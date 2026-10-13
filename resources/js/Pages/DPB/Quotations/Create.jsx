@@ -126,9 +126,9 @@ export default function Create({ inquiry, generatedQuotationNumber }) {
                             <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
                                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                     <ClipboardList className="w-5 h-5 text-primary" />
-                                    Daftar Line Items
+                                    Detail Produk dan Layanan
                                 </CardTitle>
-                                <CardDescription>Rincian produk, komponen, atau jasa yang akan ditawarkan ke pelanggan.</CardDescription>
+                                <CardDescription>Rincian produk atau layanan yang akan ditawarkan</CardDescription>
                             </CardHeader>
                             <CardContent className="p-0">
                                 <div className="overflow-x-auto">
@@ -331,7 +331,7 @@ export default function Create({ inquiry, generatedQuotationNumber }) {
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-xl">Kirim Penawaran ke Customer?</AlertDialogTitle>
                         <AlertDialogDescription className="text-base leading-relaxed">
-                            Pastikan rincian kalkulasi harga dan syarat pembayaran telah sesuai. Penawaran dengan total nilai <strong className="text-slate-900">Rp {totalQuotationAmount.toLocaleString('id-ID')}</strong> akan dikirimkan kepada <strong>{inquiry.customer?.name}</strong>.
+                            Pastikan detail kalkulasi harga dan syarat pembayaran telah sesuai. Penawaran dengan total nilai <strong className="text-slate-900">Rp {totalQuotationAmount.toLocaleString('id-ID')}</strong> akan dikirimkan kepada <strong>{inquiry.customer?.name}</strong>.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">

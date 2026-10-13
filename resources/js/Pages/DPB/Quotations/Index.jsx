@@ -59,7 +59,7 @@ export default function Index({ inquiries, quotations }) {
                             {inquiries.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <Calculator className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean proyek yang perlu dihitung.</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada penawaran yang perlu diproses.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -96,7 +96,7 @@ export default function Index({ inquiries, quotations }) {
                                                 {!isKetuaDpb && (
                                                     <Link href={route('dpb.quotations.create', inquiry.id)} className="w-full md:w-auto">
                                                         <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
-                                                            Kalkulasi <ArrowRight className="w-4 h-4" />
+                                                            Buat Quotation <ArrowRight className="w-4 h-4" />
                                                         </Button>
                                                     </Link>
                                                 )}

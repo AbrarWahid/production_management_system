@@ -373,7 +373,7 @@ export default function Show({ inquiry, vendors }) {
                                                     className="px-10 h-14 text-base font-semibold w-full sm:w-auto rounded-xl shadow-lg"
                                                 >
                                                     {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : null}
-                                                    Konfirmasi Keputusan
+                                                    Konfirmasi
                                                 </Button>
                                             </div>
                                         </div>

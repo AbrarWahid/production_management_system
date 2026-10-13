@@ -149,9 +149,9 @@ export default function Index({ inquiries }) {
             <AlertDialog open={!!inquiryToDelete} onOpenChange={(open) => !open && setInquiryToDelete(null)}>
                 <AlertDialogContent className="rounded-2xl">
                     <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Hapus Inquiry Secara Permanen?</AlertDialogTitle>
+                        <AlertDialogTitle className="text-xl">Hapus Inquiry Ini?</AlertDialogTitle>
                         <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            Tindakan ini tidak dapat dibatalkan. Data Inquiry dan riwayat permintaannya akan dihapus sepenuhnya dari server.
+                            Tindakan ini permanen dan tidak dapat dibatalkan. Riwayat permintaan akan dihapus sepenuhnya.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="mt-6">

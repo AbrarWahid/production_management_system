@@ -22,7 +22,7 @@ export default function Index({ pendingInvoices, receipts }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Kuitansi (Receipt)</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Kuitansi</h2>
             }
         >
             <Head title="Kuitansi - Finance" />
@@ -34,13 +34,13 @@ export default function Index({ pendingInvoices, receipts }) {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                             <FileText className="w-5 h-5 text-primary" />
-                            Menunggu Pembayaran (Belum Ada Kuitansi)
+                            Antrean Kuitansi
                         </h3>
                         <div className="space-y-4">
                             {pendingInvoices.length === 0 ? (
                                 <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                     <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Hore! Tidak ada antrean invoice yang butuh kuitansi.</p>
+                                    <p className="text-slate-500 font-medium text-base">Belum ada Pembayaran yang perlu diproses.</p>
                                 </div>
                             ) : (
                                 <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function Index({ pendingInvoices, receipts }) {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <ReceiptText className="w-5 h-5 text-primary" />
-                                Riwayat Kuitansi Diterbitkan (Lunas)
+                                Riwayat Kuitansi
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
@@ -131,7 +131,7 @@ export default function Index({ pendingInvoices, receipts }) {
                         {receipts.length === 0 ? (
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat kuitansi yang diterbitkan.</p>
+                                <p className="text-slate-500 font-medium text-base">Belum ada kuitansi yang diterbitkan.</p>
                             </div>
                         ) : filteredReceipts.length === 0 ? (
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">

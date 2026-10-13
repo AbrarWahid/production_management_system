@@ -173,7 +173,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         {['staff_dpb', 'ketua_dpb'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Perencanaan (DPB)
+                                    DPB
                                 </p>
                                 
                                 <div className="space-y-1">
@@ -270,7 +270,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         {['staff_logistik', 'ketua_logistik'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Logistik (UPT Log)
+                                    Logistik
                                 </p>
                                 
                                 <div className="space-y-1">
@@ -318,7 +318,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         {['staff_finance', 'ketua_finance'].includes(user.role) && (
                             <div className="space-y-1">
                                 <p className="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 mt-4">
-                                    Menu Keuangan (Finance)
+                                    Finance
                                 </p>
                                 
                                 <div className="space-y-1">
@@ -347,14 +347,14 @@ export default function AuthenticatedLayout({ header, children }) {
                                                 active={route().current('finance.invoices.*')} 
                                                 icon={Award}
                                             >
-                                                Invoicing (Tagihan)
+                                                Invoice
                                             </NavItem>
                                             <NavItem 
                                                 href={route('finance.receipts.index')} 
                                                 active={route().current('finance.receipts.*')} 
                                                 icon={History}
                                             >
-                                                Kuitansi (Receipt)
+                                                Kuitansi
                                             </NavItem>
                                             <NavItem 
                                                 href={route('finance.vendor-payments.index')} 

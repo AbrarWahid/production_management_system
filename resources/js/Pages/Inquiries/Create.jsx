@@ -558,9 +558,9 @@ export default function Create() {
                     <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
                         <AlertDialogContent className="rounded-2xl z-[100]">
                             <AlertDialogHeader>
-                                <AlertDialogTitle className="text-xl">Konfirmasi Pengajuan</AlertDialogTitle>
+                                <AlertDialogTitle className="text-xl">Konfirmasi Inquiry</AlertDialogTitle>
                                 <AlertDialogDescription className="text-base mt-2 text-slate-600">
-                                    Pastikan seluruh informasi yang anda masukkan sudah benar. Pengajuan akan diteruskan kepada tim kami untuk proses peninjauan.
+                                    Apakah Anda yakin data yang dimasukkan sudah benar? Pastikan seluruh data yang dimasukkan sudah benar sebelum dikirim.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter className="mt-6">
