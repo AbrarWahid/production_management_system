@@ -12,4 +12,9 @@ export default defineConfig({
         react(),
         tailwindcss(),
     ],
+    resolve: {
+        alias: {
+            '@/components': new URL('./resources/js/Components', import.meta.url).pathname,
+        },
+    },
 });

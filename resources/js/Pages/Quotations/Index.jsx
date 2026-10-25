@@ -34,6 +34,7 @@ export default function Index({ quotations }) {
         
         return matchesSearch && matchesStatus;
     });
+    
     const getStatusColor = (status) => {
         switch (status) {
             case 'pending_customer_approval': return 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent';
@@ -109,30 +110,35 @@ export default function Index({ quotations }) {
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                     {filteredQuotations.map((quote) => (
                                         <div key={quote.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
-                                            <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
+                                            {/* Bagian Atas: Tipe Layanan & Badge */}
+                                            <div className="px-5 pt-4 pb-3 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-2">
                                                 <div className="flex gap-3">
                                                     <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <FileText className="w-5 h-5" />
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">TIPE LAYANAN</p>
-                                                        <p className="font-bold text-slate-900 text-base">{quote.inquiry?.request_type || '-'}</p>
+                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5 whitespace-nowrap">TIPE LAYANAN</p>
+                                                        <p className="font-bold text-slate-900 text-base whitespace-nowrap">
+                                                            {quote.inquiry?.request_type || '-'}
+                                                        </p>
                                                     </div>
                                                 </div>
-                                                <Badge className={`${getStatusColor(quote.status)} shadow-none font-medium`}>
+                                                <Badge className={`${getStatusColor(quote.status)} shadow-none font-medium shrink-0`}>
                                                     {getStatusText(quote.status)}
                                                 </Badge>
                                             </div>
-                                            <div className="p-5 space-y-4">
-                                                <div>
-                                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Total Penawaran</p>
+                                            
+                                            {/* Bagian Bawah: Total Penawaran & Footer */}
+                                            <div className="px-5 pt-3 pb-4 flex flex-col">
+                                                <div className="mb-3">
+                                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">Total Penawaran</p>
                                                     <p className="text-xl font-extrabold text-slate-900">
                                                         <span className="text-sm text-slate-400 font-medium mr-1">Rp</span>
                                                         {Number(quote.total_amount).toLocaleString('id-ID')}
                                                     </p>
                                                 </div>
                                                 
-                                                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                                                <div className="pt-3 border-t border-slate-100 flex items-center justify-between mt-auto">
                                                     <div className="flex items-center gap-2 text-slate-500 text-xs font-medium">
                                                         <Clock className="w-4 h-4" />
                                                         {new Date(quote.created_at).toLocaleDateString('id-ID', {

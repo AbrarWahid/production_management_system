@@ -128,7 +128,7 @@ export default function Print({ quotation }) {
                                     <tr key={idx}>
                                         <td className="border border-black py-1.5 px-1 text-center">{idx + 1}</td>
                                         <td className="border border-black py-1.5 px-2">{product.name}</td>
-                                        <td className="border border-black py-1.5 px-1 text-center">{product.quantity} <span className="text-[10px]">pce</span></td>
+                                        <td className="border border-black py-1.5 px-1 text-center">{product.quantity} <span className="text-[10px]">pcs</span></td>
                                         <td className="border border-black py-1.5 px-2 text-center">{product.jenis || '-'}</td>
                                         <td className="border border-black py-1.5 px-2 text-center">{product.material || '-'}</td>
                                         <td className="border border-black py-1.5 px-2">
