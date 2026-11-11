@@ -70,41 +70,56 @@ Route::middleware('auth')->group(function () {
 
     // Division Routes (PPC)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_PPC . ',' . \App\Models\User::ROLE_KETUA_PPC)->prefix('ppc')->name('ppc.')->group(function () {
+        // Read-only routes (accessible by Staff & Ketua PPC)
         Route::get('/job-sheets', [\App\Http\Controllers\PpcJobSheetController::class, 'index'])->name('job-sheets.index');
         Route::get('/job-sheets/{job_sheet}/print', [\App\Http\Controllers\PpcJobSheetController::class, 'print'])->name('job-sheets.print');
-        Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\PpcJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
+
+        // Action routes (accessible ONLY by Staff PPC)
+        Route::middleware('role:' . \App\Models\User::ROLE_STAFF_PPC)->group(function () {
+            Route::patch('/job-sheets/{job_sheet}/status', [\App\Http\Controllers\PpcJobSheetController::class, 'updateStatus'])->name('job-sheets.status');
+        });
     });
 
     // Purchaser Routes (Logistik)
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_LOGISTIK . ',' . \App\Models\User::ROLE_KETUA_LOGISTIK)->prefix('logistik')->name('logistik.')->group(function () {
+        // Read-only routes (accessible by Staff & Ketua Logistik)
         Route::get('/outbound-pos', [\App\Http\Controllers\LogistikOutboundPoController::class, 'index'])->name('outbound-pos.index');
-        Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
-        Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
-        Route::get('/outbound-pos/{outbound_po}/edit', [\App\Http\Controllers\LogistikOutboundPoController::class, 'edit'])->name('outbound-pos.edit');
-        Route::patch('/outbound-pos/{outbound_po}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'update'])->name('outbound-pos.update');
-        Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\LogistikOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
-
-        // Delivery Orders (Pengiriman)
         Route::get('/delivery-orders', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'index'])->name('delivery-orders.index');
-        Route::get('/delivery-orders/{job_sheet}/create', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'create'])->name('delivery-orders.create');
-        Route::post('/delivery-orders/{job_sheet}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'store'])->name('delivery-orders.store');
-        Route::get('/delivery-orders/{delivery_order}/edit', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'edit'])->name('delivery-orders.edit');
-        Route::patch('/delivery-orders/{delivery_order}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'update'])->name('delivery-orders.update');
+
+        // Action routes (accessible ONLY by Staff Logistik)
+        Route::middleware('role:' . \App\Models\User::ROLE_STAFF_LOGISTIK)->group(function () {
+            Route::get('/outbound-pos/{job_sheet}/create', [\App\Http\Controllers\LogistikOutboundPoController::class, 'create'])->name('outbound-pos.create');
+            Route::post('/outbound-pos/{job_sheet}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'store'])->name('outbound-pos.store');
+            Route::get('/outbound-pos/{outbound_po}/edit', [\App\Http\Controllers\LogistikOutboundPoController::class, 'edit'])->name('outbound-pos.edit');
+            Route::patch('/outbound-pos/{outbound_po}', [\App\Http\Controllers\LogistikOutboundPoController::class, 'update'])->name('outbound-pos.update');
+            Route::patch('/outbound-pos/{outbound_po}/status', [\App\Http\Controllers\LogistikOutboundPoController::class, 'updateStatus'])->name('outbound-pos.status');
+
+            // Delivery Orders (Pengiriman)
+            Route::get('/delivery-orders/{job_sheet}/create', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'create'])->name('delivery-orders.create');
+            Route::post('/delivery-orders/{job_sheet}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'store'])->name('delivery-orders.store');
+            Route::get('/delivery-orders/{delivery_order}/edit', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'edit'])->name('delivery-orders.edit');
+            Route::patch('/delivery-orders/{delivery_order}', [\App\Http\Controllers\LogistikDeliveryOrderController::class, 'update'])->name('delivery-orders.update');
+        });
     });
 
     // Finance Routes
     Route::middleware('role:' . \App\Models\User::ROLE_STAFF_FINANCE . ',' . \App\Models\User::ROLE_KETUA_FINANCE)->prefix('finance')->name('finance.')->group(function () {
+        // Read-only routes (accessible by Staff & Ketua Finance)
         Route::get('/invoices', [\App\Http\Controllers\FinanceInvoiceController::class, 'index'])->name('invoices.index');
-        Route::get('/invoices/{job_sheet}/create', [\App\Http\Controllers\FinanceInvoiceController::class, 'create'])->name('invoices.create');
-        Route::post('/invoices/{job_sheet}', [\App\Http\Controllers\FinanceInvoiceController::class, 'store'])->name('invoices.store');
-        
         Route::get('/receipts', [\App\Http\Controllers\FinanceReceiptController::class, 'index'])->name('receipts.index');
-        Route::get('/receipts/{invoice}/create', [\App\Http\Controllers\FinanceReceiptController::class, 'create'])->name('receipts.create');
-        Route::post('/receipts/{invoice}', [\App\Http\Controllers\FinanceReceiptController::class, 'store'])->name('receipts.store');
-        Route::post('/receipts/{invoice}/reject', [\App\Http\Controllers\FinanceReceiptController::class, 'reject'])->name('receipts.reject');
-        Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
         Route::get('/vendor-payments', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'index'])->name('vendor-payments.index');
-        Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');
+
+        // Action routes (accessible ONLY by Staff Finance)
+        Route::middleware('role:' . \App\Models\User::ROLE_STAFF_FINANCE)->group(function () {
+            Route::get('/invoices/{job_sheet}/create', [\App\Http\Controllers\FinanceInvoiceController::class, 'create'])->name('invoices.create');
+            Route::post('/invoices/{job_sheet}', [\App\Http\Controllers\FinanceInvoiceController::class, 'store'])->name('invoices.store');
+            
+            Route::get('/receipts/{invoice}/create', [\App\Http\Controllers\FinanceReceiptController::class, 'create'])->name('receipts.create');
+            Route::post('/receipts/{invoice}', [\App\Http\Controllers\FinanceReceiptController::class, 'store'])->name('receipts.store');
+            Route::post('/receipts/{invoice}/reject', [\App\Http\Controllers\FinanceReceiptController::class, 'reject'])->name('receipts.reject');
+            Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
+            Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');
+        });
     });
 
     // UPM Routes (DPB)
