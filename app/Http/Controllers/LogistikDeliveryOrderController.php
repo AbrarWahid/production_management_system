@@ -130,9 +130,16 @@ class LogistikDeliveryOrderController extends Controller
         return "{$prefix}.{$paddedSequence}";
     }
 
-    public function print(DeliveryOrder $deliveryOrder)
+    public function print(DeliveryOrder $deliveryOrder, Request $request)
     {
         $deliveryOrder->load('jobSheet.purchaseOrder.quotation.inquiry.customer');
+
+        if ($request->user()->role === 'customer') {
+            $ownerId = $deliveryOrder->jobSheet?->purchaseOrder?->quotation?->inquiry?->customer_id;
+            if ($ownerId !== $request->user()->id) {
+                abort(403, 'Anda tidak memiliki akses untuk mencetak dokumen ini.');
+            }
+        }
         
         return Inertia::render('Logistik/DeliveryOrders/Print', [
             'deliveryOrder' => $deliveryOrder

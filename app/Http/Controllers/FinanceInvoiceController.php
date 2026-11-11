@@ -131,12 +131,19 @@ class FinanceInvoiceController extends Controller
         return "{$prefix}.{$paddedSequence}";
     }
 
-    public function print(Invoice $invoice)
+    public function print(Invoice $invoice, Request $request)
     {
         $invoice->load([
             'jobSheet.purchaseOrder.quotation.inquiry.customer',
             'jobSheet.deliveryOrder'
         ]);
+
+        if ($request->user()->role === 'customer') {
+            $ownerId = $invoice->jobSheet?->purchaseOrder?->quotation?->inquiry?->customer_id;
+            if ($ownerId !== $request->user()->id) {
+                abort(403, 'Anda tidak memiliki akses untuk mencetak dokumen ini.');
+            }
+        }
         
         return Inertia::render('Finance/Invoices/Print', [
             'invoice' => $invoice

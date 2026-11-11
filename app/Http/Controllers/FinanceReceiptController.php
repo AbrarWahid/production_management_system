@@ -108,12 +108,19 @@ class FinanceReceiptController extends Controller
             ->with('status', 'Pembayaran ditolak. Customer harus mengunggah ulang bukti pembayaran.');
     }
 
-    public function print(Receipt $receipt)
+    public function print(Receipt $receipt, Request $request)
     {
         $receipt->load([
             'invoice.jobSheet.purchaseOrder.quotation.inquiry.customer',
             'invoice.jobSheet.deliveryOrder'
         ]);
+
+        if ($request->user()->role === 'customer') {
+            $ownerId = $receipt->invoice?->jobSheet?->purchaseOrder?->quotation?->inquiry?->customer_id;
+            if ($ownerId !== $request->user()->id) {
+                abort(403, 'Anda tidak memiliki akses untuk mencetak dokumen ini.');
+            }
+        }
         
         return Inertia::render('Finance/Receipts/Print', [
             'receipt' => $receipt
