@@ -49,6 +49,9 @@ export default function AuthenticatedLayout({ header, children }) {
         if (flash?.status) {
             toast.success(flash.status);
         }
+        if (flash?.error) {
+            toast.error(flash.error);
+        }
     }, [flash]);
 
     const handleLogout = (e) => {

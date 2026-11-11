@@ -11,16 +11,12 @@ class LogistikDeliveryOrderController extends Controller
 {
     public function index()
     {
-        // Get job sheets that are ready for delivery (e.g. status finished/ready, but for now we'll just show all job sheets that don't have DO or have DO for history)
-        // We'll separate into 'pending' (no DO) and 'completed' (has DO)
-        
-        $jobSheets = JobSheet::with(['purchaseOrder.quotation.inquiry.customer', 'deliveryOrder'])
+        // Hanya tampilkan Job Sheet yang sudah selesai diproduksi (completed) dan belum memiliki DO
+        $pendingJobSheets = JobSheet::with(['purchaseOrder.quotation.inquiry.customer'])
+            ->where('status', 'completed')
+            ->doesntHave('deliveryOrder')
             ->latest()
             ->get();
-
-        $pendingJobSheets = $jobSheets->filter(function ($job) {
-            return $job->deliveryOrder === null;
-        })->values();
 
         $completedDos = DeliveryOrder::with(['jobSheet.purchaseOrder.quotation.inquiry.customer'])
             ->latest()
@@ -34,6 +30,11 @@ class LogistikDeliveryOrderController extends Controller
 
     public function create(JobSheet $jobSheet)
     {
+        if ($jobSheet->status !== 'completed') {
+            return redirect()->route('logistik.delivery-orders.index')
+                ->with('error', 'Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.');
+        }
+
         // Ensure DO doesn't exist yet
         if ($jobSheet->deliveryOrder) {
             return redirect()->route('logistik.delivery-orders.index')
@@ -52,6 +53,11 @@ class LogistikDeliveryOrderController extends Controller
 
     public function store(Request $request, JobSheet $jobSheet)
     {
+        if ($jobSheet->status !== 'completed') {
+            return redirect()->route('logistik.delivery-orders.index')
+                ->with('error', 'Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.');
+        }
+
         if ($jobSheet->deliveryOrder) {
             return redirect()->route('logistik.delivery-orders.index')
                 ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
