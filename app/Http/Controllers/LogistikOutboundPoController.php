@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\JobSheet;
 use App\Models\OutboundPo;
 use App\Models\Vendor;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class LogistikOutboundPoController extends Controller
@@ -31,6 +32,11 @@ class LogistikOutboundPoController extends Controller
 
     public function create(JobSheet $jobSheet)
     {
+        if ($jobSheet->outboundPo) {
+            return redirect()->route('logistik.outbound-pos.index')
+                ->with('error', 'Outbound PO untuk Job Sheet ini sudah diterbitkan.');
+        }
+
         $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
         
         $inquiryId = $jobSheet->purchaseOrder->quotation->inquiry_id;
@@ -48,20 +54,32 @@ class LogistikOutboundPoController extends Controller
 
     public function store(Request $request, JobSheet $jobSheet)
     {
+        if ($jobSheet->outboundPo) {
+            return redirect()->route('logistik.outbound-pos.index')
+                ->with('error', 'Outbound PO untuk Job Sheet ini sudah diterbitkan.');
+        }
+
         $validated = $request->validate([
             'vendor_id' => 'required|exists:vendors,id',
             'po_number' => 'required|string|unique:outbound_pos,po_number|max:255',
             'amount' => 'required|numeric|min:0',
         ]);
 
-        $jobSheet->outboundPo()->create([
-            'vendor_id' => $validated['vendor_id'],
-            'po_number' => $validated['po_number'],
-            'amount' => $validated['amount'],
-            'status' => 'pending',
-        ]);
+        DB::transaction(function () use ($jobSheet, $validated) {
+            $jobSheet->outboundPo()->create([
+                'vendor_id' => $validated['vendor_id'],
+                'po_number' => $validated['po_number'],
+                'amount' => $validated['amount'],
+                'status' => 'pending',
+            ]);
 
-        return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor.');
+            // Otomatis ubah status Job Sheet induk menjadi in_progress
+            $jobSheet->update([
+                'status' => 'in_progress',
+            ]);
+        });
+
+        return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.');
     }
 
     public function edit(OutboundPo $outboundPo)
@@ -99,9 +117,9 @@ class LogistikOutboundPoController extends Controller
             'status' => $validated['status']
         ]);
 
-        if ($validated['status'] === 'completed') {
-            $outboundPo->jobSheet()->update(['status' => 'completed']);
-        }
+        $outboundPo->jobSheet()->update([
+            'status' => $validated['status'] === 'completed' ? 'completed' : 'in_progress'
+        ]);
 
         return redirect()->back()->with('status', 'Status Vendor PO berhasil diperbarui.');
     }
