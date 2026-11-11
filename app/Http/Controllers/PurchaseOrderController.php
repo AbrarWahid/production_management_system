@@ -13,7 +13,7 @@ class PurchaseOrderController extends Controller
     {
         $purchaseOrders = PurchaseOrder::whereHas('quotation.inquiry', function($query) use ($request) {
             $query->where('customer_id', $request->user()->id);
-        })->with('quotation.inquiry')->latest()->get();
+        })->with(['quotation.inquiry', 'jobSheet.deliveryOrder'])->latest()->get();
 
         return Inertia::render('PurchaseOrders/Index', [
             'purchaseOrders' => $purchaseOrders

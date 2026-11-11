@@ -14,10 +14,9 @@ export default function Index({ inquiries }) {
 
     const tabs = [
         { id: 'all', label: 'Semua' },
-        { id: 'pending', label: 'Proses' },
-        { id: 'inhouse', label: 'Inhouse' },
-        { id: 'outhouse', label: 'Outhouse' },
-        { id: 'selesai', label: 'Selesai' },
+        { id: 'pending', label: 'Menunggu Peninjauan' },
+        { id: 'approved', label: 'Disetujui' },
+        { id: 'rejected', label: 'Ditolak' },
     ];
 
     const filteredInquiries = inquiries.filter(inquiry => {
@@ -25,39 +24,35 @@ export default function Index({ inquiries }) {
         if (searchQuery) {
             const q = searchQuery.toLowerCase();
             matchesSearch = (inquiry.document_number || '').toLowerCase().includes(q) ||
-                            (inquiry.request_type || '').toLowerCase().includes(q);
+                            (inquiry.request_type || '').toLowerCase().includes(q) ||
+                            (inquiry.description || '').toLowerCase().includes(q);
         }
                               
         let matchesStatus = true;
         if (statusFilter === 'pending') matchesStatus = inquiry.feasibility_status === 'pending';
-        if (statusFilter === 'inhouse') matchesStatus = inquiry.feasibility_status === 'feasible_inhouse';
-        if (statusFilter === 'outhouse') matchesStatus = inquiry.feasibility_status === 'feasible_outhouse';
-        if (statusFilter === 'selesai') matchesStatus = ['completed', 'selesai'].includes(inquiry.feasibility_status);
+        if (statusFilter === 'approved') matchesStatus = ['feasible_inhouse', 'feasible_outhouse'].includes(inquiry.feasibility_status);
+        if (statusFilter === 'rejected') matchesStatus = inquiry.feasibility_status === 'rejected';
         
         return matchesSearch && matchesStatus;
     });
     const getStatusColor = (status) => {
         switch (status) {
             case 'pending': return 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent';
-            case 'feasible_inhouse': return 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent';
-            case 'feasible_outhouse': return 'bg-purple-400/10 text-purple-500 hover:bg-purple-400/20 border-transparent';
+            case 'feasible_inhouse':
+            case 'feasible_outhouse':
+                return 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent';
             case 'rejected': return 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-transparent';
-            case 'completed': 
-            case 'selesai': 
-                return 'bg-green-400/10 text-green-600 hover:bg-green-400/20 border-transparent';
             default: return 'bg-slate-100 text-slate-800 border-transparent';
         }
     };
 
     const getStatusText = (status) => {
         switch (status) {
-            case 'pending': return 'Pending Approval';
-            case 'feasible_inhouse': return 'Approved (Inhouse)';
-            case 'feasible_outhouse': return 'Approved (Outhouse)';
-            case 'rejected': return 'Rejected';
-            case 'completed':
-            case 'selesai':
-                return 'Selesai';
+            case 'pending': return 'Menunggu Peninjauan';
+            case 'feasible_inhouse':
+            case 'feasible_outhouse':
+                return 'Disetujui';
+            case 'rejected': return 'Ditolak';
             default: return status;
         }
     };

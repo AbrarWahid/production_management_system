@@ -2,7 +2,7 @@ import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText, Printer } from 'lucide-react';
+import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText, Printer, Search } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogContent,
@@ -19,6 +19,32 @@ import { Input } from "@/components/ui/input";
 export default function Index({ invoices }) {
     const [selectedInvoice, setSelectedInvoice] = useState(null);
     const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+
+    const tabs = [
+        { id: 'all', label: 'Semua' },
+        { id: 'unpaid', label: 'Belum Dibayar' },
+        { id: 'pending_verification', label: 'Menunggu Verifikasi' },
+        { id: 'paid', label: 'Lunas' },
+    ];
+
+    const filteredInvoices = invoices.filter(invoice => {
+        let matchesSearch = true;
+        if (searchQuery) {
+            const q = searchQuery.toLowerCase();
+            matchesSearch = (invoice.invoice_number || '').toLowerCase().includes(q) ||
+                            (invoice.job_sheet?.purchase_order?.po_number || '').toLowerCase().includes(q) ||
+                            (invoice.job_sheet?.purchase_order?.quotation?.inquiry?.request_type || '').toLowerCase().includes(q);
+        }
+
+        let matchesStatus = true;
+        if (statusFilter === 'unpaid') matchesStatus = ['unpaid', 'payment_failed'].includes(invoice.status);
+        if (statusFilter === 'pending_verification') matchesStatus = invoice.status === 'pending_verification';
+        if (statusFilter === 'paid') matchesStatus = invoice.status === 'paid';
+
+        return matchesSearch && matchesStatus;
+    });
     
     const { data, setData, post, processing, reset, errors } = useForm({
         payment_method_preference: 'Transfer',
@@ -43,11 +69,11 @@ export default function Index({ invoices }) {
 
     const getStatusBadge = (status) => {
         switch(status) {
-            case 'paid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Lunas</span>;
-            case 'pending_verification': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">Menunggu Verifikasi</span>;
-            case 'unpaid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Belum Dibayar</span>;
-            case 'payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Pembayaran Gagal / Ditolak</span>;
-            default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">{status}</span>;
+            case 'paid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 shrink-0">Lunas</span>;
+            case 'pending_verification': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 shrink-0">Menunggu Verifikasi</span>;
+            case 'unpaid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 shrink-0">Belum Dibayar</span>;
+            case 'payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">Pembayaran Ditolak</span>;
+            default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 shrink-0">{status}</span>;
         }
     };
 
@@ -57,48 +83,81 @@ export default function Index({ invoices }) {
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-                        <h3 className="text-2xl font-bold text-slate-800 flex items-center">
-                            <Receipt className="w-6 h-6 inline-block mr-3 text-primary" />
-                            Daftar Tagihan (Invoice)
-                        </h3>
-                    </div>
-
                     {invoices.length === 0 ? (
-                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                    <Receipt className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Belum ada tagihan Invoice untuk Anda.</p>
+                        <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                            <Receipt className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                            <p className="text-slate-500 font-medium text-base">Belum ada tagihan Invoice untuk Anda.</p>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                                <h3 className="text-2xl font-bold text-slate-800 flex items-center shrink-0">
+                                    <Receipt className="w-6 h-6 inline-block mr-3 text-primary" />
+                                    Daftar Tagihan (Invoice)
+                                </h3>
+                                <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
+                                    <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                        {tabs.map(tab => (
+                                            <button
+                                                key={tab.id}
+                                                onClick={() => setStatusFilter(tab.id)}
+                                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0 ${
+                                                    statusFilter === tab.id
+                                                        ? 'bg-white text-primary shadow-sm'
+                                                        : 'text-slate-500 hover:text-slate-700'
+                                                }`}
+                                            >
+                                                {tab.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                    <div className="relative w-full sm:w-64">
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                                        <Input
+                                            type="search"
+                                            placeholder="Cari No. Invoice / PO..."
+                                            className="pl-10 h-11 bg-white rounded-xl border-slate-200"
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {filteredInvoices.length === 0 ? (
+                                <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
+                                    <p className="text-slate-500 font-medium">Tidak ada tagihan yang sesuai dengan filter/pencarian Anda.</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {invoices.map(invoice => (
+                                    {filteredInvoices.map(invoice => (
                                         <div key={invoice.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
-                                            <div className="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-4">
-                                                <div className="flex gap-3">
+                                            <div className="p-5 border-b border-slate-100 bg-slate-50/50">
+                                                <div className="flex items-center justify-between gap-3 mb-3">
                                                     <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <Receipt className="w-5 h-5" />
                                                     </div>
-                                                    <div>
-                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NO. INVOICE</p>
-                                                        <p className="font-bold text-slate-900 text-base">{invoice.invoice_number}</p>
-                                                    </div>
+                                                    {getStatusBadge(invoice.status)}
                                                 </div>
-                                                {getStatusBadge(invoice.status)}
+                                                <div>
+                                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NO. INVOICE</p>
+                                                    <p className="font-bold text-slate-900 text-base">{invoice.invoice_number}</p>
+                                                </div>
                                             </div>
                                             <div className="p-5 space-y-4">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
                                                         <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Ref PO</p>
-                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5">
+                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5 text-sm">
                                                             <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                                                             {invoice.job_sheet?.purchase_order?.po_number || '-'}
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Jatuh Tempo</p>
-                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5">
+                                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tanggal Invoice</p>
+                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5 text-sm">
                                                             <CalendarDays className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                                                            {invoice.due_date ? new Date(invoice.due_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
+                                                            {new Date(invoice.date || invoice.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                                                         </p>
                                                     </div>
                                                 </div>
@@ -162,6 +221,8 @@ export default function Index({ invoices }) {
                                     ))}
                                 </div>
                             )}
+                        </>
+                    )}
                 </div>
             </div>
 

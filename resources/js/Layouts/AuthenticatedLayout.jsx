@@ -59,6 +59,39 @@ export default function AuthenticatedLayout({ header, children }) {
         router.post(route('logout'));
     };
 
+    const roleLabels = {
+        staff_dpb: 'Staff DPB',
+        ketua_dpb: 'Ketua DPB',
+        staff_ppc: 'Staff PPC',
+        ketua_ppc: 'Ketua PPC',
+        staff_logistik: 'Staff Logistik',
+        ketua_logistik: 'Ketua Logistik',
+        staff_finance: 'Staff Finance',
+        ketua_finance: 'Ketua Finance',
+        customer: 'Customer',
+    };
+
+    const formattedRole = roleLabels[user.role] || (user.role || '').replace(/_/g, ' ');
+
+    const getMobilePageTitle = () => {
+        if (route().current('dashboard')) return 'Dashboard';
+        if (route().current('dpb.inquiries.*')) return 'Kajian Kelayakan';
+        if (route().current('dpb.quotations.*')) return 'Penawaran Harga';
+        if (route().current('dpb.job-sheets.*')) return 'Registrasi Job Sheet (SPK)';
+        if (route().current('ppc.job-sheets.*')) return 'Eksekusi Job Sheet';
+        if (route().current('logistik.outbound-pos.*')) return 'Pengadaan Vendor';
+        if (route().current('logistik.delivery-orders.*')) return 'Surat Jalan (DO)';
+        if (route().current('finance.invoices.*')) return 'Invoice';
+        if (route().current('finance.receipts.*')) return 'Kuitansi';
+        if (route().current('finance.vendor-payments.*')) return 'Pembayaran Vendor';
+        if (route().current('inquiries.*')) return 'Pengajuan (RFQ)';
+        if (route().current('quotations.*')) return 'Penawaran Harga';
+        if (route().current('purchase-orders.*')) return 'Purchase Order';
+        if (route().current('customer.invoices.*')) return 'Tagihan (Invoice)';
+        if (route().current('profile.*')) return 'Profil Pengguna';
+        return 'Dashboard';
+    };
+
     const NavItem = ({ href, active, icon: Icon, children }) => {
         const isActive = active;
         return (
@@ -385,7 +418,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             <div className="flex flex-col min-w-0">
                                 <span className="text-sm font-semibold text-slate-900 truncate">{user.name}</span>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-bold text-primary uppercase tracking-wider">{user.role}</span>
+                                    <span className="text-[11px] font-bold text-primary tracking-wide">{formattedRole}</span>
                                 </div>
                             </div>
                         </div>
@@ -412,9 +445,9 @@ export default function AuthenticatedLayout({ header, children }) {
                         <span className="sr-only">Buka sidebar</span>
                         <Menu className="h-6 w-6" aria-hidden="true" />
                     </button>
-                    <div className="flex-1 text-sm font-semibold leading-6 text-slate-900">
+                    <div className="flex-1 text-sm font-semibold leading-6 text-slate-900 truncate">
                         {/* Mobile Title */}
-                        {route().current('dashboard') ? 'Dashboard' : 'Aplikasi'}
+                        {getMobilePageTitle()}
                     </div>
                     {/* Mobile Profile Avatar */}
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 lg:hidden">

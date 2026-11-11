@@ -5,6 +5,15 @@ import { Truck, CheckCircle2, Factory, Loader2, Search, ArrowRight, Wallet, Hist
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import {
+    AlertDialog,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useState } from 'react';
 
 export default function Index({ vendorPayments }) {
@@ -12,6 +21,7 @@ export default function Index({ vendorPayments }) {
     const isKetuaFinance = auth.user.role === 'ketua_finance';
     const { patch, processing } = useForm();
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedPayment, setSelectedPayment] = useState(null);
 
     const pendingPayments = vendorPayments.filter(payment => payment.payment_status === 'unpaid');
     const completedPayments = vendorPayments.filter(payment => payment.payment_status === 'paid');
@@ -24,10 +34,11 @@ export default function Index({ vendorPayments }) {
                (payment.job_sheet?.job_sheet_number || '').toLowerCase().includes(q);
     });
 
-    const handlePay = (id) => {
-        if (confirm('Tandai tagihan vendor ini sebagai lunas?')) {
-            patch(route('finance.vendor-payments.pay', id));
-        }
+    const handleConfirmPay = () => {
+        if (!selectedPayment) return;
+        patch(route('finance.vendor-payments.pay', selectedPayment.id), {
+            onSuccess: () => setSelectedPayment(null),
+        });
     };
 
     return (
@@ -92,10 +103,10 @@ export default function Index({ vendorPayments }) {
                                                     <Button 
                                                         size="sm" 
                                                         disabled={processing}
-                                                        onClick={() => handlePay(payment.id)}
+                                                        onClick={() => setSelectedPayment(payment)}
                                                         className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95"
                                                     >
-                                                        {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                                                        {processing && selectedPayment?.id === payment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                                                         Tandai Lunas
                                                     </Button>
                                                 )}
@@ -184,6 +195,54 @@ export default function Index({ vendorPayments }) {
                     </div>
                 </div>
             </div>
+
+            <AlertDialog open={!!selectedPayment} onOpenChange={(open) => !open && setSelectedPayment(null)}>
+                <AlertDialogContent className="sm:max-w-md rounded-2xl">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-xl text-slate-900">Konfirmasi Pelunasan Vendor</AlertDialogTitle>
+                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
+                            Apakah Anda yakin ingin menandai tagihan vendor berikut sebagai <strong>Lunas</strong>?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+
+                    {selectedPayment && (
+                        <div className="my-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-sm">
+                            <div className="flex justify-between items-center gap-4">
+                                <span className="text-slate-500">Nama Vendor</span>
+                                <span className="font-semibold text-slate-900 text-right">{selectedPayment.vendor?.name || '-'}</span>
+                            </div>
+                            <div className="flex justify-between items-center gap-4">
+                                <span className="text-slate-500">Nomor PO Vendor</span>
+                                <span className="font-mono font-medium text-slate-700">{selectedPayment.po_number || '-'}</span>
+                            </div>
+                            <div className="flex justify-between items-center gap-4">
+                                <span className="text-slate-500">Terkait Job Sheet</span>
+                                <span className="font-mono font-medium text-slate-700">{selectedPayment.job_sheet?.job_sheet_number || '-'}</span>
+                            </div>
+                            <div className="pt-2.5 border-t border-slate-200 flex justify-between items-center gap-4">
+                                <span className="font-medium text-slate-600">Nominal Tagihan</span>
+                                <span className="text-base font-bold text-primary">
+                                    Rp {Number(selectedPayment.amount || 0).toLocaleString('id-ID')}
+                                </span>
+                            </div>
+                        </div>
+                    )}
+
+                    <AlertDialogFooter className="mt-4">
+                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">
+                            Batal
+                        </AlertDialogCancel>
+                        <Button
+                            onClick={handleConfirmPay}
+                            disabled={processing}
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-11 px-6 font-semibold gap-2"
+                        >
+                            {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                            Ya, Tandai Lunas
+                        </Button>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </AuthenticatedLayout>
     );
 }

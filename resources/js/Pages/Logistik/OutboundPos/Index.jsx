@@ -26,7 +26,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
         return (po.po_number || '').toLowerCase().includes(q) ||
-               (po.vendor_name || '').toLowerCase().includes(q) ||
+               (po.vendor?.name || '').toLowerCase().includes(q) ||
                (po.job_sheet?.job_sheet_number || '').toLowerCase().includes(q);
     });
     const updateStatus = (id, newStatus) => {
@@ -122,11 +122,11 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                 <Truck className="w-5 h-5 text-primary" />
                                 Riwayat PO Vendor
                             </h3>
-                            <div className="relative w-full sm:w-64">
+                            <div className="relative w-full sm:w-72">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                                 <Input 
                                     type="search" 
-                                    placeholder="Cari Nomor PO..." 
+                                    placeholder="Cari No. PO, Vendor, atau No. SPK..." 
                                     className="pl-9 bg-white" 
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -138,6 +138,10 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                             <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
                                 <ClipboardList className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                                 <p className="text-slate-500 font-medium text-base">Belum ada riwayat PO vendor.</p>
+                            </div>
+                        ) : filteredOutboundPos.length === 0 ? (
+                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
+                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan riwayat PO vendor untuk pencarian tersebut.</p>
                             </div>
                         ) : (
                             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">

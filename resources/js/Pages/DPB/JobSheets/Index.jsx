@@ -28,6 +28,7 @@ export default function Index({ pendingPOs, jobSheets }) {
         const q = searchQuery.toLowerCase();
         return (js.job_sheet_number || '').toLowerCase().includes(q) ||
                (js.purchase_order?.po_number || '').toLowerCase().includes(q) ||
+               (js.purchase_order?.quotation?.inquiry?.customer?.name || '').toLowerCase().includes(q) ||
                (js.execution_type || '').toLowerCase().includes(q);
     });
 
@@ -41,10 +42,10 @@ export default function Index({ pendingPOs, jobSheets }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Work Order Registration</h2>
+                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Registrasi Job Sheet (SPK)</h2>
             }
         >
-            <Head title="Work Order Registration - DPB" />
+            <Head title="Registrasi Job Sheet - DPB" />
 
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
@@ -53,7 +54,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                             <LayoutDashboard className="w-5 h-5 text-primary" />
-                            List Registrasion Work Order
+                            Antrean Pembuatan Job Sheet
                         </h3>
                         <div className="w-full">
                             {pendingPOs.length === 0 ? (
@@ -111,13 +112,13 @@ export default function Index({ pendingPOs, jobSheets }) {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
                                 <ClipboardList className="w-5 h-5 text-primary" />
-                                Work Order History
+                                Riwayat Job Sheet
                             </h3>
                             <div className="relative w-full sm:w-64">
                                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
                                 <Input 
                                     type="search" 
-                                    placeholder="Cari Nomor SPK..." 
+                                    placeholder="Cari No. SPK, PO, atau Klien..." 
                                     className="pl-9 bg-white" 
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -163,7 +164,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                             js.status === 'in_progress' ? 'bg-blue-400/10 text-blue-500 hover:bg-blue-400/20 border-transparent' :
                                                             'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent'
                                                         } shadow-none font-medium`}>
-                                                            {js.status === 'pending' ? 'Pending (Menunggu Logistik)' : 
+                                                            {js.status === 'pending' ? 'Menunggu Diproses' : 
                                                              js.status === 'in_progress' ? 'Sedang Dikerjakan' : 'Selesai'}
                                                         </Badge>
                                                     </TableCell>
