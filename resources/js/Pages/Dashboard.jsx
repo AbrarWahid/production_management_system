@@ -4,7 +4,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, BookOpen, PenTool, Award, ArrowRight, Receipt } from 'lucide-react';
 
-export default function Dashboard({ auth }) {
+export default function Dashboard({ auth, stats: statCounts }) {
     const isCustomer = auth.user.role === 'customer';
     const isDpb = ['staff_dpb', 'ketua_dpb'].includes(auth.user.role);
 
@@ -73,7 +73,7 @@ export default function Dashboard({ auth }) {
     const stats = [
         {
             title: "Total Pengajuan",
-            value: "12",
+            value: statCounts?.total_inquiries ?? 0,
             description: "Permintaan masuk bulan ini",
             icon: BookOpen,
             color: "text-blue-600",
@@ -81,23 +81,23 @@ export default function Dashboard({ auth }) {
         },
         {
             title: "Quotation Aktif",
-            value: "8",
-            description: "Penawaran yang sedang diproses",
+            value: statCounts?.active_quotations ?? 0,
+            description: "Penawaran menunggu persetujuan customer",
             icon: PenTool,
             color: "text-indigo-600",
             bg: "bg-indigo-100",
         },
         {
             title: "PO Menunggu Proses",
-            value: "5",
-            description: "PO yang perlu ditindaklanjuti",
+            value: statCounts?.pending_pos ?? 0,
+            description: "PO yang belum dibuatkan Job Sheet",
             icon: Award,
             color: "text-purple-600",
             bg: "bg-purple-100",
         },
         {
             title: "Job Sheet Aktif",
-            value: "24",
+            value: statCounts?.active_job_sheets ?? 0,
             description: "Pekerjaan yang sedang berjalan",
             icon: Activity,
             color: "text-pink-600",

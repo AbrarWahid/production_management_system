@@ -36,19 +36,29 @@ class Inquiry extends Model
 
         static::creating(function ($inquiry) {
             if (empty($inquiry->document_number)) {
-                $year = date('y');
-                $lastInquiry = self::where('document_number', 'like', "RFQ{$year}.%")->orderBy('id', 'desc')->first();
-                
-                if ($lastInquiry) {
-                    $lastNumber = intval(substr($lastInquiry->document_number, 6));
-                    $newNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
-                } else {
-                    $newNumber = '0001';
-                }
-
-                $inquiry->document_number = "RFQ{$year}.{$newNumber}";
+                $inquiry->document_number = self::generateDocumentNumber();
             }
         });
+    }
+
+    public static function generateDocumentNumber(): string
+    {
+        $year = date('y');
+        $prefix = "RFQ{$year}.";
+
+        $lastInquiry = self::where('document_number', 'like', "{$prefix}%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        $nextNumber = 1;
+        if ($lastInquiry && $lastInquiry->document_number) {
+            $parts = explode('.', $lastInquiry->document_number);
+            if (count($parts) === 2) {
+                $nextNumber = intval($parts[1]) + 1;
+            }
+        }
+
+        return $prefix . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
     }
 
     public function customer()

@@ -54,22 +54,6 @@ class PublicInquiryController extends Controller
         // Otomatis login
         Auth::login($user);
 
-        // Generate Document Number RFQYY.XXX
-        $year2Digit = date('y');
-        $fullYear = date('Y');
-        $latestInquiry = Inquiry::whereYear('created_at', $fullYear)->latest('id')->first();
-        
-        $nextNumber = 1;
-        if ($latestInquiry && $latestInquiry->document_number) {
-            $parts = explode('.', $latestInquiry->document_number);
-            if (count($parts) === 2) {
-                $nextNumber = intval($parts[1]) + 1;
-            } else {
-                $nextNumber = Inquiry::whereYear('created_at', $fullYear)->count() + 1;
-            }
-        }
-        $documentNumber = 'RFQ' . $year2Digit . '.' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
         $details = $validated['details'] ?? [];
         $description = '';
         if ($validated['request_type'] === 'Produksi Rekayasa') {
@@ -83,9 +67,8 @@ class PublicInquiryController extends Controller
             $attachmentPath = $request->file('attachment')->store('inquiries', 'public');
         }
 
-        // Buat Inquiry
+        // Buat Inquiry (document_number otomatis di-generate oleh Model Inquiry)
         $user->inquiries()->create([
-            'document_number' => $documentNumber,
             'request_type' => $validated['request_type'],
             'description' => $description,
             'details' => $details,

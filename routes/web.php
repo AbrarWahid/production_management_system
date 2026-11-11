@@ -13,7 +13,26 @@ Route::get('/', function () {
 Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->name('public-inquiry.store');
 
 Route::get('/dashboard', function () {
-    return Inertia::render('Dashboard');
+    $stats = null;
+
+    if (auth()->user()->role !== 'customer') {
+        $stats = [
+            // Inquiry yang masuk bulan ini
+            'total_inquiries' => \App\Models\Inquiry::whereYear('created_at', now()->year)
+                ->whereMonth('created_at', now()->month)
+                ->count(),
+            // Quotation yang masih menunggu persetujuan customer
+            'active_quotations' => \App\Models\Quotation::where('status', 'pending_customer_approval')->count(),
+            // PO yang belum dibuatkan Job Sheet
+            'pending_pos' => \App\Models\PurchaseOrder::doesntHave('jobSheet')->count(),
+            // Job Sheet yang belum selesai
+            'active_job_sheets' => \App\Models\JobSheet::whereIn('status', ['pending', 'in_progress'])->count(),
+        ];
+    }
+
+    return Inertia::render('Dashboard', [
+        'stats' => $stats,
+    ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
