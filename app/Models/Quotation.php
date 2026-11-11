@@ -14,6 +14,7 @@ class Quotation extends Model
         'payment_terms',
         'total_amount',
         'status',
+        'rejection_reason',
     ];
 
     protected $casts = [

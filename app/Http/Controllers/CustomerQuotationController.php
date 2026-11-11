@@ -62,12 +62,15 @@ class CustomerQuotationController extends Controller
         if ($request->status === 'approved') {
             $rules['po_number'] = 'required|string|unique:purchase_orders,po_number|max:255';
             $rules['document'] = 'nullable|file|max:10240'; // max 10MB
+        } elseif ($request->status === 'rejected') {
+            $rules['rejection_reason'] = 'required|string|max:1000';
         }
 
         $validated = $request->validate($rules);
 
         $quotation->update([
-            'status' => $validated['status']
+            'status' => $validated['status'],
+            'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
         ]);
 
         if ($validated['status'] === 'approved') {

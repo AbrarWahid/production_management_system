@@ -2,6 +2,7 @@ import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote, HelpCircle, User } from 'lucide-react';
 import {
@@ -20,7 +21,8 @@ export default function Show({ quotation }) {
     const { post, processing, data, setData, errors, clearErrors } = useForm({
         status: '',
         po_number: '',
-        document: null
+        document: null,
+        rejection_reason: ''
     });
 
     const [isConfirmApprove, setIsConfirmApprove] = useState(false);
@@ -224,7 +226,10 @@ export default function Show({ quotation }) {
                                 <Button 
                                     variant="outline" 
                                     size="lg"
-                                    onClick={() => setIsConfirmReject(true)}
+                                    onClick={() => {
+                                        setData('status', 'rejected');
+                                        setIsConfirmReject(true);
+                                    }}
                                     disabled={processing}
                                     className="w-full sm:w-auto h-14 px-8 text-base font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 rounded-xl transition-all"
                                 >
@@ -233,7 +238,10 @@ export default function Show({ quotation }) {
                                 </Button>
                                 <Button 
                                     size="lg"
-                                    onClick={() => setIsConfirmApprove(true)}
+                                    onClick={() => {
+                                        setData('status', 'approved');
+                                        setIsConfirmApprove(true);
+                                    }}
                                     disabled={processing}
                                     className="w-full sm:w-auto h-14 px-8 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
                                 >
@@ -258,10 +266,15 @@ export default function Show({ quotation }) {
                         </div>
                     )}
                     {quotation.status === 'rejected' && (
-                        <div className="p-6 rounded-2xl shadow-sm text-center bg-red-50 border border-red-100 mt-6">
-                            <p className="text-red-800 font-semibold flex items-center justify-center gap-3 text-lg">
-                                <XCircle className="w-6 h-6" /> Anda telah menolak penawaran ini. Proses dihentikan.
+                        <div className="p-6 rounded-2xl shadow-sm bg-red-50 border border-red-100 mt-6 space-y-2">
+                            <p className="text-red-800 font-semibold flex items-center gap-3 text-lg">
+                                <XCircle className="w-6 h-6 shrink-0" /> Anda telah menolak penawaran ini. Menunggu revisi dari tim DPB.
                             </p>
+                            {quotation.rejection_reason && (
+                                <p className="text-sm text-red-700 pl-9">
+                                    <span className="font-semibold">Alasan Penolakan:</span> {quotation.rejection_reason}
+                                </p>
+                            )}
                         </div>
                     )}
                 </div>
@@ -322,22 +335,42 @@ export default function Show({ quotation }) {
                 </AlertDialogContent>
             </AlertDialog>
 
-            <AlertDialog open={isConfirmReject} onOpenChange={setIsConfirmReject}>
-                <AlertDialogContent className="rounded-2xl">
+            <AlertDialog open={isConfirmReject} onOpenChange={(open) => {
+                setIsConfirmReject(open);
+                if (!open) clearErrors();
+            }}>
+                <AlertDialogContent className="sm:max-w-md rounded-2xl">
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-xl">Tolak Penawaran (Quotation)?</AlertDialogTitle>
                         <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            Apakah Anda yakin ingin menolak penawaran harga ini? Keputusan ini bersifat final dan tidak dapat dibatalkan.
+                            Tuliskan alasan penolakan atau catatan negosiasi agar tim DPB dapat meninjau dan merevisi penawaran ini.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className="mt-6">
+
+                    <div className="py-4 space-y-2">
+                        <label htmlFor="rejection_reason" className="text-sm font-medium text-slate-900">
+                            Alasan Penolakan / Catatan Revisi <span className="text-red-500">*</span>
+                        </label>
+                        <Textarea
+                            id="rejection_reason"
+                            value={data.rejection_reason}
+                            onChange={e => setData('rejection_reason', e.target.value)}
+                            placeholder="Contoh: Harga satuan masih di atas budget, mohon peninjauan kembali..."
+                            className="w-full min-h-[100px] rounded-xl border-slate-200"
+                        />
+                        {errors.rejection_reason && <p className="text-sm text-red-500 mt-1">{errors.rejection_reason}</p>}
+                    </div>
+
+                    <AlertDialogFooter className="mt-4">
                         <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => {
-                            setIsConfirmReject(false);
-                            handleAction('rejected');
-                        }} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
+                        <Button
+                            onClick={() => handleAction('rejected')}
+                            disabled={processing}
+                            className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white"
+                        >
+                            {processing && data.status === 'rejected' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                             Ya, Tolak Penawaran
-                        </AlertDialogAction>
+                        </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

@@ -118,16 +118,33 @@ export default function Edit({ quotation }) {
                         </div>
                     </div>
 
+                    {/* Banner Alasan Penolakan Customer */}
+                    {quotation.status === 'rejected' && (
+                        <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-red-900 space-y-2">
+                            <p className="font-bold text-base">
+                                Penawaran Ditolak oleh Customer — Silakan Lakukan Revisi
+                            </p>
+                            {quotation.rejection_reason && (
+                                <p className="text-sm text-red-700">
+                                    <span className="font-semibold">Alasan Penolakan / Catatan Customer:</span> "{quotation.rejection_reason}"
+                                </p>
+                            )}
+                            <p className="text-xs text-red-600 pt-1">
+                                Saat Anda menyimpan perubahan, penawaran ini akan otomatis dikirim ulang ke Customer dengan status Menunggu Persetujuan.
+                            </p>
+                        </div>
+                    )}
+
                     {/* Form Input Quotation */}
                     <form onSubmit={submit} className="space-y-8">
                         <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
                             <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
                                 <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
                                     <FileText className="w-5 h-5 text-primary" />
-                                    Edit Quotation / Kalkulasi Harga
+                                    {quotation.status === 'rejected' ? 'Revisi Quotation / Kalkulasi Harga' : 'Edit Quotation / Kalkulasi Harga'}
                                 </CardTitle>
                                 <CardDescription>
-                                    Perbarui daftar produk, catatan, dan syarat pembayaran untuk penawaran ini (Hanya bisa diubah jika belum direspon Customer).
+                                    Perbarui daftar produk, catatan, dan syarat pembayaran untuk penawaran ini (Hanya bisa diubah jika belum disetujui Customer).
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="p-8">

@@ -68,8 +68,8 @@ class DpbQuotationController extends Controller
 
     public function edit(Quotation $quotation)
     {
-        if ($quotation->status !== 'pending_customer_approval') {
-            return redirect()->route('dpb.quotations.index')->with('error', 'Quotation yang sudah direspon tidak dapat diubah.');
+        if (!in_array($quotation->status, ['pending_customer_approval', 'rejected'])) {
+            return redirect()->route('dpb.quotations.index')->with('error', 'Quotation yang sudah disetujui tidak dapat diubah.');
         }
 
         $quotation->load('inquiry.customer');
@@ -80,8 +80,8 @@ class DpbQuotationController extends Controller
 
     public function update(Request $request, Quotation $quotation)
     {
-        if ($quotation->status !== 'pending_customer_approval') {
-            return redirect()->route('dpb.quotations.index')->with('error', 'Quotation yang sudah direspon tidak dapat diubah.');
+        if (!in_array($quotation->status, ['pending_customer_approval', 'rejected'])) {
+            return redirect()->route('dpb.quotations.index')->with('error', 'Quotation yang sudah disetujui tidak dapat diubah.');
         }
 
         $validated = $request->validate([
@@ -97,6 +97,7 @@ class DpbQuotationController extends Controller
         ]);
 
         $totalAmount = collect($validated['products'])->sum('total_price');
+        $wasRejected = $quotation->status === 'rejected';
 
         $quotation->update([
             'quotation_number' => $validated['quotation_number'],
@@ -104,9 +105,15 @@ class DpbQuotationController extends Controller
             'notes' => $validated['notes'] ?? null,
             'payment_terms' => $validated['payment_terms'] ?? null,
             'total_amount' => $totalAmount,
+            'status' => 'pending_customer_approval',
+            'rejection_reason' => null,
         ]);
 
-        return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil diperbarui.');
+        $message = $wasRejected
+            ? 'Revisi Quotation berhasil disimpan dan dikirim ulang ke Customer.'
+            : 'Quotation berhasil diperbarui.';
+
+        return redirect()->route('dpb.quotations.index')->with('status', $message);
     }
 
     private function generateQuotationNumber()
@@ -132,8 +139,8 @@ class DpbQuotationController extends Controller
 
     public function destroy(Quotation $quotation)
     {
-        if ($quotation->status !== 'pending_customer_approval') {
-            return back()->with('error', 'Hanya Quotation dengan status Pending yang dapat dihapus.');
+        if (!in_array($quotation->status, ['pending_customer_approval', 'rejected'])) {
+            return back()->with('error', 'Quotation yang sudah disetujui tidak dapat dihapus.');
         }
 
         $quotation->delete();
