@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 use App\Models\PurchaseOrder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class CustomerQuotationController extends Controller
@@ -55,6 +56,11 @@ class CustomerQuotationController extends Controller
             abort(403);
         }
 
+        if ($quotation->status !== 'pending_customer_approval') {
+            return redirect()->route('quotations.show', $quotation->id)
+                ->with('error', 'Penawaran ini sudah diproses sebelumnya dan tidak dapat diubah kembali.');
+        }
+
         $rules = [
             'status' => 'required|in:approved,rejected'
         ];
@@ -68,25 +74,42 @@ class CustomerQuotationController extends Controller
 
         $validated = $request->validate($rules);
 
-        $quotation->update([
-            'status' => $validated['status'],
-            'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
-        ]);
+        $alreadyProcessed = false;
 
-        if ($validated['status'] === 'approved') {
-            $documentPath = null;
-            if ($request->hasFile('document')) {
-                $documentPath = $request->file('document')->store('po-documents', 'public');
+        DB::transaction(function () use ($request, $quotation, $validated, &$alreadyProcessed) {
+            $lockedQuotation = Quotation::where('id', $quotation->id)->lockForUpdate()->first();
+
+            if ($lockedQuotation->status !== 'pending_customer_approval' || $lockedQuotation->purchaseOrder()->exists()) {
+                $alreadyProcessed = true;
+                return;
             }
 
-            // Create PO with user-supplied number
-            PurchaseOrder::create([
-                'quotation_id' => $quotation->id,
-                'po_number' => $validated['po_number'],
-                'document_path' => $documentPath,
-                'issued_date' => now(),
+            $lockedQuotation->update([
+                'status' => $validated['status'],
+                'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
             ]);
 
+            if ($validated['status'] === 'approved') {
+                $documentPath = null;
+                if ($request->hasFile('document')) {
+                    $documentPath = $request->file('document')->store('po-documents', 'public');
+                }
+
+                PurchaseOrder::create([
+                    'quotation_id' => $lockedQuotation->id,
+                    'po_number' => $validated['po_number'],
+                    'document_path' => $documentPath,
+                    'issued_date' => now(),
+                ]);
+            }
+        });
+
+        if ($alreadyProcessed) {
+            return redirect()->route('quotations.show', $quotation->id)
+                ->with('error', 'Penawaran ini sudah diproses sebelumnya.');
+        }
+
+        if ($validated['status'] === 'approved') {
             return redirect()->route('purchase-orders.index')
                 ->with('status', 'Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.');
         }
