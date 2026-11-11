@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
@@ -43,13 +44,15 @@ class InquiryController extends Controller
             $description = $details['pemesan'] ?? '';
         }
 
-        $request->user()->inquiries()->create([
-            'request_type' => $validated['request_type'],
-            'description' => $description,
-            'details' => $details,
-            'attachment_path' => $attachmentPath,
-            'feasibility_status' => 'pending',
-        ]);
+        DB::transaction(function () use ($request, $validated, $description, $details, $attachmentPath) {
+            $request->user()->inquiries()->create([
+                'request_type' => $validated['request_type'],
+                'description' => $description,
+                'details' => $details,
+                'attachment_path' => $attachmentPath,
+                'feasibility_status' => 'pending',
+            ]);
+        });
 
         return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dibuat.');
     }

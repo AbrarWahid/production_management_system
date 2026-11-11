@@ -13,20 +13,37 @@ Route::get('/', function () {
 Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->name('public-inquiry.store');
 
 Route::get('/dashboard', function () {
+    $role = auth()->user()->role;
     $stats = null;
 
-    if (auth()->user()->role !== 'customer') {
+    if (in_array($role, [\App\Models\User::ROLE_STAFF_DPB, \App\Models\User::ROLE_KETUA_DPB])) {
         $stats = [
-            // Inquiry yang masuk bulan ini
             'total_inquiries' => \App\Models\Inquiry::whereYear('created_at', now()->year)
                 ->whereMonth('created_at', now()->month)
                 ->count(),
-            // Quotation yang masih menunggu persetujuan customer
             'active_quotations' => \App\Models\Quotation::where('status', 'pending_customer_approval')->count(),
-            // PO yang belum dibuatkan Job Sheet
             'pending_pos' => \App\Models\PurchaseOrder::doesntHave('jobSheet')->count(),
-            // Job Sheet yang belum selesai
             'active_job_sheets' => \App\Models\JobSheet::whereIn('status', ['pending', 'in_progress'])->count(),
+        ];
+    } elseif (in_array($role, [\App\Models\User::ROLE_STAFF_PPC, \App\Models\User::ROLE_KETUA_PPC])) {
+        $stats = [
+            'ppc_pending' => \App\Models\JobSheet::where('execution_type', 'inhouse')->where('status', 'pending')->count(),
+            'ppc_in_progress' => \App\Models\JobSheet::where('execution_type', 'inhouse')->where('status', 'in_progress')->count(),
+            'ppc_completed' => \App\Models\JobSheet::where('execution_type', 'inhouse')->where('status', 'completed')->count(),
+        ];
+    } elseif (in_array($role, [\App\Models\User::ROLE_STAFF_LOGISTIK, \App\Models\User::ROLE_KETUA_LOGISTIK])) {
+        $stats = [
+            'logistik_pending_vendor_pos' => \App\Models\JobSheet::where('execution_type', 'outhouse')->doesntHave('outboundPo')->count(),
+            'logistik_active_vendor_pos' => \App\Models\OutboundPo::where('status', 'pending')->count(),
+            'logistik_ready_for_do' => \App\Models\JobSheet::where('status', 'completed')->doesntHave('deliveryOrder')->count(),
+            'logistik_completed_dos' => \App\Models\DeliveryOrder::count(),
+        ];
+    } elseif (in_array($role, [\App\Models\User::ROLE_STAFF_FINANCE, \App\Models\User::ROLE_KETUA_FINANCE])) {
+        $stats = [
+            'finance_pending_invoices' => \App\Models\JobSheet::whereHas('deliveryOrder')->doesntHave('invoice')->count(),
+            'finance_pending_verification' => \App\Models\Invoice::where('status', 'pending_verification')->count(),
+            'finance_unpaid_invoices' => \App\Models\Invoice::where('status', '!=', 'paid')->count(),
+            'finance_unpaid_vendors' => \App\Models\OutboundPo::where('status', 'completed')->where('payment_status', 'unpaid')->count(),
         ];
     }
 

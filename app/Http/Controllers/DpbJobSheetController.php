@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobSheet;
 use App\Models\PurchaseOrder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DpbJobSheetController extends Controller
@@ -42,8 +43,13 @@ class DpbJobSheetController extends Controller
 
     public function store(Request $request, PurchaseOrder $purchaseOrder)
     {
+        if ($purchaseOrder->jobSheet()->exists()) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Job Sheet untuk Purchase Order ini sudah dibuat.');
+        }
+
         $validated = $request->validate([
-            'job_sheet_number' => 'required|string|unique:job_sheets,job_sheet_number|max:255',
+            'job_sheet_number' => 'required|string|max:255',
             'pic' => 'required|string|max:255',
             'delivery_date' => 'required|date',
             'details' => 'nullable|string',
@@ -53,20 +59,38 @@ class DpbJobSheetController extends Controller
         $inquiry = $purchaseOrder->quotation->inquiry;
         
         $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
+        $alreadyCreated = false;
 
-        $purchaseOrder->jobSheet()->create([
-            'job_sheet_number' => $validated['job_sheet_number'],
-            'execution_type' => $executionType,
-            'status' => 'pending',
-            'pic' => $validated['pic'],
-            'delivery_date' => $validated['delivery_date'],
-            'details' => $validated['details'] ?? null,
-        ]);
+        DB::transaction(function () use ($purchaseOrder, $inquiry, $validated, $executionType, &$alreadyCreated) {
+            if ($purchaseOrder->jobSheet()->lockForUpdate()->exists()) {
+                $alreadyCreated = true;
+                return;
+            }
+
+            $jobSheetNumber = $validated['job_sheet_number'];
+            if (JobSheet::where('job_sheet_number', $jobSheetNumber)->lockForUpdate()->exists()) {
+                $jobSheetNumber = $this->generateJobSheetNumber($inquiry, true);
+            }
+
+            $purchaseOrder->jobSheet()->create([
+                'job_sheet_number' => $jobSheetNumber,
+                'execution_type' => $executionType,
+                'status' => 'pending',
+                'pic' => $validated['pic'],
+                'delivery_date' => $validated['delivery_date'],
+                'details' => $validated['details'] ?? null,
+            ]);
+        });
+
+        if ($alreadyCreated) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Job Sheet untuk Purchase Order ini sudah dibuat.');
+        }
 
         return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil diregistrasi.');
     }
 
-    private function generateJobSheetNumber($inquiry)
+    private function generateJobSheetNumber($inquiry, bool $lock = false)
     {
         $requestType = $inquiry->request_type;
         $categoryMap = [
@@ -81,9 +105,14 @@ class DpbJobSheetController extends Controller
 
         $prefix = "{$catChar}{$divChar}{$year}";
 
-        $lastJobSheet = JobSheet::where('job_sheet_number', 'like', "{$prefix}.0.%")
-            ->orderBy('id', 'desc')
-            ->first();
+        $query = JobSheet::where('job_sheet_number', 'like', "{$prefix}.0.%")
+            ->orderBy('id', 'desc');
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $lastJobSheet = $query->first();
 
         $sequence = 1;
         if ($lastJobSheet) {

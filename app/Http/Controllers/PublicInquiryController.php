@@ -6,6 +6,7 @@ use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 
@@ -67,14 +68,16 @@ class PublicInquiryController extends Controller
             $attachmentPath = $request->file('attachment')->store('inquiries', 'public');
         }
 
-        // Buat Inquiry (document_number otomatis di-generate oleh Model Inquiry)
-        $user->inquiries()->create([
-            'request_type' => $validated['request_type'],
-            'description' => $description,
-            'details' => $details,
-            'attachment_path' => $attachmentPath,
-            'feasibility_status' => 'pending',
-        ]);
+        // Buat Inquiry (document_number otomatis di-generate oleh Model Inquiry di dalam transaksi)
+        DB::transaction(function () use ($user, $validated, $description, $details, $attachmentPath) {
+            $user->inquiries()->create([
+                'request_type' => $validated['request_type'],
+                'description' => $description,
+                'details' => $details,
+                'attachment_path' => $attachmentPath,
+                'feasibility_status' => 'pending',
+            ]);
+        });
 
         return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dikirim. Anda sekarang telah masuk ke Dashboard Pelanggan.');
     }

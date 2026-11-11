@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 use App\Models\Invoice;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class CustomerInvoiceController extends Controller
@@ -31,9 +32,15 @@ class CustomerInvoiceController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
+        if ($invoice->status === 'paid') {
+            return redirect()->back()->with('error', 'Tagihan ini sudah lunas.');
+        }
+
         $validated = $request->validate([
             'payment_method_preference' => 'required|in:COD,Transfer',
-            'payment_proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+            'payment_proof' => 'required_if:payment_method_preference,Transfer|nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ], [
+            'payment_proof.required_if' => 'Bukti transfer wajib diunggah untuk metode pembayaran Transfer Bank.'
         ]);
 
         $data = [
@@ -42,8 +49,16 @@ class CustomerInvoiceController extends Controller
         ];
 
         if ($request->hasFile('payment_proof')) {
+            if ($invoice->payment_proof_path) {
+                Storage::disk('public')->delete($invoice->payment_proof_path);
+            }
             $path = $request->file('payment_proof')->store('payment_proofs', 'public');
             $data['payment_proof_path'] = $path;
+        } elseif ($validated['payment_method_preference'] === 'COD') {
+            if ($invoice->payment_proof_path) {
+                Storage::disk('public')->delete($invoice->payment_proof_path);
+            }
+            $data['payment_proof_path'] = null;
         }
 
         $invoice->update($data);

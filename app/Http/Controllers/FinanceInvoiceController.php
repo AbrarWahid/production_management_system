@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobSheet;
 use App\Models\Invoice;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class FinanceInvoiceController extends Controller
@@ -62,7 +63,7 @@ class FinanceInvoiceController extends Controller
 
         $validated = $request->validate([
             'address' => 'required|string',
-            'invoice_number' => 'required|string|unique:invoices,invoice_number',
+            'invoice_number' => 'required|string',
             'up' => 'nullable|string',
             'date' => 'required|date',
             'products' => 'required|array',
@@ -81,42 +82,66 @@ class FinanceInvoiceController extends Controller
         // Update customer address if provided
         $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
         $customer = $jobSheet->purchaseOrder->quotation->inquiry->customer;
-        if ($customer && $validated['address']) {
-            $customer->update(['address' => $validated['address']]);
-        }
+        $alreadyCreated = false;
 
-        $jobSheet->invoice()->create([
-            'invoice_number' => $validated['invoice_number'],
-            'up' => $validated['up'],
-            'date' => $validated['date'],
-            'products' => $validated['products'],
-            
-            'sub_total' => $validated['sub_total'],
-            'down_payment' => $validated['down_payment'],
-            'discount' => $validated['discount'],
-            'dpp' => $validated['dpp'],
-            'tax_ppn' => $validated['tax_ppn'],
-            'shipping_cost' => $validated['shipping_cost'],
-            'grand_total' => $validated['grand_total'],
-            
-            'remarks' => $validated['remarks'],
-            'amount' => $validated['grand_total'], // legacy column keeping sync
-            'status' => 'unpaid',
-        ]);
+        DB::transaction(function () use ($jobSheet, $customer, $validated, &$alreadyCreated) {
+            if ($jobSheet->invoice()->lockForUpdate()->exists()) {
+                $alreadyCreated = true;
+                return;
+            }
+
+            if ($customer && $validated['address']) {
+                $customer->update(['address' => $validated['address']]);
+            }
+
+            $invoiceNumber = $validated['invoice_number'];
+            if (Invoice::where('invoice_number', $invoiceNumber)->lockForUpdate()->exists()) {
+                $invoiceNumber = $this->generateInvoiceNumber(true);
+            }
+
+            $jobSheet->invoice()->create([
+                'invoice_number' => $invoiceNumber,
+                'up' => $validated['up'],
+                'date' => $validated['date'],
+                'products' => $validated['products'],
+                
+                'sub_total' => $validated['sub_total'],
+                'down_payment' => $validated['down_payment'],
+                'discount' => $validated['discount'],
+                'dpp' => $validated['dpp'],
+                'tax_ppn' => $validated['tax_ppn'],
+                'shipping_cost' => $validated['shipping_cost'],
+                'grand_total' => $validated['grand_total'],
+                
+                'remarks' => $validated['remarks'],
+                'amount' => $validated['grand_total'], // legacy column keeping sync
+                'status' => 'unpaid',
+            ]);
+        });
+
+        if ($alreadyCreated) {
+            return redirect()->route('finance.invoices.index')
+                ->with('error', 'Invoice untuk Job Sheet ini sudah ada.');
+        }
 
         return redirect()->route('finance.invoices.index')
             ->with('status', 'Invoice berhasil diterbitkan.');
     }
 
-    private function generateInvoiceNumber()
+    private function generateInvoiceNumber(bool $lock = false)
     {
         $year = date('y'); // 2 digits year e.g. 26
         $month = date('m'); // 2 digits month e.g. 08
         $prefix = "Inv-{$year}.{$month}"; // Inv-26.08
 
-        $lastInvoice = Invoice::where('invoice_number', 'like', "{$prefix}.%")
-            ->orderBy('id', 'desc')
-            ->first();
+        $query = Invoice::where('invoice_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc');
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $lastInvoice = $query->first();
 
         $sequence = 1;
         if ($lastInvoice) {

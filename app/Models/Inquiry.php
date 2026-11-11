@@ -48,6 +48,7 @@ class Inquiry extends Model
 
         $lastInquiry = self::where('document_number', 'like', "{$prefix}%")
             ->orderBy('id', 'desc')
+            ->lockForUpdate()
             ->first();
 
         $nextNumber = 1;

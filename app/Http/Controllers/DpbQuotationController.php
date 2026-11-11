@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Inquiry;
 use App\Models\Quotation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DpbQuotationController extends Controller
@@ -40,8 +41,13 @@ class DpbQuotationController extends Controller
 
     public function store(Request $request, Inquiry $inquiry)
     {
+        if ($inquiry->quotation()->exists()) {
+            return redirect()->route('dpb.quotations.index')
+                ->with('error', 'Quotation untuk Inquiry ini sudah dibuat.');
+        }
+
         $validated = $request->validate([
-            'quotation_number' => 'required|string|unique:quotations,quotation_number|max:255',
+            'quotation_number' => 'required|string|max:255',
             'products' => 'required|array|min:1',
             'products.*.name' => 'required|string|max:255',
             'products.*.quantity' => 'required|integer|min:1',
@@ -53,15 +59,33 @@ class DpbQuotationController extends Controller
         ]);
 
         $totalAmount = collect($validated['products'])->sum('total_price');
+        $alreadyCreated = false;
 
-        $inquiry->quotation()->create([
-            'quotation_number' => $validated['quotation_number'],
-            'products' => $validated['products'],
-            'notes' => $validated['notes'] ?? null,
-            'payment_terms' => $validated['payment_terms'] ?? null,
-            'total_amount' => $totalAmount,
-            'status' => 'pending_customer_approval',
-        ]);
+        DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
+            if ($inquiry->quotation()->lockForUpdate()->exists()) {
+                $alreadyCreated = true;
+                return;
+            }
+
+            $quotationNumber = $validated['quotation_number'];
+            if (Quotation::where('quotation_number', $quotationNumber)->lockForUpdate()->exists()) {
+                $quotationNumber = $this->generateQuotationNumber(true);
+            }
+
+            $inquiry->quotation()->create([
+                'quotation_number' => $quotationNumber,
+                'products' => $validated['products'],
+                'notes' => $validated['notes'] ?? null,
+                'payment_terms' => $validated['payment_terms'] ?? null,
+                'total_amount' => $totalAmount,
+                'status' => 'pending_customer_approval',
+            ]);
+        });
+
+        if ($alreadyCreated) {
+            return redirect()->route('dpb.quotations.index')
+                ->with('error', 'Quotation untuk Inquiry ini sudah dibuat.');
+        }
 
         return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil dikirim ke Customer.');
     }
@@ -116,14 +140,19 @@ class DpbQuotationController extends Controller
         return redirect()->route('dpb.quotations.index')->with('status', $message);
     }
 
-    private function generateQuotationNumber()
+    private function generateQuotationNumber(bool $lock = false)
     {
         $year = date('y'); // 2 digits year
         $prefix = "Q{$year}";
 
-        $lastQuotation = Quotation::where('quotation_number', 'like', "{$prefix}.%")
-            ->orderBy('id', 'desc')
-            ->first();
+        $query = Quotation::where('quotation_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc');
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $lastQuotation = $query->first();
 
         $sequence = 1;
         if ($lastQuotation) {

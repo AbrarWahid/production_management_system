@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class FinanceReceiptController extends Controller
@@ -83,10 +84,24 @@ class FinanceReceiptController extends Controller
             'amount' => 'required|numeric'
         ]);
 
-        $invoice->receipt()->create($validated);
-        
-        // Update status invoice menjadi lunas
-        $invoice->update(['status' => 'paid']);
+        $alreadyCreated = false;
+
+        DB::transaction(function () use ($invoice, $validated, &$alreadyCreated) {
+            if ($invoice->receipt()->lockForUpdate()->exists()) {
+                $alreadyCreated = true;
+                return;
+            }
+
+            $invoice->receipt()->create($validated);
+            
+            // Update status invoice menjadi lunas
+            $invoice->update(['status' => 'paid']);
+        });
+
+        if ($alreadyCreated) {
+            return redirect()->route('finance.receipts.index')
+                ->with('error', 'Kuitansi untuk Invoice ini sudah ada.');
+        }
 
         return redirect()->route('finance.receipts.index')
             ->with('status', 'Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.');

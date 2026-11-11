@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobSheet;
 use App\Models\DeliveryOrder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class LogistikDeliveryOrderController extends Controller
@@ -64,21 +65,40 @@ class LogistikDeliveryOrderController extends Controller
         }
 
         $validated = $request->validate([
-            'do_number' => 'required|string|unique:delivery_orders,do_number',
+            'do_number' => 'required|string',
             'delivery_date' => 'required|date',
             'quantity' => 'required|string|max:255',
             'description' => 'required|string',
             'forwarding_instructions' => 'nullable|string'
         ]);
 
-        $jobSheet->deliveryOrder()->create([
-            'do_number' => $validated['do_number'],
-            'delivery_date' => $validated['delivery_date'],
-            'quantity' => $validated['quantity'],
-            'description' => $validated['description'],
-            'forwarding_instructions' => $validated['forwarding_instructions'],
-            'status' => 'delivered'
-        ]);
+        $alreadyCreated = false;
+
+        DB::transaction(function () use ($jobSheet, $validated, &$alreadyCreated) {
+            if ($jobSheet->deliveryOrder()->lockForUpdate()->exists()) {
+                $alreadyCreated = true;
+                return;
+            }
+
+            $doNumber = $validated['do_number'];
+            if (DeliveryOrder::where('do_number', $doNumber)->lockForUpdate()->exists()) {
+                $doNumber = $this->generateDoNumber(true);
+            }
+
+            $jobSheet->deliveryOrder()->create([
+                'do_number' => $doNumber,
+                'delivery_date' => $validated['delivery_date'],
+                'quantity' => $validated['quantity'],
+                'description' => $validated['description'],
+                'forwarding_instructions' => $validated['forwarding_instructions'],
+                'status' => 'delivered'
+            ]);
+        });
+
+        if ($alreadyCreated) {
+            return redirect()->route('logistik.delivery-orders.index')
+                ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
+        }
 
         return redirect()->route('logistik.delivery-orders.index')
             ->with('status', 'Delivery Order berhasil diterbitkan.');
@@ -109,14 +129,19 @@ class LogistikDeliveryOrderController extends Controller
             ->with('status', 'Delivery Order berhasil diperbarui.');
     }
 
-    private function generateDoNumber()
+    private function generateDoNumber(bool $lock = false)
     {
         $year = date('y'); // 2 digits year
         $prefix = "DO{$year}";
 
-        $lastDo = DeliveryOrder::where('do_number', 'like', "{$prefix}.%")
-            ->orderBy('id', 'desc')
-            ->first();
+        $query = DeliveryOrder::where('do_number', 'like', "{$prefix}.%")
+            ->orderBy('id', 'desc');
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $lastDo = $query->first();
 
         $sequence = 1;
         if ($lastDo) {
