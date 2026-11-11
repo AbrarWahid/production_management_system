@@ -67,7 +67,7 @@ class CustomerQuotationController extends Controller
 
         if ($request->status === 'approved') {
             $rules['po_number'] = 'required|string|unique:purchase_orders,po_number|max:255';
-            $rules['document'] = 'nullable|file|max:10240'; // max 10MB
+            $rules['document'] = 'nullable|file|mimes:pdf,doc,docx,png,jpg,jpeg|max:10240'; // max 10MB
         } elseif ($request->status === 'rejected') {
             $rules['rejection_reason'] = 'required|string|max:1000';
         }

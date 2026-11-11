@@ -27,7 +27,7 @@ class InquiryController extends Controller
         $validated = $request->validate([
             'request_type' => 'required|string|max:255',
             'details' => 'nullable|array',
-            'attachment' => 'nullable|file|max:10240',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,zip,rar,png,jpg,jpeg|max:10240',
         ]);
 
         $attachmentPath = null;
@@ -82,7 +82,7 @@ class InquiryController extends Controller
         $validated = $request->validate([
             'request_type' => 'required|string|max:255',
             'details' => 'nullable|array',
-            'attachment' => 'nullable|file|max:10240',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,zip,rar,png,jpg,jpeg|max:10240',
         ]);
 
         $attachmentPath = $inquiry->attachment_path;

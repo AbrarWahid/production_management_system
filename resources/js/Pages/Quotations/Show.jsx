@@ -313,6 +313,7 @@ export default function Show({ quotation }) {
                             <Input
                                 id="document"
                                 type="file"
+                                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
                                 onChange={e => setData('document', e.target.files[0])}
                                 className="w-full"
                             />
