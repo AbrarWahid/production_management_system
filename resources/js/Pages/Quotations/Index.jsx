@@ -111,21 +111,21 @@ export default function Index({ quotations }) {
                                     {filteredQuotations.map((quote) => (
                                         <div key={quote.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
                                             {/* Bagian Atas: Tipe Layanan & Badge */}
-                                            <div className="px-5 pt-4 pb-3 border-b border-slate-100 bg-slate-50/50 flex justify-between items-start gap-2">
-                                                <div className="flex gap-3">
-                                                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                                        <FileText className="w-5 h-5" />
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5 whitespace-nowrap">TIPE LAYANAN</p>
-                                                        <p className="font-bold text-slate-900 text-base whitespace-nowrap">
-                                                            {quote.inquiry?.request_type || '-'}
-                                                        </p>
-                                                    </div>
+                                            <div className="px-5 pt-4 pb-3 border-b border-slate-100 bg-slate-50/50 flex items-start gap-3">
+                                                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                                    <FileText className="w-5 h-5" />
                                                 </div>
-                                                <Badge className={`${getStatusColor(quote.status)} shadow-none font-medium shrink-0`}>
-                                                    {getStatusText(quote.status)}
-                                                </Badge>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">TIPE LAYANAN</p>
+                                                        <Badge className={`${getStatusColor(quote.status)} shadow-none font-medium shrink-0 whitespace-nowrap`}>
+                                                            {getStatusText(quote.status)}
+                                                        </Badge>
+                                                    </div>
+                                                    <p className="font-bold text-slate-900 text-base leading-snug">
+                                                        {quote.inquiry?.request_type || '-'}
+                                                    </p>
+                                                </div>
                                             </div>
                                             
                                             {/* Bagian Bawah: Total Penawaran & Footer */}
