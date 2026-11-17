@@ -36,9 +36,17 @@ class CustomerInvoiceController extends Controller
             return redirect()->back()->with('error', 'Tagihan ini sudah lunas.');
         }
 
+        $inquiryPaymentMethod = $invoice->jobSheet->purchaseOrder->quotation->inquiry->details['terms_of_payment']
+            ?? $invoice->payment_method_preference
+            ?? $request->input('payment_method_preference', 'Transfer');
+
+        $request->merge([
+            'payment_method_preference' => $inquiryPaymentMethod,
+        ]);
+
         $validated = $request->validate([
             'payment_method_preference' => 'required|in:COD,Transfer',
-            'payment_proof' => 'required_if:payment_method_preference,Transfer|nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+            'payment_proof' => 'required_if:payment_method_preference,Transfer|nullable|file|mimes:jpg,jpeg,png,pdf|max:10240'
         ], [
             'payment_proof.required_if' => 'Bukti transfer wajib diunggah untuk metode pembayaran Transfer Bank.'
         ]);

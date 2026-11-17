@@ -51,10 +51,20 @@ export default function Index({ invoices }) {
         payment_proof: null
     });
 
+    const getPaymentMethod = (invoice) => {
+        return invoice?.job_sheet?.purchase_order?.quotation?.inquiry?.details?.terms_of_payment
+            || invoice?.payment_method_preference
+            || 'Transfer';
+    };
+
     const openPaymentModal = (invoice) => {
+        const chosenMethod = getPaymentMethod(invoice);
         setSelectedInvoice(invoice);
+        setData({
+            payment_method_preference: chosenMethod,
+            payment_proof: null,
+        });
         setIsPaymentModalOpen(true);
-        reset();
     };
 
     const submitPayment = (e) => {
@@ -237,40 +247,29 @@ export default function Index({ invoices }) {
                                 Pembayaran Invoice
                             </AlertDialogTitle>
                             <AlertDialogDescription className="text-slate-500 text-sm mt-1">
-                                Pilih metode pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong>
+                                Konfirmasi pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong>
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                     </div>
                     
-                    <form onSubmit={submitPayment} className="px-6 pb-6 pt-4 space-y-8 bg-white">
-                        <div className="space-y-4">
-                            <Label className="text-base font-bold text-slate-900">Metode Pembayaran</Label>
-                            <RadioGroup 
-                                value={data.payment_method_preference} 
-                                onValueChange={(v) => setData('payment_method_preference', v)}
-                                className="grid grid-cols-2 gap-4"
-                            >
+                    <form onSubmit={submitPayment} className="px-6 pb-6 pt-4 space-y-6 bg-white">
+                        <div className="space-y-2.5">
+                            <Label className="text-sm font-bold text-slate-700 uppercase tracking-wider">Metode Pembayaran (Sesuai Pengajuan)</Label>
+                            <div className="flex items-center gap-3.5 rounded-xl border-2 border-primary/20 bg-primary/5 p-4 text-primary">
+                                {data.payment_method_preference === 'Transfer' ? (
+                                    <CreditCard className="h-6 w-6 text-primary shrink-0" />
+                                ) : (
+                                    <Banknote className="h-6 w-6 text-primary shrink-0" />
+                                )}
                                 <div>
-                                    <RadioGroupItem value="Transfer" id="Transfer" className="peer sr-only" />
-                                    <Label
-                                        htmlFor="Transfer"
-                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-primary peer-data-checked:bg-primary/5 peer-data-checked:text-primary cursor-pointer transition-all"
-                                    >
-                                        <CreditCard className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-primary" />
-                                        <span className="font-semibold text-sm">Transfer Bank</span>
-                                    </Label>
+                                    <p className="font-bold text-slate-900 text-base">
+                                        {data.payment_method_preference === 'Transfer' ? 'Transfer Bank' : 'Cash on Delivery (COD)'}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                        Metode pembayaran ini mengikuti pilihan saat pengajuan layanan (RFQ)
+                                    </p>
                                 </div>
-                                <div>
-                                    <RadioGroupItem value="COD" id="COD" className="peer sr-only" />
-                                    <Label
-                                        htmlFor="COD"
-                                        className="flex flex-col items-center justify-between rounded-xl border-2 border-slate-100 bg-slate-50/50 p-4 hover:bg-slate-50 hover:border-slate-200 peer-data-checked:border-primary peer-data-checked:bg-primary/5 peer-data-checked:text-primary cursor-pointer transition-all"
-                                    >
-                                        <Banknote className="mb-3 h-7 w-7 text-slate-400 peer-data-checked:text-primary" />
-                                        <span className="font-semibold text-sm">Cash on Delivery</span>
-                                    </Label>
-                                </div>
-                            </RadioGroup>
+                            </div>
                         </div>
 
                         {data.payment_method_preference === 'Transfer' && (

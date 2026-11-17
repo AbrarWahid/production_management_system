@@ -115,6 +115,7 @@ class FinanceInvoiceController extends Controller
                 
                 'remarks' => $validated['remarks'],
                 'amount' => $validated['grand_total'], // legacy column keeping sync
+                'payment_method_preference' => $jobSheet->purchaseOrder?->quotation?->inquiry?->details['terms_of_payment'] ?? 'Transfer',
                 'status' => 'unpaid',
             ]);
         });
