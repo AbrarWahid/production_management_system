@@ -30,27 +30,18 @@ export default function Print({ quotation }) {
             
             <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl relative overflow-hidden print:shadow-none print:w-full print:h-auto">
 
-                {/* Control bar, hidden on print */}
-                <div className="print:hidden absolute top-0 left-0 w-full bg-blue-600 p-4 flex justify-between items-center z-10 shadow-md">
-                    <span className="text-white font-semibold">Tampilan Cetak Quotation</span>
-                    <div className="flex gap-4">
-                        <button 
-                            onClick={() => window.close()} 
-                            className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded text-sm transition-colors"
-                        >
-                            Tutup
-                        </button>
-                        <button 
-                            onClick={() => window.print()} 
-                            className="px-4 py-2 bg-white text-blue-600 font-bold rounded text-sm hover:bg-gray-100 shadow-sm transition-colors"
-                        >
-                            Cetak (PDF)
-                        </button>
-                    </div>
+                {/* Fixed Action Button for screen only */}
+                <div className="fixed top-4 right-4 print:hidden flex gap-2 z-50">
+                    <button onClick={() => window.print()} className="bg-blue-600 text-white text-sm px-4 py-2 rounded shadow hover:bg-blue-700 font-semibold cursor-pointer">
+                        Cetak PDF
+                    </button>
+                    <button onClick={() => window.close()} className="bg-gray-600 text-white text-sm px-4 py-2 rounded shadow hover:bg-gray-700 font-semibold cursor-pointer">
+                        Tutup
+                    </button>
                 </div>
 
                 {/* Document Content */}
-                <div className="p-[15mm] sm:p-[20mm] pt-[80px] print:pt-[15mm] text-black font-sans relative z-10">
+                <div className="p-[15mm] sm:p-[20mm] print:p-0 text-black font-sans relative z-10">
                     
                     {/* Header Table */}
                     <table className="w-full border-collapse border border-black mb-6 text-xs sm:text-[13px]">
