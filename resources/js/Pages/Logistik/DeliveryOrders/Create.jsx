@@ -33,12 +33,17 @@ export default function Create({ jobSheet, generatedDoNumber }) {
     const rawDescription = inquiry?.details?.nama_barang || inquiry?.description || '';
     const defaultDescription = String(rawDescription);
     
-    // Default format date YYYY-MM-DD
+    // Default format date YYYY-MM-DD synchronized from Inquiry target_delivery / JobSheet delivery_date
     const today = new Date().toISOString().split('T')[0];
+    const defaultDeliveryDate = inquiry?.target_delivery
+        || inquiry?.details?.target_delivery
+        || inquiry?.details?.tanggal_pelaksanaan
+        || jobSheet.delivery_date
+        || today;
 
     const { data, setData, post, processing, errors } = useForm({
         do_number: generatedDoNumber || '',
-        delivery_date: today,
+        delivery_date: defaultDeliveryDate,
         quantity: defaultQuantity,
         description: defaultDescription,
         forwarding_instructions: ''

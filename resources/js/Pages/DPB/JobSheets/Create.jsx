@@ -28,7 +28,7 @@ export default function Create({ purchaseOrder, generatedJobSheetNumber }) {
     const { data, setData, post, processing, errors } = useForm({
         job_sheet_number: generatedJobSheetNumber || '',
         pic: '',
-        delivery_date: inquiry?.target_delivery || inquiry?.details?.target_delivery || '',
+        delivery_date: inquiry?.target_delivery || inquiry?.details?.target_delivery || inquiry?.details?.tanggal_pelaksanaan || '',
         details: ''
     });
 

@@ -34,12 +34,19 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
     const initialProducts = jobSheet.purchase_order?.quotation?.products || [];
     
     const today = new Date().toISOString().split('T')[0];
+    const inquiry = jobSheet.purchase_order?.quotation?.inquiry;
+    const defaultInvoiceDate = jobSheet.delivery_order?.delivery_date
+        || inquiry?.target_delivery
+        || inquiry?.details?.target_delivery
+        || inquiry?.details?.tanggal_pelaksanaan
+        || jobSheet.delivery_date
+        || today;
 
     const { data, setData, post, processing, errors } = useForm({
         address: customer?.address || '',
         invoice_number: generatedInvoiceNumber || '',
         up: '',
-        date: today,
+        date: defaultInvoiceDate,
         products: initialProducts,
         sub_total: 0,
         down_payment: 0,
