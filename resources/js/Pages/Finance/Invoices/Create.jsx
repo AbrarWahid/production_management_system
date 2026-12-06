@@ -32,6 +32,26 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
     
     // Automatically pull products from Quotation
     const initialProducts = jobSheet.purchase_order?.quotation?.products || [];
+    const initialSubTotal = initialProducts.reduce((acc, curr) => acc + (Number(curr.total_price) || 0), 0);
+
+    // Extract DP percentage from payment_terms (e.g., "DP 50%", "DP50%", "Uang Muka 30%", "50%")
+    const extractDpPercentage = (termsText) => {
+        if (!termsText || termsText === '-') return 0;
+        const dpMatch = String(termsText).match(/(?:dp|down\s*payment|uang\s*muka)\s*[:=-]?\s*(\d+(?:[.,]\d+)?)\s*%?/i);
+        if (dpMatch) {
+            const pct = parseFloat(dpMatch[1].replace(',', '.'));
+            return pct > 0 && pct < 100 ? pct : 0;
+        }
+        const pctMatch = String(termsText).match(/(\d+(?:[.,]\d+)?)\s*%/);
+        if (pctMatch) {
+            const pct = parseFloat(pctMatch[1].replace(',', '.'));
+            return pct > 0 && pct < 100 ? pct : 0;
+        }
+        return 0;
+    };
+
+    const dpPercentage = extractDpPercentage(paymentTerms);
+    const initialDownPayment = dpPercentage > 0 ? Math.round(initialSubTotal * (dpPercentage / 100)) : 0;
     
     const today = new Date().toISOString().split('T')[0];
     const inquiry = jobSheet.purchase_order?.quotation?.inquiry;
@@ -48,8 +68,8 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
         up: '',
         date: defaultInvoiceDate,
         products: initialProducts,
-        sub_total: 0,
-        down_payment: 0,
+        sub_total: initialSubTotal,
+        down_payment: initialDownPayment,
         discount: 0,
         dpp: 0,
         tax_ppn: 0,
@@ -327,7 +347,14 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                                         </div>
                                         
                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <span className="text-slate-500 font-semibold">Uang Muka / DP</span>
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-slate-500 font-semibold">Uang Muka / DP</span>
+                                                {dpPercentage > 0 && (
+                                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                                                        Otomatis {dpPercentage}%
+                                                    </span>
+                                                )}
+                                            </div>
                                             <div className="relative w-full sm:w-48">
                                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                                     <span className="text-slate-400 font-medium">Rp</span>

@@ -24,6 +24,7 @@ class Invoice extends Model
         'grand_total',
         'remarks',
         'payment_method_preference',
+        'dp_proof_path',
         'payment_proof_path',
     ];
 

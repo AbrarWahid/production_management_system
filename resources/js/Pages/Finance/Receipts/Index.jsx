@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { ReceiptText, ArrowRight, CheckCircle2, User, FileText, Paperclip, Printer, Search } from 'lucide-react';
+import { ReceiptText, ArrowRight, CheckCircle2, User, FileText, Paperclip, Printer, Search, XCircle } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -58,13 +58,31 @@ export default function Index({ pendingInvoices, receipts }) {
                                                     </span>
                                                     <span className="text-slate-300 hidden sm:inline">•</span>
                                                     <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200">
-                                                        Tagihan: Rp {Number(inv.grand_total).toLocaleString('id-ID')}
+                                                        {Number(inv.down_payment || 0) > 0
+                                                            ? `DP: Rp ${Number(inv.down_payment).toLocaleString('id-ID')} • Sisa: Rp ${Number(inv.grand_total).toLocaleString('id-ID')}`
+                                                            : `Tagihan: Rp ${Number(inv.grand_total).toLocaleString('id-ID')}`}
                                                     </span>
+                                                    {inv.status === 'pending_dp_verification' && (
+                                                        <>
+                                                            <span className="text-slate-300 hidden sm:inline">•</span>
+                                                            <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200">
+                                                                Verifikasi Bukti DP
+                                                            </span>
+                                                        </>
+                                                    )}
+                                                    {inv.status === 'dp_paid' && (
+                                                        <>
+                                                            <span className="text-slate-300 hidden sm:inline">•</span>
+                                                            <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                                DP Lunas (Menunggu Pelunasan)
+                                                            </span>
+                                                        </>
+                                                    )}
                                                     {inv.status === 'pending_verification' && (
                                                         <>
                                                             <span className="text-slate-300 hidden sm:inline">•</span>
                                                             <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
-                                                                Pengecekan Pembayaran
+                                                                Pengecekan Pelunasan
                                                             </span>
                                                         </>
                                                     )}
@@ -74,21 +92,44 @@ export default function Index({ pendingInvoices, receipts }) {
                                                     {inv.job_sheet?.purchase_order?.quotation?.inquiry?.request_type}
                                                 </h4>
                                                 
-                                                <p className="text-sm text-slate-500 line-clamp-1 leading-relaxed">
-                                                    Ref DO: {inv.job_sheet?.delivery_order?.do_number} | PO: {inv.job_sheet?.purchase_order?.po_number}
+                                                <p className="text-sm text-slate-500 leading-relaxed flex flex-wrap items-center gap-y-1">
+                                                    <span>Ref DO: {inv.job_sheet?.delivery_order?.do_number} | PO: {inv.job_sheet?.purchase_order?.po_number}</span>
                                                     {inv.payment_method_preference && (
                                                         <span className="ml-2 px-2 py-0.5 bg-slate-100 rounded text-slate-600 font-medium text-xs">Opsi: {inv.payment_method_preference}</span>
                                                     )}
+                                                    {inv.dp_proof_path && (
+                                                        <a href={`/storage/${inv.dp_proof_path}`} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-900 underline">
+                                                            <Paperclip className="w-3 h-3" /> Bukti 1 (DP)
+                                                        </a>
+                                                    )}
                                                     {inv.payment_proof_path && (
-                                                        <a href={`/storage/${inv.payment_proof_path}`} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-800 underline">
-                                                            <Paperclip className="w-3 h-3" /> Bukti Transfer
+                                                        <a href={`/storage/${inv.payment_proof_path}`} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800 underline">
+                                                            <Paperclip className="w-3 h-3" /> {inv.dp_proof_path ? 'Bukti 2 (Pelunasan)' : 'Bukti Transfer'}
                                                         </a>
                                                     )}
                                                 </p>
                                             </div>
                                             
-                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto">
-                                                {!isKetuaFinance && inv.status === 'pending_verification' ? (
+                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto gap-2">
+                                                {!isKetuaFinance && inv.status === 'pending_dp_verification' ? (
+                                                    <>
+                                                        <Button
+                                                            size="sm"
+                                                            variant="outline"
+                                                            onClick={() => router.post(route('finance.receipts.reject', inv.id))}
+                                                            className="gap-1.5 rounded-xl border-red-200 text-red-600 hover:bg-red-50 h-10 px-4"
+                                                        >
+                                                            <XCircle className="w-4 h-4" /> Tolak DP
+                                                        </Button>
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={() => router.post(route('finance.receipts.approve-dp', inv.id))}
+                                                            className="gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm h-10 px-5"
+                                                        >
+                                                            <CheckCircle2 className="w-4 h-4" /> Verifikasi DP
+                                                        </Button>
+                                                    </>
+                                                ) : !isKetuaFinance && inv.status === 'pending_verification' ? (
                                                     <Link href={route('finance.receipts.create', inv.id)} className="w-full md:w-auto">
                                                         <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-slate-900 hover:bg-primary shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95 text-white">
                                                             Buat Kuitansi <ArrowRight className="w-4 h-4" />
@@ -97,7 +138,7 @@ export default function Index({ pendingInvoices, receipts }) {
                                                 ) : (
                                                     !isKetuaFinance && (
                                                         <span className="px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
-                                                            Menunggu Customer
+                                                            {inv.status === 'dp_paid' ? 'Menunggu Pelunasan Customer' : 'Menunggu Customer'}
                                                         </span>
                                                     )
                                                 )}

@@ -160,21 +160,42 @@ export default function Create({ invoice, initialPaymentFor }) {
                                             </div>
                                         </div>
 
-                                        <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-5">
-                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Bukti Pembayaran (File)</p>
+                                        <div className="bg-blue-50/50 border border-blue-100 rounded-xl p-5 space-y-3">
+                                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bukti Pembayaran (File)</p>
+                                            {invoice.dp_proof_path && (
+                                                <a 
+                                                    href={`/storage/${invoice.dp_proof_path}`} 
+                                                    target="_blank" 
+                                                    rel="noreferrer"
+                                                    className="inline-flex items-center justify-between gap-2 text-sm font-semibold text-amber-800 hover:text-amber-950 bg-white border border-amber-200 shadow-sm px-4 py-2.5 rounded-xl transition-colors w-full"
+                                                >
+                                                    <span className="inline-flex items-center gap-2">
+                                                        <Paperclip className="w-4 h-4" />
+                                                        Lihat Bukti 1 (Uang Muka / DP)
+                                                    </span>
+                                                    <span className="text-xs font-bold text-amber-700">
+                                                        Rp {Number(invoice.down_payment || 0).toLocaleString('id-ID')}
+                                                    </span>
+                                                </a>
+                                            )}
                                             {invoice.payment_proof_path ? (
                                                 <a 
                                                     href={`/storage/${invoice.payment_proof_path}`} 
                                                     target="_blank" 
                                                     rel="noreferrer"
-                                                    className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900 bg-white border border-blue-200 shadow-sm px-4 py-2.5 rounded-xl transition-colors w-full"
+                                                    className="inline-flex items-center justify-between gap-2 text-sm font-semibold text-blue-700 hover:text-blue-900 bg-white border border-blue-200 shadow-sm px-4 py-2.5 rounded-xl transition-colors w-full"
                                                 >
-                                                    <Paperclip className="w-4 h-4" />
-                                                    Lihat Lampiran Bukti
+                                                    <span className="inline-flex items-center gap-2">
+                                                        <Paperclip className="w-4 h-4" />
+                                                        {invoice.dp_proof_path ? 'Lihat Bukti 2 (Pelunasan Sisa)' : 'Lihat Lampiran Bukti'}
+                                                    </span>
+                                                    <span className="text-xs font-bold text-blue-700">
+                                                        Rp {Number(invoice.grand_total || 0).toLocaleString('id-ID')}
+                                                    </span>
                                                 </a>
                                             ) : (
                                                 <div className="text-sm text-slate-500 italic px-2 py-2">
-                                                    Tidak ada bukti yang dilampirkan (misal: COD).
+                                                    Tidak ada bukti pelunasan yang dilampirkan (misal: COD).
                                                 </div>
                                             )}
                                         </div>

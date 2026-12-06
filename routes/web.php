@@ -133,6 +133,7 @@ Route::middleware('auth')->group(function () {
             
             Route::get('/receipts/{invoice}/create', [\App\Http\Controllers\FinanceReceiptController::class, 'create'])->name('receipts.create');
             Route::post('/receipts/{invoice}', [\App\Http\Controllers\FinanceReceiptController::class, 'store'])->name('receipts.store');
+            Route::post('/receipts/{invoice}/approve-dp', [\App\Http\Controllers\FinanceReceiptController::class, 'approveDp'])->name('receipts.approve-dp');
             Route::post('/receipts/{invoice}/reject', [\App\Http\Controllers\FinanceReceiptController::class, 'reject'])->name('receipts.reject');
             Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
             Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');

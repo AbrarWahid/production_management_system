@@ -2,7 +2,7 @@ import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText, Printer, Search } from 'lucide-react';
+import { Receipt, CreditCard, Wallet, Banknote, Loader2, Info, CalendarDays, FileText, Printer, Search, CheckCircle2, Paperclip } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogContent,
@@ -39,8 +39,8 @@ export default function Index({ invoices }) {
         }
 
         let matchesStatus = true;
-        if (statusFilter === 'unpaid') matchesStatus = ['unpaid', 'payment_failed'].includes(invoice.status);
-        if (statusFilter === 'pending_verification') matchesStatus = invoice.status === 'pending_verification';
+        if (statusFilter === 'unpaid') matchesStatus = ['unpaid', 'dp_paid', 'dp_payment_failed', 'payment_failed'].includes(invoice.status);
+        if (statusFilter === 'pending_verification') matchesStatus = ['pending_dp_verification', 'pending_verification'].includes(invoice.status);
         if (statusFilter === 'paid') matchesStatus = invoice.status === 'paid';
 
         return matchesSearch && matchesStatus;
@@ -55,6 +55,11 @@ export default function Index({ invoices }) {
         return invoice?.job_sheet?.purchase_order?.quotation?.inquiry?.details?.terms_of_payment
             || invoice?.payment_method_preference
             || 'Transfer';
+    };
+
+    const isDpPaymentStage = (invoice) => {
+        if (!invoice) return false;
+        return Number(invoice.down_payment || 0) > 0 && ['unpaid', 'dp_payment_failed'].includes(invoice.status);
     };
 
     const openPaymentModal = (invoice) => {
@@ -77,11 +82,15 @@ export default function Index({ invoices }) {
         });
     };
 
-    const getStatusBadge = (status) => {
+    const getStatusBadge = (status, invoice) => {
+        const hasDp = Number(invoice?.down_payment || 0) > 0;
         switch(status) {
             case 'paid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 shrink-0">Lunas</span>;
+            case 'pending_dp_verification': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 shrink-0">Verifikasi DP</span>;
+            case 'dp_paid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800 shrink-0">DP Lunas • Sisa Pelunasan</span>;
             case 'pending_verification': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 shrink-0">Menunggu Verifikasi</span>;
-            case 'unpaid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 shrink-0">Belum Dibayar</span>;
+            case 'unpaid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 shrink-0">{hasDp ? 'Tahap 1: Bayar DP' : 'Belum Dibayar'}</span>;
+            case 'dp_payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">Bukti DP Ditolak</span>;
             case 'payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">Pembayaran Ditolak</span>;
             default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 shrink-0">{status}</span>;
         }
@@ -147,7 +156,7 @@ export default function Index({ invoices }) {
                                                     <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <Receipt className="w-5 h-5" />
                                                     </div>
-                                                    {getStatusBadge(invoice.status)}
+                                                    {getStatusBadge(invoice.status, invoice)}
                                                 </div>
                                                 <div>
                                                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NO. INVOICE</p>
@@ -171,19 +180,86 @@ export default function Index({ invoices }) {
                                                         </p>
                                                     </div>
                                                 </div>
+
+                                                {Number(invoice.down_payment || 0) > 0 && (
+                                                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                                                                {['dp_paid', 'pending_verification', 'paid'].includes(invoice.status) ? (
+                                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                                                ) : (
+                                                                    <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                                                                )}
+                                                                Tahap 1: Uang Muka (DP)
+                                                            </span>
+                                                            <span className="font-bold text-slate-900">
+                                                                Rp {Number(invoice.down_payment).toLocaleString('id-ID')}
+                                                            </span>
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                                                                {invoice.status === 'paid' ? (
+                                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                                                ) : (
+                                                                    <span className="w-2 h-2 rounded-full bg-slate-300 shrink-0" />
+                                                                )}
+                                                                Tahap 2: Sisa Pelunasan
+                                                            </span>
+                                                            <span className="font-bold text-primary">
+                                                                Rp {Number(invoice.grand_total || invoice.amount).toLocaleString('id-ID')}
+                                                            </span>
+                                                        </div>
+                                                        {(invoice.dp_proof_path || invoice.payment_proof_path) && (
+                                                            <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
+                                                                {invoice.dp_proof_path && (
+                                                                    <a
+                                                                        href={`/storage/${invoice.dp_proof_path}`}
+                                                                        target="_blank"
+                                                                        rel="noreferrer"
+                                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"
+                                                                    >
+                                                                        <Paperclip className="w-3 h-3" /> Bukti 1 (DP)
+                                                                    </a>
+                                                                )}
+                                                                {invoice.payment_proof_path && (
+                                                                    <a
+                                                                        href={`/storage/${invoice.payment_proof_path}`}
+                                                                        target="_blank"
+                                                                        rel="noreferrer"
+                                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 hover:underline"
+                                                                    >
+                                                                        <Paperclip className="w-3 h-3" /> Bukti 2 (Pelunasan)
+                                                                    </a>
+                                                                )}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                )}
                                                 
                                                 <div className="pt-4 border-t border-slate-100 flex items-end justify-between">
-                                                    <p className="text-sm font-semibold text-slate-500 mb-1">Total Tagihan</p>
+                                                    <p className="text-sm font-semibold text-slate-500 mb-1">
+                                                        {Number(invoice.down_payment || 0) > 0
+                                                            ? (isDpPaymentStage(invoice) ? 'Tagihan Tahap 1 (DP)' : 'Tagihan Tahap 2 (Sisa)')
+                                                            : 'Total Tagihan'}
+                                                    </p>
                                                     <p className="text-xl font-extrabold text-slate-900">
                                                         <span className="text-sm text-slate-400 font-medium mr-1">Rp</span>
-                                                        {Number(invoice.grand_total || invoice.amount).toLocaleString('id-ID')}
+                                                        {Number(
+                                                            isDpPaymentStage(invoice)
+                                                                ? invoice.down_payment
+                                                                : (invoice.grand_total || invoice.amount)
+                                                        ).toLocaleString('id-ID')}
                                                     </p>
                                                 </div>
                                                 
-                                                {invoice.status === 'payment_failed' && (
+                                                {(invoice.status === 'payment_failed' || invoice.status === 'dp_payment_failed') && (
                                                     <div className="mt-2 p-3 bg-red-50 text-red-700 text-xs font-medium rounded-xl border border-red-100 flex items-start gap-2">
                                                         <Info className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-                                                        <span>Bukti pembayaran Anda sebelumnya ditolak. Silakan unggah bukti yang valid.</span>
+                                                        <span>
+                                                            {invoice.status === 'dp_payment_failed'
+                                                                ? 'Bukti pembayaran DP Anda ditolak. Silakan unggah ulang bukti DP yang valid.'
+                                                                : 'Bukti pembayaran pelunasan Anda ditolak. Silakan unggah bukti yang valid.'}
+                                                        </span>
                                                     </div>
                                                 )}
                                                 
@@ -196,16 +272,22 @@ export default function Index({ invoices }) {
                                                     >
                                                         <Printer className="w-4 h-4" /> Cetak Invoice
                                                     </a>
-                                                    {(invoice.status === 'unpaid' || invoice.status === 'payment_failed') && (
+                                                    {(['unpaid', 'dp_paid', 'dp_payment_failed', 'payment_failed'].includes(invoice.status)) && (
                                                         <Button 
                                                             onClick={() => openPaymentModal(invoice)} 
                                                             className={`w-full rounded-xl shadow-sm transition-all h-11 font-semibold ${
-                                                                invoice.status === 'payment_failed' 
+                                                                ['payment_failed', 'dp_payment_failed'].includes(invoice.status)
                                                                     ? 'bg-red-600 hover:bg-red-700 text-white'
                                                                     : 'bg-primary hover:bg-primary/90 text-primary-foreground'
                                                             }`}
                                                         >
-                                                            {invoice.status === 'payment_failed' ? 'Unggah Ulang Bukti' : 'Bayar Sekarang'}
+                                                            {invoice.status === 'dp_payment_failed'
+                                                                ? 'Unggah Ulang Bukti DP'
+                                                                : invoice.status === 'payment_failed'
+                                                                    ? 'Unggah Ulang Bukti Pelunasan'
+                                                                    : Number(invoice.down_payment || 0) > 0
+                                                                        ? (isDpPaymentStage(invoice) ? '1. Bayar Uang Muka / DP' : '2. Bayar Sisa Pelunasan')
+                                                                        : 'Bayar Sekarang'}
                                                         </Button>
                                                     )}
                                                     
@@ -220,9 +302,12 @@ export default function Index({ invoices }) {
                                                         </a>
                                                     )}
 
-                                                    {invoice.status === 'pending_verification' && (
+                                                    {(invoice.status === 'pending_verification' || invoice.status === 'pending_dp_verification') && (
                                                         <div className="w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-500 h-11 rounded-xl text-sm font-semibold border border-slate-200">
-                                                            <Loader2 className="w-4 h-4 animate-spin" /> Menunggu Verifikasi Finance
+                                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                                            {invoice.status === 'pending_dp_verification'
+                                                                ? 'Menunggu Verifikasi DP (Finance)'
+                                                                : 'Menunggu Verifikasi Pelunasan'}
                                                         </div>
                                                     )}
                                                 </div>
@@ -244,10 +329,21 @@ export default function Index({ invoices }) {
                         </div>
                         <AlertDialogHeader className="relative z-10">
                             <AlertDialogTitle className="text-2xl font-bold flex items-center gap-2">
-                                Pembayaran Invoice
+                                {Number(selectedInvoice?.down_payment || 0) > 0
+                                    ? (isDpPaymentStage(selectedInvoice)
+                                        ? 'Tahap 1: Pembayaran Uang Muka (DP)'
+                                        : 'Tahap 2: Pembayaran Sisa Pelunasan')
+                                    : 'Pembayaran Invoice'}
                             </AlertDialogTitle>
                             <AlertDialogDescription className="text-slate-500 text-sm mt-1">
-                                Konfirmasi pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong>
+                                Konfirmasi pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong> sebesar{' '}
+                                <strong className="text-primary font-bold">
+                                    Rp {Number(
+                                        isDpPaymentStage(selectedInvoice)
+                                            ? selectedInvoice?.down_payment
+                                            : (selectedInvoice?.grand_total || selectedInvoice?.amount || 0)
+                                    ).toLocaleString('id-ID')}
+                                </strong>
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                     </div>
@@ -286,7 +382,14 @@ export default function Index({ invoices }) {
                                 </div>
                                 
                                 <div className="space-y-3">
-                                    <Label htmlFor="proof" className="font-semibold text-slate-700">Upload Bukti Transfer <span className="text-red-500">*</span></Label>
+                                    <Label htmlFor="proof" className="font-semibold text-slate-700">
+                                        {Number(selectedInvoice?.down_payment || 0) > 0
+                                            ? (isDpPaymentStage(selectedInvoice)
+                                                ? 'Upload Bukti Transfer ke-1 (Uang Muka / DP) '
+                                                : 'Upload Bukti Transfer ke-2 (Pelunasan Sisa) ')
+                                            : 'Upload Bukti Transfer '}
+                                        <span className="text-red-500">*</span>
+                                    </Label>
                                     <div className="relative">
                                         <Input
                                             id="proof"
@@ -304,7 +407,7 @@ export default function Index({ invoices }) {
 
                         {data.payment_method_preference === 'COD' && (
                             <div className="bg-slate-50 border border-slate-100 p-5 rounded-xl text-sm text-slate-600 leading-relaxed animate-in fade-in slide-in-from-top-2">
-                                Pembayaran tunai akan dilakukan di tempat saat serah terima barang atau di loket operasional. Klik <strong className="text-slate-900">Konfirmasi COD</strong> untuk mencatatkan pesanan.
+                                Pembayaran tunai akan dilakukan di tempat saat serah terima barang atau di loket operasional. Klik <strong className="text-slate-900">Konfirmasi COD</strong> untuk mencatatkan pembayaran.
                             </div>
                         )}
 
@@ -324,7 +427,13 @@ export default function Index({ invoices }) {
                                 ) : (
                                     <Banknote className="mr-2 h-4 w-4" />
                                 )}
-                                {data.payment_method_preference === 'Transfer' ? 'Kirim Bukti Transfer' : 'Konfirmasi COD'}
+                                {data.payment_method_preference === 'Transfer'
+                                    ? (Number(selectedInvoice?.down_payment || 0) > 0
+                                        ? (isDpPaymentStage(selectedInvoice) ? 'Kirim Bukti DP' : 'Kirim Bukti Pelunasan')
+                                        : 'Kirim Bukti Transfer')
+                                    : (Number(selectedInvoice?.down_payment || 0) > 0
+                                        ? (isDpPaymentStage(selectedInvoice) ? 'Konfirmasi COD (DP)' : 'Konfirmasi COD (Pelunasan)')
+                                        : 'Konfirmasi COD')}
                             </Button>
                         </div>
                     </form>

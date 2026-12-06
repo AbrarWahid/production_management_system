@@ -107,11 +107,36 @@ class FinanceReceiptController extends Controller
             ->with('status', 'Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.');
     }
 
+    public function approveDp(Request $request, Invoice $invoice)
+    {
+        if ($invoice->receipt) {
+            return redirect()->route('finance.receipts.index')
+                ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
+        }
+
+        $invoice->update([
+            'status' => 'dp_paid',
+        ]);
+
+        return redirect()->route('finance.receipts.index')
+            ->with('status', 'Pembayaran Uang Muka (DP) berhasil diverifikasi. Menunggu pelunasan sisa tagihan dari Customer.');
+    }
+
     public function reject(Request $request, Invoice $invoice)
     {
         if ($invoice->receipt) {
             return redirect()->route('finance.receipts.index')
                 ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
+        }
+
+        if ($invoice->status === 'pending_dp_verification') {
+            $invoice->update([
+                'status' => 'dp_payment_failed',
+                'dp_proof_path' => null,
+            ]);
+
+            return redirect()->route('finance.receipts.index')
+                ->with('status', 'Bukti Uang Muka (DP) ditolak. Customer harus mengunggah ulang bukti pembayaran DP.');
         }
 
         $invoice->update([

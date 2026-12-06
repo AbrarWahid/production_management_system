@@ -51,6 +51,32 @@ class CustomerInvoiceController extends Controller
             'payment_proof.required_if' => 'Bukti transfer wajib diunggah untuk metode pembayaran Transfer Bank.'
         ]);
 
+        $hasDp = (float) ($invoice->down_payment ?? 0) > 0;
+        $isDpStage = $hasDp && in_array($invoice->status, ['unpaid', 'dp_payment_failed'], true);
+
+        if ($isDpStage) {
+            $data = [
+                'payment_method_preference' => $validated['payment_method_preference'],
+                'status' => 'pending_dp_verification',
+            ];
+
+            if ($request->hasFile('payment_proof')) {
+                if ($invoice->dp_proof_path) {
+                    Storage::disk('public')->delete($invoice->dp_proof_path);
+                }
+                $data['dp_proof_path'] = $request->file('payment_proof')->store('payment_proofs', 'public');
+            } elseif ($validated['payment_method_preference'] === 'COD') {
+                if ($invoice->dp_proof_path) {
+                    Storage::disk('public')->delete($invoice->dp_proof_path);
+                }
+                $data['dp_proof_path'] = null;
+            }
+
+            $invoice->update($data);
+
+            return redirect()->back()->with('status', 'Konfirmasi pembayaran Uang Muka (DP) berhasil dikirim dan menunggu verifikasi Finance.');
+        }
+
         $data = [
             'payment_method_preference' => $validated['payment_method_preference'],
             'status' => 'pending_verification'
