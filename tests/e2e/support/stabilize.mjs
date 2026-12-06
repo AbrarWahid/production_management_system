@@ -118,8 +118,8 @@ export async function expandInnerScroll(page) {
 
 export async function applyState(page, state) {
     if (state === 'rfq-modal') {
-        await page.getByRole('heading', { name: 'Produksi Rekayasa' }).first().click();
-        await page.getByRole('heading', { name: 'Detail Kebutuhan' }).waitFor();
+        await page.getByRole('button', { name: /Ajukan Produksi Rekayasa/ }).click();
+        await page.getByRole('dialog', { name: 'Detail Kebutuhan' }).waitFor();
         await page.waitForTimeout(600);
     }
     if (state === 'ppc-start-dialog') {
