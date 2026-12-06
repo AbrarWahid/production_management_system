@@ -814,19 +814,19 @@ export default function Landing({ auth }) {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8 }}
-                className="mt-auto bg-primary text-primary-foreground"
+                className="mt-auto bg-brand text-brand-foreground"
             >
                 <div className="max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row justify-between gap-12">
                     {/* Logo & Copyright */}
                     <div className="flex flex-col gap-6 md:w-1/2">
                         <img src="/images/logo-banner.png" alt="Polman Logo Banner" className="h-16 w-auto object-contain object-left" />
-                        <div className="text-sm font-medium text-primary-foreground/80">
+                        <div className="text-sm font-medium text-brand-foreground/80">
                             © 2024 Politeknik Manufaktur Bandung. All rights reserved.
                         </div>
                     </div>
 
                     {/* Address Info */}
-                    <div className="flex flex-col gap-2 text-sm text-primary-foreground/90 md:w-1/2 md:text-right">
+                    <div className="flex flex-col gap-2 text-sm text-brand-foreground/90 md:w-1/2 md:text-right">
                         <h4 className="font-bold text-lg text-white mb-2">Alamat Kampus</h4>
                         <p>Jl. Kanayakan No. 21, Dago, Kecamatan Coblong</p>
                         <p>Kota Bandung, Jawa Barat 40135</p>
