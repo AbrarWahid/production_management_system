@@ -4,11 +4,18 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "concurrently \"PHP_INI_SCAN_DIR=:.php php artisan serve\" \"vite\" --names=server,vite"
+        "dev": "concurrently \"PHP_INI_SCAN_DIR=:.php php artisan serve\" \"vite\" --names=server,vite",
+        "e2e:db": "node tests/e2e/support/prepare-database.mjs",
+        "test:e2e": "playwright test",
+        "test:e2e:smoke": "playwright test --project=smoke",
+        "test:e2e:print": "playwright test --project=print",
+        "test:e2e:visual": "playwright test --project=desktop --project=mobile",
+        "test:e2e:baseline": "playwright test --update-snapshots"
     },
     "devDependencies": {
         "@headlessui/react": "^2.0.0",
         "@inertiajs/react": "^2.0.0",
+        "@playwright/test": "1.65.1",
         "@tailwindcss/forms": "^0.5.3",
         "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-react": "^6.0.4",
