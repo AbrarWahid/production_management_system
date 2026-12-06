@@ -113,14 +113,14 @@ export default function Index({ jobSheets }) {
                                     </div>
                                     <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-lg border border-slate-200 flex items-center gap-1 shrink-0 ml-2">
                                         <Briefcase className="w-3 h-3" />
-                                        {js.purchaseOrder?.quotation?.inquiry?.customer?.name}
+                                        {js.purchase_order?.quotation?.inquiry?.customer?.name}
                                     </span>
                                 </div>
 
                                 <div className="mb-4">
                                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Proyek</p>
                                     <p className="text-sm font-medium text-slate-800 line-clamp-2">
-                                        {js.purchaseOrder?.quotation?.inquiry?.request_type}
+                                        {js.purchase_order?.quotation?.inquiry?.request_type}
                                     </p>
                                 </div>
                                 

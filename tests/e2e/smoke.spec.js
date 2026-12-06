@@ -26,3 +26,14 @@ for (const [role, defs] of Object.entries(byRole)) {
         }
     });
 }
+
+test.describe('regresi bug', () => {
+    test.use({ storageState: storageFor('staff_ppc') });
+
+    test('kartu Kanban PPC menampilkan customer dan proyek', async ({ page }) => {
+        await openPage(page, PAGES.find((def) => def.id === 'ppc-kanban'));
+        const card = page.locator('div.bg-white', { hasText: 'PO26.0.0008' }).last();
+        await expect(card).toContainText('Rahmat Hidayat');
+        await expect(card).toContainText('Produksi Rekayasa');
+    });
+});

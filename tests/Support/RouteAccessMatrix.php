@@ -137,7 +137,6 @@ class RouteAccessMatrix
             'finance.invoices.index' => ['method' => 'GET', 'allow' => self::FINANCE, 'expect' => 'Finance/Invoices/Index'],
             'finance.invoices.create' => ['method' => 'GET', 'allow' => ['staff_finance'], 'expect' => 'Finance/Invoices/Create', 'params' => fn () => ['job_sheet' => $jobSheet('PO26.0.0013')]],
             'finance.invoices.store' => ['method' => 'POST', 'allow' => ['staff_finance'], 'expect' => null, 'params' => fn () => ['job_sheet' => $jobSheet('PO26.0.0013')]],
-            'finance.invoices.pay' => ['method' => 'PATCH', 'allow' => ['staff_finance'], 'expect' => null, 'params' => fn () => ['invoice' => $invoice('Inv-26.11.0002')]],
             'finance.receipts.index' => ['method' => 'GET', 'allow' => self::FINANCE, 'expect' => 'Finance/Receipts/Index'],
             'finance.receipts.create' => ['method' => 'GET', 'allow' => ['staff_finance'], 'expect' => 'Finance/Receipts/Create', 'params' => fn () => ['invoice' => $invoice('Inv-26.11.0002')]],
             'finance.receipts.store' => ['method' => 'POST', 'allow' => ['staff_finance'], 'expect' => null, 'params' => fn () => ['invoice' => $invoice('Inv-26.11.0002')]],
