@@ -4,15 +4,30 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+const DENSITY = {
+  compact: "[&_td]:py-1.5 [&_th]:h-9",
+  default: "[&_td]:py-2.5",
+  comfortable: "[&_td]:py-4 [&_th]:h-11",
+}
+
 function Table({
   className,
+  density = "default",
+  stickyHeader = false,
+  containerClassName,
   ...props
 }) {
   return (
-    <div data-slot="table-container" className="relative w-full overflow-x-auto">
+    <div data-slot="table-container" className={cn("relative w-full overflow-x-auto", containerClassName)}>
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        data-density={density}
+        className={cn(
+          "w-full caption-bottom text-sm text-ink",
+          DENSITY[density] ?? DENSITY.default,
+          stickyHeader && "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-surface",
+          className
+        )}
         {...props} />
     </div>
   );
@@ -62,7 +77,7 @@ function TableRow({
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        "border-b border-line transition-colors hover:bg-canvas has-aria-expanded:bg-canvas data-[state=selected]:bg-signal-tint",
         className
       )}
       {...props} />
@@ -77,7 +92,7 @@ function TableHead({
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle text-xs font-medium tracking-wide whitespace-nowrap text-ink-muted [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />
@@ -92,7 +107,7 @@ function TableCell({
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-3 py-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props} />

@@ -8,6 +8,8 @@ Production Management System Polman — Laravel 13 + Inertia 2 + React 18 (JSX) 
 - `php artisan test` (SQLite in-memory; termasuk `RoleAccessMatrixTest`)
 - `npm run test:e2e:smoke` dan `npm run test:e2e:print` (butuh `npm run build` dulu)
 - `npm run test:e2e:visual` untuk perubahan tampilan; tinjau `playwright-report/`
+- `npx playwright test --project=quality` (axe-core WCAG 2.2 AA, keyboard, responsif)
+- Galeri komponen: `/_design-system` (hanya local/testing/e2e, login staf). Komponen baru di `resources/js/Components/system/`, label status di `resources/js/lib/status.js`.
 
 ## Aturan
 

@@ -1,7 +1,7 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Link, usePage, router } from '@inertiajs/react';
-import { useState, useEffect, Fragment } from 'react';
-import { toast } from 'sonner';
+import { useState, Fragment } from 'react';
+import { useFlashToasts } from '@/hooks/useFlashToasts';
 import { 
     LayoutDashboard, 
     History, 
@@ -24,14 +24,7 @@ export default function CustomerLayout({ header, children }) {
     const { flash } = usePage().props;
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    useEffect(() => {
-        if (flash?.status) {
-            toast.success(flash.status);
-        }
-        if (flash?.error) {
-            toast.error(flash.error);
-        }
-    }, [flash]);
+    useFlashToasts(flash);
 
     const handleLogout = (e) => {
         e.preventDefault();

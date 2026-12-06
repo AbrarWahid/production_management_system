@@ -75,6 +75,9 @@ export const PAGES = [
     { id: 'finance-receipts-create', flow: 'finance', role: 'staff_finance', path: () => `/finance/receipts/${fx('invoice.pendingVerification')}/create`, component: 'Finance/Receipts/Create' },
     { id: 'finance-vendor-payments', flow: 'finance', role: 'staff_finance', path: () => '/finance/vendor-payments', component: 'Finance/VendorPayments/Index' },
 
+    // Internal: galeri design system (local/testing/e2e saja)
+    { id: 'design-system', flow: 'internal', role: 'staff_dpb', path: () => '/_design-system', component: 'Internal/DesignSystem', mobile: true },
+
     // Dokumen cetak resmi (format dikunci)
     { id: 'print-quotation', flow: 'cetak', role: 'staff_dpb', path: () => `/dpb/quotations/${fx('quotation.pending')}/print`, component: 'Quotations/Print', print: true },
     { id: 'print-job-sheet', flow: 'cetak', role: 'staff_ppc', path: () => `/ppc/job-sheets/${fx('jobSheet.inProgress')}/print`, component: 'PPC/JobSheets/Print', print: true },

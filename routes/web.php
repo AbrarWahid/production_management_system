@@ -168,4 +168,14 @@ Route::middleware('auth')->group(function () {
     });
 });
 
+if (\App\Support\InternalTools::enabled()) {
+    Route::middleware(['auth', 'role:' . implode(',', \App\Support\InternalTools::ROLES)])
+        ->get('/_design-system', function () {
+            abort_unless(\App\Support\InternalTools::enabled(), 404);
+
+            return Inertia::render('Internal/DesignSystem');
+        })
+        ->name('design-system');
+}
+
 require __DIR__.'/auth.php';

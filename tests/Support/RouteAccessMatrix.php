@@ -82,6 +82,9 @@ class RouteAccessMatrix
             'password.update' => ['method' => 'PUT', 'allow' => 'auth', 'expect' => null],
             'logout' => ['method' => 'POST', 'allow' => 'auth', 'expect' => null],
 
+            // Internal tooling (registered only in local/testing/e2e)
+            'design-system' => ['method' => 'GET', 'allow' => [...self::DPB, ...self::PPC, ...self::LOGISTIK, ...self::FINANCE], 'expect' => 'Internal/DesignSystem'],
+
             // Customer
             'inquiries.index' => ['method' => 'GET', 'allow' => ['customer'], 'expect' => 'Inquiries/Index'],
             'inquiries.create' => ['method' => 'GET', 'allow' => ['customer'], 'expect' => 'Inquiries/Create'],

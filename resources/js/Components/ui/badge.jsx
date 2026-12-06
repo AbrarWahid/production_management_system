@@ -20,6 +20,13 @@ const badgeVariants = cva(
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
       },
+      tone: {
+        neutral: "border-status-neutral-line bg-status-neutral-bg text-status-neutral-fg",
+        info: "border-status-info-line bg-status-info-bg text-status-info-fg",
+        warning: "border-status-warning-line bg-status-warning-bg text-status-warning-fg",
+        success: "border-status-success-line bg-status-success-bg text-status-success-fg",
+        danger: "border-status-danger-line bg-status-danger-bg text-status-danger-fg",
+      },
     },
     defaultVariants: {
       variant: "default",
@@ -27,16 +34,33 @@ const badgeVariants = cva(
   }
 )
 
+const DOT_CLASSES = {
+  neutral: "bg-status-neutral-dot",
+  info: "bg-status-info-dot",
+  warning: "bg-status-warning-dot",
+  success: "bg-status-success-dot",
+  danger: "bg-status-danger-dot",
+}
+
 function Badge({
   className,
   variant = "default",
+  tone,
+  dot = false,
   render,
+  children,
   ...props
 }) {
   return useRender({
     defaultTagName: "span",
     props: mergeProps({
-      className: cn(badgeVariants({ variant }), className),
+      className: cn(badgeVariants(tone ? { variant: null, tone } : { variant }), tone && "h-6 px-2.5", className),
+      children: (
+        <>
+          {tone && dot && <span aria-hidden="true" className={cn("size-1.5 rounded-full", DOT_CLASSES[tone])} />}
+          {children}
+        </>
+      ),
     }, props),
     render,
     state: {

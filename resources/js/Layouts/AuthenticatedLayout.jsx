@@ -1,7 +1,7 @@
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Link, usePage, router } from '@inertiajs/react';
-import { useState, useEffect } from 'react';
-import { toast } from 'sonner';
+import { useState } from 'react';
+import { useFlashToasts } from '@/hooks/useFlashToasts';
 import { 
     LayoutDashboard, 
     History, 
@@ -45,14 +45,7 @@ export default function AuthenticatedLayout({ header, children }) {
         route().current('finance.*')
     );
 
-    useEffect(() => {
-        if (flash?.status) {
-            toast.success(flash.status);
-        }
-        if (flash?.error) {
-            toast.error(flash.error);
-        }
-    }, [flash]);
+    useFlashToasts(flash);
 
     const handleLogout = (e) => {
         e.preventDefault();

@@ -10,9 +10,11 @@
         "test:e2e:smoke": "playwright test --project=smoke",
         "test:e2e:print": "playwright test --project=print",
         "test:e2e:visual": "playwright test --project=desktop --project=mobile",
-        "test:e2e:baseline": "playwright test --project=desktop --project=mobile --update-snapshots=all"
+        "test:e2e:baseline": "playwright test --project=desktop --project=mobile --update-snapshots=all",
+        "test:e2e:quality": "playwright test --project=quality"
     },
     "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
         "@headlessui/react": "^2.0.0",
         "@inertiajs/react": "^2.3.29",
         "@playwright/test": "1.65.1",

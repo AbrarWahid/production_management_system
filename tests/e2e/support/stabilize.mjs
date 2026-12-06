@@ -51,15 +51,25 @@ export async function settle(page) {
             }
             el.scrollTop = 0;
         }
-        await wait(1600);
+        await wait(600);
+        const pending = () => [...document.querySelectorAll('[style*="opacity"]')]
+            .some((el) => Number(getComputedStyle(el).opacity) < 1 && el.style.opacity !== '' && Number(el.style.opacity) < 1);
+        for (let t = 0; t < 50 && pending(); t++) {
+            await wait(100);
+        }
+        await wait(400);
     });
 }
 
 /**
  * The authenticated shell scrolls inside <main> (body is h-screen), so a plain
- * fullPage screenshot would stop at the viewport. Grow the viewport to the
- * inner content height, capture, then restore.
+ * fullPage screenshot would stop at the viewport. Grow the viewport to the inner
+ * content height (keeps sticky bars where users see them). Headless Chromium
+ * stops painting very tall viewports, so beyond MAX_VIEWPORT the inner scroll
+ * container and its ancestors are un-clipped instead. Restore after capture.
  */
+const MAX_VIEWPORT = 4000;
+
 export async function expandInnerScroll(page) {
     const original = page.viewportSize();
     const extra = await page.evaluate(() => {
@@ -73,13 +83,37 @@ export async function expandInnerScroll(page) {
         }
         return max;
     });
-    if (extra > 0) {
-        await page.setViewportSize({ width: original.width, height: Math.min(original.height + extra, 16000) });
+    if (extra === 0) return async () => {};
+
+    if (original.height + extra <= MAX_VIEWPORT) {
+        await page.setViewportSize({ width: original.width, height: original.height + extra });
         await page.waitForTimeout(400);
+        return async () => page.setViewportSize(original);
     }
-    return async () => {
-        if (extra > 0) await page.setViewportSize(original);
-    };
+
+    await page.evaluate(() => {
+        let target = null;
+        let max = 0;
+        for (const el of document.querySelectorAll('body *')) {
+            const overflow = el.scrollHeight - el.clientHeight;
+            if (/(auto|scroll)/.test(getComputedStyle(el).overflowY) && overflow > max) {
+                max = overflow;
+                target = el;
+            }
+        }
+        for (let el = target; el && el !== document.documentElement; el = el.parentElement) {
+            el.setAttribute('data-e2e-unclip', '');
+        }
+        const style = document.createElement('style');
+        style.id = 'e2e-unclip';
+        style.textContent = '[data-e2e-unclip]{height:auto!important;max-height:none!important;overflow:visible!important}';
+        document.head.appendChild(style);
+    });
+    await page.waitForTimeout(300);
+    return async () => page.evaluate(() => {
+        document.getElementById('e2e-unclip')?.remove();
+        document.querySelectorAll('[data-e2e-unclip]').forEach((el) => el.removeAttribute('data-e2e-unclip'));
+    });
 }
 
 export async function applyState(page, state) {
