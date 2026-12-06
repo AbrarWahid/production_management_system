@@ -118,7 +118,7 @@ export default function Index({ jobSheets }) {
                                 </div>
 
                                 <div className="mb-4">
-                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Proyek</p>
+                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Jenis Layanan</p>
                                     <p className="text-sm font-medium text-slate-800 line-clamp-2">
                                         {js.purchase_order?.quotation?.inquiry?.request_type}
                                     </p>

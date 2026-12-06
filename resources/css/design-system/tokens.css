@@ -79,6 +79,10 @@
     --sidebar-ring: var(--pms-signal-600);
   }
 
+  :root[data-surface="app"] {
+    scroll-padding-top: 6rem;
+  }
+
   :root[data-surface="document"] {
     --font-sans: 'Inter Variable', sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;

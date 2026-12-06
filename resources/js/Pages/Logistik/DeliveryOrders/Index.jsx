@@ -1,9 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { StatusBadge } from '@/components/system';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { Truck, ArrowRight, CheckCircle2, User, FileText, Printer, Search, Pencil } from 'lucide-react';
+import { Truck, ArrowRight, User, FileText, Printer, Search, Pencil } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 
 import { useState } from 'react';
@@ -150,9 +150,7 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                                         {new Date(doItem.delivery_date).toLocaleDateString('id-ID')}
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Badge className="bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent shadow-none font-medium">
-                                                            <CheckCircle2 className="w-3 h-3 mr-1" /> {doItem.status}
-                                                        </Badge>
+                                                        <StatusBadge domain="deliveryOrder" value={doItem.status} />
                                                     </TableCell>
                                                     <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
                                                         {!isKetuaLogistik && (
