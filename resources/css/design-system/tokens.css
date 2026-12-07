@@ -1,3 +1,14 @@
+/* Metric-matched fallback (measured in Chromium against Geist, weights 400–500) so text
+   does not re-wrap when Geist swaps in — removes the Landing hero layout shift. */
+@font-face {
+  font-family: 'Geist Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 103.5%;
+  ascent-override: 97.6%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   :root {
     color-scheme: light;

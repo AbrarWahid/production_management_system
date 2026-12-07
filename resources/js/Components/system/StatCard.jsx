@@ -39,23 +39,24 @@ function CountUp({ value }) {
     );
 }
 
-export default function StatCard({ label, value, description, icon: Icon, tone = 'neutral', index, className }) {
+export default function StatCard({ label, value, description, icon: Icon, tone = 'neutral', index, variant = 'default', className }) {
+    const feature = variant === 'feature';
     return (
-        <div className={cn('relative flex min-h-40 flex-col justify-between gap-6 rounded-lg border border-line bg-surface p-5', className)}>
+        <div className={cn('relative flex min-h-40 flex-col justify-between gap-6 rounded-lg border p-5 transition-ui', feature ? 'border-brand bg-brand text-ink-inverse' : 'border-line bg-surface', className)}>
             <div className="flex items-start justify-between gap-3">
-                <p className="text-body-sm font-medium text-ink-secondary">
-                    {index && <span className="mr-2 numeric text-ink-muted">{index}</span>}
+                <p className={cn('text-body-sm font-medium', feature ? 'text-ink-inverse/85' : 'text-ink-secondary')}>
+                    {index && <span aria-hidden="true" className={cn('mr-2 numeric', feature ? 'text-ink-inverse/70' : 'text-ink-muted')}>{index}</span>}
                     {label}
                 </p>
                 {Icon && (
-                    <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-md', TONE_ICON[tone])}>
+                    <span className={cn('inline-flex size-9 shrink-0 items-center justify-center rounded-md', feature ? 'bg-ink-inverse/10 text-ink-inverse' : TONE_ICON[tone])}>
                         <Icon aria-hidden="true" className="size-4" />
                     </span>
                 )}
             </div>
             <div className="space-y-1">
-                <p className="text-display-lg numeric text-ink"><CountUp value={value} /></p>
-                {description && <p className="text-body-sm text-ink-muted">{description}</p>}
+                <p className={cn('numeric', feature ? 'text-display-xl text-ink-inverse' : 'text-display-lg text-ink')}><CountUp value={value} /></p>
+                {description && <p className={cn('text-body-sm', feature ? 'text-ink-inverse/80' : 'text-ink-muted')}>{description}</p>}
             </div>
         </div>
     );

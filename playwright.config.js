@@ -29,7 +29,7 @@ export default defineConfig({
         { name: 'desktop', testMatch: /visual\.spec\.js/, use: desktop },
         { name: 'mobile', testMatch: /visual\.spec\.js/, use: mobile },
         { name: 'print', testMatch: /print\.spec\.js/, use: { viewport: { width: 1280, height: 1600 } } },
-        { name: 'quality', testMatch: /(a11y|keyboard|responsive|shell|public)\.spec\.js/, use: desktop },
+        { name: 'quality', testMatch: /(a11y|keyboard|responsive|shell|public|dashboard)\.spec\.js/, use: desktop },
     ],
     webServer: {
         command: `php artisan serve --host=127.0.0.1 --port=${PORT} --no-reload`,
