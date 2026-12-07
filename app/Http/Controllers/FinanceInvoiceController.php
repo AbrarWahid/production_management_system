@@ -146,7 +146,7 @@ class FinanceInvoiceController extends Controller
 
             $lockedJobSheet->invoice()->create([
                 'invoice_number' => $invoiceNumber,
-                'up' => $validated['up'],
+                'up' => $validated['up'] ?? null,
                 'date' => $validated['date'],
                 'products' => $products,
 
@@ -158,7 +158,7 @@ class FinanceInvoiceController extends Controller
                 'shipping_cost' => $validated['shipping_cost'],
                 'grand_total' => $calc['grand_total'],
 
-                'remarks' => $validated['remarks'],
+                'remarks' => $validated['remarks'] ?? null,
                 'amount' => $calc['grand_total'], // legacy column keeping sync
                 'payment_method_preference' => $quotation->inquiry?->details['terms_of_payment'] ?? 'Transfer',
                 'status' => 'unpaid',

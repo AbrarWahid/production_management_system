@@ -23,3 +23,4 @@ Production Management System Polman — Laravel 13 + Inertia 2 + React 18 (JSX) 
 - `quality` memuat spec per modul (`finance`, `dpb`, `ppc-logistik`, `customer`, `profile`, …).
 - `mutation` (`tests/e2e/mutation.spec.js`) menulis data dan bergantung pada semua proyek snapshot sehingga selalu terakhir; jalankan sendiri dengan `node tests/e2e/support/prepare-database.mjs && npx playwright test --project=mutation --no-deps`.
 - State DB untuk asersi: `tests/e2e/support/record-state.php` dan `invoice-state.php` (read-only, hanya e2e.sqlite). Skenario tambahan: `E2EDpScenarioSeeder`.
+- Pengecualian yang disetujui (Fase 9 CP2D): database PostgreSQL terisolasi `production_management_test` boleh dimigrasi untuk uji concurrency (`php tests/Concurrency/pgsql/run.php`). Jangan pernah memakai `production_management` (pengembangan) atau database proyek lain.
