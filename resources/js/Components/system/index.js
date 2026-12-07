@@ -10,3 +10,5 @@ export { default as ConfirmDialog } from './ConfirmDialog';
 export { default as ProcessRail } from './ProcessRail';
 export { default as CtaButton } from './CtaButton';
 export { Money, DateText, DocNumber } from './DataText';
+export { default as FormField } from './FormField';
+export { default as FormSection } from './FormSection';

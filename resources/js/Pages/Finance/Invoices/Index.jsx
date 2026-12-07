@@ -57,12 +57,12 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 aria-label={`Lihat Surat Jalan ${job.delivery_order?.do_number ?? ''}`}
-                                                className={buttonVariants({ variant: 'outline', size: 'icon' })}
+                                                className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}
                                             >
                                                 <Printer aria-hidden="true" />
                                             </a>
                                             {!isKetuaFinance && (
-                                                <Link href={route('finance.invoices.create', job.id)} className={buttonVariants()}>
+                                                <Link href={route('finance.invoices.create', job.id)} className={buttonVariants({ size: 'lg' })}>
                                                     Buat Invoice <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                                 </Link>
                                             )}
