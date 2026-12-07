@@ -48,6 +48,7 @@ function LineItem({ product, index, errors, onChange, onRemove, canRemove }) {
             <div className="flex items-center justify-between gap-3 border-t border-line pt-3 md:block md:border-0 md:pt-0">
                 <span className="text-caption font-medium text-ink-secondary md:sr-only">Total (Rp)</span>
                 <p aria-live="polite" className="numeric text-right text-body font-medium text-ink md:flex md:h-10 md:items-center md:justify-end">{Number(product.total_price).toLocaleString('id-ID')}</p>
+                <CellError id={`${id('total_price')}-error`} message={errors[key('total_price')]} />
             </div>
             <div className="flex justify-end md:block">
                 <Button type="button" onClick={() => onRemove(index)} variant="ghost" size="icon-lg" disabled={!canRemove} aria-label={`Hapus baris ${index + 1}${product.name ? `: ${product.name}` : ''}`} className="text-ink-muted hover:bg-status-danger-bg hover:text-status-danger-fg">

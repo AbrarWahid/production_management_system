@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Receipt;
 use Illuminate\Http\Request;
+use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class FinanceReceiptController extends Controller
@@ -85,22 +87,42 @@ class FinanceReceiptController extends Controller
         ]);
 
         $alreadyCreated = false;
+        $blocked = null;
 
-        DB::transaction(function () use ($invoice, $validated, &$alreadyCreated) {
-            if ($invoice->receipt()->lockForUpdate()->exists()) {
+        DB::transaction(function () use ($invoice, $validated, &$alreadyCreated, &$blocked) {
+            // Lock the invoice row itself (it always exists) before checking for a receipt.
+            $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->receipt()->exists()) {
                 $alreadyCreated = true;
                 return;
             }
 
-            $invoice->receipt()->create($validated);
-            
+            // Existing workflow: "Buat Kuitansi" is only offered once the settlement proof is awaiting verification.
+            if ($locked->status !== 'pending_verification') {
+                $blocked = 'Kuitansi hanya dapat diterbitkan untuk pembayaran yang sedang menunggu verifikasi Finance.';
+                return;
+            }
+
+            // The receipt amount has always been the invoice Grand Total (read-only on the form).
+            if (LegacyInvoiceCalculator::toFixed2(LegacyInvoiceCalculator::number($validated['amount'])) !== LegacyInvoiceCalculator::toFixed2((float) $locked->grand_total)) {
+                throw ValidationException::withMessages(['amount' => 'Nominal kuitansi harus sama dengan Grand Total invoice. Muat ulang halaman.']);
+            }
+            $validated['amount'] = $locked->grand_total;
+
+            $locked->receipt()->create($validated);
+
             // Update status invoice menjadi lunas
-            $invoice->update(['status' => 'paid']);
+            $locked->update(['status' => 'paid']);
         });
 
         if ($alreadyCreated) {
             return redirect()->route('finance.receipts.index')
                 ->with('error', 'Kuitansi untuk Invoice ini sudah ada.');
+        }
+
+        if ($blocked) {
+            return redirect()->route('finance.receipts.index')->with('error', $blocked);
         }
 
         return redirect()->route('finance.receipts.index')
@@ -109,43 +131,63 @@ class FinanceReceiptController extends Controller
 
     public function approveDp(Request $request, Invoice $invoice)
     {
-        if ($invoice->receipt) {
+        return DB::transaction(function () use ($invoice) {
+            $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->receipt()->exists()) {
+                return redirect()->route('finance.receipts.index')
+                    ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
+            }
+
+            // Existing workflow: "Verifikasi DP" is only offered while a DP confirmation awaits review.
+            if ($locked->status !== 'pending_dp_verification') {
+                return redirect()->route('finance.receipts.index')
+                    ->with('error', 'Pembayaran DP untuk invoice ini tidak sedang menunggu verifikasi.');
+            }
+
+            $locked->update([
+                'status' => 'dp_paid',
+            ]);
+
             return redirect()->route('finance.receipts.index')
-                ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
-        }
-
-        $invoice->update([
-            'status' => 'dp_paid',
-        ]);
-
-        return redirect()->route('finance.receipts.index')
-            ->with('status', 'Pembayaran Uang Muka (DP) berhasil diverifikasi. Menunggu pelunasan sisa tagihan dari Customer.');
+                ->with('status', 'Pembayaran Uang Muka (DP) berhasil diverifikasi. Menunggu pelunasan sisa tagihan dari Customer.');
+        });
     }
 
     public function reject(Request $request, Invoice $invoice)
     {
-        if ($invoice->receipt) {
-            return redirect()->route('finance.receipts.index')
-                ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
-        }
+        return DB::transaction(function () use ($invoice) {
+            $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
 
-        if ($invoice->status === 'pending_dp_verification') {
-            $invoice->update([
-                'status' => 'dp_payment_failed',
-                'dp_proof_path' => null,
+            if ($locked->receipt()->exists()) {
+                return redirect()->route('finance.receipts.index')
+                    ->with('error', 'Kuitansi untuk Invoice ini sudah terbit.');
+            }
+
+            if ($locked->status === 'pending_dp_verification') {
+                $locked->update([
+                    'status' => 'dp_payment_failed',
+                    'dp_proof_path' => null,
+                ]);
+
+                return redirect()->route('finance.receipts.index')
+                    ->with('status', 'Bukti Uang Muka (DP) ditolak. Customer harus mengunggah ulang bukti pembayaran DP.');
+            }
+
+            // Existing workflow: settlement rejection is only offered while it awaits verification.
+            if ($locked->status !== 'pending_verification') {
+                return redirect()->route('finance.receipts.index')
+                    ->with('error', 'Pembayaran untuk invoice ini tidak sedang menunggu verifikasi.');
+            }
+
+            $locked->update([
+                'status' => 'payment_failed',
+                'payment_proof_path' => null // Optional: hapus path lama
             ]);
 
             return redirect()->route('finance.receipts.index')
-                ->with('status', 'Bukti Uang Muka (DP) ditolak. Customer harus mengunggah ulang bukti pembayaran DP.');
-        }
-
-        $invoice->update([
-            'status' => 'payment_failed',
-            'payment_proof_path' => null // Optional: hapus path lama
-        ]);
-
-        return redirect()->route('finance.receipts.index')
-            ->with('status', 'Pembayaran ditolak. Customer harus mengunggah ulang bukti pembayaran.');
+                ->with('status', 'Pembayaran ditolak. Customer harus mengunggah ulang bukti pembayaran.');
+        });
     }
 
     public function print(Receipt $receipt, Request $request)

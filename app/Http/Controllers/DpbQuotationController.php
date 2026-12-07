@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Inquiry;
 use App\Models\Quotation;
 use Illuminate\Http\Request;
+use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class DpbQuotationController extends Controller
@@ -58,6 +60,7 @@ class DpbQuotationController extends Controller
             'payment_terms' => 'nullable|string',
         ]);
 
+        $validated['products'] = $this->verifiedProducts($validated['products']);
         $totalAmount = collect($validated['products'])->sum('total_price');
         $alreadyCreated = false;
 
@@ -120,6 +123,7 @@ class DpbQuotationController extends Controller
             'payment_terms' => 'nullable|string',
         ]);
 
+        $validated['products'] = $this->verifiedProducts($validated['products']);
         $totalAmount = collect($validated['products'])->sum('total_price');
         $wasRejected = $quotation->status === 'rejected';
 
@@ -184,5 +188,26 @@ class DpbQuotationController extends Controller
         return Inertia::render('Quotations/Print', [
             'quotation' => $quotation
         ]);
+    }
+
+    /**
+     * The quotation editor always computes total_price = quantity × unit_price (JS doubles). Reject
+     * lines whose submitted total differs (exact double equality, as the editor sends the same
+     * product), so a crafted request cannot change quotation or invoice totals. Valid input is stored unchanged.
+     */
+    private function verifiedProducts(array $products): array
+    {
+        $errors = [];
+        foreach ($products as $i => $product) {
+            $line = LegacyInvoiceCalculator::number($product['quantity'] ?? null) * LegacyInvoiceCalculator::number($product['unit_price'] ?? null);
+            if ($line !== LegacyInvoiceCalculator::number($product['total_price'] ?? null)) {
+                $errors["products.$i.total_price"] = 'Total baris harus sama dengan Qty × Harga Satuan. Muat ulang halaman.';
+            }
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return $products;
     }
 }

@@ -11,8 +11,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Phase 9 · Checkpoint 2/2A — CHARACTERISATION of the current (legacy, NOT Finance-approved) invoice
- * formula, used as a baseline before any change. Security gaps live in InvoiceKnownGapsTest
+ * Phase 9 · Checkpoint 2B — the legacy invoice formula is the CONFIRMED Finance Polman rule
+ * (DPP = max((SubTotal − DP) × 11/12, 0); PPN = 12% × DPP; GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir).
+ * These tests lock its results. Security gaps live in InvoiceKnownGapsTest
  * (group "known-gap") and are not requirements.
  *
  * Legacy browser formula (Finance/Invoices/Create.jsx):
@@ -97,13 +98,11 @@ class InvoiceCalculationBaselineTest extends TestCase
         $this->assertSame(['sub_total' => 6250000.0, 'dpp' => 0.0, 'tax_ppn' => 0.0, 'grand_total' => 150000.0], self::legacy(6250000, 6250000, 0, 150000));
     }
 
-    public function test_decimal_prices_and_rounding_boundaries_follow_float_rounding(): void
+    public function test_decimal_prices_and_rounding_follow_the_browser_exactly(): void
     {
-        // 3 × 1.234,50 = 3.703,50 → DPP 3.394,875 (boundary) → PPN 407,385
-        $calc = self::legacy(3703.50, 0, 0, 0);
-        $this->assertSame(3394.88, $calc['dpp']);
-        $this->assertSame(407.39, $calc['tax_ppn']);
-        $this->assertSame(4110.89, $calc['grand_total']);
+        // 3 × 1.234,50 = 3.703,50 → JS toFixed(2) on the binary doubles gives PPN 407,38 (not 407,39).
+        $calc = \App\Support\LegacyInvoiceCalculator::calculate([['total_price' => 3703.5]], 0, 0, 0);
+        $this->assertSame(['3394.88', '407.38', '4110.89'], [$calc['dpp'], $calc['tax_ppn'], $calc['grand_total']]);
     }
 
     public function test_duplicate_request_creates_only_one_invoice(): void
@@ -140,5 +139,13 @@ class InvoiceCalculationBaselineTest extends TestCase
 
         $this->assertSame(1, \App\Models\Receipt::where('invoice_id', $invoice->id)->count());
         $this->assertSame($before, $invoice->fresh()->receipt->only(['id', 'amount']));
+    }
+
+    public function test_positive_discount_is_added_to_grand_total_per_finance_polman_rule(): void
+    {
+        // Confirmed business rule (Checkpoint 2B): GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir.
+        $without = \App\Support\LegacyInvoiceCalculator::calculate([['total_price' => 6250000]], 1875000, 0, 0);
+        $with = \App\Support\LegacyInvoiceCalculator::calculate([['total_price' => 6250000]], 1875000, 100000, 0);
+        $this->assertSame(['4856250.00', '4956250.00'], [$without['grand_total'], $with['grand_total']]);
     }
 }
