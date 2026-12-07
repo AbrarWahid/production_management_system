@@ -226,11 +226,25 @@ class InvoiceSecurityTest extends TestCase
 
     // ── Receipt integrity ──────────────────────────────────────────────
 
-    private function issueReceipt(Invoice $invoice, mixed $amount)
+    private function issueReceipt(Invoice $invoice, mixed $amount, ?string $paymentFor = null)
     {
+        if ($paymentFor === null) {
+            $page = $this->actingAs($this->finance())->get(route('finance.receipts.create', $invoice));
+            $paymentFor = $page->isRedirect() ? 'Pelunasan' : ($page->viewData('page')['props']['initialPaymentFor'] ?? '');
+        }
+
         return $this->actingAs($this->finance())->post(route('finance.receipts.store', $invoice), [
-            'received_from' => 'PT Uji', 'amount_text' => 'Uji', 'payment_for' => 'Pelunasan', 'payment_method' => 'Transfer', 'amount' => $amount,
+            'received_from' => 'PT Uji', 'amount_text' => 'Uji', 'payment_for' => $paymentFor, 'payment_method' => 'Transfer', 'amount' => $amount,
         ]);
+    }
+
+    public function test_receipt_payment_for_must_match_the_server_generated_text(): void
+    {
+        $invoice = $this->invoice('Inv-26.11.0002');
+
+        $this->issueReceipt($invoice, $invoice->grand_total, "Pelunasan 1%\n999 pcs")->assertSessionHasErrors('payment_for');
+        $this->assertNull($invoice->fresh()->receipt);
+        $this->assertSame('pending_verification', $invoice->fresh()->status);
     }
 
     public function test_receipt_amount_must_equal_invoice_grand_total(): void
