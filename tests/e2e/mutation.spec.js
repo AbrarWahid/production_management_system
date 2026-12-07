@@ -165,3 +165,68 @@ test.describe('DPB write paths (staff)', () => {
         expect(String(jobSheet.delivery_date)).toMatch(/^\d{4}-\d{2}-\d{2}/);
     });
 });
+
+const exists = (number) => record('exists', number);
+
+test.describe('DPB delete (ketua ditolak)', () => {
+    test.use({ storageState: storageFor('ketua_dpb'), viewport: { width: 1440, height: 900 } });
+
+    test('ketua: DELETE inquiry & quotation → 403, record tetap ada', async ({ page, context }) => {
+        const fx = JSON.parse(php(['tests/e2e/support/fixtures.php']));
+        await page.goto('/dpb/inquiries', { waitUntil: 'networkidle' });
+        const xsrf = decodeURIComponent((await context.cookies()).find((c) => c.name === 'XSRF-TOKEN').value);
+        const headers = { 'X-XSRF-TOKEN': xsrf, 'X-Requested-With': 'XMLHttpRequest' };
+        const inquiryId = fx['inquiry.rejected'];
+        expect((await page.request.delete(`/dpb/inquiries/${inquiryId}`, { headers, maxRedirects: 0 })).status()).toBe(403);
+        expect((await page.request.delete(`/dpb/quotations/${fx['quotation.pending']}`, { headers, maxRedirects: 0 })).status()).toBe(403);
+        expect(exists('RFQ26.0003').inquiry).toBe(true);
+        expect(exists('Q26.0001').quotation).toBe(true);
+    });
+});
+
+test.describe('DPB delete (staff)', () => {
+    test.use({ storageState: storageFor('staff_dpb'), viewport: { width: 1440, height: 900 } });
+
+    test('inquiry: batal tanpa request; hapus mengirim DELETE sekali dan record terhapus permanen', async ({ page }) => {
+        await page.goto('/dpb/inquiries', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        const trigger = page.getByRole('button', { name: 'Hapus inquiry RFQ26.0003' });
+        await trigger.click();
+        const dialog = page.getByRole('alertdialog', { name: 'Hapus Inquiry Ini?' });
+        await dialog.getByRole('button', { name: 'Batal' }).click();
+        await expect(dialog).toBeHidden();
+        expect(writes).toEqual([]);
+        expect(exists('RFQ26.0003').inquiry).toBe(true);
+
+        await trigger.click();
+        const confirm = dialog.getByRole('button', { name: 'Ya, Hapus' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Inquiry berhasil dihapus secara permanen.')).toBeVisible();
+        expect(writes.filter((w) => w.method === 'DELETE')).toHaveLength(1);
+        expect(writes[0].path).toMatch(/^\/dpb\/inquiries\/\d+$/);
+        await expect(page.getByRole('button', { name: 'Hapus inquiry RFQ26.0003' })).toHaveCount(0);
+        expect(exists('RFQ26.0003').inquiry).toBe(false);
+    });
+
+    test('quotation pending: batal tanpa request; hapus sekali → terhapus, inquiry tetap ada', async ({ page }) => {
+        await page.goto('/dpb/quotations', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        const trigger = page.getByRole('button', { name: 'Hapus quotation Q26.0001' });
+        await trigger.click();
+        const dialog = page.getByRole('alertdialog', { name: 'Hapus Quotation Secara Permanen?' });
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        expect(writes).toEqual([]);
+
+        await trigger.click();
+        const confirm = dialog.getByRole('button', { name: 'Ya, Hapus' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Quotation berhasil dihapus secara permanen.')).toBeVisible();
+        expect(writes.filter((w) => w.method === 'DELETE' && /^\/dpb\/quotations\/\d+$/.test(w.path))).toHaveLength(1);
+        expect(exists('Q26.0001').quotation).toBe(false);
+        expect(exists('RFQ26.0005').inquiry).toBe(true);
+    });
+});

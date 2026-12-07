@@ -20,10 +20,11 @@ if (DB::connection()->getDriverName() !== 'sqlite' || ! str_ends_with((string) D
 }
 
 // Read-only snapshot of DPB records for mutation E2E assertions.
-[$kind, $id] = [$argv[1] ?? '', (int) ($argv[2] ?? 0)];
+[$kind, $id] = [$argv[1] ?? '', is_numeric($argv[2] ?? null) ? (int) $argv[2] : 0];
 $out = match ($kind) {
     'inquiry' => (fn ($i) => ['feasibility_status' => $i->feasibility_status, 'sifat_pesanan' => $i->sifat_pesanan, 'vendors' => Vendor::whereIn('id', VendorQuotation::where('inquiry_id', $i->id)->pluck('vendor_id'))->pluck('name')->all(), 'quotation' => $i->quotation?->only(['quotation_number', 'status', 'total_amount', 'products'])])(Inquiry::findOrFail($id)),
     'purchase_order' => (fn ($po) => ['job_sheet' => $po->jobSheet?->only(['job_sheet_number', 'execution_type', 'status', 'pic', 'delivery_date', 'details'])])(PurchaseOrder::findOrFail($id)),
+    'exists' => (fn () => ['inquiry' => Inquiry::where('document_number', $argv[2])->exists(), 'quotation' => Quotation::where('quotation_number', $argv[2])->exists()])(),
     default => throw new InvalidArgumentException($kind),
 };
 echo json_encode($out);

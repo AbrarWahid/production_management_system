@@ -24,6 +24,7 @@ $id = fn (string $model, string $column, string $value) => $model::where($column
 
 echo json_encode([
     'inquiry.pending' => $id(Inquiry::class, 'document_number', 'RFQ26.0001'),
+    'inquiry.rejected' => $id(Inquiry::class, 'document_number', 'RFQ26.0003'),
     'inquiry.feasibleNoQuotation' => $id(Inquiry::class, 'document_number', 'RFQ26.0004'),
     'quotation.pending' => $id(Quotation::class, 'quotation_number', 'Q26.0001'),
     'quotation.rejected' => $id(Quotation::class, 'quotation_number', 'Q26.0002'),
