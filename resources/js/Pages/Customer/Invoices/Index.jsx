@@ -92,7 +92,7 @@ export default function Index({ invoices }) {
             case 'unpaid': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 shrink-0">{hasDp ? 'Tahap 1: Bayar DP' : 'Belum Dibayar'}</span>;
             case 'dp_payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">Bukti DP Ditolak</span>;
             case 'payment_failed': return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 shrink-0">Pembayaran Ditolak</span>;
-            default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 shrink-0">{status}</span>;
+            default: return <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-sunken text-ink shrink-0">{status}</span>;
         }
     };
 
@@ -103,27 +103,27 @@ export default function Index({ invoices }) {
             <div className="py-8">
                 <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                     {invoices.length === 0 ? (
-                        <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                            <Receipt className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                            <p className="text-slate-500 font-medium text-base">Belum ada tagihan Invoice untuk Anda.</p>
+                        <div className="p-10 text-center bg-surface rounded-lg border-2 border-line border-dashed">
+                            <Receipt className="w-12 h-12 text-ink-subtle mx-auto mb-4" />
+                            <p className="text-ink-muted font-medium text-base">Belum ada tagihan Invoice untuk Anda.</p>
                         </div>
                     ) : (
                         <>
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-                                <h3 className="text-2xl font-bold text-slate-800 flex items-center shrink-0">
+                                <h3 className="text-2xl font-bold text-ink flex items-center shrink-0">
                                     <Receipt className="w-6 h-6 inline-block mr-3 text-primary" />
                                     Daftar Tagihan (Invoice)
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
-                                    <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                    <div className="flex bg-surface-sunken p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
                                         {tabs.map(tab => (
                                             <button
                                                 key={tab.id}
                                                 onClick={() => setStatusFilter(tab.id)}
                                                 className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0 ${
                                                     statusFilter === tab.id
-                                                        ? 'bg-white text-primary shadow-sm'
-                                                        : 'text-slate-500 hover:text-slate-700'
+                                                        ? 'bg-surface text-primary shadow-sm'
+                                                        : 'text-ink-muted hover:text-ink-secondary'
                                                 }`}
                                             >
                                                 {tab.label}
@@ -131,11 +131,11 @@ export default function Index({ invoices }) {
                                         ))}
                                     </div>
                                     <div className="relative w-full sm:w-64">
-                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
                                         <Input
                                             type="search"
                                             placeholder="Cari No. Invoice / PO..."
-                                            className="pl-10 h-11 bg-white rounded-xl border-slate-200"
+                                            className="pl-10 h-11 bg-surface rounded-xl border-line"
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                         />
@@ -144,14 +144,14 @@ export default function Index({ invoices }) {
                             </div>
 
                             {filteredInvoices.length === 0 ? (
-                                <div className="p-8 text-center bg-white rounded-2xl border border-slate-200">
-                                    <p className="text-slate-500 font-medium">Tidak ada tagihan yang sesuai dengan filter/pencarian Anda.</p>
+                                <div className="p-8 text-center bg-surface rounded-lg border border-line">
+                                    <p className="text-ink-muted font-medium">Tidak ada tagihan yang sesuai dengan filter/pencarian Anda.</p>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                     {filteredInvoices.map(invoice => (
-                                        <div key={invoice.id} className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
-                                            <div className="p-5 border-b border-slate-100 bg-slate-50/50">
+                                        <div key={invoice.id} className="bg-surface rounded-lg border border-line shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group">
+                                            <div className="p-5 border-b border-line bg-canvas">
                                                 <div className="flex items-center justify-between gap-3 mb-3">
                                                     <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
                                                         <Receipt className="w-5 h-5" />
@@ -159,32 +159,32 @@ export default function Index({ invoices }) {
                                                     {getStatusBadge(invoice.status, invoice)}
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-0.5">NO. INVOICE</p>
-                                                    <p className="font-bold text-slate-900 text-base">{invoice.invoice_number}</p>
+                                                    <p className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-0.5">NO. INVOICE</p>
+                                                    <p className="font-bold text-ink text-base">{invoice.invoice_number}</p>
                                                 </div>
                                             </div>
                                             <div className="p-5 space-y-4">
                                                 <div className="grid grid-cols-2 gap-4">
                                                     <div>
-                                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Ref PO</p>
-                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5 text-sm">
-                                                            <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Ref PO</p>
+                                                        <p className="font-medium text-ink flex items-center gap-1.5 text-sm">
+                                                            <FileText className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                                                             {invoice.job_sheet?.purchase_order?.po_number || '-'}
                                                         </p>
                                                     </div>
                                                     <div>
-                                                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Tanggal Invoice</p>
-                                                        <p className="font-medium text-slate-800 flex items-center gap-1.5 text-sm">
-                                                            <CalendarDays className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                                        <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Tanggal Invoice</p>
+                                                        <p className="font-medium text-ink flex items-center gap-1.5 text-sm">
+                                                            <CalendarDays className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                                                             {new Date(invoice.date || invoice.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                                                         </p>
                                                     </div>
                                                 </div>
 
                                                 {Number(invoice.down_payment || 0) > 0 && (
-                                                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+                                                    <div className="p-3.5 rounded-xl bg-canvas border border-slate-200/80 space-y-2 text-xs">
                                                         <div className="flex items-center justify-between">
-                                                            <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                                                            <span className="font-semibold text-ink-secondary flex items-center gap-1.5">
                                                                 {['dp_paid', 'pending_verification', 'paid'].includes(invoice.status) ? (
                                                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                                                 ) : (
@@ -192,12 +192,12 @@ export default function Index({ invoices }) {
                                                                 )}
                                                                 Tahap 1: Uang Muka (DP)
                                                             </span>
-                                                            <span className="font-bold text-slate-900">
+                                                            <span className="font-bold text-ink">
                                                                 Rp {Number(invoice.down_payment).toLocaleString('id-ID')}
                                                             </span>
                                                         </div>
                                                         <div className="flex items-center justify-between">
-                                                            <span className="font-semibold text-slate-600 flex items-center gap-1.5">
+                                                            <span className="font-semibold text-ink-secondary flex items-center gap-1.5">
                                                                 {invoice.status === 'paid' ? (
                                                                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                                                 ) : (
@@ -210,7 +210,7 @@ export default function Index({ invoices }) {
                                                             </span>
                                                         </div>
                                                         {(invoice.dp_proof_path || invoice.payment_proof_path) && (
-                                                            <div className="pt-2 border-t border-slate-200 flex flex-wrap gap-2">
+                                                            <div className="pt-2 border-t border-line flex flex-wrap gap-2">
                                                                 {invoice.dp_proof_path && (
                                                                     <a
                                                                         href={`/storage/${invoice.dp_proof_path}`}
@@ -236,14 +236,14 @@ export default function Index({ invoices }) {
                                                     </div>
                                                 )}
                                                 
-                                                <div className="pt-4 border-t border-slate-100 flex items-end justify-between">
-                                                    <p className="text-sm font-semibold text-slate-500 mb-1">
+                                                <div className="pt-4 border-t border-line flex items-end justify-between">
+                                                    <p className="text-sm font-semibold text-ink-muted mb-1">
                                                         {Number(invoice.down_payment || 0) > 0
                                                             ? (isDpPaymentStage(invoice) ? 'Tagihan Tahap 1 (DP)' : 'Tagihan Tahap 2 (Sisa)')
                                                             : 'Total Tagihan'}
                                                     </p>
-                                                    <p className="text-xl font-extrabold text-slate-900">
-                                                        <span className="text-sm text-slate-400 font-medium mr-1">Rp</span>
+                                                    <p className="text-xl font-extrabold text-ink">
+                                                        <span className="text-sm text-ink-muted font-medium mr-1">Rp</span>
                                                         {Number(
                                                             isDpPaymentStage(invoice)
                                                                 ? invoice.down_payment
@@ -253,8 +253,8 @@ export default function Index({ invoices }) {
                                                 </div>
                                                 
                                                 {(invoice.status === 'payment_failed' || invoice.status === 'dp_payment_failed') && (
-                                                    <div className="mt-2 p-3 bg-red-50 text-red-700 text-xs font-medium rounded-xl border border-red-100 flex items-start gap-2">
-                                                        <Info className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                                                    <div className="mt-2 p-3 bg-status-danger-bg text-status-danger-fg text-xs font-medium rounded-xl border border-red-100 flex items-start gap-2">
+                                                        <Info className="w-4 h-4 text-status-danger-fg shrink-0 mt-0.5" />
                                                         <span>
                                                             {invoice.status === 'dp_payment_failed'
                                                                 ? 'Bukti pembayaran DP Anda ditolak. Silakan unggah ulang bukti DP yang valid.'
@@ -268,7 +268,7 @@ export default function Index({ invoices }) {
                                                         href={route('invoices.print', invoice.id)} 
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 h-11 rounded-xl text-sm font-semibold transition-colors border border-slate-200"
+                                                        className="w-full flex items-center justify-center gap-2 bg-surface-sunken hover:bg-line text-ink-secondary h-11 rounded-xl text-sm font-semibold transition-colors border border-line"
                                                     >
                                                         <Printer className="w-4 h-4" /> Cetak Invoice
                                                     </a>
@@ -303,7 +303,7 @@ export default function Index({ invoices }) {
                                                     )}
 
                                                     {(invoice.status === 'pending_verification' || invoice.status === 'pending_dp_verification') && (
-                                                        <div className="w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-500 h-11 rounded-xl text-sm font-semibold border border-slate-200">
+                                                        <div className="w-full flex items-center justify-center gap-2 bg-surface-sunken text-ink-muted h-11 rounded-xl text-sm font-semibold border border-line">
                                                             <Loader2 className="w-4 h-4 animate-spin" />
                                                             {invoice.status === 'pending_dp_verification'
                                                                 ? 'Menunggu Verifikasi DP (Finance)'
@@ -322,9 +322,9 @@ export default function Index({ invoices }) {
             </div>
 
             <AlertDialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
-                <AlertDialogContent className="sm:max-w-[550px] rounded-2xl overflow-hidden p-0 border-none shadow-2xl">
-                    <div className="bg-white border-b border-slate-100 px-6 py-8 text-slate-900 relative overflow-hidden">
-                        <div className="absolute top-0 right-0 p-4 opacity-5 text-slate-900 pointer-events-none">
+                <AlertDialogContent className="sm:max-w-[550px] rounded-lg overflow-hidden p-0 border-none shadow-2xl">
+                    <div className="bg-surface border-b border-line px-6 py-8 text-ink relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-5 text-ink pointer-events-none">
                             <Wallet className="w-32 h-32" />
                         </div>
                         <AlertDialogHeader className="relative z-10">
@@ -335,8 +335,8 @@ export default function Index({ invoices }) {
                                         : 'Tahap 2: Pembayaran Sisa Pelunasan')
                                     : 'Pembayaran Invoice'}
                             </AlertDialogTitle>
-                            <AlertDialogDescription className="text-slate-500 text-sm mt-1">
-                                Konfirmasi pembayaran untuk tagihan <strong className="text-slate-900 font-semibold">{selectedInvoice?.invoice_number}</strong> sebesar{' '}
+                            <AlertDialogDescription className="text-ink-muted text-sm mt-1">
+                                Konfirmasi pembayaran untuk tagihan <strong className="text-ink font-semibold">{selectedInvoice?.invoice_number}</strong> sebesar{' '}
                                 <strong className="text-primary font-bold">
                                     Rp {Number(
                                         isDpPaymentStage(selectedInvoice)
@@ -348,9 +348,9 @@ export default function Index({ invoices }) {
                         </AlertDialogHeader>
                     </div>
                     
-                    <form onSubmit={submitPayment} className="px-6 pb-6 pt-4 space-y-6 bg-white">
+                    <form onSubmit={submitPayment} className="px-6 pb-6 pt-4 space-y-6 bg-surface">
                         <div className="space-y-2.5">
-                            <Label className="text-sm font-bold text-slate-700 uppercase tracking-wider">Metode Pembayaran (Sesuai Pengajuan)</Label>
+                            <Label className="text-sm font-bold text-ink-secondary uppercase tracking-wider">Metode Pembayaran (Sesuai Pengajuan)</Label>
                             <div className="flex items-center gap-3.5 rounded-xl border-2 border-primary/20 bg-primary/5 p-4 text-primary">
                                 {data.payment_method_preference === 'Transfer' ? (
                                     <CreditCard className="h-6 w-6 text-primary shrink-0" />
@@ -358,10 +358,10 @@ export default function Index({ invoices }) {
                                     <Banknote className="h-6 w-6 text-primary shrink-0" />
                                 )}
                                 <div>
-                                    <p className="font-bold text-slate-900 text-base">
+                                    <p className="font-bold text-ink text-base">
                                         {data.payment_method_preference === 'Transfer' ? 'Transfer Bank' : 'Cash on Delivery (COD)'}
                                     </p>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-ink-muted">
                                         Metode pembayaran ini mengikuti pilihan saat pengajuan layanan (RFQ)
                                     </p>
                                 </div>
@@ -374,21 +374,21 @@ export default function Index({ invoices }) {
                                     <Info className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                                     <div>
                                         <p className="font-semibold text-primary text-sm mb-1">Instruksi Transfer Bank BRI</p>
-                                        <p className="font-mono bg-white px-3 py-1.5 rounded-lg border border-primary/20 inline-block my-2 font-bold text-lg text-slate-800 shadow-sm tracking-widest">
+                                        <p className="font-mono bg-surface px-3 py-1.5 rounded-lg border border-primary/20 inline-block my-2 font-bold text-lg text-ink shadow-sm tracking-widest">
                                             04050 100177 8303
                                         </p>
-                                        <p className="text-sm text-slate-600">Atas Nama: <strong className="font-bold text-slate-800">RPL 022 BLU Polman Bdg Utk Ops P2KR</strong></p>
+                                        <p className="text-sm text-ink-secondary">Atas Nama: <strong className="font-bold text-ink">RPL 022 BLU Polman Bdg Utk Ops P2KR</strong></p>
                                     </div>
                                 </div>
                                 
                                 <div className="space-y-3">
-                                    <Label htmlFor="proof" className="font-semibold text-slate-700">
+                                    <Label htmlFor="proof" className="font-semibold text-ink-secondary">
                                         {Number(selectedInvoice?.down_payment || 0) > 0
                                             ? (isDpPaymentStage(selectedInvoice)
                                                 ? 'Upload Bukti Transfer ke-1 (Uang Muka / DP) '
                                                 : 'Upload Bukti Transfer ke-2 (Pelunasan Sisa) ')
                                             : 'Upload Bukti Transfer '}
-                                        <span className="text-red-500">*</span>
+                                        <span className="text-status-danger-fg">*</span>
                                     </Label>
                                     <div className="relative">
                                         <Input
@@ -397,17 +397,17 @@ export default function Index({ invoices }) {
                                             accept="image/png, image/jpeg, image/jpg, application/pdf"
                                             onChange={e => setData('payment_proof', e.target.files[0])}
                                             required
-                                            className="h-11 p-0 w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm cursor-pointer text-sm text-slate-600 file:h-11 file:cursor-pointer file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-semibold file:px-4 file:mr-4 file:rounded-l-xl file:rounded-r-none hover:file:bg-primary/90 transition-all"
+                                            className="h-11 p-0 w-full rounded-xl border-line bg-canvas shadow-sm cursor-pointer text-sm text-ink-secondary file:h-11 file:cursor-pointer file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-semibold file:px-4 file:mr-4 file:rounded-l-xl file:rounded-r-none hover:file:bg-primary/90 transition-all"
                                         />
                                     </div>
-                                    {errors.payment_proof && <p className="text-red-500 text-xs font-medium mt-1">{errors.payment_proof}</p>}
+                                    {errors.payment_proof && <p className="text-status-danger-fg text-xs font-medium mt-1">{errors.payment_proof}</p>}
                                 </div>
                             </div>
                         )}
 
                         {data.payment_method_preference === 'COD' && (
-                            <div className="bg-slate-50 border border-slate-100 p-5 rounded-xl text-sm text-slate-600 leading-relaxed animate-in fade-in slide-in-from-top-2">
-                                Pembayaran tunai akan dilakukan di tempat saat serah terima barang atau di loket operasional. Klik <strong className="text-slate-900">Konfirmasi COD</strong> untuk mencatatkan pembayaran.
+                            <div className="bg-canvas border border-line p-5 rounded-xl text-sm text-ink-secondary leading-relaxed animate-in fade-in slide-in-from-top-2">
+                                Pembayaran tunai akan dilakukan di tempat saat serah terima barang atau di loket operasional. Klik <strong className="text-ink">Konfirmasi COD</strong> untuk mencatatkan pembayaran.
                             </div>
                         )}
 
