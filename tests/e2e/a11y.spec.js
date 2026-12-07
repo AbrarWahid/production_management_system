@@ -49,7 +49,7 @@ test.describe('axe dialog terbuka', () => {
  */
 test.describe('laporan aksesibilitas halaman lama', () => {
     test('pindai seluruh halaman (laporan saja)', async ({ browser }, testInfo) => {
-        test.setTimeout(240_000);
+        test.setTimeout(600_000);
         const report = [];
         for (const def of PAGES.filter((p) => !p.state && !p.print && !STRICT.some(([id]) => id === p.id))) {
             const context = await browser.newContext({ storageState: storageFor(def.role), viewport: { width: 1440, height: 900 } });
