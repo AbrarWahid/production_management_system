@@ -32,7 +32,7 @@ class E2EBaselineSeeder extends Seeder
 
     public const UNVERIFIED_CUSTOMER_EMAIL = 'belum.verifikasi@polman.test';
 
-    private Carbon $base;
+    protected Carbon $base;
 
     public function run(): void
     {
@@ -80,7 +80,7 @@ class E2EBaselineSeeder extends Seeder
         });
     }
 
-    private function guard(): void
+    protected function guard(): void
     {
         $connection = DB::connection();
         $database = (string) $connection->getConfig('database');
@@ -94,7 +94,7 @@ class E2EBaselineSeeder extends Seeder
         }
     }
 
-    private function at(int $day, int $hour = 0): Carbon
+    protected function at(int $day, int $hour = 0): Carbon
     {
         return $this->base->copy()->addDays($day)->addHours($hour);
     }
@@ -190,7 +190,7 @@ class E2EBaselineSeeder extends Seeder
         $this->receipt($invoice, 18, 'Empat belas juta dua ratus delapan ribu rupiah');
     }
 
-    private function inquiry(User $customer, int $seq, string $type, string $feasibility, array $details, ?string $sifat = null, ?string $jenis = null, ?string $dasar = null): Inquiry
+    protected function inquiry(User $customer, int $seq, string $type, string $feasibility, array $details, ?string $sifat = null, ?string $jenis = null, ?string $dasar = null): Inquiry
     {
         $processed = $feasibility !== 'pending';
         $isSpecial = in_array($type, ['Konsultasi', 'Pelatihan'], true);
@@ -213,7 +213,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function quotation(Inquiry $inquiry, int $seq, string $status, string $item, int $qty, int $unitPrice, ?string $rejection = null): Quotation
+    protected function quotation(Inquiry $inquiry, int $seq, string $status, string $item, int $qty, int $unitPrice, ?string $rejection = null): Quotation
     {
         return Quotation::create([
             'inquiry_id' => $inquiry->id,
@@ -235,12 +235,12 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function dayOf(Inquiry $inquiry): int
+    protected function dayOf(Inquiry $inquiry): int
     {
         return (int) round($this->base->diffInDays($inquiry->created_at));
     }
 
-    private function purchaseOrder(Quotation $quotation, string $number, int $day): PurchaseOrder
+    protected function purchaseOrder(Quotation $quotation, string $number, int $day): PurchaseOrder
     {
         return PurchaseOrder::create([
             'quotation_id' => $quotation->id,
@@ -251,7 +251,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function chain(User $customer, int $seq, string $feasibility, string $item, int $qty, int $unitPrice, string $jobStatus, ?Vendor $vendor = null): JobSheet
+    protected function chain(User $customer, int $seq, string $feasibility, string $item, int $qty, int $unitPrice, string $jobStatus, ?Vendor $vendor = null): JobSheet
     {
         $inquiry = $this->inquiry($customer, $seq, 'Produksi Rekayasa', $feasibility, [
             'nama_barang' => $item, 'jumlah' => (string) $qty, 'berat' => '2.5',
@@ -278,7 +278,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function outboundPo(JobSheet $jobSheet, Vendor $vendor, int $seq, string $status, int $amount, string $paymentStatus, int $day): OutboundPo
+    protected function outboundPo(JobSheet $jobSheet, Vendor $vendor, int $seq, string $status, int $amount, string $paymentStatus, int $day): OutboundPo
     {
         return OutboundPo::create([
             'job_sheet_id' => $jobSheet->id,
@@ -292,7 +292,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function deliveryOrder(JobSheet $jobSheet, int $seq, int $day): DeliveryOrder
+    protected function deliveryOrder(JobSheet $jobSheet, int $seq, int $day): DeliveryOrder
     {
         return DeliveryOrder::create([
             'job_sheet_id' => $jobSheet->id,
@@ -307,7 +307,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function invoice(JobSheet $jobSheet, int $seq, string $status, int $day, int $downPayment = 0): Invoice
+    protected function invoice(JobSheet $jobSheet, int $seq, string $status, int $day, int $downPayment = 0): Invoice
     {
         $products = $jobSheet->purchaseOrder->quotation->products;
         $subTotal = (int) collect($products)->sum('total_price');
@@ -337,7 +337,7 @@ class E2EBaselineSeeder extends Seeder
         ]);
     }
 
-    private function receipt(Invoice $invoice, int $day, string $amountText): Receipt
+    protected function receipt(Invoice $invoice, int $day, string $amountText): Receipt
     {
         return Receipt::create([
             'invoice_id' => $invoice->id,

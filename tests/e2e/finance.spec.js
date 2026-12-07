@@ -46,6 +46,8 @@ test.describe('finance staff', () => {
     test('invoice create: validasi server terhubung ke field, input dipertahankan, tanpa double submit', async ({ page: p }) => {
         await openPage(p, page('finance-invoices-create'));
         const writes = trackWrites(p);
+        await expect(p.locator('#date-value')).toHaveText(/^\d{1,2} (Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) \d{4}$/);
+        const bodyPromise = p.waitForRequest((req) => req.method() === 'POST' && /\/finance\/invoices\/\d+$/.test(req.url()));
         await p.locator('#up').fill('Divisi Keuangan');
         await p.locator('#address').fill('');
         await p.getByRole('button', { name: 'Terbitkan Invoice' }).click();
@@ -54,6 +56,8 @@ test.describe('finance staff', () => {
         const confirm = dialog.getByRole('button', { name: 'Ya, Simpan Invoice' });
         await confirm.click();
         await confirm.click({ force: true, timeout: 1000 }).catch(() => {});
+        const sent = JSON.parse((await bodyPromise).postData());
+        expect(sent.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         await expect(p.locator('#address-error')).toBeVisible();
         await expect(p.locator('#address')).toHaveAttribute('aria-invalid', 'true');
         await expect(p.locator('#address')).toHaveAttribute('aria-describedby', /address-error/);

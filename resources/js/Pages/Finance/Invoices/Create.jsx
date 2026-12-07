@@ -9,6 +9,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader } from '@/components/system';
 import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 
@@ -174,10 +175,11 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                                         />
                                     }>
                                         <CalendarIcon aria-hidden="true" />
-                                        <span id="date-value">{data.date ? format(new Date(data.date), "PPP") : 'Pilih Tanggal'}</span>
+                                        <span id="date-value">{data.date ? format(new Date(data.date), "PPP", { locale: idLocale }) : 'Pilih Tanggal'}</span>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0" align="start">
                                         <Calendar
+                                            locale={idLocale}
                                             mode="single"
                                             selected={data.date ? new Date(data.date) : undefined}
                                             onSelect={(date) => setData('date', date ? format(date, 'yyyy-MM-dd') : '')}

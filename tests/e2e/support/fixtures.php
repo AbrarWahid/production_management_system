@@ -37,6 +37,8 @@ echo json_encode([
     'deliveryOrder.editable' => $id(DeliveryOrder::class, 'do_number', 'DO26.0001'),
     'deliveryOrder.paidChain' => $id(DeliveryOrder::class, 'do_number', 'DO26.0004'),
     'invoice.pendingVerification' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0002'),
+    'invoice.dpApprove' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0005'),
+    'invoice.dpReject' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0006'),
     'invoice.paid' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0003'),
     'receipt.paid' => Invoice::where('invoice_number', 'Inv-26.11.0003')->first()?->receipt?->id,
 ], JSON_PRETTY_PRINT);
