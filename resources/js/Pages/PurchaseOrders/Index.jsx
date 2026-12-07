@@ -1,11 +1,9 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
-import { Head } from '@inertiajs/react';
-import { FileText, Search, Clock, CheckCircle2, Paperclip, Printer, Truck } from 'lucide-react';
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-
-import { ProcessRail } from '@/components/system';
+import { Head, Link } from '@inertiajs/react';
+import { buttonVariants } from '@/components/ui/button';
+import { FileText, Paperclip, SearchX, Truck } from 'lucide-react';
+import { DateText, DocNumber, EmptyState, Money, PageHeader, ProcessRail, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 const PO_STEPS = [
@@ -34,32 +32,6 @@ export default function Index({ purchaseOrders }) {
         return 'pending';
     };
 
-    const getStageBadge = (po) => {
-        const stage = getOrderStage(po);
-        switch (stage) {
-            case 'delivered':
-                return {
-                    label: 'Barang Dikirim',
-                    className: 'bg-teal-400/10 text-status-success-fg hover:bg-teal-400/20 border-transparent'
-                };
-            case 'ready_to_ship':
-                return {
-                    label: 'Siap Dikirim',
-                    className: 'bg-emerald-400/10 text-status-success-fg hover:bg-emerald-400/20 border-transparent'
-                };
-            case 'in_progress':
-                return {
-                    label: 'Sedang Diproduksi',
-                    className: 'bg-blue-400/10 text-status-info-fg hover:bg-blue-400/20 border-transparent'
-                };
-            default:
-                return {
-                    label: 'Menunggu Produksi',
-                    className: 'bg-orange-400/10 text-status-warning-fg hover:bg-orange-400/20 border-transparent'
-                };
-        }
-    };
-
     const filteredPurchaseOrders = purchaseOrders.filter(po => {
         let matchesSearch = true;
         if (searchQuery) {
@@ -78,154 +50,85 @@ export default function Index({ purchaseOrders }) {
         return matchesSearch && matchesStatus;
     });
 
+    const countOf = (id) => purchaseOrders.filter((po) => {
+        const stage = getOrderStage(po);
+        return id === 'all' ? true : id === 'delivered' ? ['ready_to_ship', 'delivered'].includes(stage) : stage === id;
+    }).length;
+
     return (
         <CustomerLayout>
             <Head title="Purchase Orders" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    {purchaseOrders.length === 0 ? (
-                        <div className="p-10 text-center bg-surface rounded-lg border-2 border-line border-dashed">
-                            <FileText className="w-12 h-12 text-ink-subtle mx-auto mb-4" />
-                            <p className="text-ink-muted font-medium text-base">Belum ada riwayat Purchase Order.</p>
+            <div className="space-y-stack">
+                <PageHeader
+                    eyebrow="Langkah 3 · Pesanan"
+                    title="Purchase Orders"
+                    description="Pantau setiap pesanan dari produksi hingga pengiriman. Surat Jalan tersedia setelah barang dikirim."
+                />
+
+                {purchaseOrders.length === 0 ? (
+                    <EmptyState
+                        icon={FileText}
+                        title="Belum ada riwayat Purchase Order."
+                        description="Purchase Order terbit setelah Anda menyetujui penawaran harga."
+                        action={<Link href={route('quotations.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>Lihat Penawaran</Link>}
+                    />
+                ) : (
+                    <>
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <SegmentedFilter label="Filter tahap pesanan" value={statusFilter} onChange={setStatusFilter} options={tabs.map((tab) => ({ value: tab.id, label: tab.label, count: countOf(tab.id) }))} />
+                            <SearchField value={searchQuery} onChange={setSearchQuery} label="Cari purchase order" placeholder="Cari Nomor PO..." />
                         </div>
-                    ) : (
-                        <>
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-                                <h3 className="text-2xl font-bold text-ink flex items-center shrink-0">
-                                    <CheckCircle2 className="w-6 h-6 inline-block mr-3 text-primary" />
-                                    Daftar Purchase Orders
-                                </h3>
-                                <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
-                                    <div className="flex flex-wrap bg-surface-sunken p-1 rounded-xl w-full xl:w-auto">
-                                        {tabs.map(tab => (
-                                            <button
-                                                key={tab.id}
-                                                onClick={() => setStatusFilter(tab.id)}
-                                                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all shrink-0 ${
-                                                    statusFilter === tab.id
-                                                        ? 'bg-surface text-primary shadow-sm'
-                                                        : 'text-ink-muted hover:text-ink-secondary'
-                                                }`}
-                                            >
-                                                {tab.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <div className="relative w-full sm:w-64">
-                                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" />
-                                        <Input
-                                            type="search"
-                                            placeholder="Cari Nomor PO..."
-                                            className="pl-10 h-11 bg-surface rounded-xl border-line"
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
 
-                            {filteredPurchaseOrders.length === 0 ? (
-                                <div className="p-8 text-center bg-surface rounded-lg border border-line">
-                                    <p className="text-ink-muted font-medium">Tidak ada Purchase Order yang sesuai dengan pencarian Anda.</p>
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                    {filteredPurchaseOrders.map((po) => {
-                                        const badge = getStageBadge(po);
-                                        const deliveryOrder = po.job_sheet?.delivery_order;
-
-                                        return (
-                                            <div key={po.id} className="bg-surface rounded-lg border border-line shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between">
-                                                <div className="border-b border-line px-5 py-4">
-                                                    <ProcessRail steps={PO_STEPS} current={STAGE_TO_STEP[getOrderStage(po)]} label={`Tahap pesanan ${po.po_number}`} />
+                        {filteredPurchaseOrders.length === 0 ? (
+                            <EmptyState variant="plain" icon={SearchX} title="Tidak ada Purchase Order yang sesuai dengan pencarian Anda." />
+                        ) : (
+                            <ul className="grid gap-panel-gap md:grid-cols-2 xl:grid-cols-3">
+                                {filteredPurchaseOrders.map((po) => {
+                                    const deliveryOrder = po.job_sheet?.delivery_order;
+                                    const stage = getOrderStage(po);
+                                    return (
+                                        <li key={po.id}>
+                                            <article aria-label={`Purchase Order ${po.po_number}`} className="flex h-full flex-col gap-5 rounded-xl border border-line bg-surface p-5">
+                                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                                    <div className="min-w-0 space-y-1">
+                                                        <p className="eyebrow text-ink-muted">Nomor PO</p>
+                                                        <DocNumber value={po.po_number} className="text-heading-3" />
+                                                    </div>
+                                                    <StatusBadge domain="purchaseOrderStage" value={stage} audience="customer" />
                                                 </div>
-                                                <div>
-                                                    <div className="p-5 border-b border-line bg-canvas">
-                                                        <div className="flex items-center justify-between gap-3 mb-3">
-                                                            <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                                                <FileText className="w-5 h-5" />
-                                                            </div>
-                                                            <Badge className={`${badge.className} shadow-none font-medium shrink-0`}>
-                                                                {badge.label}
-                                                            </Badge>
-                                                        </div>
-                                                        <div>
-                                                            <p className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-0.5">NOMOR PO</p>
-                                                            <p className="font-bold text-ink text-base">{po.po_number}</p>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="p-5 space-y-4">
-                                                        <div className="grid grid-cols-2 gap-3">
-                                                            <div>
-                                                                <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Terkait Proyek</p>
-                                                                <p className="font-medium text-ink text-sm">{po.quotation?.inquiry?.request_type || '-'}</p>
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Estimasi Selesai</p>
-                                                                <p className="font-medium text-ink text-sm">
-                                                                    {po.job_sheet?.delivery_date
-                                                                        ? new Date(po.job_sheet.delivery_date).toLocaleDateString('id-ID', {
-                                                                            day: 'numeric', month: 'short', year: 'numeric'
-                                                                        })
-                                                                        : 'Menunggu Jadwal'}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-
-                                                        <div>
-                                                            <p className="text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">Total Nilai Kontrak</p>
-                                                            <p className="text-xl font-extrabold text-ink">
-                                                                <span className="text-sm text-ink-muted font-medium mr-1">Rp</span>
-                                                                {Number(po.quotation?.total_amount).toLocaleString('id-ID')}
-                                                            </p>
-                                                        </div>
-                                                    </div>
+                                                <ProcessRail steps={PO_STEPS} current={STAGE_TO_STEP[stage]} label={`Tahap pesanan ${po.po_number}`} />
+                                                <dl className="grid grid-cols-2 gap-3 text-body-sm">
+                                                    <div className="col-span-2"><dt className="text-caption text-ink-muted">Terkait Proyek</dt><dd className="font-medium text-ink">{po.quotation?.inquiry?.request_type || '-'}</dd></div>
+                                                    <div><dt className="text-caption text-ink-muted">Estimasi Selesai</dt><dd className="text-ink">{po.job_sheet?.delivery_date ? <DateText value={po.job_sheet.delivery_date} /> : 'Menunggu Jadwal'}</dd></div>
+                                                    <div><dt className="text-caption text-ink-muted">Tanggal PO</dt><dd className="text-ink"><DateText value={po.issued_date} /></dd></div>
+                                                </dl>
+                                                <div className="space-y-1 rounded-lg bg-canvas p-4">
+                                                    <p className="text-caption text-ink-muted">Total Nilai Kontrak</p>
+                                                    <p className="text-display-lg text-ink"><Money value={po.quotation?.total_amount} /></p>
                                                 </div>
-
-                                                <div className="px-5 pb-5 pt-4 border-t border-line flex items-center justify-between gap-2 flex-wrap">
-                                                    <div className="flex items-center gap-1.5 text-ink-muted text-xs font-medium">
-                                                        <Clock className="w-3.5 h-3.5 shrink-0" />
-                                                        {new Date(po.issued_date).toLocaleDateString('id-ID', {
-                                                            day: 'numeric', month: 'short', year: 'numeric'
-                                                        })}
-                                                    </div>
-
-                                                    <div className="flex items-center gap-2">
+                                                {(po.document_path || deliveryOrder) && (
+                                                    <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
                                                         {po.document_path && (
-                                                            <a
-                                                                href={`/storage/${po.document_path}`}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                            >
-                                                                <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg text-ink-secondary border-line hover:bg-surface-sunken text-xs">
-                                                                    <Paperclip className="w-3.5 h-3.5" /> File PO
-                                                                </Button>
+                                                            <a href={`/storage/${po.document_path}`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                                <Paperclip aria-hidden="true" /> File PO
                                                             </a>
                                                         )}
-
                                                         {deliveryOrder && (
-                                                            <a
-                                                                href={route('delivery-orders.print', deliveryOrder.id)}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                            >
-                                                                <Button variant="outline" size="sm" className="h-8 gap-1.5 rounded-lg text-primary border-primary/20 hover:bg-primary/10 text-xs">
-                                                                    <Truck className="w-3.5 h-3.5" /> Surat Jalan
-                                                                </Button>
+                                                            <a href={route('delivery-orders.print', deliveryOrder.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                                <Truck aria-hidden="true" /> Surat Jalan
                                                             </a>
                                                         )}
                                                     </div>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </>
-                    )}
-                </div>
+                                                )}
+                                            </article>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
+                    </>
+                )}
             </div>
         </CustomerLayout>
     );

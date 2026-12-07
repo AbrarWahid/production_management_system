@@ -49,7 +49,7 @@ export default function Show({ quotation }) {
         <CustomerLayout>
             <Head title={`Detail Penawaran Harga ${quotation.quotation_number || quotation.id}`} />
 
-            <div className={cn('space-y-stack', pending && 'pb-36 md:pb-0')}>
+            <div className={cn('space-y-stack', pending && 'pb-40 md:pb-0')}>
                 <PageHeader
                     eyebrow={<span className="inline-flex flex-wrap items-center gap-2">Langkah 2 · Penawaran · Ref RFQ <DocNumber value={quotation.inquiry?.document_number} /></span>}
                     title="Detail Penawaran Harga"
@@ -125,7 +125,7 @@ export default function Show({ quotation }) {
                                 <li className="rounded-lg border border-line bg-canvas p-4"><span className="font-medium text-ink">Setujui:</span> <span className="text-ink-secondary">isi nomor PO Anda (wajib, unik) dan lampirkan dokumen bila ada. PO langsung diteruskan ke tim kami untuk dijadwalkan.</span></li>
                                 <li className="rounded-lg border border-line bg-canvas p-4"><span className="font-medium text-ink">Tolak:</span> <span className="text-ink-secondary">tuliskan alasan (wajib) agar tim DPB dapat merevisi penawaran.</span></li>
                             </ul>
-                            <div className="fixed inset-x-0 bottom-0 z-20 flex gap-3 border-t border-line bg-surface/95 p-3 backdrop-blur-md md:static md:z-auto md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                            <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col-reverse gap-2 border-t sm:flex-row sm:gap-3 border-line bg-surface/95 p-3 backdrop-blur-md md:static md:z-auto md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
                                 <Button
                                     variant="outline"
                                     size="lg"
