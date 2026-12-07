@@ -226,15 +226,16 @@ class InvoiceSecurityTest extends TestCase
 
     // ── Receipt integrity ──────────────────────────────────────────────
 
-    private function issueReceipt(Invoice $invoice, mixed $amount, ?string $paymentFor = null)
+    private function issueReceipt(Invoice $invoice, mixed $amount, ?string $paymentFor = null, ?string $amountText = null)
     {
+        $amountText ??= \App\Support\LegacyTerbilang::text((float) $invoice->grand_total) ?? 'Uji';
         if ($paymentFor === null) {
             $page = $this->actingAs($this->finance())->get(route('finance.receipts.create', $invoice));
             $paymentFor = $page->isRedirect() ? 'Pelunasan' : ($page->viewData('page')['props']['initialPaymentFor'] ?? '');
         }
 
         return $this->actingAs($this->finance())->post(route('finance.receipts.store', $invoice), [
-            'received_from' => 'PT Uji', 'amount_text' => 'Uji', 'payment_for' => $paymentFor, 'payment_method' => 'Transfer', 'amount' => $amount,
+            'received_from' => 'PT Uji', 'amount_text' => $amountText, 'payment_for' => $paymentFor, 'payment_method' => 'Transfer', 'amount' => $amount,
         ]);
     }
 
@@ -317,5 +318,80 @@ class InvoiceSecurityTest extends TestCase
         $paid = $this->invoice('Inv-26.11.0003');
         $this->actingAs($this->finance())->post(route('finance.receipts.reject', $paid))->assertSessionHas('error');
         $this->assertSame('paid', $paid->fresh()->status);
+    }
+
+    // ── Checkpoint 2D: nominal validation & invoice prerequisites (formerly known gaps) ──
+
+    #[DataProvider('invalidAmounts')]
+    public function test_negative_or_excessive_amounts_are_rejected_without_writing(array $inputs, string $errorKey): void
+    {
+        $jobSheet = $this->jobSheet('PO26.0.0013');
+
+        $this->storeInvoice($jobSheet, $this->uiPayload($jobSheet, $inputs))->assertSessionHasErrors($errorKey);
+
+        $this->assertNull($jobSheet->fresh()->invoice);
+    }
+
+    public static function invalidAmounts(): array
+    {
+        return [
+            'DP negatif' => [['down_payment' => -1], 'down_payment'],
+            'diskon negatif' => [['discount' => -100000], 'discount'],
+            'ongkir negatif' => [['shipping_cost' => -5], 'shipping_cost'],
+            'DP melebihi Sub Total' => [['down_payment' => 6250000.01], 'down_payment'],
+            'bukan angka' => [['discount' => 'abc'], 'discount'],
+            'INF' => [['shipping_cost' => 'INF'], 'shipping_cost'],
+        ];
+    }
+
+    public function test_invoice_requires_a_delivery_order(): void
+    {
+        $jobSheet = $this->jobSheet('PO26.0.0008'); // pending, no Surat Jalan
+        $this->assertNull($jobSheet->deliveryOrder);
+
+        $this->storeInvoice($jobSheet, $this->uiPayload($jobSheet))->assertSessionHasErrors('products');
+
+        $this->assertNull($jobSheet->fresh()->invoice);
+    }
+
+    public function test_invoice_requires_an_approved_quotation(): void
+    {
+        $jobSheet = $this->jobSheet('PO26.0.0013');
+        $payload = $this->uiPayload($jobSheet);
+        $jobSheet->purchaseOrder->quotation->update(['status' => 'pending_customer_approval']);
+
+        $this->storeInvoice($jobSheet, $payload)->assertSessionHasErrors('products');
+
+        $this->assertNull($jobSheet->fresh()->invoice);
+    }
+
+    // ── Checkpoint 2D: amount_text (terbilang) ──
+
+    public static function terbilangFixtures(): array
+    {
+        $rows = json_decode(file_get_contents(__DIR__.'/../Fixtures/legacy-terbilang-js.json'), true);
+
+        return array_combine(array_map(fn ($r) => (string) $r['value'], $rows), array_map(fn ($r) => [$r], $rows));
+    }
+
+    #[DataProvider('terbilangFixtures')]
+    public function test_server_terbilang_is_identical_to_the_legacy_browser_text(array $row): void
+    {
+        $server = \App\Support\LegacyTerbilang::text((float) $row['value']);
+        $derivable = isset($row['text']) && $row['value'] >= 1 && $row['value'] < 1e15 && floor($row['value']) == $row['value'];
+
+        $derivable ? $this->assertSame($row['text'], $server) : $this->assertNull($server, 'format lama tidak valid (desimal/nol/≥10^15) tidak ditiru');
+    }
+
+    public function test_receipt_amount_text_must_match_the_server_terbilang(): void
+    {
+        $invoice = $this->invoice('Inv-26.11.0002');
+
+        $this->issueReceipt($invoice, $invoice->grand_total, null, 'Satu Rupiah')->assertSessionHasErrors('amount_text');
+        $this->assertNull($invoice->fresh()->receipt);
+        $this->assertSame('pending_verification', $invoice->fresh()->status);
+
+        $this->issueReceipt($invoice, $invoice->grand_total)->assertSessionHasNoErrors();
+        $this->assertSame(\App\Support\LegacyTerbilang::text((float) $invoice->grand_total), $invoice->fresh()->receipt->amount_text);
     }
 }

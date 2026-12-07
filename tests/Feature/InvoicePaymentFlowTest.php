@@ -48,7 +48,7 @@ class InvoicePaymentFlowTest extends TestCase
         $this->actingAs($this->user('staff.finance@polman.com'))
             ->post(route('finance.receipts.store', $invoice), [
                 'received_from' => 'PT Sinar Teknik Mandiri',
-                'amount_text' => 'Enam juta lima ratus dua puluh enam ribu delapan ratus rupiah',
+                'amount_text' => \App\Support\LegacyTerbilang::text((float) $invoice->grand_total), // Checkpoint 2D: must equal the server terbilang
                 'payment_for' => "Pelunasan 100%\n6 pcs",
                 'payment_method' => 'Transfer',
                 'amount' => $invoice->grand_total,

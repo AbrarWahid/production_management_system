@@ -1,0 +1,186 @@
+[
+ {
+  "value": 0,
+  "text": ""
+ },
+ {
+  "value": 1,
+  "text": "Satu Rupiah"
+ },
+ {
+  "value": 7,
+  "text": "Tujuh Rupiah"
+ },
+ {
+  "value": 10,
+  "text": "Sepuluh Rupiah"
+ },
+ {
+  "value": 11,
+  "text": "Sebelas Rupiah"
+ },
+ {
+  "value": 12,
+  "text": "Dua Belas Rupiah"
+ },
+ {
+  "value": 15,
+  "text": "Lima Belas Rupiah"
+ },
+ {
+  "value": 19,
+  "text": "Sembilan Belas Rupiah"
+ },
+ {
+  "value": 20,
+  "text": "Dua Puluh Rupiah"
+ },
+ {
+  "value": 21,
+  "text": "Dua Puluh Satu Rupiah"
+ },
+ {
+  "value": 99,
+  "text": "Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 100,
+  "text": "Seratus Rupiah"
+ },
+ {
+  "value": 101,
+  "text": "Seratus Satu Rupiah"
+ },
+ {
+  "value": 110,
+  "text": "Seratus Sepuluh Rupiah"
+ },
+ {
+  "value": 199,
+  "text": "Seratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 200,
+  "text": "Dua Ratus Rupiah"
+ },
+ {
+  "value": 999,
+  "text": "Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 1000,
+  "text": "Seribu Rupiah"
+ },
+ {
+  "value": 1001,
+  "text": "Seribu Satu Rupiah"
+ },
+ {
+  "value": 1999,
+  "text": "Seribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 2000,
+  "text": "Dua Ribu Rupiah"
+ },
+ {
+  "value": 10000,
+  "text": "Sepuluh Ribu Rupiah"
+ },
+ {
+  "value": 11000,
+  "text": "Sebelas Ribu Rupiah"
+ },
+ {
+  "value": 20000,
+  "text": "Dua Puluh  Ribu Rupiah"
+ },
+ {
+  "value": 100000,
+  "text": "Seratus  Ribu Rupiah"
+ },
+ {
+  "value": 999999,
+  "text": "Sembilan Ratus Sembilan Puluh Sembilan Ribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 1000000,
+  "text": "Satu Juta Rupiah"
+ },
+ {
+  "value": 1100000,
+  "text": "Satu Juta Seratus  Ribu Rupiah"
+ },
+ {
+  "value": 20000000,
+  "text": "Dua Puluh  Juta Rupiah"
+ },
+ {
+  "value": 21000000,
+  "text": "Dua Puluh Satu Juta Rupiah"
+ },
+ {
+  "value": 100000000,
+  "text": "Seratus  Juta Rupiah"
+ },
+ {
+  "value": 999999999,
+  "text": "Sembilan Ratus Sembilan Puluh Sembilan Juta Sembilan Ratus Sembilan Puluh Sembilan Ribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 1000000000,
+  "text": "Satu Milyar Rupiah"
+ },
+ {
+  "value": 1000000001,
+  "text": "Satu Milyar Satu Rupiah"
+ },
+ {
+  "value": 25000000000,
+  "text": "Dua Puluh Lima Milyar Rupiah"
+ },
+ {
+  "value": 999999999999,
+  "text": "Sembilan Ratus Sembilan Puluh Sembilan Milyar Sembilan Ratus Sembilan Puluh Sembilan Juta Sembilan Ratus Sembilan Puluh Sembilan Ribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 1000000000000,
+  "text": "Satu Triliun Rupiah"
+ },
+ {
+  "value": 1234567890123,
+  "text": "Satu Triliun Dua Ratus Tiga Puluh Empat Milyar Lima Ratus Enam Puluh Tujuh Juta Delapan Ratus Sembilan Puluh  Ribu Seratus Dua Puluh Tiga Rupiah"
+ },
+ {
+  "value": 9999999999999,
+  "text": "Sembilan Triliun Sembilan Ratus Sembilan Puluh Sembilan Milyar Sembilan Ratus Sembilan Puluh Sembilan Juta Sembilan Ratus Sembilan Puluh Sembilan Ribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 999999999999999,
+  "text": "Sembilan Ratus Sembilan Puluh Sembilan Triliun Sembilan Ratus Sembilan Puluh Sembilan Milyar Sembilan Ratus Sembilan Puluh Sembilan Juta Sembilan Ratus Sembilan Puluh Sembilan Ribu Sembilan Ratus Sembilan Puluh Sembilan Rupiah"
+ },
+ {
+  "value": 1000000000000000,
+  "text": " Rupiah"
+ },
+ {
+  "value": 4956250,
+  "text": "Empat Juta Sembilan Ratus Lima Puluh Enam Ribu Dua Ratus Lima Puluh Rupiah"
+ },
+ {
+  "value": 6937500,
+  "text": "Enam Juta Sembilan Ratus Tiga Puluh Tujuh Ribu Lima Ratus Rupiah"
+ },
+ {
+  "value": 4110.5,
+  "text": "Empat Ribu Seratus Undefined Rupiah"
+ },
+ {
+  "value": 0.5,
+  "error": "TypeError"
+ },
+ {
+  "value": 4956250.5,
+  "text": "Empat Juta Sembilan Ratus Lima Puluh Enam Ribu Dua Ratus Lima Puluh Undefined Rupiah"
+ }
+]

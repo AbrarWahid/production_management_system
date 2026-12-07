@@ -63,14 +63,15 @@ class FinanceInvoiceController extends Controller
                 ->with('error', 'Invoice untuk Job Sheet ini sudah ada.');
         }
 
-        $money = 'numeric|between:-9999999999999.99,9999999999999.99';
+        // Checkpoint 2D (approved): amounts are non-negative and within decimal(15,2); no new maximums.
+        $money = 'numeric|min:0|max:9999999999999.99';
         $validated = $request->validate([
             'address' => 'required|string',
             'invoice_number' => 'required|string',
             'up' => 'nullable|string',
             'date' => 'required|date',
 
-            // Inputs Finance may edit (legacy rules; column bounds only, no new business limits).
+            // Inputs Finance may edit.
             'down_payment' => "required|$money",
             'discount' => "required|$money",
             'shipping_cost' => "required|$money",
@@ -96,10 +97,19 @@ class FinanceInvoiceController extends Controller
                 return;
             }
 
-            $lockedJobSheet->load('purchaseOrder.quotation.inquiry.customer');
+            $lockedJobSheet->load('purchaseOrder.quotation.inquiry.customer', 'deliveryOrder');
             $quotation = $lockedJobSheet->purchaseOrder?->quotation;
             if (! $quotation || ! is_array($quotation->products) || $quotation->products === []) {
                 throw ValidationException::withMessages(['products' => 'Data quotation untuk Job Sheet ini tidak ditemukan atau tidak lengkap.']);
+            }
+
+            // Checkpoint 2D (approved) prerequisites: approved quotation and an issued Surat Jalan for this Job Sheet.
+            if ($quotation->status !== 'approved') {
+                throw ValidationException::withMessages(['products' => 'Invoice hanya dapat diterbitkan untuk quotation yang sudah disetujui customer.']);
+            }
+            $deliveryOrder = $lockedJobSheet->deliveryOrder;
+            if (! $deliveryOrder || (int) $deliveryOrder->job_sheet_id !== (int) $lockedJobSheet->getKey()) {
+                throw ValidationException::withMessages(['products' => 'Invoice hanya dapat diterbitkan setelah Surat Jalan untuk Job Sheet ini terbit.']);
             }
 
             // Products always come from the linked quotation in the database.
@@ -110,6 +120,9 @@ class FinanceInvoiceController extends Controller
 
             // Server-side twin of the unchanged Finance Polman formula.
             $calc = LegacyInvoiceCalculator::calculate($products, $validated['down_payment'], $validated['discount'], $validated['shipping_cost']);
+            if (LegacyInvoiceCalculator::number($validated['down_payment']) > $calc['sub_total']) {
+                throw ValidationException::withMessages(['down_payment' => 'Uang muka (DP) tidak boleh melebihi Sub Total.']);
+            }
             if (abs((float) $calc['grand_total']) > 9999999999999.99) {
                 throw ValidationException::withMessages(['grand_total' => 'Nilai tagihan melebihi batas yang dapat disimpan.']);
             }
