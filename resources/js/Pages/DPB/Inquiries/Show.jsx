@@ -19,6 +19,8 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useState } from 'react';
+import { DocNumber, PageHeader, StatusBadge } from '@/components/system';
+import { buttonVariants } from '@/components/ui/button';
 import { usePage } from '@inertiajs/react';
 
 const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, disabled, className = '' }) => {
@@ -26,28 +28,25 @@ const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, d
     return (
         <Label
             htmlFor={id}
-            className={`group relative flex cursor-pointer rounded-2xl border p-4 transition-all focus:outline-none flex-1 hover:bg-slate-50 ${
-                disabled ? 'opacity-50 cursor-not-allowed' : ''
+            className={`group relative flex flex-1 cursor-pointer rounded-lg border p-4 transition-ui has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40 ${
+                disabled ? 'cursor-not-allowed opacity-60' : 'hover:border-line-strong'
             } ${
-                isSelected 
-                    ? 'border-primary ring-2 ring-primary/20 bg-primary/5 shadow-sm' 
-                    : 'border-slate-200 bg-white shadow-sm'
+                isSelected ? 'border-signal bg-signal-tint' : 'border-line bg-surface'
             } ${className}`}
         >
-
-            <div className="flex items-start gap-4 w-full">
+            <div className="flex w-full items-start gap-4">
                 <div className="mt-1 shrink-0">
                     <RadioGroupItem value={value} id={id} disabled={disabled} />
                 </div>
-                <div className="flex flex-1 items-start gap-3 min-w-0">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
                     {Icon && (
-                        <div className={`rounded-xl p-2.5 shrink-0 transition-colors ${isSelected ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'}`}>
-                            <Icon className="h-5 w-5" />
+                        <div className={`shrink-0 rounded-md p-2.5 transition-ui ${isSelected ? 'bg-signal text-signal-foreground' : 'bg-surface-sunken text-ink-muted'}`}>
+                            <Icon aria-hidden="true" className="size-5" />
                         </div>
                     )}
-                    <div className="flex flex-col gap-1 pt-0.5 pr-2 min-w-0">
-                        <span className={`text-sm font-bold leading-tight break-words ${isSelected ? 'text-primary' : 'text-slate-700'}`}>{title}</span>
-                        {description && <span className="text-xs text-slate-500 leading-snug break-words">{description}</span>}
+                    <div className="flex min-w-0 flex-col gap-1 pt-0.5 pr-2">
+                        <span className={`text-body-sm font-medium [overflow-wrap:normal] hyphens-auto ${isSelected ? 'text-signal-hover' : 'text-ink'}`}>{title}</span>
+                        {description && <span className="text-caption [overflow-wrap:normal] hyphens-auto text-ink-muted">{description}</span>}
                     </div>
                 </div>
             </div>
@@ -82,41 +81,36 @@ export default function Show({ inquiry, vendors }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Evaluasi Kelayakan</h2>
-                    <Link href={route('dpb.inquiries.index')}>
-                        <Button variant="outline" size="sm" className="gap-2">
-                            <ArrowLeft className="w-4 h-4" />
-                            Kembali
-                        </Button>
-                    </Link>
-                </div>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title={`Evaluasi Inquiry #${inquiry.id}`} />
 
-            <div className="py-12 bg-slate-50/50 min-h-[calc(100vh-4rem)]">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="py-8">
+                <div className="mx-auto max-w-content px-gutter">
                     
-                    {/* HEADER HERO SECTION */}
-                    <div className="mb-10 flex flex-col md:flex-row items-start md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
-                        <div className="space-y-2">
-                            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Evaluasi Kelayakan Pesanan</h1>
-                            <p className="text-slate-500 max-w-lg">Evaluasi detail pesanan dan tentukan metode pengerjaan yang sesuai.</p>
-                        </div>
-                    </div>
+                    <PageHeader
+                        className="mb-8"
+                        eyebrow={<span className="inline-flex flex-wrap items-center gap-2">DPB · Evaluasi Kelayakan · <DocNumber value={inquiry.document_number} placeholder="Draft" /></span>}
+                        title="Evaluasi Kelayakan Pesanan"
+                        description="Evaluasi detail pesanan dan tentukan metode pengerjaan yang sesuai."
+                        actions={
+                            <>
+                                <StatusBadge domain="inquiry" value={inquiry.feasibility_status} />
+                                <Link href={route('dpb.inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                                    <ArrowLeft aria-hidden="true" /> Kembali
+                                </Link>
+                            </>
+                        }
+                    />
 
                     <div className="flex flex-col xl:flex-row gap-10 items-start">
                         {/* LEFT COLUMN: MAIN FORM */}
                         <div className="flex-1 w-full max-w-4xl space-y-8">
                             
                             {/* STEP 1: Detail Evaluasi */}
-                            <Card className="border-slate-200 shadow-sm overflow-hidden rounded-3xl">
-                                <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6 px-6 sm:px-8">
+                            <Card className="border-line shadow-sm overflow-hidden rounded-xl">
+                                <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                     <div className="flex items-center gap-4">
-                                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary font-bold text-xl border border-primary/20 shadow-sm">1</div>
+                                        <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">01</div>
                                         <div>
                                             <CardTitle className="text-xl">Detail Evaluasi Produksi</CardTitle>
                                             <CardDescription className="text-sm mt-1">Lengkapi informasi pesanan untuk menentukan kelayakan produksi.</CardDescription>
@@ -127,14 +121,15 @@ export default function Show({ inquiry, vendors }) {
                                     <div className="space-y-8">
                                         
                                         {/* ROW 1: Sifat Pesanan */}
-                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                            <div className="lg:col-span-4 space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Jenis Pekerjaan</FieldLabel>
-                                                <p className="text-sm text-slate-500">Tentukan jenis pekerjaan yang sesuai dengan kebutuhan pesanan.</p>
+                                        <div className="grid grid-cols-1 2xl:grid-cols-12 gap-4 2xl:gap-8 items-start">
+                                            <div className="2xl:col-span-4 space-y-1">
+                                                <FieldLabel id="sifat-label" className="text-body font-medium text-ink">Jenis Pekerjaan</FieldLabel>
+                                                <p className="text-sm text-ink-muted">Tentukan jenis pekerjaan yang sesuai dengan kebutuhan pesanan.</p>
                                             </div>
-                                            <div className="lg:col-span-8">
+                                            <div className="2xl:col-span-8">
                                                 <Field>
                                                     <RadioGroup
+                                                        aria-labelledby="sifat-label"
                                                         value={data.sifat_pesanan}
                                                         onValueChange={(val) => setData('sifat_pesanan', val)}
                                                         className="grid grid-cols-1 sm:grid-cols-2 gap-4"
@@ -160,18 +155,19 @@ export default function Show({ inquiry, vendors }) {
 
                                         {!isSpecialRequest && (
                                             <>
-                                                <div className="border-t border-slate-100" />
+                                                <div className="border-t border-line" />
                                                 
                                                 {/* ROW 2: Jenis Pesanan */}
-                                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                                    <div className="lg:col-span-4 space-y-1">
-                                                        <FieldLabel className="text-base font-bold text-slate-900">Tipe Pesanan</FieldLabel>
-                                                        <p className="text-sm text-slate-500">Pilih apakah pesanan merupakan produk baru atau pesanan ulang.</p>
+                                                <div className="grid grid-cols-1 2xl:grid-cols-12 gap-4 2xl:gap-8 items-start">
+                                                    <div className="2xl:col-span-4 space-y-1">
+                                                        <FieldLabel id="jenis-label" className="text-body font-medium text-ink">Tipe Pesanan</FieldLabel>
+                                                        <p className="text-sm text-ink-muted">Pilih apakah pesanan merupakan produk baru atau pesanan ulang.</p>
                                                     </div>
-                                                    <div className="lg:col-span-8">
+                                                    <div className="2xl:col-span-8">
                                                         <Field>
                                                             <RadioGroup
-                                                                value={data.jenis_pesanan}
+                                                                aria-labelledby="jenis-label"
+                                                        value={data.jenis_pesanan}
                                                                 onValueChange={(val) => setData('jenis_pesanan', val)}
                                                                 className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                                                 disabled={isKetuaDpb}
@@ -184,18 +180,19 @@ export default function Show({ inquiry, vendors }) {
                                                     </div>
                                                 </div>
 
-                                                <div className="border-t border-slate-100" />
+                                                <div className="border-t border-line" />
 
                                                 {/* ROW 3: Pesanan Berdasarkan */}
-                                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                                    <div className="lg:col-span-4 space-y-1">
-                                                        <FieldLabel className="text-base font-bold text-slate-900">Acuan Pengerjaan</FieldLabel>
-                                                        <p className="text-sm text-slate-500">Pilih referensi yang menjadi dasar pengerjaan pesanan.</p>
+                                                <div className="grid grid-cols-1 2xl:grid-cols-12 gap-4 2xl:gap-8 items-start">
+                                                    <div className="2xl:col-span-4 space-y-1">
+                                                        <FieldLabel id="dasar-label" className="text-body font-medium text-ink">Acuan Pengerjaan</FieldLabel>
+                                                        <p className="text-sm text-ink-muted">Pilih referensi yang menjadi dasar pengerjaan pesanan.</p>
                                                     </div>
-                                                    <div className="lg:col-span-8 space-y-6">
+                                                    <div className="2xl:col-span-8 space-y-6">
                                                         <Field>
                                                             <RadioGroup
-                                                                value={data.dasar_pesanan}
+                                                                aria-labelledby="dasar-label"
+                                                        value={data.dasar_pesanan}
                                                                 onValueChange={(val) => setData('dasar_pesanan', val)}
                                                                 className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                                                 disabled={isKetuaDpb}
@@ -210,7 +207,7 @@ export default function Show({ inquiry, vendors }) {
 
                                                         {/* Sub-form: Gambar Kerja */}
                                                         {data.dasar_pesanan === 'Gambar kerja' && (
-                                                            <div className="space-y-6 bg-slate-50/80 p-6 rounded-2xl border border-slate-100 shadow-inner animate-in fade-in duration-300">
+                                                            <div className="space-y-6 bg-canvas p-6 rounded-lg border border-line shadow-inner animate-in fade-in duration-300">
                                                                 
                                                                 {inquiry.attachment_path && (
                                                                     <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex items-center justify-between">
@@ -219,11 +216,11 @@ export default function Show({ inquiry, vendors }) {
                                                                                 <FileText className="w-5 h-5" />
                                                                             </div>
                                                                             <div>
-                                                                                <p className="text-sm font-semibold text-slate-800">Gambar Kerja Customer</p>
-                                                                                <p className="text-xs text-slate-500">File referensi yang diunggah klien</p>
+                                                                                <p className="text-sm font-semibold text-ink">Gambar Kerja Customer</p>
+                                                                                <p className="text-xs text-ink-muted">File referensi yang diunggah klien</p>
                                                                             </div>
                                                                         </div>
-                                                                        <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 h-9 bg-white border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                                                                        <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 h-9 bg-surface border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg text-sm font-semibold transition-colors shadow-sm">
                                                                             Lihat File
                                                                         </a>
                                                                     </div>
@@ -231,9 +228,9 @@ export default function Show({ inquiry, vendors }) {
 
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                                     <Field>
-                                                                        <FieldLabel className="font-semibold text-slate-700">Status Gambar kerja</FieldLabel>
+                                                                        <FieldLabel id="status-gambar-label" className="font-medium text-ink">Status Gambar kerja</FieldLabel>
                                                                         <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={isKetuaDpb}>
-                                                                            <SelectTrigger className="bg-white border-slate-200">
+                                                                            <SelectTrigger aria-labelledby="status-gambar-label" className="w-full">
                                                                                 <SelectValue placeholder="Pilih status" />
                                                                             </SelectTrigger>
                                                                             <SelectContent>
@@ -245,14 +242,14 @@ export default function Show({ inquiry, vendors }) {
                                                                         <FieldError>{errors.status_gambar_kerja}</FieldError>
                                                                     </Field>
                                                                     <Field>
-                                                                        <FieldLabel htmlFor="no_gambar" className="font-semibold text-slate-700">No. Gambar / Bagian No</FieldLabel>
+                                                                        <FieldLabel htmlFor="no_gambar" className="font-semibold text-ink-secondary">No. Gambar / Bagian No</FieldLabel>
                                                                         <Input 
                                                                             id="no_gambar" 
                                                                             value={data.no_gambar} 
                                                                             onChange={e => setData('no_gambar', e.target.value)} 
                                                                             placeholder="Masukkan nomor..." 
                                                                             disabled={isKetuaDpb}
-                                                                            className="bg-white border-slate-200"
+                                                                            className="bg-surface border-line"
                                                                         />
                                                                         <FieldError>{errors.no_gambar}</FieldError>
                                                                     </Field>
@@ -262,10 +259,11 @@ export default function Show({ inquiry, vendors }) {
 
                                                         {/* Sub-form: Barang Jadi */}
                                                         {data.dasar_pesanan === 'Contoh barang jadi' && (
-                                                            <Field className="bg-slate-50/80 p-6 rounded-2xl border border-slate-100 shadow-inner animate-in fade-in duration-300">
-                                                                <FieldLabel className="font-semibold text-slate-700 mb-2">Contoh benda jadi</FieldLabel>
+                                                            <Field className="bg-canvas p-6 rounded-lg border border-line shadow-inner animate-in fade-in duration-300">
+                                                                <FieldLabel id="contoh-label" className="mb-2 font-medium text-ink">Contoh benda jadi</FieldLabel>
                                                                 <RadioGroup
-                                                                    value={data.contoh_benda_jadi}
+                                                                    aria-labelledby="contoh-label"
+                                                        value={data.contoh_benda_jadi}
                                                                     onValueChange={(val) => setData('contoh_benda_jadi', val)}
                                                                     className="grid grid-cols-1 sm:grid-cols-2 gap-4"
                                                                     disabled={isKetuaDpb}
@@ -286,10 +284,10 @@ export default function Show({ inquiry, vendors }) {
 
                             {/* STEP 2: Keputusan Kelayakan */}
                             {!isKetuaDpb && !isSpecialRequest && (
-                                <Card className="border-slate-200 shadow-sm overflow-hidden rounded-3xl">
-                                    <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6 px-6 sm:px-8">
+                                <Card className="border-line shadow-sm overflow-hidden rounded-xl">
+                                    <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-slate-700 font-bold text-xl border border-slate-300 shadow-sm">2</div>
+                                            <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">02</div>
                                             <div>
                                                 <CardTitle className="text-xl">Keputusan Kelayakan</CardTitle>
                                                 <CardDescription className="text-sm mt-1">Tentukan metode penyelesaian berdasarkan hasil evaluasi kelayakan pesanan.</CardDescription>
@@ -302,11 +300,12 @@ export default function Show({ inquiry, vendors }) {
                                             {/* Final Decision Layout */}
                                             <div className="space-y-4">
                                                 <div className="space-y-1">
-                                                    <FieldLabel className="text-base font-bold text-slate-900">Metode Penyelesaian</FieldLabel>
-                                                    <p className="text-sm text-slate-500">Tentukan metode penyelesaian pesanan berdasarkan hasil evaluasi kelayakan.</p>
+                                                    <FieldLabel id="decision-label" className="text-body font-medium text-ink">Metode Penyelesaian</FieldLabel>
+                                                    <p className="text-sm text-ink-muted">Tentukan metode penyelesaian pesanan berdasarkan hasil evaluasi kelayakan.</p>
                                                 </div>
                                                 <div className="pt-2">
                                                     <RadioGroup 
+                                                        aria-labelledby="decision-label"
                                                         value={data.feasibility_status || ''} 
                                                         onValueChange={val => setData('feasibility_status', val)}
                                                         className="grid grid-cols-1 sm:grid-cols-3 gap-4"
@@ -339,24 +338,27 @@ export default function Show({ inquiry, vendors }) {
 
                                                     {data.feasibility_status === 'feasible_outhouse' && (
                                                         <div className="animate-in slide-in-from-top-4 fade-in duration-300">
-                                                            <div className="border-t border-slate-100 my-8" />
-                                                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                                                <div className="lg:col-span-4 space-y-1">
-                                                                    <FieldLabel className="text-base font-bold text-slate-900 flex items-center gap-2">
-                                                                        <Building2 className="w-5 h-5 text-slate-400" />
+                                                            <div className="border-t border-line my-8" />
+                                                            <div className="grid grid-cols-1 2xl:grid-cols-12 gap-4 2xl:gap-8 items-start">
+                                                                <div className="2xl:col-span-4 space-y-1">
+                                                                    <FieldLabel htmlFor="vendor_id" className="flex items-center gap-2 text-body font-medium text-ink">
+                                                                        <Building2 className="w-5 h-5 text-ink-muted" />
                                                                         Vendor Tujuan
                                                                     </FieldLabel>
-                                                                    <p className="text-sm text-slate-500">Ketikkan nama vendor yang akan mengerjakan pesanan ini.</p>
+                                                                    <p className="text-sm text-ink-muted">Ketikkan nama vendor yang akan mengerjakan pesanan ini.</p>
                                                                 </div>
-                                                                <div className="lg:col-span-8">
+                                                                <div className="2xl:col-span-8">
                                                                     <Input
                                                                         type="text"
-                                                                        className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white h-12 px-4 shadow-sm placeholder:text-slate-400 text-slate-900"
+                                                                        className="w-full text-base rounded-xl border-line focus:ring-primary focus:border-primary bg-surface h-12 px-4 shadow-sm placeholder:text-ink-muted text-ink"
+                                                                        id="vendor_id"
+                                                                        aria-invalid={errors.vendor_id ? true : undefined}
+                                                                        aria-describedby={errors.vendor_id ? 'vendor_id-error' : undefined}
                                                                         placeholder="Masukkan Nama Vendor"
                                                                         value={data.vendor_id}
                                                                         onChange={e => setData('vendor_id', e.target.value)}
                                                                     />
-                                                                    {errors.vendor_id && <p className="text-sm text-red-500 font-medium mt-2">{errors.vendor_id}</p>}
+                                                                    {errors.vendor_id && <p id="vendor_id-error" role="alert" className="mt-2 text-body-sm text-status-danger-fg">{errors.vendor_id}</p>}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -364,7 +366,7 @@ export default function Show({ inquiry, vendors }) {
                                                 </div>
                                             </div>
 
-                                            <div className="pt-8 mt-6 border-t border-slate-100 flex justify-end">
+                                            <div className="pt-8 mt-6 border-t border-line flex justify-end">
                                                 <Button 
                                                     type="button"
                                                     onClick={() => setShowDialog(true)}
@@ -383,10 +385,10 @@ export default function Show({ inquiry, vendors }) {
                             
                             {/* IF SPECIAL REQUEST BUTTON */}
                             {isSpecialRequest && !isKetuaDpb && (
-                                <Card className="border-slate-200 shadow-sm overflow-hidden rounded-3xl">
-                                    <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-6 px-6 sm:px-8">
+                                <Card className="border-line shadow-sm overflow-hidden rounded-xl">
+                                    <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">
-                                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-200 text-slate-700 font-bold text-xl border border-slate-300 shadow-sm">2</div>
+                                            <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">02</div>
                                             <div>
                                                 <CardTitle className="text-xl">Konfirmasi Final</CardTitle>
                                                 <CardDescription className="text-sm mt-1">Konfirmasi pesanan khusus dan simpan ke sistem.</CardDescription>
@@ -396,7 +398,7 @@ export default function Show({ inquiry, vendors }) {
                                     <CardContent className="p-6 sm:p-8">
                                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                                             <div className="lg:col-span-6 space-y-1">
-                                                <p className="text-sm text-slate-500">Anda dapat langsung menyimpan evaluasi untuk pesanan khusus (Pelatihan/Konsultasi) ini. Sistem akan otomatis menandainya sebagai Feasible Inhouse.</p>
+                                                <p className="text-sm text-ink-muted">Anda dapat langsung menyimpan evaluasi untuk pesanan khusus (Pelatihan/Konsultasi) ini. Sistem akan otomatis menandainya sebagai Feasible Inhouse.</p>
                                             </div>
                                             <div className="lg:col-span-6 flex justify-end">
                                                 <Button 
@@ -421,81 +423,81 @@ export default function Show({ inquiry, vendors }) {
 
                         {/* RIGHT COLUMN: STICKY ORDER SUMMARY */}
                         <div className="w-full xl:w-[420px] shrink-0 xl:sticky xl:top-24 space-y-6">
-                            <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
-                                <div className="flex items-center gap-4 mb-6 pb-6 border-b border-slate-100">
-                                    <div className="h-12 w-12 bg-slate-100 rounded-xl flex items-center justify-center border border-slate-200/50">
-                                        <Briefcase className="w-6 h-6 text-slate-700" />
+                            <div className="bg-surface border border-line rounded-xl p-6 sm:p-8 shadow-sm">
+                                <div className="flex items-center gap-4 mb-6 pb-6 border-b border-line">
+                                    <div className="h-12 w-12 bg-surface-sunken rounded-xl flex items-center justify-center border border-line">
+                                        <Briefcase className="w-6 h-6 text-ink-secondary" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-slate-900 text-lg leading-tight">Order Summary</h4>
-                                        <p className="text-xs text-slate-500 font-medium mt-0.5">RFQ: {inquiry.document_number || '-'}</p>
+                                        <h4 className="font-bold text-ink text-lg leading-tight">Order Summary</h4>
+                                        <p className="text-xs text-ink-muted font-medium mt-0.5">RFQ: {inquiry.document_number || '-'}</p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3 mb-8">
-                                    <div className="flex justify-between items-center bg-slate-50 p-3.5 rounded-xl border border-slate-100/80">
-                                        <span className="text-sm text-slate-500 font-medium">Customer</span>
-                                        <span className="text-sm font-semibold text-slate-900">{inquiry.customer?.name}</span>
+                                    <div className="flex justify-between items-center bg-canvas p-3.5 rounded-xl border border-line">
+                                        <span className="text-sm text-ink-muted font-medium">Customer</span>
+                                        <span className="text-sm font-semibold text-ink">{inquiry.customer?.name}</span>
                                     </div>
-                                    <div className="flex justify-between items-center bg-slate-50 p-3.5 rounded-xl border border-slate-100/80">
-                                        <span className="text-sm text-slate-500 font-medium">Tipe Layanan</span>
-                                        <span className="text-sm font-semibold text-slate-900">{inquiry.request_type}</span>
+                                    <div className="flex justify-between items-center bg-canvas p-3.5 rounded-xl border border-line">
+                                        <span className="text-sm text-ink-muted font-medium">Tipe Layanan</span>
+                                        <span className="text-sm font-semibold text-ink">{inquiry.request_type}</span>
                                     </div>
                                 </div>
 
                                 <div className="space-y-5">
-                                    <h5 className="text-[13px] font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                        <span className="h-px bg-slate-200 flex-1"></span>
+                                    <h5 className="text-[13px] font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+                                        <span className="h-px bg-line flex-1"></span>
                                         Detail Spesifikasi
-                                        <span className="h-px bg-slate-200 flex-1"></span>
+                                        <span className="h-px bg-line flex-1"></span>
                                     </h5>
                                     
                                     <dl className="grid grid-cols-1 gap-y-4 text-sm">
                                         {inquiry.details?.nama_barang && (
-                                            <div className="flex justify-between gap-4"><dt className="text-slate-500">Nama Barang</dt><dd className="font-medium text-right text-slate-900">{inquiry.details.nama_barang}</dd></div>
+                                            <div className="flex justify-between gap-4"><dt className="text-ink-muted">Nama Barang</dt><dd className="font-medium text-right text-ink">{inquiry.details.nama_barang}</dd></div>
                                         )}
                                         {inquiry.details?.jumlah && (
-                                            <div className="flex justify-between gap-4"><dt className="text-slate-500">Jumlah</dt><dd className="font-medium text-right text-slate-900">{inquiry.details.jumlah}</dd></div>
+                                            <div className="flex justify-between gap-4"><dt className="text-ink-muted">Jumlah</dt><dd className="font-medium text-right text-ink">{inquiry.details.jumlah}</dd></div>
                                         )}
                                         {inquiry.details?.berat && (
-                                            <div className="flex justify-between gap-4"><dt className="text-slate-500">Berat (kg)</dt><dd className="font-medium text-right text-slate-900">{inquiry.details.berat}</dd></div>
+                                            <div className="flex justify-between gap-4"><dt className="text-ink-muted">Berat (kg)</dt><dd className="font-medium text-right text-ink">{inquiry.details.berat}</dd></div>
                                         )}
                                         {inquiry.details?.target_delivery && (
-                                            <div className="flex justify-between gap-4"><dt className="text-slate-500">Target Delivery</dt><dd className="font-medium text-right text-slate-900">{inquiry.details.target_delivery}</dd></div>
+                                            <div className="flex justify-between gap-4"><dt className="text-ink-muted">Target Delivery</dt><dd className="font-medium text-right text-ink">{inquiry.details.target_delivery}</dd></div>
                                         )}
                                     </dl>
                                 </div>
 
                                 {inquiry.details?.keterangan && (
-                                    <div className="mt-8 pt-6 border-t border-slate-100">
-                                        <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Keterangan Tambahan</h5>
-                                        <p className="text-sm text-slate-600 bg-slate-50/80 p-4 rounded-xl border border-slate-100 leading-relaxed whitespace-pre-wrap">{inquiry.details.keterangan}</p>
+                                    <div className="mt-8 pt-6 border-t border-line">
+                                        <h5 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">Keterangan Tambahan</h5>
+                                        <p className="text-sm text-ink-secondary bg-canvas p-4 rounded-xl border border-line leading-relaxed whitespace-pre-wrap">{inquiry.details.keterangan}</p>
                                     </div>
                                 )}
                                 
                                 {inquiry.details?.terms_of_reference && (
                                     <div className="mt-6">
-                                        <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Terms of Reference</h5>
-                                        <p className="text-sm text-slate-600 bg-slate-50/80 p-4 rounded-xl border border-slate-100 leading-relaxed whitespace-pre-wrap">{inquiry.details.terms_of_reference}</p>
+                                        <h5 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">Terms of Reference</h5>
+                                        <p className="text-sm text-ink-secondary bg-canvas p-4 rounded-xl border border-line leading-relaxed whitespace-pre-wrap">{inquiry.details.terms_of_reference}</p>
                                     </div>
                                 )}
 
                                 {inquiry.details?.descriptions?.length > 0 && inquiry.details.descriptions[0].judul && (
                                     <div className="mt-6">
-                                        <h5 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">Tabel Deskripsi</h5>
-                                        <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                                        <h5 className="text-xs font-bold text-ink uppercase tracking-wider mb-3">Tabel Deskripsi</h5>
+                                        <div className="border border-line rounded-xl overflow-hidden shadow-sm">
                                             <table className="w-full text-xs text-left">
-                                                <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                                <thead className="bg-canvas text-ink-secondary border-b border-line">
                                                     <tr>
                                                         <th className="px-4 py-3 font-semibold">Judul</th>
-                                                        <th className="px-4 py-3 font-semibold border-l border-slate-200">Deskripsi</th>
+                                                        <th className="px-4 py-3 font-semibold border-l border-line">Deskripsi</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="divide-y divide-slate-100 bg-white">
+                                                <tbody className="divide-y divide-line bg-surface">
                                                     {inquiry.details.descriptions.map((desc, idx) => (
-                                                        <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                                                            <td className="px-4 py-3 font-medium border-r border-slate-100 align-top">{desc.judul}</td>
-                                                            <td className="px-4 py-3 text-slate-600 whitespace-pre-wrap align-top">{desc.deskripsi}</td>
+                                                        <tr key={idx} className="hover:bg-canvas transition-colors">
+                                                            <td className="px-4 py-3 font-medium border-r border-line align-top">{desc.judul}</td>
+                                                            <td className="px-4 py-3 text-ink-secondary whitespace-pre-wrap align-top">{desc.deskripsi}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
@@ -505,7 +507,7 @@ export default function Show({ inquiry, vendors }) {
                                 )}
 
                                 {inquiry.attachment_path && (
-                                    <div className="mt-8 pt-6 border-t border-slate-200">
+                                    <div className="mt-8 pt-6 border-t border-line">
                                         <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full gap-2 px-4 h-12 bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 rounded-xl text-sm font-semibold transition-all border border-blue-100 shadow-sm">
                                             <FileText className="w-4 h-4" /> Buka Lampiran Dokumen
                                         </a>
@@ -519,10 +521,10 @@ export default function Show({ inquiry, vendors }) {
             </div>
 
             <AlertDialog open={showDialog} onOpenChange={setShowDialog}>
-                <AlertDialogContent className="rounded-2xl">
+                <AlertDialogContent className="rounded-lg">
                     <AlertDialogHeader>
                         <AlertDialogTitle className="text-xl">Konfirmasi Keputusan</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
+                        <AlertDialogDescription className="text-base leading-relaxed text-ink-secondary mt-2">
                             {data.feasibility_status === 'feasible_inhouse' && "Apakah Anda yakin memilih Dikerjakan Internal? Pesanan ini akan diproses oleh tim internal."}
                             {data.feasibility_status === 'feasible_outhouse' && "Apakah Anda yakin memilih Dikerjakan Eksternal? Pesanan ini akan diproses melalui vendor atau mitra eksternal. Pastikan vendor yang dipilih sudah sesuai."}
                             {data.feasibility_status === 'rejected' && "Apakah Anda yakin memilih Tidak Dilanjutkan? Pesanan ini tidak akan dilanjutkan ke tahap selanjutnya."}
@@ -532,7 +534,7 @@ export default function Show({ inquiry, vendors }) {
                         <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
                         <AlertDialogAction 
                             onClick={submit} 
-                            disabled={processing}
+                            loading={processing}
                             className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
                             Simpan Keputusan    

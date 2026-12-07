@@ -1,0 +1,29 @@
+<?php
+
+use App\Models\Inquiry;
+use App\Models\JobSheet;
+use App\Models\PurchaseOrder;
+use App\Models\Quotation;
+use App\Models\Vendor;
+use App\Models\VendorQuotation;
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
+
+require __DIR__.'/../../../vendor/autoload.php';
+
+$app = require __DIR__.'/../../../bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+if (DB::connection()->getDriverName() !== 'sqlite' || ! str_ends_with((string) DB::connection()->getConfig('database'), 'e2e.sqlite')) {
+    fwrite(STDERR, "Hanya untuk database e2e.sqlite\n");
+    exit(1);
+}
+
+// Read-only snapshot of DPB records for mutation E2E assertions.
+[$kind, $id] = [$argv[1] ?? '', (int) ($argv[2] ?? 0)];
+$out = match ($kind) {
+    'inquiry' => (fn ($i) => ['feasibility_status' => $i->feasibility_status, 'sifat_pesanan' => $i->sifat_pesanan, 'vendors' => Vendor::whereIn('id', VendorQuotation::where('inquiry_id', $i->id)->pluck('vendor_id'))->pluck('name')->all(), 'quotation' => $i->quotation?->only(['quotation_number', 'status', 'total_amount', 'products'])])(Inquiry::findOrFail($id)),
+    'purchase_order' => (fn ($po) => ['job_sheet' => $po->jobSheet?->only(['job_sheet_number', 'execution_type', 'status', 'pic', 'delivery_date', 'details'])])(PurchaseOrder::findOrFail($id)),
+    default => throw new InvalidArgumentException($kind),
+};
+echo json_encode($out);

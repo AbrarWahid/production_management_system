@@ -21,7 +21,7 @@ test.beforeAll(() => {
 
 function trackWrites(page) {
     const writes = [];
-    page.on('request', (req) => req.method() === 'POST' && writes.push({ path: new URL(req.url()).pathname, body: req.postData() ?? '' }));
+    page.on('request', (req) => ['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method()) && writes.push({ method: req.method(), path: new URL(req.url()).pathname, body: req.postData() ?? '' }));
     return writes;
 }
 
@@ -94,5 +94,74 @@ test.describe('DP verification (staff)', () => {
         await expect(rowFor(page, 'Inv-26.11.0006').getByText('Bukti DP Ditolak')).toBeVisible();
         await expect(rowFor(page, 'Inv-26.11.0006').getByRole('link', { name: /Bukti 1 \(DP\)/ })).toHaveCount(0);
         expect(state(ids.reject)).toEqual({ status: 'dp_payment_failed', dp_proof_path: null, has_receipt: false });
+    });
+});
+
+const record = (kind, id) => JSON.parse(php(['tests/e2e/support/record-state.php', kind, String(id)]));
+
+test.describe('DPB write paths (staff)', () => {
+    test.use({ storageState: storageFor('staff_dpb'), viewport: { width: 1440, height: 900 } });
+    let fx;
+    test.beforeAll(() => { fx = JSON.parse(php(['tests/e2e/support/fixtures.php'])); });
+
+    test('inquiry: pending → feasible_outhouse dengan vendor (PATCH sekali) sesuai aturan backend', async ({ page }) => {
+        await page.goto(`/dpb/inquiries/${fx['inquiry.pending']}`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('radiogroup', { name: 'Jenis Pekerjaan' }).getByRole('radio', { name: /Pekerjaan Normal/ }).check();
+        await page.getByRole('radiogroup', { name: 'Tipe Pesanan' }).getByRole('radio').first().check();
+        await page.getByRole('radiogroup', { name: 'Acuan Pengerjaan' }).getByRole('radio', { name: /Barang Jadi/ }).check();
+        await page.getByRole('radiogroup', { name: 'Contoh benda jadi' }).getByRole('radio', { name: /^Tersedia/ }).check();
+        await page.getByRole('radiogroup', { name: 'Metode Penyelesaian' }).getByRole('radio', { name: /Eksternal/ }).check();
+        await page.getByLabel(/Vendor Tujuan/).fill('CV Vendor Uji E2E');
+        await page.getByRole('button', { name: 'Konfirmasi' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Simpan Keputusan' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await page.waitForURL(/\/dpb\/inquiries$/);
+        await expect(page.getByText('Status kelayakan Inquiry berhasil diperbarui.')).toBeVisible();
+        expect(writes.filter((w) => w.method === 'PATCH' && w.path.endsWith('/feasibility'))).toHaveLength(1);
+        const after = record('inquiry', fx['inquiry.pending']);
+        expect(after.feasibility_status).toBe('feasible_outhouse');
+        expect(after.sifat_pesanan).toBe('Pekerjaan Normal');
+        expect(after.vendors).toContain('CV Vendor Uji E2E');
+    });
+
+    test('quotation: total tersimpan = Σ qty × harga (dihitung ulang server), status pending_customer_approval', async ({ page }) => {
+        await page.goto(`/dpb/quotations/${fx['inquiry.feasibleNoQuotation']}/create`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('button', { name: 'Tambah Baris Layanan' }).click();
+        const rows = [['Poros Transmisi Gearbox', '12', '185000'], ['Jasa Heat Treatment', '2', '1250000.5']];
+        for (const [i, [name, qty, price]] of rows.entries()) {
+            await page.locator(`#product-${i}-name`).fill(name);
+            await page.locator(`#product-${i}-quantity`).fill(qty);
+            await page.locator(`#product-${i}-unit_price`).fill(price);
+        }
+        await page.getByRole('button', { name: 'Konfirmasi & Kirim Penawaran' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Kirim Sekarang' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await page.waitForURL(/\/dpb\/quotations$/);
+        expect(writes.filter((w) => w.path.startsWith('/dpb/quotations/'))).toHaveLength(1);
+        const quotation = record('inquiry', fx['inquiry.feasibleNoQuotation']).quotation;
+        expect(quotation.status).toBe('pending_customer_approval');
+        expect(quotation.products.map((p) => Number(p.total_price))).toEqual([12 * 185000, 2 * 1250000.5]);
+        expect(Number(quotation.total_amount)).toBeCloseTo(12 * 185000 + 2 * 1250000.5, 2);
+    });
+
+    test('job sheet: terbit dengan eksekusi dari inquiry (inhouse), status pending, tanggal ISO', async ({ page }) => {
+        await page.goto(`/dpb/job-sheets/${fx['po.withoutJobSheet']}/create`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.locator('#pic').fill('Ir. Uji E2E');
+        await page.locator('#details').fill('Instruksi uji E2E.');
+        await page.getByRole('button', { name: 'Terbitkan Job Sheet Sekarang' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Terbitkan' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await page.waitForURL(/\/dpb\/job-sheets$/);
+        await expect(page.getByText('Job Sheet berhasil diregistrasi.')).toBeVisible();
+        expect(writes.filter((w) => w.path.startsWith('/dpb/job-sheets/'))).toHaveLength(1);
+        const jobSheet = record('purchase_order', fx['po.withoutJobSheet']).job_sheet;
+        expect(jobSheet).toMatchObject({ execution_type: 'inhouse', status: 'pending', pic: 'Ir. Uji E2E', details: 'Instruksi uji E2E.' });
+        expect(String(jobSheet.delivery_date)).toMatch(/^\d{4}-\d{2}-\d{2}/);
     });
 });
