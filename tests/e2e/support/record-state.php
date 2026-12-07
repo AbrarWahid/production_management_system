@@ -27,6 +27,7 @@ $out = match ($kind) {
     'job_sheet' => (fn ($js) => ['status' => $js->status, 'execution_type' => $js->execution_type, 'outbound_po' => $js->outboundPo?->only(['po_number', 'status', 'amount', 'vendor_id', 'payment_status']), 'delivery_order' => $js->deliveryOrder?->only(['do_number', 'delivery_date', 'quantity', 'description', 'forwarding_instructions', 'status'])])(JobSheet::findOrFail($id)),
     'latest_inquiry' => Inquiry::whereHas('customer', fn ($q) => $q->where('email', 'customer@polman.com'))->latest('id')->first()?->only(['id', 'document_number', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
     'inquiry_by_number' => Inquiry::where('document_number', $argv[2])->first()?->only(['id', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
+    'user' => (fn ($u) => ['name' => $u->name, 'email' => $u->email, 'password_is' => isset($argv[3]) ? Illuminate\Support\Facades\Hash::check($argv[3], $u->password) : null])(App\Models\User::where('email', $argv[2])->firstOrFail()),
     'exists' => (fn () => ['inquiry' => Inquiry::where('document_number', $argv[2])->exists(), 'quotation' => Quotation::where('quotation_number', $argv[2])->exists()])(),
     default => throw new InvalidArgumentException($kind),
 };

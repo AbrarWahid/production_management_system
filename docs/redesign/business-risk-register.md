@@ -1,16 +1,34 @@
-# Register Risiko Bisnis (setelah Fase 6) — belum diperbaiki, menunggu keputusan
+# Register Risiko Bisnis — diperbarui Fase 7 (belum diperbaiki, menunggu keputusan)
 
-Ketiga temuan ini sengaja **tidak** diubah selama redesign. Semuanya perilaku backend yang sudah ada.
+Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah memerlukan persetujuan.
 
-| # | Temuan | Lokasi | Dampak | Prioritas |
-|---|---|---|---|---|
-| 1 | Rumus Grand Total menambahkan diskon positif; backend tidak menghitung ulang total | `Finance/Invoices/Create.jsx`, `FinanceInvoiceController@store` | Customer dapat ditagih lebih tinggi; total dapat dimanipulasi lewat request | **Tinggi** (uang) |
-| 2 | `PATCH ppc.job-sheets.status` menerima `pending/in_progress/completed` tanpa validasi urutan | `PpcJobSheetController@updateStatus` | Staff PPC (atau request langsung) dapat memundurkan status `completed` → `pending` setelah DO/invoice terbit, membuat data alur tidak konsisten | **Sedang** |
-| 3 | Hapus Inquiry = hard delete; FK `cascadeOnDelete` ikut menghapus quotation & vendor quotation | `DpbInquiryController@destroy`, migrasi `quotations`, `vendor_quotations` | Inquiry yang sudah punya quotation (atau rantai PO bila FK lanjut) dapat terhapus beserta jejaknya; tidak ada guard status di backend | **Sedang–Tinggi** |
+## R1 · Rumus diskon invoice & Grand Total tidak dihitung ulang di backend — **Tinggi**
+- **Lokasi:** `Finance/Invoices/Create.jsx` (`GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir`), `FinanceInvoiceController@store` (menyimpan `discount/dpp/tax_ppn/grand_total` kiriman klien, hanya `numeric`).
+- **Dampak:** customer ditagih lebih tinggi saat diskon positif; dokumen cetak menampilkan "Diskon" yang justru menambah total.
+- **Skenario kesalahan:** staff mengisi diskon 100.000 → Grand Total naik 100.000. **Skenario eksploitasi:** request PATCH/POST yang dimodifikasi (staff Finance) dapat menyimpan total sembarang yang tidak sesuai produk.
+- **Rekomendasi:** putuskan arti diskon (lihat `finance-invoice-fix-proposal.md`), `discount` `min:0`, hitung ulang DPP/PPN/Grand Total di backend dan tolak ketidaksesuaian; rekonsiliasi invoice historis `discount ≠ 0` lewat proses resmi.
+- **Pengujian:** Laravel (rumus, pembulatan, penolakan nilai tidak konsisten), E2E Grand Total UI = backend, print 0 piksel untuk invoice lama.
+- **Persetujuan:** Finance/pajak (definisi diskon & DPP) + pemilik produk.
 
-## Rekomendasi
-1. **Invoice** — lihat `finance-invoice-fix-proposal.md` (opsi rumus, `min:0`, hitung ulang di backend, rekonsiliasi historis tanpa update langsung).
-2. **PPC** — tambahkan aturan transisi di backend: hanya `pending → in_progress → completed`; tolak (422) transisi mundur, atau izinkan mundur hanya bila belum ada Delivery Order. Uji: matriks transisi Laravel + E2E mutation yang sudah ada.
-3. **Hapus Inquiry** — tolak penghapusan bila inquiry bukan `pending` atau sudah memiliki quotation (pola sama dengan quotation/job sheet yang sudah dibatasi status), atau gunakan soft delete (perubahan schema → persetujuan). UI saat ini sudah mewajibkan konfirmasi.
+## R2 · Hapus Inquiry = hard delete berantai — **Sedang–Tinggi**
+- **Lokasi:** `DpbInquiryController@destroy` tanpa guard status; FK `quotations.inquiry_id` & `vendor_quotations.inquiry_id` `cascadeOnDelete` (terbukti E2E: quotation ikut terhapus).
+- **Dampak:** riwayat penawaran hilang permanen; bila rantai FK berlanjut (PO → Job Sheet → DO/Invoice), data transaksi dapat ikut terhapus atau gagal dengan error FK.
+- **Skenario kesalahan:** Staff DPB menghapus inquiry yang sudah disetujui customer. **Skenario eksploitasi:** request DELETE langsung oleh akun staff DPB yang disalahgunakan.
+- **Rekomendasi:** tolak hapus bila status bukan `pending` atau sudah memiliki quotation (pola sama dengan quotation/job sheet), atau soft delete (perubahan schema).
+- **Pengujian:** Laravel (guard per status, tidak ada cascade), E2E mutation hapus inquiry pending tetap berhasil.
+- **Persetujuan:** pemilik proses DPB (+ persetujuan schema bila soft delete).
 
-Urutan penanganan yang disarankan: 1 → 3 → 2. Setiap perbaikan = perubahan business logic → butuh persetujuan dan test regresi tersendiri.
+## R3 · Status PPC tanpa validasi urutan — **Sedang**
+- **Lokasi:** `PpcJobSheetController@updateStatus` menerima `pending|in_progress|completed` dari status mana pun.
+- **Dampak:** status mundur setelah Surat Jalan/invoice terbit membuat alur & dashboard tidak konsisten (Job Sheet `pending` tetapi sudah berinvoice).
+- **Skenario:** PATCH langsung `{status: 'pending'}` oleh Staff PPC pada Job Sheet `completed`. UI hanya menawarkan maju.
+- **Rekomendasi:** matriks transisi di backend (hanya maju; mundur ditolak 422 atau hanya bila belum ada DO).
+- **Pengujian:** Laravel matriks transisi; E2E mutation transisi maju yang sudah ada tetap lulus.
+- **Persetujuan:** Ketua PPC.
+
+## Temuan tambahan Fase 7 (non-bisnis, belum diubah)
+| # | Temuan | Dampak | Rekomendasi |
+|---|---|---|---|
+| T1 | Tombol "Tutup" di toolbar cetak Job Sheet (`PPC/JobSheets/Print.jsx`) menuju `/ppc/job-sheets/{id}` — route tidak ada (404) | Pengguna mendapat halaman 404 saat menutup pratinjau | Ganti menjadi `window.close()` seperti dokumen lain atau ke `ppc.job-sheets.index`. File cetak dikunci dan baseline layar menangkap toolbar → perlu persetujuan |
+| T2 | `ServiceRequestController` + `Pages/Requests/{Index,Create}.jsx` tidak terdaftar di route mana pun (kode mati, memakai palet lama) | Tidak ada dampak runtime; beban pemeliharaan | Hapus setelah konfirmasi tidak direncanakan dipakai (menyentuh backend) |
+| T3 | Toolbar cetak (5 dokumen) memakai warna lama | Kosmetik | Redesign memerlukan pembaruan baseline `*.screen.png` (toolbar ikut tertangkap di mode layar); `*.print.png` tidak terpengaruh |

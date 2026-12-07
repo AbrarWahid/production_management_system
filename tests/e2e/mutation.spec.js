@@ -421,3 +421,34 @@ test.describe('Customer write paths', () => {
         expect(after.has_receipt).toBe(false);
     });
 });
+
+test.describe('Profile write paths (customer)', () => {
+    test.use({ storageState: storageFor('customer'), viewport: { width: 1440, height: 900 } });
+
+    test('update profil: PATCH sekali, status "Tersimpan." setelah backend sukses, nama tersimpan', async ({ page }) => {
+        await page.goto('/profile', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByLabel('Nama').fill('Rahmat Hidayat (E2E)');
+        await page.route('**/profile', async (route) => { if (route.request().method() === 'PATCH') await new Promise((r) => setTimeout(r, 800)); await route.continue(); });
+        const save = page.getByRole('button', { name: 'Simpan Profil' });
+        await save.click();
+        await expect(save).toBeDisabled();
+        await save.click({ timeout: 300, force: true }).catch(() => {});
+        await expect(page.getByRole('status').filter({ hasText: 'Tersimpan.' })).toBeVisible();
+        expect(writes.filter((w) => w.method === 'PATCH' && w.path === '/profile')).toHaveLength(1);
+        expect(record('user', 'customer@polman.com').name).toBe('Rahmat Hidayat (E2E)');
+    });
+
+    test('ubah password: PUT sekali, field dikosongkan, hash baru valid', async ({ page }) => {
+        await page.goto('/profile', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByLabel('Password Saat Ini').fill('password');
+        await page.getByLabel('Password Baru', { exact: true }).fill('PasswordBaru-E2E-123');
+        await page.getByLabel('Konfirmasi Password Baru').fill('PasswordBaru-E2E-123');
+        await page.getByRole('button', { name: 'Simpan Password' }).click();
+        await expect(page.getByRole('region', { name: 'Ubah Password' }).getByRole('status').filter({ hasText: 'Tersimpan.' })).toBeVisible();
+        expect(writes.filter((w) => w.method === 'PUT' && w.path === '/password')).toHaveLength(1);
+        await expect(page.getByLabel('Password Saat Ini')).toHaveValue('');
+        expect(JSON.parse(php(['tests/e2e/support/record-state.php', 'user', 'customer@polman.com', 'PasswordBaru-E2E-123'])).password_is).toBe(true);
+    });
+});

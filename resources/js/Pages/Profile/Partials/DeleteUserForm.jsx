@@ -69,7 +69,7 @@ export default function DeleteUserForm({ className = '' }) {
             >
                 <form onSubmit={deleteUser} noValidate>
                     <FormField id="delete_password" label="Password" error={errors.password}>
-                        <Input ref={passwordInput} type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} placeholder="Password" autoComplete="current-password" autoFocus />
+                        <Input ref={passwordInput} type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} placeholder="Password" autoComplete="current-password" />
                     </FormField>
                 </form>
             </ConfirmDialog>
