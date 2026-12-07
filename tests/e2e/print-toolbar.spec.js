@@ -55,7 +55,7 @@ test.describe('job sheet dibuka dari Kanban (tab baru)', () => {
         await popup.waitForLoadState('networkidle');
         await Promise.all([
             popup.waitForEvent('close'),
-            popup.getByRole('button', { name: 'Tutup' }).click(),
+            popup.getByRole('button', { name: 'Tutup' }).click({ noWaitAfter: true }).catch(() => {}),
         ]);
         await expect(page).toHaveURL(/\/ppc\/job-sheets$/);
     });
