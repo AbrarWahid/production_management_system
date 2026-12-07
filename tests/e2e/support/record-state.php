@@ -28,6 +28,7 @@ $out = match ($kind) {
     'latest_inquiry' => Inquiry::whereHas('customer', fn ($q) => $q->where('email', 'customer@polman.com'))->latest('id')->first()?->only(['id', 'document_number', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
     'inquiry_by_number' => Inquiry::where('document_number', $argv[2])->first()?->only(['id', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
     'user' => (fn ($u) => ['name' => $u->name, 'email' => $u->email, 'password_is' => isset($argv[3]) ? Illuminate\Support\Facades\Hash::check($argv[3], $u->password) : null])(App\Models\User::where('email', $argv[2])->firstOrFail()),
+    'counts' => collect(['users', 'inquiries', 'vendor_quotations', 'quotations', 'purchase_orders', 'job_sheets', 'outbound_pos', 'delivery_orders', 'invoices', 'receipts'])->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all(),
     'exists' => (fn () => ['inquiry' => Inquiry::where('document_number', $argv[2])->exists(), 'quotation' => Quotation::where('quotation_number', $argv[2])->exists()])(),
     default => throw new InvalidArgumentException($kind),
 };

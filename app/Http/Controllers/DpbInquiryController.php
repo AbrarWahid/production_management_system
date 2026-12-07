@@ -6,6 +6,7 @@ use App\Models\Inquiry;
 use App\Models\Vendor;
 use App\Models\VendorQuotation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 
 class DpbInquiryController extends Controller
@@ -73,9 +74,31 @@ class DpbInquiryController extends Controller
         return redirect()->route('dpb.inquiries.index')->with('status', 'Status kelayakan Inquiry berhasil diperbarui.');
     }
 
+    /** Statuses whose inquiries never reached a quotation and may be removed (R2). */
+    public const DELETABLE_STATUSES = ['pending', 'rejected'];
+
+    public const DELETE_BLOCKED_MESSAGE = 'Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.';
+
     public function destroy(Inquiry $inquiry)
     {
-        $inquiry->delete();
+        // Check and delete atomically. FOR UPDATE on the inquiry row also serialises against a
+        // concurrent quotation/vendor-quotation insert, whose FK check needs a key-share lock on it.
+        $deleted = DB::transaction(function () use ($inquiry) {
+            $locked = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
+
+            if (! $locked
+                || ! in_array($locked->feasibility_status, self::DELETABLE_STATUSES, true)
+                || $locked->quotation()->exists()
+                || VendorQuotation::where('inquiry_id', $locked->getKey())->exists()) {
+                return false;
+            }
+
+            return (bool) $locked->delete();
+        });
+
+        if (! $deleted) {
+            return redirect()->route('dpb.inquiries.index')->with('error', self::DELETE_BLOCKED_MESSAGE);
+        }
 
         return redirect()->route('dpb.inquiries.index')->with('status', 'Inquiry berhasil dihapus secara permanen.');
     }

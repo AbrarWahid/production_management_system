@@ -422,6 +422,80 @@ test.describe('Customer write paths', () => {
     });
 });
 
+const counts = () => record('counts', 0);
+
+test.describe('R2 · perlindungan hapus inquiry (staff DPB)', () => {
+    test.use({ storageState: storageFor('staff_dpb'), viewport: { width: 1440, height: 900 } });
+
+    test('tombol hapus hanya untuk inquiry tanpa riwayat; DELETE langsung ke inquiry lunas ditolak tanpa perubahan data', async ({ page, context }) => {
+        await page.goto('/dpb/inquiries', { waitUntil: 'networkidle' });
+        await expect(page.getByRole('button', { name: 'Hapus inquiry RFQ26.0002' })).toBeVisible();
+        for (const protectedNumber of ['RFQ26.0016', 'RFQ26.0007', 'RFQ26.0005']) {
+            await expect(page.getByRole('button', { name: `Hapus inquiry ${protectedNumber}` })).toHaveCount(0);
+        }
+
+        const target = byNumber('RFQ26.0016');
+        const before = counts();
+        const xsrf = decodeURIComponent((await context.cookies()).find((c) => c.name === 'XSRF-TOKEN').value);
+        const response = await page.request.delete(`/dpb/inquiries/${target.id}`, { headers: { 'X-XSRF-TOKEN': xsrf }, maxRedirects: 0 });
+        expect(response.status()).toBe(302);
+        expect(counts()).toEqual(before);
+        expect(byNumber('RFQ26.0016')).toMatchObject({ id: target.id });
+
+        await page.goto('/dpb/inquiries', { waitUntil: 'networkidle' });
+        await expect(page.getByText('Inquiry ini tidak dapat dihapus karena sudah diproses')).toBeVisible();
+    });
+
+    test('inquiry pending tanpa quotation tetap dapat dihapus lewat UI', async ({ page }) => {
+        await page.goto('/dpb/inquiries', { waitUntil: 'networkidle' });
+        const before = counts();
+        await page.getByRole('button', { name: 'Hapus inquiry RFQ26.0002' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Hapus' }).click();
+        await expect(page.getByText('Inquiry berhasil dihapus secara permanen.')).toBeVisible();
+        expect(counts()).toEqual({ ...before, inquiries: before.inquiries - 1 });
+    });
+});
+
+test.describe('R4 · perlindungan hapus akun (customer bertransaksi)', () => {
+    test.use({ storageState: storageFor('customer'), viewport: { width: 1440, height: 900 } });
+
+    test('password benar tetap ditolak: pesan jelas di dialog, tetap login, tidak ada record terhapus', async ({ page }) => {
+        await page.goto('/profile', { waitUntil: 'networkidle' });
+        const before = counts();
+        await page.getByRole('button', { name: 'Hapus Akun' }).click();
+        const dialog = page.getByRole('alertdialog', { name: 'Yakin ingin menghapus akun Anda?' });
+        await dialog.getByLabel('Password').fill('password');
+        await dialog.getByRole('button', { name: 'Hapus Akun' }).click();
+        await expect(dialog.getByRole('alert').filter({ hasText: 'Akun tidak dapat dihapus karena memiliki riwayat' })).toBeVisible();
+        expect(counts()).toEqual(before);
+        expect(record('user', 'customer@polman.com').email).toBe('customer@polman.com');
+        await page.goto('/customer/invoices', { waitUntil: 'networkidle' });
+        await expect(page).toHaveURL(/\/customer\/invoices$/);
+    });
+});
+
+test.describe('R4 · customer tanpa transaksi', () => {
+    test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } });
+
+    test('mengikuti alur hapus existing setelah verifikasi password', async ({ page }) => {
+        const email = 'tanpa.transaksi.e2e@polman.test';
+        php(['tests/e2e/support/create-customer.php', email]);
+        await page.goto('/login', { waitUntil: 'networkidle' });
+        await page.getByLabel('Alamat Email').fill(email);
+        await page.getByLabel('Kata Sandi').fill('password');
+        await page.getByRole('button', { name: 'Masuk ke Akun' }).click();
+        await page.waitForURL(/\/dashboard$/);
+        const before = counts();
+        await page.goto('/profile', { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: 'Hapus Akun' }).click();
+        const dialog = page.getByRole('alertdialog');
+        await dialog.getByLabel('Password').fill('password');
+        await dialog.getByRole('button', { name: 'Hapus Akun' }).click();
+        await page.waitForURL((url) => url.pathname === '/');
+        expect(counts()).toEqual({ ...before, users: before.users - 1 });
+    });
+});
+
 test.describe('Profile write paths (customer)', () => {
     test.use({ storageState: storageFor('customer'), viewport: { width: 1440, height: 900 } });
 

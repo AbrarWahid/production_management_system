@@ -6,6 +6,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ConfirmDialog, DateText, DocNumber, EmptyState, PageHeader, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
+/** Mirrors DpbInquiryController::DELETABLE_STATUSES; the backend re-checks status and related documents. */
+const DELETABLE = ['pending', 'rejected'];
+
 const FILTERS = [
     { value: 'all', label: 'Semua' },
     { value: 'pending', label: 'Pending' },
@@ -97,7 +100,7 @@ export default function Index({ inquiries }) {
                                                 <TableCell><StatusBadge domain="inquiry" value={inquiry.feasibility_status} /></TableCell>
                                                 <TableCell className="text-right">
                                                     <div className="flex items-center justify-end gap-1">
-                                                        {!isKetuaDpb && (
+                                                        {!isKetuaDpb && DELETABLE.includes(inquiry.feasibility_status) && (
                                                             <Button variant="ghost" size="icon" aria-label={`Hapus inquiry ${label}`} onClick={() => setInquiryToDelete(inquiry)} className="text-ink-muted hover:bg-status-danger-bg hover:text-status-danger-fg">
                                                                 <Trash2 aria-hidden="true" />
                                                             </Button>
@@ -122,7 +125,7 @@ export default function Index({ inquiries }) {
                 onOpenChange={(open) => !open && !deleting && setInquiryToDelete(null)}
                 tone="danger"
                 title="Hapus Inquiry Ini?"
-                description="Tindakan ini permanen dan tidak dapat dibatalkan. Riwayat permintaan akan dihapus sepenuhnya."
+                description="Tindakan ini permanen dan tidak dapat dibatalkan. Hanya inquiry yang belum memiliki penawaran yang dapat dihapus; sistem akan menolak bila ada dokumen terkait."
                 confirmLabel="Ya, Hapus"
                 loading={deleting}
                 onConfirm={executeDelete}
