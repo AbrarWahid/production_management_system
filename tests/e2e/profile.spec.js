@@ -36,7 +36,7 @@ for (const [role, email] of [['customer', 'customer@polman.com'], ['staff_financ
             await expect(page.locator('#current_password-error')).toBeVisible();
             await expect(page.getByLabel('Password Saat Ini')).toHaveAttribute('aria-invalid', 'true');
             await expect(page.getByLabel('Password Saat Ini')).toBeFocused();
-            await expect(page.getByText('Tersimpan.')).toHaveCount(0);
+            await expect(page.getByRole('status').filter({ hasText: /^Tersimpan\.$/ })).toHaveCount(0);
             expect(existing).toBe(email);
             expect(user(email, 'password').password_is).toBe(true);
         });

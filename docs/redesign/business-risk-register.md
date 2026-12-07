@@ -1,6 +1,6 @@
 # Register Risiko Bisnis — diperbarui Fase 8 (belum diperbaiki, menunggu keputusan)
 
-Proposal final lengkap: `risk-proposals-final.md`.
+Proposal final lengkap: `risk-proposals-final.md`. Mitigasi R2/R4: `phase-9-checkpoint-1-r2-r4.md` (guard backend; FK cascade tetap ada sebagai risiko residual untuk penghapusan di luar aplikasi).
 
 Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah memerlukan persetujuan.
 
@@ -12,7 +12,7 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 - **Pengujian:** Laravel (rumus, pembulatan, penolakan nilai tidak konsisten), E2E Grand Total UI = backend, print 0 piksel untuk invoice lama.
 - **Persetujuan:** Finance/pajak (definisi diskon & DPP) + pemilik produk.
 
-## R2 · Hapus Inquiry = hard delete berantai — **Kritis** (Fase 8: seluruh rantai sampai invoice & kuitansi ikut terhapus, terbukti uji rollback)
+## R2 · Hapus Inquiry = hard delete berantai — **Dimitigasi (Fase 9 CP1)** · sebelumnya Kritis (Fase 8: seluruh rantai sampai invoice & kuitansi ikut terhapus, terbukti uji rollback)
 - **Lokasi:** `DpbInquiryController@destroy` tanpa guard status; FK `quotations.inquiry_id` & `vendor_quotations.inquiry_id` `cascadeOnDelete` (terbukti E2E: quotation ikut terhapus).
 - **Dampak:** riwayat penawaran hilang permanen; bila rantai FK berlanjut (PO → Job Sheet → DO/Invoice), data transaksi dapat ikut terhapus atau gagal dengan error FK.
 - **Skenario kesalahan:** Staff DPB menghapus inquiry yang sudah disetujui customer. **Skenario eksploitasi:** request DELETE langsung oleh akun staff DPB yang disalahgunakan.
@@ -28,7 +28,7 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 - **Pengujian:** Laravel matriks transisi; E2E mutation transisi maju yang sudah ada tetap lulus.
 - **Persetujuan:** Ketua PPC.
 
-## R4 · Hapus akun customer menghapus riwayat transaksi — **Kritis** (baru, Fase 8)
+## R4 · Hapus akun customer menghapus riwayat transaksi — **Dimitigasi (Fase 9 CP1)** · sebelumnya Kritis
 - `users → inquiries` `cascadeOnDelete` + rantai R2; "Hapus Akun" di Profile tersedia untuk customer. Detail & test: `risk-proposals-final.md`.
 
 ## Temuan tambahan Fase 7 (non-bisnis, belum diubah)
