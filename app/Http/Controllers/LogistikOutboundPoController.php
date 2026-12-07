@@ -8,6 +8,7 @@ use App\Models\JobSheet;
 use App\Models\OutboundPo;
 use App\Models\Vendor;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class LogistikOutboundPoController extends Controller
@@ -65,8 +66,26 @@ class LogistikOutboundPoController extends Controller
             'amount' => 'required|numeric|min:0',
         ]);
 
-        DB::transaction(function () use ($jobSheet, $validated) {
-            $jobSheet->outboundPo()->create([
+        $error = null;
+
+        // Lock order (both endpoints): Job Sheet row first, then the vendor PO row.
+        DB::transaction(function () use ($jobSheet, $validated, &$error) {
+            $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->execution_type !== 'outhouse') {
+                $error = 'PO Vendor hanya dapat diterbitkan untuk Job Sheet outhouse.';
+                return;
+            }
+            if ($locked->outboundPo()->exists()) {
+                $error = 'Outbound PO untuk Job Sheet ini sudah diterbitkan.';
+                return;
+            }
+            if ($locked->status === 'completed') {
+                $error = 'Job Sheet yang sudah selesai tidak dapat diproses ulang.';
+                return;
+            }
+
+            $locked->outboundPo()->create([
                 'vendor_id' => $validated['vendor_id'],
                 'po_number' => $validated['po_number'],
                 'amount' => $validated['amount'],
@@ -74,10 +93,14 @@ class LogistikOutboundPoController extends Controller
             ]);
 
             // Otomatis ubah status Job Sheet induk menjadi in_progress
-            $jobSheet->update([
+            $locked->update([
                 'status' => 'in_progress',
             ]);
         });
+
+        if ($error) {
+            return redirect()->route('logistik.outbound-pos.index')->with('error', $error);
+        }
 
         return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.');
     }
@@ -109,17 +132,35 @@ class LogistikOutboundPoController extends Controller
 
     public function updateStatus(Request $request, OutboundPo $outboundPo)
     {
+        // Approved R3 matrix (Checkpoint 3B): vendor PO pending → completed only; completed is terminal.
         $validated = $request->validate([
-            'status' => 'required|in:pending,completed'
+            'status' => 'required|in:completed'
+        ], [
+            'status.in' => 'PO Vendor yang sudah dibuat hanya dapat diselesaikan (barang diterima).',
         ]);
 
-        $outboundPo->update([
-            'status' => $validated['status']
-        ]);
+        DB::transaction(function () use ($outboundPo, $validated) {
+            $jobSheet = JobSheet::whereKey($outboundPo->job_sheet_id)->lockForUpdate()->first();
+            $locked = OutboundPo::whereKey($outboundPo->getKey())->lockForUpdate()->firstOrFail();
 
-        $outboundPo->jobSheet()->update([
-            'status' => $validated['status'] === 'completed' ? 'completed' : 'in_progress'
-        ]);
+            if (! $jobSheet || (int) $locked->job_sheet_id !== (int) $jobSheet->getKey() || $jobSheet->execution_type !== 'outhouse') {
+                throw ValidationException::withMessages(['status' => 'PO Vendor tidak terkait dengan Job Sheet outhouse yang sah.']);
+            }
+            if ($locked->status !== 'pending') {
+                throw ValidationException::withMessages(['status' => 'PO Vendor ini sudah diselesaikan sebelumnya.']);
+            }
+            if ($jobSheet->status !== 'in_progress') {
+                throw ValidationException::withMessages(['status' => 'Job Sheet tidak sedang dikerjakan vendor; status tidak dapat diubah.']);
+            }
+
+            $locked->update([
+                'status' => $validated['status']
+            ]);
+
+            $jobSheet->update([
+                'status' => 'completed'
+            ]);
+        });
 
         return redirect()->back()->with('status', 'Status Vendor PO berhasil diperbarui.');
     }

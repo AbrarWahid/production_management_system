@@ -2,7 +2,7 @@
 
 /*
  * One independent PostgreSQL connection per process.
- * Usage: php worker.php <invoice|receipt|ppc> <id> <mode> [start_at_ms] [hold_ms] [lock_timeout_ms]
+ * Usage: php worker.php <invoice|receipt|ppc|vendor> <id> <mode> [start_at_ms] [hold_ms] [lock_timeout_ms] [status] [from]
  *   mode=request : run the real controller action
  *   mode=hold    : BEGIN, lock the parent row FOR UPDATE, sleep hold_ms, run the action, COMMIT
  *   mode=abort   : BEGIN, lock the parent row, sleep hold_ms, ROLLBACK (simulated failure before commit)
@@ -11,6 +11,8 @@
 use App\Http\Controllers\FinanceInvoiceController;
 use App\Http\Controllers\FinanceReceiptController;
 use App\Http\Controllers\PpcJobSheetController;
+use App\Http\Controllers\LogistikOutboundPoController;
+use App\Models\OutboundPo;
 use App\Models\Invoice;
 use App\Models\JobSheet;
 use App\Support\LegacyInvoiceCalculator;
@@ -25,18 +27,23 @@ $app = require __DIR__.'/bootstrap.php';
 $startAt = (int) ($argv[4] ?? 0);
 $holdMs = (int) ($argv[5] ?? 0);
 $lockTimeout = (int) ($argv[6] ?? 0);
+$target = $argv[7] ?? 'in_progress';
+$from = $argv[8] ?? 'pending';
 
 if ($lockTimeout > 0) {
     DB::statement("SET lock_timeout = '{$lockTimeout}ms'");
 }
 
-$action = function () use ($kind, $id, $app) {
+$action = function () use ($kind, $id, $app, $target, $from) {
     $request = Request::create('/', 'POST');
     $request->setLaravelSession($session = $app['session']->driver('array'));
     $app->instance('request', $request);
 
-    if ($kind === 'ppc') {
-        $request->merge(['status' => 'in_progress', 'from' => 'pending']);
+    if ($kind === 'vendor') {
+        $request->merge(['status' => $target]);
+        app(LogistikOutboundPoController::class)->updateStatus($request, OutboundPo::findOrFail($id));
+    } elseif ($kind === 'ppc') {
+        $request->merge(['status' => $target, 'from' => $from]);
         app(PpcJobSheetController::class)->updateStatus($request, JobSheet::findOrFail($id));
     } elseif ($kind === 'invoice') {
         $jobSheet = JobSheet::with('purchaseOrder.quotation')->findOrFail($id);
@@ -67,9 +74,12 @@ try {
         $result = $action();
     } else {
         DB::beginTransaction();
-        in_array($kind, ['invoice', 'ppc'], true)
-            ? JobSheet::whereKey($id)->lockForUpdate()->first()
-            : Invoice::whereKey($id)->lockForUpdate()->first();
+        match ($kind) {
+            'invoice', 'ppc' => JobSheet::whereKey($id)->lockForUpdate()->first(),
+            // Same lock order as the controller: Job Sheet first, then the vendor PO.
+            'vendor' => [JobSheet::whereKey(OutboundPo::findOrFail($id)->job_sheet_id)->lockForUpdate()->first(), OutboundPo::whereKey($id)->lockForUpdate()->first()],
+            default => Invoice::whereKey($id)->lockForUpdate()->first(),
+        };
         usleep($holdMs * 1000);
         if ($mode === 'abort') {
             DB::rollBack();

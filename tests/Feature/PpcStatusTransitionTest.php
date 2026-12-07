@@ -8,7 +8,6 @@ use App\Models\User;
 use Database\Seeders\E2EBaselineSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /** Phase 9 · Checkpoint 3 (R3) — PPC Job Sheet status integrity. */
@@ -84,7 +83,7 @@ class PpcStatusTransitionTest extends TestCase
         $before = $jobSheet->status;
 
         foreach (['pending', 'in_progress', 'completed'] as $target) {
-            $this->patchStatus($jobSheet, ['status' => $target])->assertSessionHasErrors('status');
+            $this->patchStatus($jobSheet, ['status' => $target, 'from' => $before])->assertSessionHasErrors('status');
         }
 
         $this->assertSame($before, $jobSheet->fresh()->status);
@@ -144,33 +143,51 @@ class PpcStatusTransitionTest extends TestCase
         $this->assertSame('completed', $outboundPo->jobSheet->fresh()->status);
     }
 
-    // ── CURRENT matrix, kept only as a record (Category B decision pending) ──
+    // ── Final approved matrix (Checkpoint 3B) — replaces the former known-gap "any → any" record ──
 
-    /**
-     * Without a `from` token the backend still accepts any target status for an inhouse Job Sheet
-     * (skip, backward, re-open after Surat Jalan/invoice). NOT a requirement: see
-     * docs/redesign/phase-9-checkpoint-3-r3-ppc.md for the recommended matrix awaiting approval.
-     */
-    #[Group('known-gap')]
-    #[DataProvider('currentMatrix')]
-    public function test_currently_any_inhouse_transition_is_accepted_without_from(string $from, string $to): void
+    #[DataProvider('finalMatrix')]
+    public function test_final_transition_matrix_is_enforced(string $from, string $to, bool $allowed): void
     {
         $jobSheet = $this->inhouse($from);
 
-        $this->patchStatus($jobSheet, ['status' => $to])->assertSessionHasNoErrors();
+        $response = $this->patchStatus($jobSheet, ['status' => $to, 'from' => $from]);
 
-        $this->assertSame($to, $jobSheet->fresh()->status);
+        $allowed ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('status');
+        $this->assertSame($allowed ? $to : $from, $jobSheet->fresh()->status);
     }
 
-    public static function currentMatrix(): array
+    public static function finalMatrix(): array
     {
         $rows = [];
         foreach (['pending', 'in_progress', 'completed'] as $from) {
             foreach (['pending', 'in_progress', 'completed'] as $to) {
-                $rows["$from → $to"] = [$from, $to];
+                $rows["$from → $to"] = [$from, $to, ($from === 'pending' && $to === 'in_progress') || ($from === 'in_progress' && $to === 'completed')];
             }
         }
 
         return $rows;
+    }
+
+    public function test_request_without_from_token_is_rejected(): void
+    {
+        $jobSheet = $this->inhouse('pending');
+
+        $this->patchStatus($jobSheet, ['status' => 'in_progress'])->assertSessionHasErrors('from');
+
+        $this->assertSame('pending', $jobSheet->fresh()->status);
+    }
+
+    public function test_completed_job_sheet_cannot_be_reopened_even_with_a_forged_from_token(): void
+    {
+        $jobSheet = $this->inhouse('completed');
+
+        foreach (['pending', 'in_progress'] as $forgedFrom) {
+            foreach (['pending', 'in_progress', 'completed'] as $target) {
+                $this->patchStatus($jobSheet, ['status' => $target, 'from' => $forgedFrom])->assertSessionHasErrors('status');
+            }
+        }
+        $this->patchStatus($jobSheet, ['status' => 'in_progress', 'from' => 'completed'])->assertSessionHasErrors('status');
+
+        $this->assertSame('completed', $jobSheet->fresh()->status);
     }
 }

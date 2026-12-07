@@ -47,3 +47,11 @@
 
 ## Bukti uji
 Laravel `PpcStatusTransitionTest` (25 test; matriks lama dicatat di grup `known-gap`); PostgreSQL `production_management_test` 3 skenario PPC (klik ganda bersamaan, request menunggu lock lalu ditolak kedaluwarsa, rollback) — bagian dari `tests/Concurrency/pgsql/run.php` (13/13).
+
+## Checkpoint 3B — aturan final diterapkan (disetujui pemilik proyek)
+- **PPC** (`PpcJobSheetController::TRANSITIONS`): hanya `pending → in_progress → completed` untuk `inhouse`; `from` **wajib**; `completed` terminal (juga bila `from` dipalsukan); transisi ke status yang sama ditolak; outhouse ditolak. Urutan: validasi → transaksi → `lockForUpdate` → cek tipe → cek `from` → cek terminal → cek matriks → simpan.
+- **Logistik** `outbound-pos.status`: hanya `status=completed`, PO vendor harus `pending`, Job Sheet harus `outhouse` + `in_progress` dan terkait PO tersebut; keduanya diperbarui dalam satu transaksi (lock Job Sheet lalu PO vendor — urutan sama dengan `store`).
+- **Logistik** `outbound-pos.store`: di dalam lock Job Sheet — wajib `outhouse`, belum punya PO vendor (kardinalitas `hasOne` dipertahankan), tidak `completed`.
+- **UI:** Kanban & Logistik menampilkan toast error dan memuat ulang data saat ditolak; tombol hanya untuk status yang sah (sudah demikian).
+- **Keputusan terbuka:** (1) PO vendor untuk Job Sheet outhouse `in_progress` tanpa PO (kondisi anomali lama) masih diizinkan; (2) vendor PO boleh berbeda dari vendor hasil evaluasi DPB (UI menampilkan semua vendor, vendor DPB hanya preselect).
+- **Bukti:** `PpcStatusTransitionTest` (matriks 9 kombinasi), `LogistikTransitionTest`, PostgreSQL 21/21 (`tests/Concurrency/pgsql/run.php`).

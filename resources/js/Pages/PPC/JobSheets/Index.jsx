@@ -33,7 +33,7 @@ export default function Index({ jobSheets }) {
         }, {
             preserveScroll: true,
             onStart: () => setProcessing(true),
-            onError: (errors) => toast.error(errors.status ?? 'Status produksi gagal diperbarui.'),
+            onError: (errors) => { toast.error(errors.status ?? errors.from ?? 'Status produksi gagal diperbarui.'); router.reload({ only: ['jobSheets'] }); },
             onFinish: () => { setProcessing(false); setPending(null); },
         });
     };

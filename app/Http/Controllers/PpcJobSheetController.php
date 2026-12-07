@@ -30,16 +30,17 @@ class PpcJobSheetController extends Controller
         ]);
     }
 
+    /** Approved R3 matrix (Checkpoint 3B): the only operational transitions. `completed` is terminal. */
+    public const TRANSITIONS = ['pending' => 'in_progress', 'in_progress' => 'completed'];
+
     public function updateStatus(Request $request, JobSheet $jobSheet)
     {
         $validated = $request->validate([
             'status' => 'required|in:pending,in_progress,completed',
-            // Optional optimistic-concurrency token: the status the user saw when acting (sent by the Kanban).
-            'from' => 'nullable|in:pending,in_progress,completed',
+            // Mandatory optimistic-concurrency token: the status the user saw when acting.
+            'from' => 'required|in:pending,in_progress,completed',
         ]);
 
-        // R3 Category A: lock the row and re-read it so concurrent or stale requests cannot overwrite each other.
-        // The transition matrix itself is unchanged (pending business decision, see phase-9-checkpoint-3-r3-ppc.md).
         DB::transaction(function () use ($jobSheet, $validated) {
             $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->firstOrFail();
 
@@ -48,8 +49,16 @@ class PpcJobSheetController extends Controller
                 throw ValidationException::withMessages(['status' => 'Job Sheet outhouse dikelola melalui PO Vendor di modul Logistik.']);
             }
 
-            if (isset($validated['from']) && $locked->status !== $validated['from']) {
+            if ($locked->status !== $validated['from']) {
                 throw ValidationException::withMessages(['status' => 'Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.']);
+            }
+
+            if ($locked->status === 'completed') {
+                throw ValidationException::withMessages(['status' => 'Job Sheet yang sudah selesai tidak dapat diubah kembali.']);
+            }
+
+            if ((self::TRANSITIONS[$locked->status] ?? null) !== $validated['status']) {
+                throw ValidationException::withMessages(['status' => 'Perubahan status tidak sesuai alur produksi (Menunggu → Sedang Diproduksi → Selesai).']);
             }
 
             $locked->update([

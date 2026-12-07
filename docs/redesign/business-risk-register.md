@@ -20,7 +20,7 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 - **Pengujian:** Laravel (guard per status, tidak ada cascade), E2E mutation hapus inquiry pending tetap berhasil.
 - **Persetujuan:** pemilik proses DPB (+ persetujuan schema bila soft delete).
 
-## R3 · Status PPC tanpa validasi urutan — **Sedang**
+## R3 · Status PPC tanpa validasi urutan — **Dimitigasi (Fase 9 CP3/3B)** · sebelumnya Sedang
 - **Lokasi:** `PpcJobSheetController@updateStatus` menerima `pending|in_progress|completed` dari status mana pun.
 - **Dampak:** status mundur setelah Surat Jalan/invoice terbit membuat alur & dashboard tidak konsisten (Job Sheet `pending` tetapi sudah berinvoice).
 - **Skenario:** PATCH langsung `{status: 'pending'}` oleh Staff PPC pada Job Sheet `completed`. UI hanya menawarkan maju.

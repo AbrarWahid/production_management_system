@@ -13,6 +13,8 @@ use App\Models\DeliveryOrder;
 use App\Models\Inquiry;
 use App\Models\Invoice;
 use App\Models\JobSheet;
+use App\Models\OutboundPo;
+use App\Models\Vendor;
 use App\Models\PurchaseOrder;
 use App\Models\Quotation;
 use App\Models\User;
@@ -37,12 +39,12 @@ function fixture(bool $withInvoice): array
 }
 
 /** @param array<int, array{0:string,1:int,2:int,3:int}> $workers [mode, startOffsetMs, holdMs, lockTimeoutMs] */
-function race(string $kind, int $id, array $workers): array
+function race(string $kind, int $id, array $workers, string $target = 'in_progress', string $from = 'pending'): array
 {
     $base = (int) (microtime(true) * 1000) + 800;
     $procs = [];
     foreach ($workers as [$mode, $offset, $hold, $timeout]) {
-        $cmd = [PHP_BINARY, __DIR__.'/worker.php', $kind, (string) $id, $mode, (string) ($base + $offset), (string) $hold, (string) $timeout];
+        $cmd = [PHP_BINARY, __DIR__.'/worker.php', $kind, (string) $id, $mode, (string) ($base + $offset), (string) $hold, (string) $timeout, $target, $from];
         $procs[] = [$p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes), $pipes];
     }
     $out = [];
@@ -122,6 +124,46 @@ $check('ppc: request kedua menunggu lock lalu ditolak sebagai kedaluwarsa', $r, 
 $js = $ppcFixture();
 $r = race('ppc', $js, [['abort', 0, 1000, 0], ['request', 300, 0, 0]]);
 $check('ppc: transaksi pertama rollback, kedua berhasil', $r, $status($js) === 'in_progress' && ($r[1]['result'] ?? '') === 'created');
+
+// ── PPC final matrix (Checkpoint 3B) ──
+$js = $ppcFixture();
+JobSheet::whereKey($js)->update(['status' => 'in_progress']);
+$r = race('ppc', $js, [['request', 0, 0, 0], ['request', 0, 0, 0]], 'completed', 'in_progress');
+$check('ppc: dua "Tandai Selesai" bersamaan', $r, $status($js) === 'completed' && $has($r, 'created') === 1 && $has($r, 'validation') === 1);
+
+$r = race('ppc', $js, [['request', 0, 0, 0]], 'in_progress', 'completed');
+$check('ppc: membuka kembali completed ditolak', $r, $status($js) === 'completed' && $has($r, 'validation') === 1);
+
+$r = race('ppc', $js, [['request', 0, 0, 0]], 'in_progress', 'in_progress');
+$check('ppc: token from palsu pada completed ditolak', $r, $status($js) === 'completed' && $has($r, 'validation') === 1);
+
+// ── Logistik vendor PO (Checkpoint 3B) ──
+$vendorFixture = function (): int {
+    [$js] = fixture(false);
+    JobSheet::whereKey($js)->update(['execution_type' => 'outhouse', 'status' => 'in_progress']);
+    $vendor = Vendor::create(['name' => 'Vendor CC']);
+
+    return OutboundPo::create(['job_sheet_id' => $js, 'vendor_id' => $vendor->id, 'po_number' => 'VPO-CC-1', 'amount' => 1000000, 'status' => 'pending'])->id;
+};
+$pair = fn (int $po) => [OutboundPo::find($po)->status, JobSheet::find(OutboundPo::find($po)->job_sheet_id)->status];
+
+$po = $vendorFixture();
+$r = race('vendor', $po, [['request', 0, 0, 0], ['request', 0, 0, 0]], 'completed');
+$check('logistik: dua penyelesaian PO vendor bersamaan', $r, $pair($po) === ['completed', 'completed'] && $has($r, 'created') === 1 && $has($r, 'validation') === 1);
+
+$r = race('vendor', $po, [['request', 0, 0, 0]], 'completed');
+$check('logistik: penyelesaian berulang ditolak', $r, $pair($po) === ['completed', 'completed'] && $has($r, 'validation') === 1);
+
+$r = race('vendor', $po, [['request', 0, 0, 0]], 'pending');
+$check('logistik: completed → pending ditolak', $r, $pair($po) === ['completed', 'completed'] && $has($r, 'validation') === 1);
+
+$po = $vendorFixture();
+$r = race('vendor', $po, [['hold', 0, 1500, 0], ['request', 300, 0, 0]], 'completed');
+$check('logistik: request kedua menunggu lock lalu ditolak', $r, $pair($po) === ['completed', 'completed'] && ($r[1]['ms'] ?? 0) >= 900 && str_starts_with($r[1]['result'] ?? '', 'validation'));
+
+$po = $vendorFixture();
+$r = race('vendor', $po, [['abort', 0, 1000, 0], ['request', 300, 0, 0]], 'completed');
+$check('logistik: rollback pertama, kedua berhasil', $r, $pair($po) === ['completed', 'completed'] && ($r[1]['result'] ?? '') === 'created');
 
 $passed = count(array_filter($report, fn ($x) => $x['pass']));
 file_put_contents(__DIR__.'/../../../docs/redesign/evidence/phase-9/pgsql-concurrency.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));

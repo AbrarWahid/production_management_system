@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
+import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { ArrowRight, CheckCircle2, ClipboardList, PackageCheck, Pencil, SearchX, ShoppingCart, Truck } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -37,6 +38,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
         }, {
             preserveScroll: true,
             onStart: () => setProcessing(true),
+            onError: (errors) => { toast.error(errors.status ?? 'Status PO Vendor gagal diperbarui.'); router.reload({ only: ['outboundPos'] }); },
             onFinish: () => { setProcessing(false); setConfirmPo(null); },
         });
     };
