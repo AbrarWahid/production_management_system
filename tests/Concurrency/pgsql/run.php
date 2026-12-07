@@ -102,6 +102,27 @@ $check('kuitansi: lock_timeout terkendali', $r, $count('receipts') === 1 && str_
 $r = race('receipt', $inv, [['request', 0, 0, 0]]);
 $check('kuitansi: retry setelah sukses ditolak', $r, $count('receipts') === 1 && $has($r, 'rejected') === 1);
 
+// ── PPC status (R3, Kanban payload status=in_progress, from=pending) ──
+$ppcFixture = function (): int {
+    [$js] = fixture(false);
+    JobSheet::whereKey($js)->update(['status' => 'pending']);
+
+    return $js;
+};
+$status = fn (int $js) => JobSheet::find($js)->status;
+
+$js = $ppcFixture();
+$r = race('ppc', $js, [['request', 0, 0, 0], ['request', 0, 0, 0]]);
+$check('ppc: dua klik "Mulai Produksi" bersamaan', $r, $status($js) === 'in_progress' && $has($r, 'created') === 1 && $has($r, 'validation') === 1);
+
+$js = $ppcFixture();
+$r = race('ppc', $js, [['hold', 0, 1500, 0], ['request', 300, 0, 0]]);
+$check('ppc: request kedua menunggu lock lalu ditolak sebagai kedaluwarsa', $r, $status($js) === 'in_progress' && str_starts_with($r[1]['result'] ?? '', 'validation') && ($r[1]['ms'] ?? 0) >= 900);
+
+$js = $ppcFixture();
+$r = race('ppc', $js, [['abort', 0, 1000, 0], ['request', 300, 0, 0]]);
+$check('ppc: transaksi pertama rollback, kedua berhasil', $r, $status($js) === 'in_progress' && ($r[1]['result'] ?? '') === 'created');
+
 $passed = count(array_filter($report, fn ($x) => $x['pass']));
 file_put_contents(__DIR__.'/../../../docs/redesign/evidence/phase-9/pgsql-concurrency.json', json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 foreach ($report as $x) {

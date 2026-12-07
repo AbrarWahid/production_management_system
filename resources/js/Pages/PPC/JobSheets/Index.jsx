@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
+import { toast } from 'sonner';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { CalendarDays, CheckCircle2, Clock, Inbox, PlayCircle, Printer, Wrench } from 'lucide-react';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, PageHeader, StatusBadge } from '@/components/system';
@@ -25,19 +26,21 @@ export default function Index({ jobSheets }) {
     const [pending, setPending] = useState(null);
     const [processing, setProcessing] = useState(false);
 
-    const updateStatus = (id, newStatus) => {
+    const updateStatus = (id, newStatus, from) => {
         router.patch(route('ppc.job-sheets.status', id), {
-            status: newStatus
+            status: newStatus,
+            from,
         }, {
             preserveScroll: true,
             onStart: () => setProcessing(true),
+            onError: (errors) => toast.error(errors.status ?? 'Status produksi gagal diperbarui.'),
             onFinish: () => { setProcessing(false); setPending(null); },
         });
     };
 
     const handleConfirm = () => {
         if (pending && !processing) {
-            updateStatus(pending.jobSheet.id, pending.action.next);
+            updateStatus(pending.jobSheet.id, pending.action.next, pending.jobSheet.status);
         }
     };
 

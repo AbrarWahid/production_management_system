@@ -2,7 +2,7 @@
 
 /*
  * One independent PostgreSQL connection per process.
- * Usage: php worker.php <invoice|receipt> <id> <mode> [start_at_ms] [hold_ms] [lock_timeout_ms]
+ * Usage: php worker.php <invoice|receipt|ppc> <id> <mode> [start_at_ms] [hold_ms] [lock_timeout_ms]
  *   mode=request : run the real controller action
  *   mode=hold    : BEGIN, lock the parent row FOR UPDATE, sleep hold_ms, run the action, COMMIT
  *   mode=abort   : BEGIN, lock the parent row, sleep hold_ms, ROLLBACK (simulated failure before commit)
@@ -10,6 +10,7 @@
 
 use App\Http\Controllers\FinanceInvoiceController;
 use App\Http\Controllers\FinanceReceiptController;
+use App\Http\Controllers\PpcJobSheetController;
 use App\Models\Invoice;
 use App\Models\JobSheet;
 use App\Support\LegacyInvoiceCalculator;
@@ -34,7 +35,10 @@ $action = function () use ($kind, $id, $app) {
     $request->setLaravelSession($session = $app['session']->driver('array'));
     $app->instance('request', $request);
 
-    if ($kind === 'invoice') {
+    if ($kind === 'ppc') {
+        $request->merge(['status' => 'in_progress', 'from' => 'pending']);
+        app(PpcJobSheetController::class)->updateStatus($request, JobSheet::findOrFail($id));
+    } elseif ($kind === 'invoice') {
         $jobSheet = JobSheet::with('purchaseOrder.quotation')->findOrFail($id);
         $products = $jobSheet->purchaseOrder->quotation->products;
         $calc = LegacyInvoiceCalculator::calculate($products, 0, 0, 0);
@@ -63,7 +67,7 @@ try {
         $result = $action();
     } else {
         DB::beginTransaction();
-        $kind === 'invoice'
+        in_array($kind, ['invoice', 'ppc'], true)
             ? JobSheet::whereKey($id)->lockForUpdate()->first()
             : Invoice::whereKey($id)->lockForUpdate()->first();
         usleep($holdMs * 1000);
