@@ -230,3 +230,80 @@ test.describe('DPB delete (staff)', () => {
         expect(exists('RFQ26.0005').inquiry).toBe(true);
     });
 });
+
+const jobSheet = (id) => record('job_sheet', id);
+
+test.describe('PPC status transitions (staff)', () => {
+    test.use({ storageState: storageFor('staff_ppc'), viewport: { width: 1440, height: 900 } });
+
+    test('pending → in_progress → completed, masing-masing PATCH sekali dengan payload status', async ({ page }) => {
+        const fx = JSON.parse(php(['tests/e2e/support/fixtures.php']));
+        await page.goto('/ppc/job-sheets', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        for (const [button, dialogTitle, expected, column] of [['Mulai Produksi', 'Mulai Produksi?', 'in_progress', 'Sedang Diproses'], ['Tandai Selesai', 'Tandai Selesai?', 'completed', 'Selesai']]) {
+            const card = page.getByRole('article', { name: 'Job Sheet PO26.0.0008' });
+            await card.getByRole('button', { name: new RegExp(button) }).click();
+            const confirm = page.getByRole('alertdialog', { name: dialogTitle }).getByRole('button', { name: 'Ya, Lanjutkan' });
+            await confirm.click();
+            await confirm.click({ timeout: 500 }).catch(() => {});
+            await expect(page.getByText('Status produksi berhasil diperbarui.').first()).toBeVisible();
+            await expect(page.getByRole('region', { name: 'Papan Kanban produksi' }).getByRole('region', { name: column }).getByRole('article', { name: 'Job Sheet PO26.0.0008' })).toBeVisible();
+            expect(jobSheet(fx['jobSheet.pending']).status).toBe(expected);
+        }
+        const patches = writes.filter((w) => w.method === 'PATCH');
+        expect(patches.map((w) => w.path)).toEqual([`/ppc/job-sheets/${fx['jobSheet.pending']}/status`, `/ppc/job-sheets/${fx['jobSheet.pending']}/status`]);
+        expect(patches.map((w) => JSON.parse(w.body).status)).toEqual(['in_progress', 'completed']);
+    });
+});
+
+test.describe('Logistik write paths (staff)', () => {
+    test.use({ storageState: storageFor('staff_logistik'), viewport: { width: 1440, height: 900 } });
+    let fx;
+    test.beforeAll(() => { fx = JSON.parse(php(['tests/e2e/support/fixtures.php'])); });
+
+    test('outbound PO: terbit dengan nilai persis → PO pending, Job Sheet in_progress', async ({ page }) => {
+        await page.goto(`/logistik/outbound-pos/${fx['jobSheet.outhouseNoVendorPo']}/create`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.locator('#po_number').fill('VPO26.E2E1');
+        await page.locator('#amount').fill('8400000');
+        await page.getByRole('button', { name: 'Konfirmasi & Kirim ke Vendor' }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Terbitkan PO' }).click();
+        await page.waitForURL(/\/logistik\/outbound-pos$/);
+        expect(writes.filter((w) => w.method === 'POST')).toHaveLength(1);
+        const after = jobSheet(fx['jobSheet.outhouseNoVendorPo']);
+        expect(after.status).toBe('in_progress');
+        expect(after.outbound_po).toMatchObject({ po_number: 'VPO26.E2E1', status: 'pending', payment_status: 'unpaid' });
+        expect(Number(after.outbound_po.amount)).toBe(8400000);
+    });
+
+    test('terima barang: PATCH status sekali → PO completed dan Job Sheet completed', async ({ page }) => {
+        await page.goto('/logistik/outbound-pos', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('button', { name: 'Konfirmasi terima barang VPO26.0001' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Sudah Diterima' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Status Vendor PO berhasil diperbarui.')).toBeVisible();
+        const patches = writes.filter((w) => w.method === 'PATCH');
+        expect(patches).toHaveLength(1);
+        expect(JSON.parse(patches[0].body)).toEqual({ status: 'completed' });
+        const after = jobSheet(fx['jobSheet.outhouseInProgress']);
+        expect(after.outbound_po).toMatchObject({ po_number: 'VPO26.0001', status: 'completed' });
+        expect(after.status).toBe('completed');
+    });
+
+    test('delivery order: terbit untuk Job Sheet selesai → status delivered, nilai sesuai form', async ({ page }) => {
+        await page.goto(`/logistik/delivery-orders/${fx['jobSheet.completedNoDo']}/create`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.locator('#forwarding_instructions').fill('Kirim pagi hari (uji E2E).');
+        await page.getByRole('button', { name: 'Terbitkan Delivery Order' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Terbitkan' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Delivery Order berhasil diterbitkan.')).toBeVisible();
+        expect(writes.filter((w) => w.method === 'POST')).toHaveLength(1);
+        const order = jobSheet(fx['jobSheet.completedNoDo']).delivery_order;
+        expect(order).toMatchObject({ status: 'delivered', forwarding_instructions: 'Kirim pagi hari (uji E2E).' });
+        expect(String(order.delivery_date)).toMatch(/^\d{4}-\d{2}-\d{2}/);
+    });
+});

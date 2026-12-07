@@ -32,7 +32,7 @@ test.describe('regresi bug', () => {
 
     test('kartu Kanban PPC menampilkan customer dan proyek', async ({ page }) => {
         await openPage(page, PAGES.find((def) => def.id === 'ppc-kanban'));
-        const card = page.locator('div.bg-white', { hasText: 'PO26.0.0008' }).last();
+        const card = page.getByRole('article', { name: 'Job Sheet PO26.0.0008' });
         await expect(card).toContainText('Rahmat Hidayat');
         await expect(card).toContainText('Produksi Rekayasa');
     });

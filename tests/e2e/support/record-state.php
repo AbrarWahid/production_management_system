@@ -24,6 +24,7 @@ if (DB::connection()->getDriverName() !== 'sqlite' || ! str_ends_with((string) D
 $out = match ($kind) {
     'inquiry' => (fn ($i) => ['feasibility_status' => $i->feasibility_status, 'sifat_pesanan' => $i->sifat_pesanan, 'vendors' => Vendor::whereIn('id', VendorQuotation::where('inquiry_id', $i->id)->pluck('vendor_id'))->pluck('name')->all(), 'quotation' => $i->quotation?->only(['quotation_number', 'status', 'total_amount', 'products'])])(Inquiry::findOrFail($id)),
     'purchase_order' => (fn ($po) => ['job_sheet' => $po->jobSheet?->only(['job_sheet_number', 'execution_type', 'status', 'pic', 'delivery_date', 'details'])])(PurchaseOrder::findOrFail($id)),
+    'job_sheet' => (fn ($js) => ['status' => $js->status, 'execution_type' => $js->execution_type, 'outbound_po' => $js->outboundPo?->only(['po_number', 'status', 'amount', 'vendor_id', 'payment_status']), 'delivery_order' => $js->deliveryOrder?->only(['do_number', 'delivery_date', 'quantity', 'description', 'forwarding_instructions', 'status'])])(JobSheet::findOrFail($id)),
     'exists' => (fn () => ['inquiry' => Inquiry::where('document_number', $argv[2])->exists(), 'quotation' => Quotation::where('quotation_number', $argv[2])->exists()])(),
     default => throw new InvalidArgumentException($kind),
 };

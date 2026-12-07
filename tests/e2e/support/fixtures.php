@@ -34,6 +34,7 @@ echo json_encode([
     'jobSheet.completedNoDo' => $id(JobSheet::class, 'job_sheet_number', 'PO26.0.0010'),
     'jobSheet.outhouseNoVendorPo' => $id(JobSheet::class, 'job_sheet_number', 'PO26.0.0011'),
     'jobSheet.deliveredNoInvoice' => $id(JobSheet::class, 'job_sheet_number', 'PO26.0.0013'),
+    'jobSheet.outhouseInProgress' => $id(JobSheet::class, 'job_sheet_number', 'PO26.0.0012'),
     'outboundPo.pending' => $id(OutboundPo::class, 'po_number', 'VPO26.0001'),
     'deliveryOrder.editable' => $id(DeliveryOrder::class, 'do_number', 'DO26.0001'),
     'deliveryOrder.paidChain' => $id(DeliveryOrder::class, 'do_number', 'DO26.0004'),
