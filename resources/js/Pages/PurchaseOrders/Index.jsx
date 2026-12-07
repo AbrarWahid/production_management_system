@@ -5,7 +5,16 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
+import { ProcessRail } from '@/components/system';
 import { useState } from 'react';
+
+const PO_STEPS = [
+    { key: 'pending', label: 'Menunggu Produksi' },
+    { key: 'in_progress', label: 'Sedang Diproduksi' },
+    { key: 'ready_to_ship', label: 'Siap Dikirim' },
+    { key: 'delivered', label: 'Barang Dikirim' },
+];
+const STAGE_TO_STEP = { pending: 'pending', in_progress: 'in_progress', ready_to_ship: 'ready_to_ship', delivered: 'delivered' };
 
 export default function Index({ purchaseOrders }) {
     const [searchQuery, setSearchQuery] = useState('');
@@ -128,6 +137,9 @@ export default function Index({ purchaseOrders }) {
 
                                         return (
                                             <div key={po.id} className="bg-surface rounded-lg border border-line shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden group flex flex-col justify-between">
+                                                <div className="border-b border-line px-5 py-4">
+                                                    <ProcessRail steps={PO_STEPS} current={STAGE_TO_STEP[getOrderStage(po)]} label={`Tahap pesanan ${po.po_number}`} />
+                                                </div>
                                                 <div>
                                                     <div className="p-5 border-b border-line bg-canvas">
                                                         <div className="flex items-center justify-between gap-3 mb-3">
