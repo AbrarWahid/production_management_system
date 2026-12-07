@@ -14,3 +14,16 @@ Semua route di bawah `role:customer`.
 | Customer/Invoices/Index | invoices (milik user) | `customer.invoices.pay` POST (FormData) | metode dari inquiry `terms_of_payment`; `payment_proof` required jika Transfer, jpg/jpeg/png/pdf ≤10 MB; DP: status → `pending_dp_verification` (bukti → `dp_proof_path`), pelunasan → `pending_verification` (`payment_proof_path`); lunas ditolak | `abort(403)` bila bukan pemilik |
 
 `paid` tetap hanya lewat penerbitan Kuitansi oleh Finance. Route `markAsPaid` tidak ada.
+
+## Perubahan
+- Inquiries/Index: PageHeader "Langkah 1 · Pengajuan", kartu berstatus (label customer) + penjelasan langkah berikutnya, filter & pencarian, EmptyState dengan CTA.
+- Inquiries/Create: modal Headless UI diganti Dialog base-ui (judul berlabel, tombol tutup bernama, tinggi ≤ viewport); kartu layanan dapat dioperasikan keyboard. Form, `useForm`, `forceFormData`, field, dan route tidak berubah.
+- Inquiries/Edit: label terhubung ke seluruh field, trigger Select & input file bernama.
+- Quotations/Show: error PO/dokumen/alasan penolakan terhubung ke field (`aria-invalid`, `role=alert`); tombol aksi membungkus di tablet.
+- PurchaseOrders: ProcessRail per PO dari tahap aktual (`job_sheet.status` / `delivery_order`) — tahap belum tercapai tidak ditandai selesai.
+- Customer/Invoices: error bukti bayar terhubung ke field.
+- Semua halaman: migrasi token warna (kontras AA), filter tab membungkus tanpa overflow.
+
+## Hasil
+- axe: 44/44 halaman tanpa pelanggaran.
+- Kepemilikan data: daftar tidak memuat dokumen customer lain; request langsung (edit/update inquiry, show/print/status quotation, pay invoice) → 403 dan data tidak berubah.

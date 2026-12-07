@@ -167,8 +167,11 @@ export default function Create() {
                         {serviceOptions.map((service, index) => (
                             <div 
                                 key={service.id}
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => openServiceModal(service.id)}
-                                className={`group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-surface p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8`}
+                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openServiceModal(service.id); } }}
+                                className={`outline-none focus-visible:ring-3 focus-visible:ring-ring/40 group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-surface p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8`}
                                 style={{ animationDelay: `${index * 150}ms`, animationFillMode: 'both' }}
                             >
                                 <div className={`absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl transition-all duration-500 group-hover:scale-150 ${service.bg} opacity-50`} />

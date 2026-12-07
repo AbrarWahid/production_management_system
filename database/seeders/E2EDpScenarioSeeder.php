@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 /**
- * Adds two invoices awaiting DP verification for the second customer. Run only by the
+ * Adds two invoices awaiting DP verification for the second customer and one quotation
+ * awaiting approval for the main customer (customer rejection path). Run only by the
  * Playwright "mutation" project (after every snapshot suite) on the isolated E2E SQLite
  * database; the same guard as E2EBaselineSeeder refuses any other connection.
  */
@@ -29,6 +30,13 @@ class E2EDpScenarioSeeder extends E2EBaselineSeeder
                     ->forceFill(['dp_proof_path' => "payment_proofs/e2e-dp-{$invoiceSeq}.pdf"])
                     ->save();
             }
+
+            $customer = User::where('email', 'customer@polman.com')->firstOrFail();
+            $inquiry = $this->inquiry($customer, 21, 'Produksi Rekayasa', 'feasible_inhouse', [
+                'nama_barang' => 'Pulley Timing Belt HTD 5M', 'jumlah' => '15', 'berat' => '0.8',
+                'target_delivery' => '2027-02-15', 'terms_of_payment' => 'Transfer',
+            ]);
+            $this->quotation($inquiry, 21, 'pending_customer_approval', 'Pulley Timing Belt HTD 5M', 15, 240000);
         });
     }
 }

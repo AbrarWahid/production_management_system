@@ -22,9 +22,11 @@ if (DB::connection()->getDriverName() !== 'sqlite' || ! str_ends_with((string) D
 // Read-only snapshot of DPB records for mutation E2E assertions.
 [$kind, $id] = [$argv[1] ?? '', is_numeric($argv[2] ?? null) ? (int) $argv[2] : 0];
 $out = match ($kind) {
-    'inquiry' => (fn ($i) => ['feasibility_status' => $i->feasibility_status, 'sifat_pesanan' => $i->sifat_pesanan, 'vendors' => Vendor::whereIn('id', VendorQuotation::where('inquiry_id', $i->id)->pluck('vendor_id'))->pluck('name')->all(), 'quotation' => $i->quotation?->only(['quotation_number', 'status', 'total_amount', 'products'])])(Inquiry::findOrFail($id)),
+    'inquiry' => (fn ($i) => ['feasibility_status' => $i->feasibility_status, 'sifat_pesanan' => $i->sifat_pesanan, 'vendors' => Vendor::whereIn('id', VendorQuotation::where('inquiry_id', $i->id)->pluck('vendor_id'))->pluck('name')->all(), 'quotation' => $i->quotation?->only(['id', 'quotation_number', 'status', 'total_amount', 'products', 'rejection_reason']), 'purchase_order' => $i->quotation?->purchaseOrder?->only(['po_number', 'document_path'])])(Inquiry::findOrFail($id)),
     'purchase_order' => (fn ($po) => ['job_sheet' => $po->jobSheet?->only(['job_sheet_number', 'execution_type', 'status', 'pic', 'delivery_date', 'details'])])(PurchaseOrder::findOrFail($id)),
     'job_sheet' => (fn ($js) => ['status' => $js->status, 'execution_type' => $js->execution_type, 'outbound_po' => $js->outboundPo?->only(['po_number', 'status', 'amount', 'vendor_id', 'payment_status']), 'delivery_order' => $js->deliveryOrder?->only(['do_number', 'delivery_date', 'quantity', 'description', 'forwarding_instructions', 'status'])])(JobSheet::findOrFail($id)),
+    'latest_inquiry' => Inquiry::whereHas('customer', fn ($q) => $q->where('email', 'customer@polman.com'))->latest('id')->first()?->only(['id', 'document_number', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
+    'inquiry_by_number' => Inquiry::where('document_number', $argv[2])->first()?->only(['id', 'request_type', 'details', 'attachment_path', 'feasibility_status']),
     'exists' => (fn () => ['inquiry' => Inquiry::where('document_number', $argv[2])->exists(), 'quotation' => Quotation::where('quotation_number', $argv[2])->exists()])(),
     default => throw new InvalidArgumentException($kind),
 };

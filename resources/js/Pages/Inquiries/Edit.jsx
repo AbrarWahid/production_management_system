@@ -312,7 +312,8 @@ export default function Edit({ inquiry }) {
 
                                                             <div className="p-1 border border-line rounded-xl bg-surface shadow-sm flex items-center">
                                                                 <Input 
-                                                                    type="file" 
+                                                                    type="file"
+                                                                aria-label="Lampiran dokumen pendukung (opsional)" 
                                                                     className="cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border-none shadow-none"
                                                                     onChange={e => setData('attachment', e.target.files[0])}
                                                                     accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.png,.jpg,.jpeg"
@@ -479,7 +480,8 @@ export default function Edit({ inquiry }) {
 
                                                             <div className="p-1 border border-line rounded-xl bg-surface shadow-sm flex items-center">
                                                                 <Input 
-                                                                    type="file" 
+                                                                    type="file"
+                                                                aria-label="Lampiran dokumen pendukung (opsional)" 
                                                                     className="cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 border-none shadow-none"
                                                                     onChange={e => setData('attachment', e.target.files[0])}
                                                                     accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"

@@ -41,6 +41,10 @@ echo json_encode([
     'invoice.pendingVerification' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0002'),
     'invoice.dpApprove' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0005'),
     'invoice.dpReject' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0006'),
+    'other.inquiry' => $id(Inquiry::class, 'document_number', 'RFQ26.0017'),
+    'other.quotation' => $id(Quotation::class, 'quotation_number', 'Q26.0004'),
+    'other.invoice' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0004'),
+    'invoice.unpaidDp' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0001'),
     'invoice.paid' => $id(Invoice::class, 'invoice_number', 'Inv-26.11.0003'),
     'receipt.paid' => Invoice::where('invoice_number', 'Inv-26.11.0003')->first()?->receipt?->id,
 ], JSON_PRETTY_PRINT);

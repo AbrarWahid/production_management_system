@@ -66,13 +66,13 @@ export default function Index({ quotations }) {
                         </div>
                     ) : (
                         <>
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+                            <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 mb-6">
                                 <h3 className="text-2xl font-bold text-ink flex items-center shrink-0">
                                     <FileText className="w-6 h-6 inline-block mr-3 text-primary" />
                                     Daftar Quotation / Penawaran Harga
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
-                                    <div className="flex bg-surface-sunken p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                    <div className="flex flex-wrap bg-surface-sunken p-1 rounded-xl w-full xl:w-auto">
                                         {tabs.map(tab => (
                                             <button
                                                 key={tab.id}

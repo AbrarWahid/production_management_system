@@ -50,7 +50,7 @@ export default function Index({ purchaseOrders }) {
             case 'in_progress':
                 return {
                     label: 'Sedang Diproduksi',
-                    className: 'bg-blue-400/10 text-blue-600 hover:bg-blue-400/20 border-transparent'
+                    className: 'bg-blue-400/10 text-status-info-fg hover:bg-blue-400/20 border-transparent'
                 };
             default:
                 return {
@@ -97,7 +97,7 @@ export default function Index({ purchaseOrders }) {
                                     Daftar Purchase Orders
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
-                                    <div className="flex bg-surface-sunken p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                    <div className="flex flex-wrap bg-surface-sunken p-1 rounded-xl w-full xl:w-auto">
                                         {tabs.map(tab => (
                                             <button
                                                 key={tab.id}

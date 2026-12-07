@@ -222,7 +222,7 @@ export default function Show({ quotation }) {
                                     </p>
                                 </div>
                             </div>
-                            <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+                            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4 w-full lg:w-auto">
                                 <Button 
                                     variant="outline" 
                                     size="lg"

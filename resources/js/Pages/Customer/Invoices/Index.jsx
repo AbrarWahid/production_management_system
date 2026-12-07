@@ -115,7 +115,7 @@ export default function Index({ invoices }) {
                                     Daftar Tagihan (Invoice)
                                 </h3>
                                 <div className="flex flex-col xl:flex-row items-center gap-3 w-full xl:w-auto">
-                                    <div className="flex bg-surface-sunken p-1 rounded-xl w-full sm:w-auto overflow-x-auto">
+                                    <div className="flex flex-wrap bg-surface-sunken p-1 rounded-xl w-full xl:w-auto">
                                         {tabs.map(tab => (
                                             <button
                                                 key={tab.id}
@@ -216,7 +216,7 @@ export default function Index({ invoices }) {
                                                                         href={`/storage/${invoice.dp_proof_path}`}
                                                                         target="_blank"
                                                                         rel="noreferrer"
-                                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline"
+                                                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-status-info-fg hover:underline"
                                                                     >
                                                                         <Paperclip className="w-3 h-3" /> Bukti 1 (DP)
                                                                     </a>
@@ -394,13 +394,15 @@ export default function Index({ invoices }) {
                                         <Input
                                             id="proof"
                                             type="file"
+                                            aria-invalid={errors.payment_proof ? true : undefined}
+                                            aria-describedby={errors.payment_proof ? 'payment_proof-error' : undefined}
                                             accept="image/png, image/jpeg, image/jpg, application/pdf"
                                             onChange={e => setData('payment_proof', e.target.files[0])}
                                             required
                                             className="h-11 p-0 w-full rounded-xl border-line bg-canvas shadow-sm cursor-pointer text-sm text-ink-secondary file:h-11 file:cursor-pointer file:border-0 file:bg-primary file:text-primary-foreground file:text-sm file:font-semibold file:px-4 file:mr-4 file:rounded-l-xl file:rounded-r-none hover:file:bg-primary/90 transition-all"
                                         />
                                     </div>
-                                    {errors.payment_proof && <p className="text-status-danger-fg text-xs font-medium mt-1">{errors.payment_proof}</p>}
+                                    {errors.payment_proof && <p id="payment_proof-error" role="alert" className="text-status-danger-fg text-xs font-medium mt-1">{errors.payment_proof}</p>}
                                 </div>
                             </div>
                         )}

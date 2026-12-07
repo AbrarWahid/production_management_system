@@ -307,3 +307,117 @@ test.describe('Logistik write paths (staff)', () => {
         expect(String(order.delivery_date)).toMatch(/^\d{4}-\d{2}-\d{2}/);
     });
 });
+
+const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n% e2e\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n') });
+const byNumber = (number) => record('inquiry_by_number', number);
+
+test.describe('Customer write paths', () => {
+    test.use({ storageState: storageFor('customer'), viewport: { width: 1440, height: 900 } });
+    let fx;
+    test.beforeAll(() => { fx = JSON.parse(php(['tests/e2e/support/fixtures.php'])); });
+
+    test('inquiry create: FormData + lampiran tersimpan, status pending, POST sekali', async ({ page }) => {
+        await page.goto('/inquiries/create', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        const before = record('latest_inquiry', 0)?.id ?? 0;
+        await page.getByRole('button', { name: /^Produksi Rekayasa/ }).click();
+        const dialog = page.getByRole('dialog', { name: 'Detail Kebutuhan' });
+        await dialog.getByPlaceholder('Masukkan Nama Pemesan / Instansi').fill('PT Sinar Teknik Mandiri');
+        await dialog.getByPlaceholder('Masukkan Kontak Anda').fill('081234567890');
+        await dialog.getByPlaceholder('Masukkan Nama Produk / Kebutuhan').fill('Flange Uji E2E');
+        await dialog.getByPlaceholder('Masukkan Jumlah Unit').fill('7');
+        await dialog.getByPlaceholder('Masukkan Estimasi Berat').fill('2.5');
+        await dialog.getByRole('combobox').filter({ hasText: '-- Pilih Pembayaran --' }).click();
+        await page.getByRole('option', { name: 'Transfer' }).click();
+        await dialog.locator('input[type="file"]').setInputFiles(pdf('gambar-uji.pdf'));
+        await dialog.getByRole('button', { name: 'Kirim Permintaan' }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Konfirmasi & Kirim' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await page.waitForURL(/\/inquiries$/);
+        await expect(page.getByText('Inquiry berhasil dibuat.')).toBeVisible();
+        const posts = writes.filter((w) => w.method === 'POST' && w.path === '/inquiries');
+        expect(posts).toHaveLength(1);
+        const created = record('latest_inquiry', 0);
+        expect(created.id).toBeGreaterThan(before);
+        expect(created).toMatchObject({ request_type: 'Produksi Rekayasa', feasibility_status: 'pending' });
+        expect(created.details).toMatchObject({ nama_barang: 'Flange Uji E2E', jumlah: '7', terms_of_payment: 'Transfer' });
+        expect(created.attachment_path).toMatch(/^inquiries\/.+\.pdf$/);
+    });
+
+    test('inquiry edit (pending): lampiran baru tersimpan, tetap pending', async ({ page }) => {
+        const target = byNumber('RFQ26.0002');
+        await page.goto(`/inquiries/${target.id}/edit`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.locator('input[type="file"]').first().setInputFiles(pdf('tor-revisi.pdf'));
+        await page.getByRole('button', { name: /Simpan Perubahan RFQ/ }).click();
+        const confirm = page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Simpan Perubahan' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await page.waitForURL(/\/inquiries$/);
+        await expect(page.getByText('Inquiry berhasil diperbarui.')).toBeVisible();
+        expect(writes.filter((w) => w.path === `/inquiries/${target.id}`)).toHaveLength(1);
+        const after = byNumber('RFQ26.0002');
+        expect(after.feasibility_status).toBe('pending');
+        expect(after.request_type).toBe(target.request_type);
+        expect(after.attachment_path).toMatch(/^inquiries\/.+\.pdf$/);
+    });
+
+    test('quotation tolak: alasan wajib dikirim, status rejected, POST sekali', async ({ page }) => {
+        const inquiry = byNumber('RFQ26.0021');
+        const quotation = record('inquiry', inquiry.id).quotation;
+        await page.goto(`/quotations/${quotation.id}`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('button', { name: 'Tolak Penawaran' }).click();
+        const dialog = page.getByRole('alertdialog', { name: 'Tolak Penawaran (Quotation)?' });
+        await dialog.locator('#rejection_reason').fill('Harga melebihi anggaran (uji E2E).');
+        const confirm = dialog.getByRole('button', { name: 'Ya, Tolak Penawaran' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Penawaran telah ditolak.')).toBeVisible();
+        expect(writes.filter((w) => w.path === `/quotations/${quotation.id}/status`)).toHaveLength(1);
+        expect(record('inquiry', inquiry.id).quotation).toMatchObject({ status: 'rejected', rejection_reason: 'Harga melebihi anggaran (uji E2E).' });
+    });
+
+    test('quotation setujui: PO + dokumen tersimpan, status approved, POST sekali', async ({ page }) => {
+        const quotation = record('inquiry', fx['inquiry.feasibleNoQuotation']).quotation;
+        expect(quotation.status).toBe('pending_customer_approval');
+        await page.goto(`/quotations/${quotation.id}`, { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('button', { name: 'Setujui & Terbitkan PO' }).click();
+        const dialog = page.getByRole('alertdialog', { name: 'Terbitkan Purchase Order (PO)' });
+        await dialog.getByRole('button', { name: 'Batal' }).click();
+        expect(writes).toEqual([]);
+        await page.getByRole('button', { name: 'Setujui & Terbitkan PO' }).click();
+        await dialog.locator('#po_number').fill('PO/E2E/2026/0001');
+        await dialog.locator('#document').setInputFiles(pdf('po-uji.pdf'));
+        const confirm = dialog.getByRole('button', { name: 'Setujui & Terbitkan' });
+        await confirm.click();
+        await confirm.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText(/Penawaran disetujui!/)).toBeVisible();
+        expect(writes.filter((w) => w.path === `/quotations/${quotation.id}/status`)).toHaveLength(1);
+        const after = record('inquiry', fx['inquiry.feasibleNoQuotation']);
+        expect(after.quotation.status).toBe('approved');
+        expect(after.purchase_order.po_number).toBe('PO/E2E/2026/0001');
+        expect(after.purchase_order.document_path).toMatch(/^po-documents\/.+\.pdf$/);
+        await page.goto('/purchase-orders', { waitUntil: 'networkidle' });
+        await expect(page.getByText('PO/E2E/2026/0001')).toBeVisible();
+    });
+
+    test('bukti DP: upload sekali → pending_dp_verification, bukti tersimpan, bukan paid', async ({ page }) => {
+        await page.goto('/customer/invoices', { waitUntil: 'networkidle' });
+        const writes = trackWrites(page);
+        await page.getByRole('button', { name: '1. Bayar Uang Muka / DP' }).click();
+        const dialog = page.getByRole('alertdialog', { name: /Tahap 1: Pembayaran Uang Muka/ });
+        await dialog.locator('input[type="file"]').setInputFiles(pdf('bukti-dp.pdf'));
+        const submit = dialog.getByRole('button', { name: 'Kirim Bukti DP' });
+        await submit.click();
+        await submit.click({ timeout: 500 }).catch(() => {});
+        await expect(page.getByText('Konfirmasi pembayaran Uang Muka (DP) berhasil dikirim dan menunggu verifikasi Finance.')).toBeVisible();
+        expect(writes.filter((w) => w.path === `/customer/invoices/${fx['invoice.unpaidDp']}/pay`)).toHaveLength(1);
+        const after = state(fx['invoice.unpaidDp']);
+        expect(after.status).toBe('pending_dp_verification');
+        expect(after.dp_proof_path).toMatch(/^payment_proofs\/.+\.pdf$/);
+        expect(after.has_receipt).toBe(false);
+    });
+});
