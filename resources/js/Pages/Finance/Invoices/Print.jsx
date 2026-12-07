@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import PrintToolbar from '@/components/system/PrintToolbar';
 import React from 'react';
 import { format } from 'date-fns';
 
@@ -88,14 +89,7 @@ export default function Print({ invoice }) {
                 style={{ fontFamily: FONT }}
             >
                 {/* Tombol aksi (hanya layar) */}
-                <div className="fixed top-4 right-4 print:hidden flex gap-2" style={{ fontFamily: SANS, letterSpacing: 0 }}>
-                    <button onClick={() => window.print()} className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-semibold text-[12px]">
-                        Cetak PDF
-                    </button>
-                    <button onClick={() => window.close()} className="bg-gray-600 text-white px-4 py-2 rounded shadow hover:bg-gray-700 font-semibold text-[12px]">
-                        Tutup
-                    </button>
-                </div>
+                <PrintToolbar doc="invoice" label="Invoice" />
 
                 {/* Header: logo + nama instansi (rata kiri dengan tabel) */}
                 <div className="flex items-center gap-2 mb-2">

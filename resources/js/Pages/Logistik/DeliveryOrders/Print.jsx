@@ -1,4 +1,5 @@
 import { Head, usePage } from '@inertiajs/react';
+import PrintToolbar from '@/components/system/PrintToolbar';
 import React, { useEffect } from 'react';
 import { format } from 'date-fns';
 
@@ -17,14 +18,7 @@ export default function Print({ deliveryOrder }) {
             
             <div className="w-[210mm] min-h-[297mm] bg-white mx-auto text-black font-sans text-sm p-[15mm] print:p-0 shadow-lg print:shadow-none" style={{ fontFamily: 'Arial, Helvetica, sans-serif' }}>
                 {/* Fixed Action Button for screen only */}
-                <div className="fixed top-4 right-4 print:hidden flex gap-2">
-                    <button onClick={() => window.print()} className="bg-blue-600 text-white px-4 py-2 rounded shadow hover:bg-blue-700 font-semibold">
-                        Cetak PDF
-                    </button>
-                    <button onClick={() => window.close()} className="bg-gray-600 text-white px-4 py-2 rounded shadow hover:bg-gray-700 font-semibold">
-                        Tutup
-                    </button>
-                </div>
+                <PrintToolbar doc="delivery_order" label="Surat Jalan" />
 
                 {/* Header */}
                 <div className="flex justify-between items-start mb-6">
