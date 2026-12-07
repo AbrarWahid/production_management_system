@@ -132,53 +132,53 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
 
                                                         {data.request_type === 'Produksi Rekayasa' && (
                                                             <div className="space-y-6">
-                                                                <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Pekerjaan</h3>
+                                                                <h3 className="font-bold text-lg text-ink mb-4">Informasi Pekerjaan</h3>
 
                                                                 <Field>
-                                                                    <FieldLabel htmlFor="rfq-nama-barang">Nama Barang / Subjek Pesanan <span className="text-red-500">*</span></FieldLabel>
+                                                                    <FieldLabel htmlFor="rfq-nama-barang">Nama Barang / Subjek Pesanan <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                     <Input id="rfq-nama-barang"
                                                                         value={data.details.nama_barang}
                                                                         onChange={e => handleDetailChange('nama_barang', e.target.value)}
                                                                         required
                                                                         placeholder="Masukkan Nama Barang"
-                                                                        className="h-11 rounded-xl bg-slate-50"
+                                                                        className="h-11 rounded-xl bg-canvas"
                                                                     />
                                                                 </Field>
 
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <Field>
-                                                                        <FieldLabel htmlFor="rfq-jumlah">Jumlah <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel htmlFor="rfq-jumlah">Jumlah <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Input id="rfq-jumlah"
                                                                             type="number" min="1"
                                                                             value={data.details.jumlah}
                                                                             onChange={e => handleDetailChange('jumlah', e.target.value)}
                                                                             required
                                                                             placeholder="Masukkan Jumlah Unit"
-                                                                            className="h-11 rounded-xl bg-slate-50"
+                                                                            className="h-11 rounded-xl bg-canvas"
                                                                         />
                                                                     </Field>
                                                                     <Field>
-                                                                        <FieldLabel htmlFor="rfq-berat">Berat (kg) <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel htmlFor="rfq-berat">Berat (kg) <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Input id="rfq-berat"
                                                                             type="number" step="0.01" min="0"
                                                                             value={data.details.berat}
                                                                             onChange={e => handleDetailChange('berat', e.target.value)}
                                                                             required
                                                                             placeholder="Masukkan Estimasi Berat"
-                                                                            className="h-11 rounded-xl bg-slate-50"
+                                                                            className="h-11 rounded-xl bg-canvas"
                                                                         />
                                                                     </Field>
                                                                 </div>
 
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <Field>
-                                                                        <FieldLabel id="rfq-target-label">Target Delivery <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel id="rfq-target-label">Target Delivery <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Popover>
                                                                             <PopoverTrigger render={
                                                                                 <Button aria-labelledby="rfq-target-label rfq-target-value"
                                                                                     variant={"outline"}
                                                                                     className={cn(
-                                                                                        "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                                        "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
                                                                                         !data.details.target_delivery && "text-muted-foreground"
                                                                                     )}
                                                                                 >
@@ -197,13 +197,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                         </Popover>
                                                                     </Field>
                                                                     <Field>
-                                                                        <FieldLabel id="rfq-pembayaran-label">Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel id="rfq-pembayaran-label">Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Select
                                                                             value={data.details.terms_of_payment}
                                                                             onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                             required
                                                                         >
-                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-label" className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
+                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-label" className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
                                                                                 <SelectValue placeholder="-- Pilih Pembayaran --" />
                                                                             </SelectTrigger>
                                                                             <SelectContent className="rounded-xl">
@@ -221,13 +221,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                         value={data.details.keterangan}
                                                                         onChange={e => handleDetailChange('keterangan', e.target.value)}
                                                                         placeholder="Masukkan Keterangan Lanjutan"
-                                                                        className="rounded-xl bg-slate-50"
+                                                                        className="rounded-xl bg-canvas"
                                                                     />
                                                                 </Field>
 
                                                                 <Field>
                                                                     <FieldLabel htmlFor="rfq-gambar">Unggah Gambar Kerja <span className="text-ink-muted font-normal">(Opsional)</span></FieldLabel>
-                                                                    <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
+                                                                    <div className="p-1 border border-line rounded-xl bg-canvas shadow-sm flex items-center">
                                                                         <Input id="rfq-gambar"
                                                                             type="file"
                                                                             className="cursor-pointer border-none shadow-none bg-transparent"
@@ -241,29 +241,29 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
 
                                                         {(data.request_type === 'Konsultasi' || data.request_type === 'Pelatihan') && (
                                                             <div className="space-y-6">
-                                                                <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Kegiatan</h3>
+                                                                <h3 className="font-bold text-lg text-ink mb-4">Informasi Kegiatan</h3>
 
                                                                 <Field>
-                                                                    <FieldLabel htmlFor="rfq-pemesan">Nama Pemesan / Instansi <span className="text-red-500">*</span></FieldLabel>
+                                                                    <FieldLabel htmlFor="rfq-pemesan">Nama Pemesan / Instansi <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                     <Input id="rfq-pemesan"
                                                                         value={data.details.pemesan}
                                                                         onChange={e => handleDetailChange('pemesan', e.target.value)}
                                                                         required
                                                                         placeholder="Masukkan Nama / Instansi"
-                                                                        className="h-11 rounded-xl bg-slate-50"
+                                                                        className="h-11 rounded-xl bg-canvas"
                                                                     />
                                                                 </Field>
 
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     {data.request_type === 'Pelatihan' && (
                                                                         <Field>
-                                                                            <FieldLabel id="rfq-tanggal-label">Tanggal Pelaksanaan <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel id="rfq-tanggal-label">Tanggal Pelaksanaan <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Popover>
                                                                                 <PopoverTrigger render={
                                                                                     <Button aria-labelledby="rfq-tanggal-label rfq-tanggal-value"
                                                                                         variant={"outline"}
                                                                                         className={cn(
-                                                                                            "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                                            "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
                                                                                             !data.details.tanggal_pelaksanaan && "text-muted-foreground"
                                                                                         )}
                                                                                     >
@@ -283,13 +283,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                         </Field>
                                                                     )}
                                                                     <Field className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
-                                                                        <FieldLabel id="rfq-pembayaran-kegiatan-label">Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel id="rfq-pembayaran-kegiatan-label">Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Select
                                                                             value={data.details.terms_of_payment}
                                                                             onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
                                                                             required
                                                                         >
-                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-kegiatan-label" className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
+                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-kegiatan-label" className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
                                                                                 <SelectValue placeholder="-- Pilih Pembayaran --" />
                                                                             </SelectTrigger>
                                                                             <SelectContent className="rounded-xl">
@@ -302,29 +302,29 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
 
                                                                 {data.request_type === 'Pelatihan' && (
                                                                     <Field>
-                                                                        <FieldLabel htmlFor="rfq-tor">Terms of References / Materi <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel htmlFor="rfq-tor">Terms of References / Materi <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Textarea id="rfq-tor"
                                                                             rows={3}
                                                                             value={data.details.terms_of_reference}
                                                                             onChange={e => handleDetailChange('terms_of_reference', e.target.value)}
                                                                             required
                                                                             placeholder="Masukkan Referensi Kegiatan"
-                                                                            className="rounded-xl bg-slate-50"
+                                                                            className="rounded-xl bg-canvas"
                                                                         />
                                                                     </Field>
                                                                 )}
 
-                                                                <div className="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                                                <div className="space-y-3 bg-canvas p-6 rounded-lg border border-line">
                                                                     <div className="flex justify-between items-center mb-2">
-                                                                        <Label className="text-base font-bold text-slate-800">Rincian Kebutuhan <span className="text-red-500">*</span></Label>
-                                                                        <Button type="button" variant="outline" size="sm" onClick={addDescriptionRow} className="gap-2 rounded-xl bg-white">
+                                                                        <Label className="text-base font-bold text-ink">Rincian Kebutuhan <span className="text-status-danger-fg">*</span></Label>
+                                                                        <Button type="button" variant="outline" size="sm" onClick={addDescriptionRow} className="gap-2 rounded-xl bg-surface">
                                                                             <Plus className="w-4 h-4" /> Tambah
                                                                         </Button>
                                                                     </div>
 
                                                                     <div className="space-y-4">
                                                                         {data.details.descriptions.map((desc, idx) => (
-                                                                            <div key={idx} className="flex flex-col sm:flex-row gap-4 items-start bg-white p-4 rounded-xl border border-slate-200">
+                                                                            <div key={idx} className="flex flex-col sm:flex-row gap-4 items-start bg-surface p-4 rounded-xl border border-line">
                                                                                 <div className="w-full sm:w-1/3 space-y-2">
                                                                                     <Label htmlFor={`rfq-judul-${idx}`} className="text-xs font-semibold text-ink-secondary uppercase">Judul Aspek</Label>
                                                                                     <Input id={`rfq-judul-${idx}`}
@@ -351,7 +351,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                                         type="button"
                                                                                         variant="ghost"
                                                                                         size="icon"
-                                                                                        className="mt-6 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg shrink-0"
+                                                                                        className="mt-6 text-status-danger-fg hover:text-status-danger-fg hover:bg-status-danger-bg rounded-lg shrink-0"
                                                                                         aria-label={`Hapus rincian ${idx + 1}`}
                                                                                         onClick={() => removeDescriptionRow(idx)}
                                                                                     >
@@ -365,7 +365,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
 
                                                                 <Field>
                                                                     <FieldLabel htmlFor="rfq-dokumen">Unggah Dokumen Pendukung <span className="text-ink-muted font-normal">(Opsional)</span></FieldLabel>
-                                                                    <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
+                                                                    <div className="p-1 border border-line rounded-xl bg-canvas shadow-sm flex items-center">
                                                                         <Input id="rfq-dokumen"
                                                                             type="file"
                                                                             className="cursor-pointer border-none shadow-none bg-transparent"
@@ -383,13 +383,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                 {step === 2 && (
                                                     <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
                                                         <div className="mb-2">
-                                                            <h3 className="font-bold text-lg text-slate-900">Informasi Akun</h3>
-                                                            <p className="text-sm text-slate-500">Data ini digunakan untuk membuat akun dan memudahkan Anda mengelola layanan serta memantau proses pengajuan.</p>
+                                                            <h3 className="font-bold text-lg text-ink">Informasi Akun</h3>
+                                                            <p className="text-sm text-ink-muted">Data ini digunakan untuk membuat akun dan memudahkan Anda mengelola layanan serta memantau proses pengajuan.</p>
                                                         </div>
 
                                                         <Field>
                                                             <FieldLabel htmlFor="name">
-                                                                Nama Lengkap / Instansi <span className="text-red-500">*</span>
+                                                                Nama Lengkap / Instansi <span className="text-status-danger-fg">*</span>
                                                             </FieldLabel>
                                                             <Input
                                                                 id="name"
@@ -400,7 +400,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                 required
                                                                 autoFocus
                                                                 aria-invalid={!!errors.name}
-                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                className="h-11 rounded-xl bg-canvas"
                                                             />
                                                             <FieldError>{errors.name}</FieldError>
                                                         </Field>
@@ -408,7 +408,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                             <Field>
                                                                 <FieldLabel htmlFor="email">
-                                                                    Alamat Email <span className="text-red-500">*</span>
+                                                                    Alamat Email <span className="text-status-danger-fg">*</span>
                                                                 </FieldLabel>
                                                                 <Input
                                                                     id="email"
@@ -418,13 +418,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                     onChange={(e) => setData('email', e.target.value)}
                                                                     required
                                                                     aria-invalid={!!errors.email}
-                                                                    className="h-11 rounded-xl bg-slate-50"
+                                                                    className="h-11 rounded-xl bg-canvas"
                                                                 />
                                                                 <FieldError>{errors.email}</FieldError>
                                                             </Field>
                                                             <Field>
                                                                 <FieldLabel htmlFor="phone">
-                                                                    No. Telp / WhatsApp <span className="text-red-500">*</span>
+                                                                    No. Telp / WhatsApp <span className="text-status-danger-fg">*</span>
                                                                 </FieldLabel>
                                                                 <Input
                                                                     id="phone"
@@ -434,7 +434,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                     onChange={(e) => setData('phone', e.target.value)}
                                                                     required
                                                                     aria-invalid={!!errors.phone}
-                                                                    className="h-11 rounded-xl bg-slate-50"
+                                                                    className="h-11 rounded-xl bg-canvas"
                                                                 />
                                                                 <FieldError>{errors.phone}</FieldError>
                                                             </Field>
@@ -443,7 +443,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                             <Field>
                                                                 <FieldLabel htmlFor="password">
-                                                                    Password <span className="text-red-500">*</span>
+                                                                    Password <span className="text-status-danger-fg">*</span>
                                                                 </FieldLabel>
                                                                 <Input
                                                                     id="password"
@@ -453,13 +453,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                     onChange={(e) => setData('password', e.target.value)}
                                                                     required
                                                                     aria-invalid={!!errors.password}
-                                                                    className="h-11 rounded-xl bg-slate-50"
+                                                                    className="h-11 rounded-xl bg-canvas"
                                                                 />
                                                                 <FieldError>{errors.password}</FieldError>
                                                             </Field>
                                                             <Field>
                                                                 <FieldLabel htmlFor="password_confirmation">
-                                                                    Konfirmasi Password <span className="text-red-500">*</span>
+                                                                    Konfirmasi Password <span className="text-status-danger-fg">*</span>
                                                                 </FieldLabel>
                                                                 <Input
                                                                     id="password_confirmation"
@@ -469,7 +469,7 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                     onChange={(e) => setData('password_confirmation', e.target.value)}
                                                                     required
                                                                     aria-invalid={!!errors.password_confirmation}
-                                                                    className="h-11 rounded-xl bg-slate-50"
+                                                                    className="h-11 rounded-xl bg-canvas"
                                                                 />
                                                                 <FieldError>{errors.password_confirmation}</FieldError>
                                                             </Field>

@@ -300,7 +300,7 @@ export default function Create() {
                                                                                         type="button"
                                                                                         variant={"outline"}
                                                                                         className={cn(
-                                                                                            "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                                            "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
                                                                                             !data.details.target_delivery && "text-muted-foreground"
                                                                                         )}
                                                                                     >
@@ -399,7 +399,7 @@ export default function Create() {
                                                                                             type="button"
                                                                                             variant={"outline"}
                                                                                             className={cn(
-                                                                                                "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
+                                                                                                "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
                                                                                                 !data.details.tanggal_pelaksanaan && "text-muted-foreground"
                                                                                             )}
                                                                                         >
