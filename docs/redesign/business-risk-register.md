@@ -4,7 +4,7 @@ Proposal final lengkap: `risk-proposals-final.md`. Mitigasi R2/R4: `phase-9-chec
 
 Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah memerlukan persetujuan.
 
-## R1 · Rumus diskon invoice & Grand Total tidak dihitung ulang di backend — **Tinggi**
+## R1 · Rumus diskon invoice & Grand Total tidak dihitung ulang di backend — **Tinggi** (audit Fase 9 CP2: `phase-9-checkpoint-2-r1-audit.md`, menunggu keputusan rumus)
 - **Lokasi:** `Finance/Invoices/Create.jsx` (`GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir`), `FinanceInvoiceController@store` (menyimpan `discount/dpp/tax_ppn/grand_total` kiriman klien, hanya `numeric`).
 - **Dampak:** customer ditagih lebih tinggi saat diskon positif; dokumen cetak menampilkan "Diskon" yang justru menambah total.
 - **Skenario kesalahan:** staff mengisi diskon 100.000 → Grand Total naik 100.000. **Skenario eksploitasi:** request PATCH/POST yang dimodifikasi (staff Finance) dapat menyimpan total sembarang yang tidak sesuai produk.
