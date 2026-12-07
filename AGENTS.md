@@ -18,3 +18,8 @@ Production Management System Polman — Laravel 13 + Inertia 2 + React 18 (JSX) 
 - Dokumen cetak (`*/Print.jsx`) dikunci 0 piksel; jangan ubah formatnya dan jangan perbarui baseline `tests/e2e/__screenshots__/print` tanpa persetujuan.
 - Redesign mengikuti `docs/redesign/`: token di `resources/css/design-system/`, motion di `resources/js/lib/motion.js`. Nama token spacing/container tidak boleh sama dengan nama utility Tailwind (mis. `block`, `flex`, `grid`).
 - Tidak menambah GSAP/Three.js; tidak mengubah business logic, hak akses, atau backend tanpa persetujuan.
+
+## Proyek Playwright
+- `quality` memuat spec per modul (`finance`, `dpb`, `ppc-logistik`, `customer`, `profile`, …).
+- `mutation` (`tests/e2e/mutation.spec.js`) menulis data dan bergantung pada semua proyek snapshot sehingga selalu terakhir; jalankan sendiri dengan `node tests/e2e/support/prepare-database.mjs && npx playwright test --project=mutation --no-deps`.
+- State DB untuk asersi: `tests/e2e/support/record-state.php` dan `invoice-state.php` (read-only, hanya e2e.sqlite). Skenario tambahan: `E2EDpScenarioSeeder`.
