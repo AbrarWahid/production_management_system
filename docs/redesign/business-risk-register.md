@@ -1,4 +1,6 @@
-# Register Risiko Bisnis — diperbarui Fase 7 (belum diperbaiki, menunggu keputusan)
+# Register Risiko Bisnis — diperbarui Fase 8 (belum diperbaiki, menunggu keputusan)
+
+Proposal final lengkap: `risk-proposals-final.md`.
 
 Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah memerlukan persetujuan.
 
@@ -10,7 +12,7 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 - **Pengujian:** Laravel (rumus, pembulatan, penolakan nilai tidak konsisten), E2E Grand Total UI = backend, print 0 piksel untuk invoice lama.
 - **Persetujuan:** Finance/pajak (definisi diskon & DPP) + pemilik produk.
 
-## R2 · Hapus Inquiry = hard delete berantai — **Sedang–Tinggi**
+## R2 · Hapus Inquiry = hard delete berantai — **Kritis** (Fase 8: seluruh rantai sampai invoice & kuitansi ikut terhapus, terbukti uji rollback)
 - **Lokasi:** `DpbInquiryController@destroy` tanpa guard status; FK `quotations.inquiry_id` & `vendor_quotations.inquiry_id` `cascadeOnDelete` (terbukti E2E: quotation ikut terhapus).
 - **Dampak:** riwayat penawaran hilang permanen; bila rantai FK berlanjut (PO → Job Sheet → DO/Invoice), data transaksi dapat ikut terhapus atau gagal dengan error FK.
 - **Skenario kesalahan:** Staff DPB menghapus inquiry yang sudah disetujui customer. **Skenario eksploitasi:** request DELETE langsung oleh akun staff DPB yang disalahgunakan.
@@ -26,9 +28,12 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 - **Pengujian:** Laravel matriks transisi; E2E mutation transisi maju yang sudah ada tetap lulus.
 - **Persetujuan:** Ketua PPC.
 
+## R4 · Hapus akun customer menghapus riwayat transaksi — **Kritis** (baru, Fase 8)
+- `users → inquiries` `cascadeOnDelete` + rantai R2; "Hapus Akun" di Profile tersedia untuk customer. Detail & test: `risk-proposals-final.md`.
+
 ## Temuan tambahan Fase 7 (non-bisnis, belum diubah)
 | # | Temuan | Dampak | Rekomendasi |
 |---|---|---|---|
-| T1 | Tombol "Tutup" di toolbar cetak Job Sheet (`PPC/JobSheets/Print.jsx`) menuju `/ppc/job-sheets/{id}` — route tidak ada (404) | Pengguna mendapat halaman 404 saat menutup pratinjau | Ganti menjadi `window.close()` seperti dokumen lain atau ke `ppc.job-sheets.index`. File cetak dikunci dan baseline layar menangkap toolbar → perlu persetujuan |
-| T2 | `ServiceRequestController` + `Pages/Requests/{Index,Create}.jsx` tidak terdaftar di route mana pun (kode mati, memakai palet lama) | Tidak ada dampak runtime; beban pemeliharaan | Hapus setelah konfirmasi tidak direncanakan dipakai (menyentuh backend) |
-| T3 | Toolbar cetak (5 dokumen) memakai warna lama | Kosmetik | Redesign memerlukan pembaruan baseline `*.screen.png` (toolbar ikut tertangkap di mode layar); `*.print.png` tidak terpengaruh |
+| T1 ✅ (Fase 8 diperbaiki) | Tombol "Tutup" di toolbar cetak Job Sheet (`PPC/JobSheets/Print.jsx`) menuju `/ppc/job-sheets/{id}` — route tidak ada (404) | Pengguna mendapat halaman 404 saat menutup pratinjau | Ganti menjadi `window.close()` seperti dokumen lain atau ke `ppc.job-sheets.index`. File cetak dikunci dan baseline layar menangkap toolbar → perlu persetujuan |
+| T2 (audit Fase 8: `t2-dead-code-audit.md`, menunggu persetujuan hapus) | `ServiceRequestController` + `Pages/Requests/{Index,Create}.jsx` tidak terdaftar di route mana pun (kode mati, memakai palet lama) | Tidak ada dampak runtime; beban pemeliharaan | Hapus setelah konfirmasi tidak direncanakan dipakai (menyentuh backend) |
+| T3 ✅ (Fase 8 diperbaiki) | Toolbar cetak (5 dokumen) memakai warna lama | Kosmetik | Redesign memerlukan pembaruan baseline `*.screen.png` (toolbar ikut tertangkap di mode layar); `*.print.png` tidak terpengaruh |
