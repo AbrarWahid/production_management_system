@@ -1,11 +1,11 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
-import { Loader2, ArrowLeft, Plus, Trash2, FileSignature, CheckCircle2, Calendar as CalendarIcon, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
+import { Loader2, ArrowLeft, Plus, Trash2, CheckCircle2, Calendar as CalendarIcon, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useState, Fragment } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
+import { PageHeader } from '@/components/system';
 
 const serviceOptions = [
     {
@@ -30,33 +31,18 @@ const serviceOptions = [
         title: 'Produksi Rekayasa',
         description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain dan kebutuhan Anda.',
         icon: Wrench,
-        color: 'from-blue-500 to-indigo-600',
-        bg: 'bg-blue-50',
-        iconColor: 'text-blue-600',
-        borderColor: 'border-blue-200 hover:border-blue-500',
-        shadowColor: 'hover:shadow-blue-500/20'
     },
     {
         id: 'Konsultasi',
         title: 'Konsultasi',
         description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk kebutuhan desain, manufaktur, dan teknologi.',
         icon: MessageSquare,
-        color: 'from-emerald-500 to-teal-600',
-        bg: 'bg-emerald-50',
-        iconColor: 'text-emerald-600',
-        borderColor: 'border-emerald-200 hover:border-emerald-500',
-        shadowColor: 'hover:shadow-emerald-500/20'
     },
     {
         id: 'Pelatihan',
         title: 'Pelatihan',
         description: 'Tingkatkan kompetensi melalui program pelatihan di bidang teknologi, manufaktur, dan keahlian terkait.',
         icon: GraduationCap,
-        color: 'from-orange-500 to-rose-600',
-        bg: 'bg-orange-50',
-        iconColor: 'text-orange-600',
-        borderColor: 'border-orange-200 hover:border-orange-500',
-        shadowColor: 'hover:shadow-orange-500/20'
     }
 ];
 
@@ -127,72 +113,58 @@ export default function Create() {
     };
 
     return (
-        <CustomerLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-ink leading-tight">Buat Inquiry Baru</h2>
-                    <Link href={route('inquiries.index')}>
-                        <Button variant="outline" className="h-10 px-5 gap-2 rounded-xl border-line hover:bg-canvas text-ink-secondary font-medium transition-all shadow-sm">
-                            <ArrowLeft className="w-4 h-4" />
-                            Kembali
-                        </Button>
-                    </Link>
-                </div>
-            }
-        >
+        <CustomerLayout>
             <Head title="Buat Inquiry" />
 
-            <div className="py-8">
-                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Header Referensi */}
-                    <div className="bg-surface rounded-xl p-8 sm:p-10 relative overflow-hidden border border-line">
-                        <div className="absolute top-0 right-0 p-8 opacity-5 text-ink pointer-events-none">
-                            <FileSignature className="w-64 h-64" />
-                        </div>
-                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas border border-line text-xs font-semibold text-ink-secondary mb-4 shadow-sm">
-                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
-                                    Pengajuan Layanan
-                                </div>
-                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-ink">Sampaikan Kebutuhan Anda</h3>
-                                <p className="text-ink-muted text-base font-medium max-w-xl">Sampaikan kebutuhan Anda melalui layanan yang tersedia. Kami akan meninjau permintaan dan memberikan informasi mengenai proses layanan selanjutnya.</p>
-                            </div>
-                        </div>
-                    </div>
+            <div className="space-y-stack">
+                <PageHeader
+                    eyebrow="Langkah 1 · Pengajuan Layanan"
+                    title="Sampaikan Kebutuhan Anda"
+                    description="Pilih layanan yang sesuai, lalu lengkapi detail kebutuhan. Kami akan meninjau permintaan dan mengirimkan penawaran harga."
+                    actions={
+                        <Link href={route('inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                            <ArrowLeft aria-hidden="true" /> Kembali
+                        </Link>
+                    }
+                />
 
-                    {/* Animated Event Cards Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {serviceOptions.map((service, index) => (
-                            <div 
-                                key={service.id}
-                                role="button"
-                                tabIndex={0}
-                                onClick={() => openServiceModal(service.id)}
-                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openServiceModal(service.id); } }}
-                                className={`outline-none focus-visible:ring-3 focus-visible:ring-ring/40 group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-surface p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8`}
-                                style={{ animationDelay: `${index * 150}ms`, animationFillMode: 'both' }}
-                            >
-                                <div className={`absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl transition-all duration-500 group-hover:scale-150 ${service.bg} opacity-50`} />
-                                
-                                <div className="relative z-10 h-full flex flex-col">
-                                    <div className={`mb-8 inline-flex h-20 w-20 items-center justify-center rounded-xl ${service.bg} ${service.iconColor} shadow-inner transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}>
-                                        <service.icon className="h-10 w-10" />
-                                    </div>
-                                    <h3 className="mb-4 text-2xl font-bold text-ink">{service.title}</h3>
-                                    <p className="text-ink-muted leading-relaxed font-medium flex-1">
-                                        {service.description}
-                                    </p>
-                                    
-                                    <div className={`mt-8 flex items-center text-sm font-bold text-ink-muted transition-colors duration-300 group-hover:${service.iconColor}`}>
-                                        Pilih Layanan Ini
-                                        <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-2" />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                <section aria-labelledby="pilih-layanan">
+                    <h2 id="pilih-layanan" className="sr-only">Pilih layanan</h2>
+                    <ul className="grid gap-panel-gap md:grid-cols-3">
+                        {serviceOptions.map((service, index) => {
+                            const featured = index === 0;
+                            return (
+                                <li key={service.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => openServiceModal(service.id)}
+                                        className={cn(
+                                            'group flex h-full w-full flex-col gap-6 rounded-xl border p-6 text-left outline-none transition-ui focus-visible:ring-3 focus-visible:ring-ring/40 sm:p-7',
+                                            featured ? 'border-brand bg-brand text-ink-inverse hover:bg-brand/95' : 'border-line bg-surface text-ink hover:border-line-strong',
+                                        )}
+                                    >
+                                        <span className="flex items-start justify-between gap-4">
+                                            <span className={cn('inline-flex size-12 items-center justify-center rounded-lg', featured ? 'bg-ink-inverse/10 text-ink-inverse' : 'bg-signal-tint text-signal')}>
+                                                <service.icon aria-hidden="true" className="size-6" />
+                                            </span>
+                                            <span aria-hidden="true" className={cn('numeric text-body-sm', featured ? 'text-ink-inverse/70' : 'text-ink-muted')}>{String(index + 1).padStart(2, '0')}</span>
+                                        </span>
+                                        <span className="flex-1 space-y-2">
+                                            <span className={cn('block text-heading-2', featured ? 'text-ink-inverse' : 'text-ink')}>{service.title}</span>
+                                            <span className={cn('block text-body-sm', featured ? 'text-ink-inverse/80' : 'text-ink-secondary')}>{service.description}</span>
+                                        </span>
+                                        <span className={cn('flex items-center gap-2 border-t pt-4 text-body-sm font-medium', featured ? 'border-ink-inverse/20 text-ink-inverse' : 'border-line text-signal')}>
+                                            Pilih Layanan Ini
+                                            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-(--duration-fast) group-hover:translate-x-1 motion-reduce:transition-none" />
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+
+                <p className="text-body-sm text-ink-muted">Butuh bantuan memilih? Pilih layanan yang paling mendekati; tim kami dapat menyesuaikannya saat peninjauan.</p>
 
                     {/* MODAL FORM */}
                     <Dialog.Root open={isModalOpen} onOpenChange={(open) => { if (!open) closeServiceModal(); }}>
@@ -551,7 +523,6 @@ export default function Create() {
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
-                </div>
             </div>
         </CustomerLayout>
     );
