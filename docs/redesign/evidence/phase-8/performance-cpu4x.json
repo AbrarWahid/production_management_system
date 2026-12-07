@@ -1,0 +1,68 @@
+{
+ "landing": {
+  "lcp": 436,
+  "cls": 0,
+  "longTasks": 6,
+  "longTaskMs": 56,
+  "interaction": 80,
+  "js": 1282638,
+  "css": 132883,
+  "html": 50537,
+  "runs": 5
+ },
+ "dashboard-finance": {
+  "lcp": 664,
+  "cls": 0,
+  "longTasks": 3,
+  "longTaskMs": 24,
+  "interaction": 0,
+  "js": 1282638,
+  "css": 132883,
+  "html": 51267,
+  "runs": 5
+ },
+ "ppc-kanban": {
+  "lcp": 436,
+  "cls": 0,
+  "longTasks": 6,
+  "longTaskMs": 148,
+  "interaction": 96,
+  "js": 1282638,
+  "css": 132883,
+  "html": 73390,
+  "runs": 5
+ },
+ "finance-invoices-create": {
+  "lcp": 480,
+  "cls": 0.002104452004499173,
+  "longTasks": 3,
+  "longTaskMs": 96,
+  "interaction": 0,
+  "js": 1282638,
+  "css": 132883,
+  "html": 54569,
+  "runs": 5
+ },
+ "customer-quotations-show": {
+  "lcp": 420,
+  "cls": 0,
+  "longTasks": 5,
+  "longTaskMs": 60,
+  "interaction": 96,
+  "js": 1282638,
+  "css": 132883,
+  "html": 52996,
+  "runs": 5
+ },
+ "customer-invoices": {
+  "lcp": 404,
+  "cls": 0,
+  "longTasks": 4,
+  "longTaskMs": 63,
+  "interaction": 56,
+  "js": 1282638,
+  "css": 132883,
+  "html": 63148,
+  "runs": 5
+ }
+}
