@@ -11,9 +11,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Phase 9 · Checkpoint 2 (audit) — CHARACTERISATION of the current invoice behaviour, before any
- * formula change. Tests named "currently_*" document gaps (client-supplied totals, no bounds) and
- * are expected to be rewritten when the approved R1 formula is implemented.
+ * Phase 9 · Checkpoint 2/2A — CHARACTERISATION of the current (legacy, NOT Finance-approved) invoice
+ * formula, used as a baseline before any change. Security gaps live in InvoiceKnownGapsTest
+ * (group "known-gap") and are not requirements.
  *
  * Legacy browser formula (Finance/Invoices/Create.jsx):
  *   DPP = max((SubTotal − DP) × 11/12, 0); PPN = DPP × 12%; GrandTotal = SubTotal − DP + Discount + PPN + Shipping
@@ -92,15 +92,6 @@ class InvoiceCalculationBaselineTest extends TestCase
         ];
     }
 
-    public function test_currently_a_positive_discount_increases_the_grand_total(): void
-    {
-        $without = self::legacy(6250000, 1875000, 0, 0)['grand_total'];
-        $with = self::legacy(6250000, 1875000, 100000, 0)['grand_total'];
-
-        $this->assertSame(4856250.0, $without);
-        $this->assertSame(4956250.0, $with, 'diskon 100.000 MENAMBAH total (perilaku lama)');
-    }
-
     public function test_full_down_payment_leaves_only_discount_and_shipping(): void
     {
         $this->assertSame(['sub_total' => 6250000.0, 'dpp' => 0.0, 'tax_ppn' => 0.0, 'grand_total' => 150000.0], self::legacy(6250000, 6250000, 0, 150000));
@@ -113,46 +104,6 @@ class InvoiceCalculationBaselineTest extends TestCase
         $this->assertSame(3394.88, $calc['dpp']);
         $this->assertSame(407.39, $calc['tax_ppn']);
         $this->assertSame(4110.89, $calc['grand_total']);
-    }
-
-    public function test_currently_a_manipulated_grand_total_is_stored_as_sent(): void
-    {
-        $jobSheet = $this->jobSheet('PO26.0.0013');
-        $this->store($jobSheet, $this->payload($jobSheet, ['grand_total' => 1]))->assertSessionHas('status');
-
-        $this->assertSame('1.00', $jobSheet->fresh()->invoice->grand_total);
-        $this->assertEqualsWithDelta(1.0, (float) $jobSheet->fresh()->invoice->amount, 0.001, 'amount (tanpa cast decimal) ikut dimanipulasi');
-    }
-
-    public function test_currently_manipulated_dpp_ppn_and_sub_total_are_stored_as_sent(): void
-    {
-        $jobSheet = $this->jobSheet('PO26.0.0013');
-        $this->store($jobSheet, $this->payload($jobSheet, ['sub_total' => 10, 'dpp' => 5, 'tax_ppn' => 2, 'products' => [['name' => 'Bukan dari quotation', 'quantity' => 1, 'unit_price' => 10, 'total_price' => 10]]]))
-            ->assertSessionHas('status');
-
-        $invoice = $jobSheet->fresh()->invoice;
-        $this->assertSame(['10.00', '5.00', '2.00'], [$invoice->sub_total, $invoice->dpp, $invoice->tax_ppn]);
-        $this->assertSame('Bukan dari quotation', $invoice->products[0]['name']);
-    }
-
-    public function test_currently_negative_and_excessive_amounts_are_accepted(): void
-    {
-        $jobSheet = $this->jobSheet('PO26.0.0013');
-        $this->store($jobSheet, $this->payload($jobSheet, ['discount' => -100000, 'down_payment' => 9000000, 'shipping_cost' => -5]))
-            ->assertSessionHasNoErrors();
-
-        $invoice = $jobSheet->fresh()->invoice;
-        $this->assertSame(['-100000.00', '9000000.00', '-5.00'], [$invoice->discount, $invoice->down_payment, $invoice->shipping_cost]);
-    }
-
-    public function test_currently_an_invoice_can_be_issued_for_a_job_sheet_without_delivery_order(): void
-    {
-        $jobSheet = $this->jobSheet('PO26.0.0008'); // pending, no Surat Jalan
-        $this->assertNull($jobSheet->deliveryOrder);
-
-        $this->store($jobSheet, $this->payload($jobSheet))->assertSessionHas('status');
-
-        $this->assertNotNull($jobSheet->fresh()->invoice);
     }
 
     public function test_duplicate_request_creates_only_one_invoice(): void
@@ -178,15 +129,16 @@ class InvoiceCalculationBaselineTest extends TestCase
         $this->assertSame($before, $invoice->fresh()->only(['grand_total', 'discount', 'status', 'amount']));
     }
 
-    public function test_currently_receipt_amount_is_taken_from_the_request(): void
+    public function test_second_receipt_for_the_same_invoice_is_rejected(): void
     {
-        $invoice = Invoice::where('invoice_number', 'Inv-26.11.0002')->firstOrFail(); // pending_verification
+        $invoice = Invoice::where('invoice_number', 'Inv-26.11.0003')->firstOrFail(); // paid, has receipt
+        $before = $invoice->receipt->only(['id', 'amount']);
 
         $this->actingAs($this->finance())->post(route('finance.receipts.store', $invoice), [
-            'received_from' => 'Uji', 'amount_text' => 'Satu rupiah', 'payment_for' => 'Pelunasan', 'payment_method' => 'Transfer', 'amount' => 1,
-        ])->assertSessionHasNoErrors();
+            'received_from' => 'Uji', 'amount_text' => 'Uji', 'payment_for' => 'Uji', 'payment_method' => 'Transfer', 'amount' => 1,
+        ])->assertSessionHas('error', 'Kuitansi untuk Invoice ini sudah ada.');
 
-        $this->assertEqualsWithDelta(1.0, (float) $invoice->fresh()->receipt->amount, 0.001);
-        $this->assertGreaterThan(1.0, (float) $invoice->fresh()->grand_total);
+        $this->assertSame(1, \App\Models\Receipt::where('invoice_id', $invoice->id)->count());
+        $this->assertSame($before, $invoice->fresh()->receipt->only(['id', 'amount']));
     }
 }
