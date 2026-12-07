@@ -48,7 +48,7 @@ export default function SegmentedFilter({ options, value, onChange, label, class
                         tabIndex={checked ? 0 : -1}
                         onClick={() => onChange(option.value)}
                         className={cn(
-                            'relative inline-flex h-8 shrink-0 items-center gap-2 rounded-sm px-3 text-sm font-medium transition-ui outline-none focus-visible:ring-3 focus-visible:ring-ring/40',
+                            'relative inline-flex h-8 shrink-0 items-center gap-2 rounded-sm px-3 text-sm font-medium pointer-coarse:h-11 transition-ui outline-none focus-visible:ring-3 focus-visible:ring-ring/40',
                             checked ? 'text-ink' : 'text-ink-muted hover:text-ink'
                         )}
                     >

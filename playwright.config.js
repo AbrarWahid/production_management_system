@@ -29,7 +29,7 @@ export default defineConfig({
         { name: 'desktop', testMatch: /visual\.spec\.js/, use: desktop },
         { name: 'mobile', testMatch: /visual\.spec\.js/, use: mobile },
         { name: 'print', testMatch: /print\.spec\.js/, use: { viewport: { width: 1280, height: 1600 } } },
-        { name: 'quality', testMatch: /(a11y|keyboard|responsive|shell|public|dashboard|finance|dpb|ppc-logistik|customer|profile|print-toolbar)\.spec\.js/, use: desktop },
+        { name: 'quality', testMatch: /(a11y|a11y-final|keyboard|responsive|shell|public|dashboard|finance|dpb|ppc-logistik|customer|profile|print-toolbar)\.spec\.js/, use: desktop },
         { name: 'mutation', testMatch: /mutation\.spec\.js/, use: desktop, dependencies: ['smoke', 'desktop', 'mobile', 'print', 'quality'] },
     ],
     webServer: {

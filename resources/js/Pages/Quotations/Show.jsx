@@ -129,7 +129,7 @@ export default function Show({ quotation }) {
                                 <Button
                                     variant="outline"
                                     size="lg"
-                                    className="h-11 flex-1 md:flex-none"
+                                    className="h-11 w-full sm:w-auto sm:flex-1 md:flex-none"
                                     onClick={() => {
                                         setData('status', 'rejected');
                                         setIsConfirmReject(true);
@@ -140,7 +140,7 @@ export default function Show({ quotation }) {
                                 </Button>
                                 <Button
                                     size="lg"
-                                    className="h-11 flex-1 md:flex-none"
+                                    className="h-11 w-full sm:w-auto sm:flex-1 md:flex-none"
                                     onClick={() => {
                                         setData('status', 'approved');
                                         setIsConfirmApprove(true);
