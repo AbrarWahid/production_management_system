@@ -146,4 +146,50 @@ class LogistikTransitionTest extends TestCase
 
         $this->assertSame(0, OutboundPo::whereIn('job_sheet_id', [$inhouse->id, $outhouse->id])->count());
     }
+
+    // ── Checkpoint 3C: verified exceptions ──
+
+    public function test_anomalous_in_progress_outhouse_job_sheet_without_vendor_po_can_be_recovered_without_status_change(): void
+    {
+        $jobSheet = JobSheet::where('execution_type', 'outhouse')->where('status', 'pending')->whereDoesntHave('outboundPo')->firstOrFail();
+        $jobSheet->update(['status' => 'in_progress']); // legacy anomaly (e.g. pre-CP3 PPC direct request)
+
+        $this->storePo($jobSheet)->assertSessionHas('status');
+        $this->storePo($jobSheet, 'VPO-UJI-2')->assertSessionHas('error');
+
+        $this->assertSame('in_progress', $jobSheet->fresh()->status, 'status tidak berubah secara tidak sah');
+        $this->assertSame(1, OutboundPo::where('job_sheet_id', $jobSheet->id)->count());
+    }
+
+    #[DataProvider('invalidVendors')]
+    public function test_invalid_vendor_ids_are_rejected_without_writing(mixed $vendorId): void
+    {
+        $jobSheet = JobSheet::where('execution_type', 'outhouse')->where('status', 'pending')->whereDoesntHave('outboundPo')->firstOrFail();
+
+        $this->actingAs($this->staff())->post(route('logistik.outbound-pos.store', $jobSheet), ['vendor_id' => $vendorId, 'po_number' => 'VPO-UJI-X', 'amount' => 1])
+            ->assertSessionHasErrors('vendor_id');
+
+        $this->assertSame(0, OutboundPo::where('job_sheet_id', $jobSheet->id)->count());
+        $this->assertSame('pending', $jobSheet->fresh()->status);
+    }
+
+    public static function invalidVendors(): array
+    {
+        return ['tidak ada' => [999999], 'bukan angka' => ['abc'], 'kosong' => [null]];
+    }
+
+    public function test_logistik_may_choose_a_vendor_other_than_the_dpb_recommendation_without_changing_it(): void
+    {
+        $jobSheet = JobSheet::where('execution_type', 'outhouse')->where('status', 'pending')->whereDoesntHave('outboundPo')->with('purchaseOrder.quotation')->firstOrFail();
+        $inquiryId = $jobSheet->purchaseOrder->quotation->inquiry_id;
+        $recommended = \App\Models\VendorQuotation::where('inquiry_id', $inquiryId)->get(['id', 'vendor_id', 'amount'])->toArray();
+        $other = Vendor::whereNotIn('id', array_column($recommended, 'vendor_id'))->first() ?? Vendor::create(['name' => 'Vendor Alternatif Uji']);
+
+        $this->actingAs($this->staff())->post(route('logistik.outbound-pos.store', $jobSheet), ['vendor_id' => $other->id, 'po_number' => 'VPO-UJI-ALT', 'amount' => 1500000])
+            ->assertSessionHas('status');
+
+        $po = OutboundPo::where('job_sheet_id', $jobSheet->id)->firstOrFail();
+        $this->assertSame([$other->id, 'VPO-UJI-ALT', 'pending'], [(int) $po->vendor_id, $po->po_number, $po->status]);
+        $this->assertSame($recommended, \App\Models\VendorQuotation::where('inquiry_id', $inquiryId)->get(['id', 'vendor_id', 'amount'])->toArray(), 'rekomendasi DPB tidak berubah');
+    }
 }
