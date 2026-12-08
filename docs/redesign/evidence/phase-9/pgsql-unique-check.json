@@ -22,7 +22,7 @@
     {
         "check": "rollback migration",
         "pass": true,
-        "detail": "56 ms"
+        "detail": "54 ms"
     },
     {
         "check": "migrate ulang",
