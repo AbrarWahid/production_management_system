@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobSheet;
 use App\Models\Invoice;
+use App\Support\DecimalColumnParam;
 use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,7 +151,7 @@ class FinanceInvoiceController extends Controller
                 'date' => $validated['date'],
                 'products' => $products,
 
-                'sub_total' => $calc['sub_total'],
+                'sub_total' => DecimalColumnParam::fromFloat($calc['sub_total']), // CP6E.2 A2: storage text only
                 'down_payment' => $validated['down_payment'],
                 'discount' => $validated['discount'],
                 'dpp' => $calc['dpp'],

@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Inquiry;
 use App\Models\Quotation;
 use Illuminate\Http\Request;
+use App\Support\DecimalColumnParam;
 use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
@@ -34,7 +36,7 @@ class DpbQuotationController extends Controller
     {
         $inquiry->load('customer');
         $quotationNumber = $this->generateQuotationNumber();
-        
+
         return Inertia::render('DPB/Quotations/Create', [
             'inquiry' => $inquiry,
             'generatedQuotationNumber' => $quotationNumber
@@ -64,25 +66,27 @@ class DpbQuotationController extends Controller
         $totalAmount = collect($validated['products'])->sum('total_price');
         $alreadyCreated = false;
 
-        DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
-            if ($inquiry->quotation()->lockForUpdate()->exists()) {
-                $alreadyCreated = true;
-                return;
-            }
+        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
+            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
+                if ($inquiry->quotation()->lockForUpdate()->exists()) {
+                    $alreadyCreated = true;
+                    return;
+                }
 
-            $quotationNumber = $validated['quotation_number'];
-            if (Quotation::where('quotation_number', $quotationNumber)->lockForUpdate()->exists()) {
-                $quotationNumber = $this->generateQuotationNumber(true);
-            }
+                $quotationNumber = $validated['quotation_number'];
+                if (Quotation::where('quotation_number', $quotationNumber)->lockForUpdate()->exists()) {
+                    $quotationNumber = $this->generateQuotationNumber(true);
+                }
 
-            $inquiry->quotation()->create([
-                'quotation_number' => $quotationNumber,
-                'products' => $validated['products'],
-                'notes' => $validated['notes'] ?? null,
-                'payment_terms' => $validated['payment_terms'] ?? null,
-                'total_amount' => $totalAmount,
-                'status' => 'pending_customer_approval',
-            ]);
+                $inquiry->quotation()->create([
+                    'quotation_number' => $quotationNumber,
+                    'products' => $validated['products'],
+                    'notes' => $validated['notes'] ?? null,
+                    'payment_terms' => $validated['payment_terms'] ?? null,
+                    'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
+                    'status' => 'pending_customer_approval',
+                ]);
+            });
         });
 
         if ($alreadyCreated) {
@@ -127,15 +131,17 @@ class DpbQuotationController extends Controller
         $totalAmount = collect($validated['products'])->sum('total_price');
         $wasRejected = $quotation->status === 'rejected';
 
-        $quotation->update([
-            'quotation_number' => $validated['quotation_number'],
-            'products' => $validated['products'],
-            'notes' => $validated['notes'] ?? null,
-            'payment_terms' => $validated['payment_terms'] ?? null,
-            'total_amount' => $totalAmount,
-            'status' => 'pending_customer_approval',
-            'rejection_reason' => null,
-        ]);
+        $this->guardTotalOverflow($totalAmount, fn () => DB::transaction(function () use ($quotation, $validated, $totalAmount) {
+            $quotation->update([
+                'quotation_number' => $validated['quotation_number'],
+                'products' => $validated['products'],
+                'notes' => $validated['notes'] ?? null,
+                'payment_terms' => $validated['payment_terms'] ?? null,
+                'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
+                'status' => 'pending_customer_approval',
+                'rejection_reason' => null,
+            ]);
+        }));
 
         $message = $wasRejected
             ? 'Revisi Quotation berhasil disimpan dan dikirim ulang ke Customer.'
@@ -209,5 +215,33 @@ class DpbQuotationController extends Controller
         }
 
         return $products;
+    }
+
+    /**
+     * CP6E.2: run the quotation write and turn ONLY a numeric overflow of total_amount (SQLSTATE 22003)
+     * into a 422. The transaction has already rolled back; any other database error is rethrown.
+     */
+    private function guardTotalOverflow(int|float $totalAmount, callable $write): void
+    {
+        try {
+            $write();
+        } catch (QueryException $e) {
+            if (($e->errorInfo[0] ?? null) !== '22003' || ! $this->totalOverflowsColumn($totalAmount)) {
+                throw $e;
+            }
+            throw ValidationException::withMessages(['products' => 'Total quotation melebihi batas yang dapat disimpan.']);
+        }
+    }
+
+    /** Confirms the overflow is caused by total_amount: PostgreSQL rejects the same parameter for numeric(15,2). */
+    private function totalOverflowsColumn(int|float $totalAmount): bool
+    {
+        try {
+            DB::selectOne('select cast(? as numeric(15,2)) as v', [DecimalColumnParam::fromFloat($totalAmount)]);
+
+            return false;
+        } catch (QueryException $e) {
+            return ($e->errorInfo[0] ?? null) === '22003';
+        }
     }
 }
