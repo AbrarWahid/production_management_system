@@ -22,12 +22,12 @@
     {
         "check": "rollback migration",
         "pass": true,
-        "detail": "71 ms"
+        "detail": "69 ms"
     },
     {
         "check": "migrate ulang",
         "pass": true,
-        "detail": "20 ms (termasuk ALTER TABLE ... ADD CONSTRAINT pada tabel kecil)"
+        "detail": "15 ms (termasuk ALTER TABLE ... ADD CONSTRAINT pada tabel kecil)"
     },
     {
         "check": "migration berhenti bila ada duplikat, tanpa mengubah data",
