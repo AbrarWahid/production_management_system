@@ -3,55 +3,20 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, CheckCircle2, Paperclip, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Info, Paperclip, XCircle } from 'lucide-react';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
-// Fungsi Konversi Angka ke Huruf (Terbilang Bahasa Indonesia)
-function terbilang(angka) {
-    angka = Math.abs(angka);
-    var simpan = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
-    
-    if (angka < 12) {
-        return simpan[angka];
-    } else if (angka < 20) {
-        return terbilang(angka - 10) + " belas";
-    } else if (angka < 100) {
-        return terbilang(Math.floor(angka / 10)) + " puluh " + terbilang(angka % 10);
-    } else if (angka < 200) {
-        return "seratus " + terbilang(angka - 100);
-    } else if (angka < 1000) {
-        return terbilang(Math.floor(angka / 100)) + " ratus " + terbilang(angka % 100);
-    } else if (angka < 2000) {
-        return "seribu " + terbilang(angka - 1000);
-    } else if (angka < 1000000) {
-        return terbilang(Math.floor(angka / 1000)) + " ribu " + terbilang(angka % 1000);
-    } else if (angka < 1000000000) {
-        return terbilang(Math.floor(angka / 1000000)) + " juta " + terbilang(angka % 1000000);
-    } else if (angka < 1000000000000) {
-        return terbilang(Math.floor(angka / 1000000000)) + " milyar " + terbilang(angka % 1000000000);
-    } else if (angka < 1000000000000000) {
-        return terbilang(Math.floor(angka / 1000000000000)) + " triliun " + terbilang(angka % 1000000000000);
-    }
-    return "";
-}
-
-function toTitleCase(str) {
-    return str.replace(/\w\S*/g, (txt) => {
-        return txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase();
-    }).trim();
-}
-
-export default function Create({ invoice, initialPaymentFor }) {
+export default function Create({ invoice, initialPaymentFor, amountText = null, terbilangAvailable = false, terbilangUnavailableMessage = null }) {
     const customer = invoice.job_sheet?.purchase_order?.quotation?.inquiry?.customer;
     const customerName = customer?.name || '-';
     
     const [isConfirming, setIsConfirming] = useState(false);
     const [isRejecting, setIsRejecting] = useState(false);
 
-    // Initial converter
     const amountVal = Number(invoice.grand_total);
-    const convertedText = amountVal > 0 ? toTitleCase(terbilang(amountVal)) + " Rupiah" : "";
+    // Terbilang comes from the server (LegacyTerbilang); the browser never converts amounts itself.
+    const convertedText = terbilangAvailable ? amountText : '';
 
     const { data, setData, post, processing, errors } = useForm({
         received_from: customerName,
@@ -147,9 +112,22 @@ export default function Create({ invoice, initialPaymentFor }) {
                                 <Textarea value={data.payment_for} readOnly rows={3} className="h-auto" />
                             </FormField>
                             <div className="md:col-span-2">
-                                <FormField id="amount_text" label="Uang Sejumlah (Terbilang)" hint="Nilai nominal dalam bentuk huruf teks untuk keperluan legalitas." error={errors.amount_text}>
-                                    <Textarea value={data.amount_text} readOnly rows={2} className="h-auto" />
-                                </FormField>
+                                {terbilangAvailable ? (
+                                    <FormField id="amount_text" label="Uang Sejumlah (Terbilang)" hint="Nilai nominal dalam bentuk huruf teks untuk keperluan legalitas." error={errors.amount_text}>
+                                        <Textarea value={data.amount_text} readOnly rows={2} className="h-auto" />
+                                    </FormField>
+                                ) : (
+                                    <div className="space-y-2">
+                                        <p className="text-body-sm font-medium text-ink">Uang Sejumlah (Terbilang)</p>
+                                        <div id="terbilang-unavailable" role="status" aria-live="polite" className="flex items-start gap-3 rounded-md border border-status-warning-line bg-status-warning-bg p-3 text-body-sm text-status-warning-fg">
+                                            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                                            <p>{terbilangUnavailableMessage}</p>
+                                        </div>
+                                        {errors.amount_text && errors.amount_text !== terbilangUnavailableMessage && (
+                                            <p role="alert" className="text-body-sm text-status-danger-fg">{errors.amount_text}</p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </FormSection>
@@ -168,7 +146,7 @@ export default function Create({ invoice, initialPaymentFor }) {
                         <Button type="button" size="lg" variant="outline" className="border-status-danger-line text-status-danger-fg hover:bg-status-danger-bg hover:text-status-danger-fg" onClick={() => setIsRejecting(true)} disabled={processing}>
                             <XCircle aria-hidden="true" /> Tolak Pembayaran
                         </Button>
-                        <Button type="button" size="lg" onClick={() => setIsConfirming(true)} loading={processing}>
+                        <Button type="button" size="lg" onClick={() => setIsConfirming(true)} loading={processing} disabled={!terbilangAvailable} aria-describedby={terbilangAvailable ? undefined : 'terbilang-unavailable'}>
                             {!processing && <CheckCircle2 aria-hidden="true" />} Verifikasi & Terbitkan Kuitansi
                         </Button>
                     </div>

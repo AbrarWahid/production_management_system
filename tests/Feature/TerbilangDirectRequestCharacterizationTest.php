@@ -8,15 +8,13 @@ use App\Models\User;
 use Database\Seeders\E2EBaselineSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
- * Phase 9 · Checkpoint 6B (DESIGN & TEST PREPARATION) — characterises what a DIRECT request can
- * store as `amount_text` today. Two groups, kept separate on purpose:
- *  - "known-gap": current behaviour that the 6C design proposes to reject (NOT a requirement);
- *  - legacy behaviour that is correct and must survive 6C (no group).
- * Pending requirements for 6C are listed in docs/redesign/phase-9-checkpoint-6b-terbilang-design.md §8.
+ * Phase 9 · Checkpoint 6B/6C — what a DIRECT request can store as `amount_text`. Kept separate on purpose:
+ *  - CP6C requirements (the former CP6B known gap is now a rejection test);
+ *  - legacy behaviour that is correct and must survive 6C.
+ * Expectation changes are listed in docs/redesign/phase-9-checkpoint-6c-terbilang-implementation.md.
  */
 class TerbilangDirectRequestCharacterizationTest extends TestCase
 {
@@ -58,16 +56,18 @@ class TerbilangDirectRequestCharacterizationTest extends TestCase
         return $rows;
     }
 
-    /** Today the server cannot check the text when LegacyTerbilang has no output for the amount. */
-    #[Group('known-gap')]
+    /**
+     * CP6C requirement (replaces the CP6B known gap "currently_any_non_empty_text_is_stored…", which
+     * asserted that such text was accepted): amounts LegacyTerbilang cannot express are held back.
+     */
     #[DataProvider('unsupportedAmountsWithForgedText')]
-    public function test_currently_any_non_empty_text_is_stored_for_amounts_legacy_terbilang_cannot_express(float $amount, string $text): void
+    public function test_forged_text_for_amounts_legacy_terbilang_cannot_express_is_rejected_without_writing(float $amount, string $text): void
     {
         [$response, $invoice] = $this->attempt($amount, $text);
 
-        $response->assertSessionHasNoErrors();
-        $this->assertSame($text, $invoice->receipt->amount_text);
-        $this->assertSame('paid', $invoice->status);
+        $response->assertSessionHasErrors(['amount_text' => \App\Http\Controllers\FinanceReceiptController::TERBILANG_UNAVAILABLE_MESSAGE]);
+        $this->assertNull($invoice->receipt);
+        $this->assertSame('pending_verification', $invoice->status);
     }
 
     #[DataProvider('emptyTextCases')]

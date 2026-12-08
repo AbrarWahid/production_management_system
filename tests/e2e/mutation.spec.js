@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { E2E_ENV, ROOT } from './support/env.mjs';
@@ -527,35 +528,66 @@ test.describe('Profile write paths (customer)', () => {
     });
 });
 
-// ── Phase 9 · CP6A (AUDIT-ONLY, known gap): legacy terbilang on the receipt form ──
-test.describe('CP6A terbilang kuitansi (karakterisasi perilaku lama)', () => {
-    test.use({ storageState: storageFor('staff_finance'), viewport: { width: 1440, height: 900 } });
+// ── Phase 9 · CP6C: server-authoritative terbilang on the receipt form (replaces the CP6A crash
+// characterisation, which asserted the TypeError / "Undefined" output — both are now closed) ──
+const UNAVAILABLE = 'Terbilang untuk nominal ini belum tersedia karena format resminya belum ditetapkan. Kuitansi belum dapat diterbitkan untuk sementara.';
 
-    test('nominal < Rp12 non-bulat membuat halaman kuitansi error; desimal ≥ 12 menampilkan "Undefined"; tidak ada kuitansi tercipta', async ({ page }) => {
-        const fixtures = JSON.parse(php(['tests/e2e/support/fixtures.php']));
-        const id = fixtures['invoice.pendingVerification'];
-        const original = JSON.parse(php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '6526800.00'])).before;
-        try {
-            for (const amount of ['0.50', '1.50']) {
-                php(['tests/e2e/support/set-invoice-grand-total.php', String(id), amount]);
-                const errors = [];
-                page.on('pageerror', (e) => errors.push(e.message));
-                await page.goto(`/finance/receipts/${id}/create`);
-                await page.waitForTimeout(1500);
-                page.removeAllListeners('pageerror');
-                expect(errors.join(' | '), `Rp${amount}`).toContain("Cannot read properties of undefined (reading 'replace')");
-                await expect(page.getByText('Uang Sejumlah (Terbilang)')).toHaveCount(0);
+// Both variants edit the same invoice, so they must never run in parallel.
+test.describe('CP6C terbilang kuitansi', () => {
+    test.describe.configure({ mode: 'serial' });
+
+for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844 }]]) {
+    test.describe(`CP6C terbilang kuitansi (${label})`, () => {
+        test.use({ storageState: storageFor('staff_finance'), viewport, ...(label === 'mobile' ? { hasTouch: true, isMobile: true } : {}) });
+
+        test(`${label}: nominal di luar domain legacy tidak crash, tombol terbit nonaktif, tidak ada "Undefined"; nominal bulat tetap memakai teks server`, async ({ page }) => {
+            const fixtures = JSON.parse(php(['tests/e2e/support/fixtures.php']));
+            const id = fixtures['invoice.pendingVerification'];
+            const original = JSON.parse(php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '6526800.00'])).before;
+            const pageErrors = [];
+            const consoleErrors = [];
+            page.on('pageerror', (e) => pageErrors.push(e.message));
+            // Host network-interface changes (net::ERR_NETWORK_CHANGED) are environment noise, not application errors.
+            page.on('console', (m) => (m.type() === 'error' && !m.text().includes('net::ERR_NETWORK_CHANGED') ? consoleErrors.push(m.text()) : null));
+            try {
+                for (const amount of ['0.00', '0.50', '1.50', '12.34', '4110.89']) {
+                    php(['tests/e2e/support/set-invoice-grand-total.php', String(id), amount]);
+                    await page.goto(`/finance/receipts/${id}/create`, { waitUntil: 'networkidle' });
+
+                    const status = page.getByRole('status').filter({ hasText: UNAVAILABLE });
+                    await expect(status, `Rp${amount}`).toBeVisible();
+                    await expect(page.getByText(/undefined/i)).toHaveCount(0);
+                    const issue = page.getByRole('button', { name: /Verifikasi & Terbitkan Kuitansi/ });
+                    await expect(issue).toBeDisabled();
+                    await expect(issue).toHaveAttribute('aria-describedby', 'terbilang-unavailable');
+                    await expect(page.getByRole('button', { name: /Tolak Pembayaran/ })).toBeEnabled();
+                    await expect(page.getByRole('link', { name: /Kembali/ })).toBeVisible();
+                    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+
+                    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+                    expect(axe.violations.map((v) => v.id), `axe Rp${amount}`).toEqual([]);
+                }
+
+                // Reject stays available: open and cancel without sending anything.
+                await page.getByRole('button', { name: /Tolak Pembayaran/ }).click();
+                const dialog = page.getByRole('alertdialog');
+                await expect(dialog).toBeVisible();
+                await dialog.getByRole('button', { name: /Batal/ }).click();
+                await expect(dialog).toBeHidden();
+
+                // Supported integer amount: server text shown verbatim (legacy double space kept), issuing enabled.
+                php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '1500000.00']);
+                await page.goto(`/finance/receipts/${id}/create`, { waitUntil: 'networkidle' });
+                await expect(page.getByLabel('Uang Sejumlah (Terbilang)')).toHaveValue('Satu Juta Lima Ratus  Ribu Rupiah');
+                await expect(page.getByRole('button', { name: /Verifikasi & Terbitkan Kuitansi/ })).toBeEnabled();
+
+                expect(JSON.parse(php(['tests/e2e/support/invoice-state.php', String(id)]))).toMatchObject({ status: 'pending_verification', has_receipt: false });
+                expect(pageErrors).toEqual([]);
+                expect(consoleErrors).toEqual([]);
+            } finally {
+                php(['tests/e2e/support/set-invoice-grand-total.php', String(id), original]);
             }
-
-            php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '4110.89']);
-            await page.goto(`/finance/receipts/${id}/create`, { waitUntil: 'networkidle' });
-            await expect(page.getByLabel('Uang Sejumlah (Terbilang)')).toHaveValue('Empat Ribu Seratus Undefined Rupiah');
-
-            const after = JSON.parse(php(['tests/e2e/support/invoice-state.php', String(id)]));
-            expect(after).toMatchObject({ status: 'pending_verification', has_receipt: false });
-        } finally {
-            php(['tests/e2e/support/set-invoice-grand-total.php', String(id), original]);
-        }
+        });
     });
+}
 });
-

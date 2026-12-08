@@ -13,6 +13,9 @@ use Inertia\Inertia;
 
 class FinanceReceiptController extends Controller
 {
+    /** Shown when LegacyTerbilang cannot express the amount (official format still pending at Finance). */
+    public const TERBILANG_UNAVAILABLE_MESSAGE = 'Terbilang untuk nominal ini belum tersedia karena format resminya belum ditetapkan. Kuitansi belum dapat diterbitkan untuk sementara.';
+
     public function index()
     {
         // Invoice yang belum punya kuitansi (unpaid)
@@ -45,9 +48,15 @@ class FinanceReceiptController extends Controller
 
         $productsText = $this->defaultPaymentFor($invoice);
 
+        // Server-authoritative terbilang (CP6C): the official amount is the stored Grand Total.
+        $amountText = self::legacyAmountText($invoice);
+
         return Inertia::render('Finance/Receipts/Create', [
             'invoice' => $invoice,
-            'initialPaymentFor' => $productsText
+            'initialPaymentFor' => $productsText,
+            'amountText' => $amountText,
+            'terbilangAvailable' => $amountText !== null,
+            'terbilangUnavailableMessage' => $amountText === null ? self::TERBILANG_UNAVAILABLE_MESSAGE : null,
         ]);
     }
 
@@ -56,6 +65,11 @@ class FinanceReceiptController extends Controller
         if ($invoice->receipt) {
             return redirect()->route('finance.receipts.index')
                 ->with('error', 'Kuitansi untuk Invoice ini sudah ada.');
+        }
+
+        // CP6C: amounts LegacyTerbilang cannot express are held back, whatever text the request carries.
+        if (self::legacyAmountText($invoice) === null) {
+            throw ValidationException::withMessages(['amount_text' => self::TERBILANG_UNAVAILABLE_MESSAGE]);
         }
 
         $validated = $request->validate([
@@ -96,13 +110,14 @@ class FinanceReceiptController extends Controller
             }
 
             // amount_text ("Uang Sejumlah") comes from the server whenever the legacy terbilang can express it.
-            $terbilang = LegacyTerbilang::text((float) $locked->grand_total);
-            if ($terbilang !== null) {
-                if ($validated['amount_text'] !== $terbilang) {
-                    throw ValidationException::withMessages(['amount_text' => 'Terbilang tidak sesuai dengan nominal kuitansi. Muat ulang halaman.']);
-                }
-                $validated['amount_text'] = $terbilang;
+            $terbilang = self::legacyAmountText($locked);
+            if ($terbilang === null) {
+                throw ValidationException::withMessages(['amount_text' => self::TERBILANG_UNAVAILABLE_MESSAGE]);
             }
+            if ($validated['amount_text'] !== $terbilang) {
+                throw ValidationException::withMessages(['amount_text' => 'Terbilang tidak sesuai dengan nominal kuitansi. Muat ulang halaman.']);
+            }
+            $validated['amount_text'] = $terbilang;
 
             $locked->receipt()->create($validated);
 
@@ -231,5 +246,22 @@ class FinanceReceiptController extends Controller
 
 
         return $productsText;
+    }
+
+    /**
+     * LegacyTerbilang text for the stored Grand Total, or null when the amount is outside the legacy
+     * domain (integers 1 … < 10^15). Integer-ness is decided on the exact stored decimal string, never
+     * on a float-rounded cast value (e.g. 9999999999999.99 must not become 10000000000000).
+     */
+    private static function legacyAmountText(Invoice $invoice): ?string
+    {
+        $raw = $invoice->getRawOriginal('grand_total');
+        $decimal = is_string($raw) ? trim($raw) : (is_int($raw) ? (string) $raw : (is_float($raw) && is_finite($raw) ? sprintf('%.2F', $raw) : ''));
+
+        if (! preg_match('/^(\d+)(?:\.(\d+))?$/', $decimal, $m) || (isset($m[2]) && trim($m[2], '0') !== '')) {
+            return null;
+        }
+
+        return strlen(ltrim($m[1], '0')) > 15 ? null : LegacyTerbilang::text((float) $m[1]);
     }
 }

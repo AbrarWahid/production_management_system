@@ -17,7 +17,6 @@ use Tests\TestCase;
  * tests document legacy behaviour that may change once Finance decides (Checkpoint 6B).
  * Input matrix: tests/Fixtures/terbilang-legacy-matrix-js.json (node tests/Characterization/terbilang-matrix.mjs).
  */
-#[Group('known-gap')]
 class TerbilangCharacterizationTest extends TestCase
 {
     use RefreshDatabase;
@@ -29,6 +28,7 @@ class TerbilangCharacterizationTest extends TestCase
         return array_combine(array_map(fn ($r) => var_export($r['input'], true), $rows), array_map(fn ($r) => [$r], $rows));
     }
 
+    #[Group('known-gap')]
     #[DataProvider('matrix')]
     public function test_currently_php_matches_the_receipt_js_where_defined_and_defers_otherwise(array $row): void
     {
@@ -59,30 +59,33 @@ class TerbilangCharacterizationTest extends TestCase
         return [$response, $invoice];
     }
 
-    public function test_currently_a_zero_grand_total_cannot_get_a_receipt_because_the_ui_sends_empty_text(): void
+    // CP6C: was "currently_a_zero_grand_total_cannot_get_a_receipt_because_the_ui_sends_empty_text"; still rejected, now with the explicit message.
+    public function test_zero_grand_total_is_held_back_with_the_unavailable_message(): void
     {
-        [$response, $invoice] = $this->receiptAttempt(0, ''); // Receipts/Create.jsx: amountVal > 0 ? … : ""
+        [$response, $invoice] = $this->receiptAttempt(0, '');
 
-        $response->assertSessionHasErrors('amount_text');
+        $response->assertSessionHasErrors(['amount_text' => \App\Http\Controllers\FinanceReceiptController::TERBILANG_UNAVAILABLE_MESSAGE]);
         $this->assertNull($invoice->fresh()->receipt, 'tidak ada data parsial');
         $this->assertSame('pending_verification', $invoice->fresh()->status);
     }
 
-    public function test_currently_a_decimal_grand_total_stores_the_legacy_undefined_text_verbatim(): void
+    // CP6C: was "currently_a_decimal_grand_total_stores_the_legacy_undefined_text_verbatim" (accepted & stored); gap closed.
+    public function test_decimal_grand_total_with_the_legacy_undefined_text_is_rejected(): void
     {
-        [$response, $invoice] = $this->receiptAttempt(4110.89, 'Empat Ribu Seratus Undefined Rupiah'); // exact JS output
+        [$response, $invoice] = $this->receiptAttempt(4110.89, 'Empat Ribu Seratus Undefined Rupiah');
 
-        $response->assertSessionHasNoErrors();
-        $this->assertSame('Empat Ribu Seratus Undefined Rupiah', $invoice->fresh()->receipt->amount_text);
-        $this->assertSame('paid', $invoice->fresh()->status);
+        $response->assertSessionHasErrors(['amount_text' => \App\Http\Controllers\FinanceReceiptController::TERBILANG_UNAVAILABLE_MESSAGE]);
+        $this->assertNull($invoice->fresh()->receipt);
+        $this->assertSame('pending_verification', $invoice->fresh()->status);
     }
 
-    public function test_currently_the_server_cannot_verify_the_text_for_non_integer_amounts(): void
+    // CP6C: was "currently_the_server_cannot_verify_the_text_for_non_integer_amounts" (free text stored); gap closed.
+    public function test_free_text_for_non_integer_amounts_is_rejected(): void
     {
         [$response, $invoice] = $this->receiptAttempt(0.5, 'Teks Bebas Rupiah');
 
-        $response->assertSessionHasNoErrors();
-        $this->assertSame('Teks Bebas Rupiah', $invoice->fresh()->receipt->amount_text);
+        $response->assertSessionHasErrors(['amount_text' => \App\Http\Controllers\FinanceReceiptController::TERBILANG_UNAVAILABLE_MESSAGE]);
+        $this->assertNull($invoice->fresh()->receipt);
     }
 
     public function test_integer_amounts_are_still_enforced_by_the_server(): void
