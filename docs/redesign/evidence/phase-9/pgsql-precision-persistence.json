@@ -1,0 +1,674 @@
+{
+    "quotation_store": [
+        {
+            "input": "0.00",
+            "float": "0.0",
+            "pdo_param": "'0'",
+            "stored": "0.00",
+            "expected": "0.00",
+            "result": "ok"
+        },
+        {
+            "input": "0.01",
+            "float": "0.01",
+            "pdo_param": "'0.01'",
+            "stored": "0.01",
+            "expected": "0.01",
+            "result": "ok"
+        },
+        {
+            "input": "0.50",
+            "float": "0.5",
+            "pdo_param": "'0.5'",
+            "stored": "0.50",
+            "expected": "0.50",
+            "result": "ok"
+        },
+        {
+            "input": "1.00",
+            "float": "1.0",
+            "pdo_param": "'1'",
+            "stored": "1.00",
+            "expected": "1.00",
+            "result": "ok"
+        },
+        {
+            "input": "1.005",
+            "float": "1.005",
+            "pdo_param": "'1.005'",
+            "stored": "1.01",
+            "expected": "1.01",
+            "result": "ok"
+        },
+        {
+            "input": "2.675",
+            "float": "2.675",
+            "pdo_param": "'2.675'",
+            "stored": "2.68",
+            "expected": "2.68",
+            "result": "ok"
+        },
+        {
+            "input": "4110.89",
+            "float": "4110.89",
+            "pdo_param": "'4110.89'",
+            "stored": "4110.89",
+            "expected": "4110.89",
+            "result": "ok"
+        },
+        {
+            "input": "999999.99",
+            "float": "999999.99",
+            "pdo_param": "'999999.99'",
+            "stored": "999999.99",
+            "expected": "999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "999999999999.99",
+            "float": "999999999999.99",
+            "pdo_param": "'999999999999.99'",
+            "stored": "999999999999.99",
+            "expected": "999999999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "999999999999.995",
+            "float": "999999999999.995",
+            "pdo_param": "'999999999999.99'",
+            "stored": "999999999999.99",
+            "expected": "999999999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.01",
+            "float": "1000000000000.01",
+            "pdo_param": "'1000000000000.01'",
+            "stored": "1000000000000.01",
+            "expected": "1000000000000.01",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.02",
+            "float": "1000000000000.02",
+            "pdo_param": "'1000000000000.02'",
+            "stored": "1000000000000.02",
+            "expected": "1000000000000.02",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.005",
+            "float": "1000000000000.005",
+            "pdo_param": "'1000000000000.005'",
+            "stored": "1000000000000.01",
+            "expected": "1000000000000.01",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.015",
+            "float": "1000000000000.015",
+            "pdo_param": "'1000000000000.015'",
+            "stored": "1000000000000.02",
+            "expected": "1000000000000.02",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.025",
+            "float": "1000000000000.025",
+            "pdo_param": "'1000000000000.025'",
+            "stored": "1000000000000.03",
+            "expected": "1000000000000.03",
+            "result": "ok"
+        },
+        {
+            "input": "1234567890123.45",
+            "float": "1234567890123.45",
+            "pdo_param": "'1234567890123.45'",
+            "stored": "1234567890123.45",
+            "expected": "1234567890123.45",
+            "result": "ok"
+        },
+        {
+            "input": "1234567890123.455",
+            "float": "1234567890123.455",
+            "pdo_param": "'1234567890123.455'",
+            "stored": "1234567890123.46",
+            "expected": "1234567890123.46",
+            "result": "ok"
+        },
+        {
+            "input": "9999999999999.98",
+            "float": "9999999999999.98",
+            "pdo_param": "'9999999999999.98'",
+            "stored": "9999999999999.98",
+            "expected": "9999999999999.98",
+            "result": "ok"
+        },
+        {
+            "input": "9999999999999.99",
+            "float": "9999999999999.99",
+            "pdo_param": "'9999999999999.99'",
+            "stored": "9999999999999.99",
+            "expected": "9999999999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "9999999999999.994",
+            "float": "9999999999999.994",
+            "pdo_param": "'9999999999999.994'",
+            "stored": "9999999999999.99",
+            "expected": "9999999999999.99",
+            "result": "ok"
+        }
+    ],
+    "invoice_store": [
+        {
+            "input": "0.00",
+            "pdo_param_sub_total": "'0'",
+            "sub_total_stored": "0.00",
+            "sub_total_expected": "0.00",
+            "grand_total_stored": "0.00",
+            "grand_total_calculator": "0.00",
+            "dpp_stored": "0.00",
+            "dpp_calculator": "0.00",
+            "tax_ppn_stored": "0.00",
+            "tax_ppn_calculator": "0.00",
+            "amount_stored": "0.00",
+            "result": "ok"
+        },
+        {
+            "input": "0.01",
+            "pdo_param_sub_total": "'0.01'",
+            "sub_total_stored": "0.01",
+            "sub_total_expected": "0.01",
+            "grand_total_stored": "0.01",
+            "grand_total_calculator": "0.01",
+            "dpp_stored": "0.01",
+            "dpp_calculator": "0.01",
+            "tax_ppn_stored": "0.00",
+            "tax_ppn_calculator": "0.00",
+            "amount_stored": "0.01",
+            "result": "ok"
+        },
+        {
+            "input": "0.50",
+            "pdo_param_sub_total": "'0.5'",
+            "sub_total_stored": "0.50",
+            "sub_total_expected": "0.50",
+            "grand_total_stored": "0.55",
+            "grand_total_calculator": "0.55",
+            "dpp_stored": "0.46",
+            "dpp_calculator": "0.46",
+            "tax_ppn_stored": "0.05",
+            "tax_ppn_calculator": "0.05",
+            "amount_stored": "0.55",
+            "result": "ok"
+        },
+        {
+            "input": "1.00",
+            "pdo_param_sub_total": "'1'",
+            "sub_total_stored": "1.00",
+            "sub_total_expected": "1.00",
+            "grand_total_stored": "1.11",
+            "grand_total_calculator": "1.11",
+            "dpp_stored": "0.92",
+            "dpp_calculator": "0.92",
+            "tax_ppn_stored": "0.11",
+            "tax_ppn_calculator": "0.11",
+            "amount_stored": "1.11",
+            "result": "ok"
+        },
+        {
+            "input": "1.005",
+            "pdo_param_sub_total": "'1.005'",
+            "sub_total_stored": "1.01",
+            "sub_total_expected": "1.01",
+            "grand_total_stored": "1.12",
+            "grand_total_calculator": "1.12",
+            "dpp_stored": "0.92",
+            "dpp_calculator": "0.92",
+            "tax_ppn_stored": "0.11",
+            "tax_ppn_calculator": "0.11",
+            "amount_stored": "1.12",
+            "result": "ok"
+        },
+        {
+            "input": "2.675",
+            "pdo_param_sub_total": "'2.675'",
+            "sub_total_stored": "2.68",
+            "sub_total_expected": "2.68",
+            "grand_total_stored": "2.97",
+            "grand_total_calculator": "2.97",
+            "dpp_stored": "2.45",
+            "dpp_calculator": "2.45",
+            "tax_ppn_stored": "0.29",
+            "tax_ppn_calculator": "0.29",
+            "amount_stored": "2.97",
+            "result": "ok"
+        },
+        {
+            "input": "4110.89",
+            "pdo_param_sub_total": "'4110.89'",
+            "sub_total_stored": "4110.89",
+            "sub_total_expected": "4110.89",
+            "grand_total_stored": "4563.09",
+            "grand_total_calculator": "4563.09",
+            "dpp_stored": "3768.32",
+            "dpp_calculator": "3768.32",
+            "tax_ppn_stored": "452.20",
+            "tax_ppn_calculator": "452.20",
+            "amount_stored": "4563.09",
+            "result": "ok"
+        },
+        {
+            "input": "999999.99",
+            "pdo_param_sub_total": "'999999.99'",
+            "sub_total_stored": "999999.99",
+            "sub_total_expected": "999999.99",
+            "grand_total_stored": "1109999.99",
+            "grand_total_calculator": "1109999.99",
+            "dpp_stored": "916666.66",
+            "dpp_calculator": "916666.66",
+            "tax_ppn_stored": "110000.00",
+            "tax_ppn_calculator": "110000.00",
+            "amount_stored": "1109999.99",
+            "result": "ok"
+        },
+        {
+            "input": "999999999999.99",
+            "pdo_param_sub_total": "'999999999999.99'",
+            "sub_total_stored": "999999999999.99",
+            "sub_total_expected": "999999999999.99",
+            "grand_total_stored": "1109999999999.99",
+            "grand_total_calculator": "1109999999999.99",
+            "dpp_stored": "916666666666.66",
+            "dpp_calculator": "916666666666.66",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1109999999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "999999999999.995",
+            "pdo_param_sub_total": "'999999999999.99'",
+            "sub_total_stored": "999999999999.99",
+            "sub_total_expected": "999999999999.99",
+            "grand_total_stored": "1109999999999.99",
+            "grand_total_calculator": "1109999999999.99",
+            "dpp_stored": "916666666666.66",
+            "dpp_calculator": "916666666666.66",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1109999999999.99",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.01",
+            "pdo_param_sub_total": "'1000000000000.01'",
+            "sub_total_stored": "1000000000000.01",
+            "sub_total_expected": "1000000000000.01",
+            "grand_total_stored": "1110000000000.01",
+            "grand_total_calculator": "1110000000000.01",
+            "dpp_stored": "916666666666.68",
+            "dpp_calculator": "916666666666.68",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1110000000000.01",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.02",
+            "pdo_param_sub_total": "'1000000000000.02'",
+            "sub_total_stored": "1000000000000.02",
+            "sub_total_expected": "1000000000000.02",
+            "grand_total_stored": "1110000000000.02",
+            "grand_total_calculator": "1110000000000.02",
+            "dpp_stored": "916666666666.68",
+            "dpp_calculator": "916666666666.68",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1110000000000.02",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.005",
+            "pdo_param_sub_total": "'1000000000000.005'",
+            "sub_total_stored": "1000000000000.01",
+            "sub_total_expected": "1000000000000.01",
+            "grand_total_stored": "1110000000000.01",
+            "grand_total_calculator": "1110000000000.01",
+            "dpp_stored": "916666666666.67",
+            "dpp_calculator": "916666666666.67",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1110000000000.01",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.015",
+            "pdo_param_sub_total": "'1000000000000.015'",
+            "sub_total_stored": "1000000000000.02",
+            "sub_total_expected": "1000000000000.02",
+            "grand_total_stored": "1110000000000.02",
+            "grand_total_calculator": "1110000000000.02",
+            "dpp_stored": "916666666666.68",
+            "dpp_calculator": "916666666666.68",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1110000000000.02",
+            "result": "ok"
+        },
+        {
+            "input": "1000000000000.025",
+            "pdo_param_sub_total": "'1000000000000.025'",
+            "sub_total_stored": "1000000000000.03",
+            "sub_total_expected": "1000000000000.03",
+            "grand_total_stored": "1110000000000.03",
+            "grand_total_calculator": "1110000000000.03",
+            "dpp_stored": "916666666666.69",
+            "dpp_calculator": "916666666666.69",
+            "tax_ppn_stored": "110000000000.00",
+            "tax_ppn_calculator": "110000000000.00",
+            "amount_stored": "1110000000000.03",
+            "result": "ok"
+        },
+        {
+            "input": "1234567890123.45",
+            "pdo_param_sub_total": "'1234567890123.45'",
+            "sub_total_stored": "1234567890123.45",
+            "sub_total_expected": "1234567890123.45",
+            "grand_total_stored": "1370370358037.03",
+            "grand_total_calculator": "1370370358037.03",
+            "dpp_stored": "1131687232613.16",
+            "dpp_calculator": "1131687232613.16",
+            "tax_ppn_stored": "135802467913.58",
+            "tax_ppn_calculator": "135802467913.58",
+            "amount_stored": "1370370358037.03",
+            "result": "ok"
+        },
+        {
+            "input": "1234567890123.455",
+            "pdo_param_sub_total": "'1234567890123.455'",
+            "sub_total_stored": "1234567890123.46",
+            "sub_total_expected": "1234567890123.46",
+            "grand_total_stored": "1370370358037.04",
+            "grand_total_calculator": "1370370358037.04",
+            "dpp_stored": "1131687232613.17",
+            "dpp_calculator": "1131687232613.17",
+            "tax_ppn_stored": "135802467913.58",
+            "tax_ppn_calculator": "135802467913.58",
+            "amount_stored": "1370370358037.04",
+            "result": "ok"
+        },
+        {
+            "input": "9999999999999.98",
+            "pdo_param_sub_total": "NULL",
+            "sub_total_stored": null,
+            "sub_total_expected": "9999999999999.98",
+            "grand_total_stored": null,
+            "grand_total_calculator": "11099999999999.98",
+            "dpp_stored": null,
+            "dpp_calculator": "9166666666666.65",
+            "tax_ppn_stored": null,
+            "tax_ppn_calculator": "1100000000000.00",
+            "amount_stored": null,
+            "result": "422 {\"grand_total\":[\"Nilai tagihan melebihi batas yang dapat disimpan.\"]}"
+        },
+        {
+            "input": "9999999999999.99",
+            "pdo_param_sub_total": "NULL",
+            "sub_total_stored": null,
+            "sub_total_expected": "9999999999999.99",
+            "grand_total_stored": null,
+            "grand_total_calculator": "11099999999999.99",
+            "dpp_stored": null,
+            "dpp_calculator": "9166666666666.66",
+            "tax_ppn_stored": null,
+            "tax_ppn_calculator": "1100000000000.00",
+            "amount_stored": null,
+            "result": "422 {\"grand_total\":[\"Nilai tagihan melebihi batas yang dapat disimpan.\"]}"
+        },
+        {
+            "input": "9999999999999.994",
+            "pdo_param_sub_total": "NULL",
+            "sub_total_stored": null,
+            "sub_total_expected": "9999999999999.99",
+            "grand_total_stored": null,
+            "grand_total_calculator": "11099999999999.99",
+            "dpp_stored": null,
+            "dpp_calculator": "9166666666666.66",
+            "tax_ppn_stored": null,
+            "tax_ppn_calculator": "1100000000000.00",
+            "amount_stored": null,
+            "result": "422 {\"grand_total\":[\"Nilai tagihan melebihi batas yang dapat disimpan.\"]}"
+        }
+    ],
+    "overflow": [
+        {
+            "input": "9999999999999.996",
+            "param": "9999999999999.996",
+            "store": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "rows_before": 1,
+            "rows_after": 1,
+            "update": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "update_row_unchanged": true
+        },
+        {
+            "input": "10000000000000.00",
+            "param": "10000000000000.0",
+            "store": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "rows_before": 1,
+            "rows_after": 1,
+            "update": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "update_row_unchanged": true
+        },
+        {
+            "input": "12345678901234.56",
+            "param": "12345678901234.56",
+            "store": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "rows_before": 1,
+            "rows_after": 1,
+            "update": "422 {\"products\":[\"Total quotation melebihi batas yang dapat disimpan.\"]}",
+            "update_row_unchanged": true
+        }
+    ],
+    "checks": [
+        {
+            "check": "quotation 0.00",
+            "pass": true
+        },
+        {
+            "check": "quotation 0.01",
+            "pass": true
+        },
+        {
+            "check": "quotation 0.50",
+            "pass": true
+        },
+        {
+            "check": "quotation 1.00",
+            "pass": true
+        },
+        {
+            "check": "quotation 1.005",
+            "pass": true
+        },
+        {
+            "check": "quotation 2.675",
+            "pass": true
+        },
+        {
+            "check": "quotation 4110.89",
+            "pass": true
+        },
+        {
+            "check": "quotation 999999.99",
+            "pass": true
+        },
+        {
+            "check": "quotation 999999999999.99",
+            "pass": true
+        },
+        {
+            "check": "quotation 999999999999.995",
+            "pass": true
+        },
+        {
+            "check": "quotation 1000000000000.01",
+            "pass": true
+        },
+        {
+            "check": "quotation 1000000000000.02",
+            "pass": true
+        },
+        {
+            "check": "quotation 1000000000000.005",
+            "pass": true
+        },
+        {
+            "check": "quotation 1000000000000.015",
+            "pass": true
+        },
+        {
+            "check": "quotation 1000000000000.025",
+            "pass": true
+        },
+        {
+            "check": "quotation 1234567890123.45",
+            "pass": true
+        },
+        {
+            "check": "quotation 1234567890123.455",
+            "pass": true
+        },
+        {
+            "check": "quotation 9999999999999.98",
+            "pass": true
+        },
+        {
+            "check": "quotation 9999999999999.99",
+            "pass": true
+        },
+        {
+            "check": "quotation 9999999999999.994",
+            "pass": true
+        },
+        {
+            "check": "invoice 0.00",
+            "pass": true
+        },
+        {
+            "check": "invoice 0.01",
+            "pass": true
+        },
+        {
+            "check": "invoice 0.50",
+            "pass": true
+        },
+        {
+            "check": "invoice 1.00",
+            "pass": true
+        },
+        {
+            "check": "invoice 1.005",
+            "pass": true
+        },
+        {
+            "check": "invoice 2.675",
+            "pass": true
+        },
+        {
+            "check": "invoice 4110.89",
+            "pass": true
+        },
+        {
+            "check": "invoice 999999.99",
+            "pass": true
+        },
+        {
+            "check": "invoice 999999999999.99",
+            "pass": true
+        },
+        {
+            "check": "invoice 999999999999.995",
+            "pass": true
+        },
+        {
+            "check": "invoice 1000000000000.01",
+            "pass": true
+        },
+        {
+            "check": "invoice 1000000000000.02",
+            "pass": true
+        },
+        {
+            "check": "invoice 1000000000000.005",
+            "pass": true
+        },
+        {
+            "check": "invoice 1000000000000.015",
+            "pass": true
+        },
+        {
+            "check": "invoice 1000000000000.025",
+            "pass": true
+        },
+        {
+            "check": "invoice 1234567890123.45",
+            "pass": true
+        },
+        {
+            "check": "invoice 1234567890123.455",
+            "pass": true
+        },
+        {
+            "check": "invoice 9999999999999.98",
+            "pass": true
+        },
+        {
+            "check": "invoice 9999999999999.99",
+            "pass": true
+        },
+        {
+            "check": "invoice 9999999999999.994",
+            "pass": true
+        },
+        {
+            "check": "overflow store 9999999999999.996",
+            "pass": true
+        },
+        {
+            "check": "overflow update 9999999999999.996",
+            "pass": true
+        },
+        {
+            "check": "overflow store 10000000000000.00",
+            "pass": true
+        },
+        {
+            "check": "overflow update 10000000000000.00",
+            "pass": true
+        },
+        {
+            "check": "overflow store 12345678901234.56",
+            "pass": true
+        },
+        {
+            "check": "overflow update 12345678901234.56",
+            "pass": true
+        },
+        {
+            "check": "error database lain tidak diubah menjadi 422",
+            "pass": true
+        },
+        {
+            "check": "sapuan 5.000 nilai: 0 selisih saat float memuat digit",
+            "pass": true
+        }
+    ],
+    "other_db_error": "422 {\"quotation_number\":[\"The quotation number has already been taken.\"]}",
+    "sweep": {
+        "samples": 5000,
+        "mismatch_when_float_keeps_digits": 0
+    }
+}
