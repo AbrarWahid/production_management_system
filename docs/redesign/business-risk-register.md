@@ -35,5 +35,5 @@ Tidak ada aturan bisnis yang diubah selama redesign. Setiap perbaikan di bawah m
 | # | Temuan | Dampak | Rekomendasi |
 |---|---|---|---|
 | T1 ✅ (Fase 8 diperbaiki) | Tombol "Tutup" di toolbar cetak Job Sheet (`PPC/JobSheets/Print.jsx`) menuju `/ppc/job-sheets/{id}` — route tidak ada (404) | Pengguna mendapat halaman 404 saat menutup pratinjau | Ganti menjadi `window.close()` seperti dokumen lain atau ke `ppc.job-sheets.index`. File cetak dikunci dan baseline layar menangkap toolbar → perlu persetujuan |
-| T2 (audit Fase 8: `t2-dead-code-audit.md`, menunggu persetujuan hapus) | `ServiceRequestController` + `Pages/Requests/{Index,Create}.jsx` tidak terdaftar di route mana pun (kode mati, memakai palet lama) | Tidak ada dampak runtime; beban pemeliharaan | Hapus setelah konfirmasi tidak direncanakan dipakai (menyentuh backend) |
+| T2 ✅ (dihapus Fase 9 CP4B, commit `bb63dac`) | `ServiceRequestController` + `Pages/Requests/{Index,Create}.jsx` tidak terdaftar di route mana pun (kode mati, memakai palet lama) | Tidak ada dampak runtime; beban pemeliharaan | Hapus setelah konfirmasi tidak direncanakan dipakai (menyentuh backend) |
 | T3 ✅ (Fase 8 diperbaiki) | Toolbar cetak (5 dokumen) memakai warna lama | Kosmetik | Redesign memerlukan pembaruan baseline `*.screen.png` (toolbar ikut tertangkap di mode layar); `*.print.png` tidak terpengaruh |
