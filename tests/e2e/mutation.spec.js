@@ -526,3 +526,36 @@ test.describe('Profile write paths (customer)', () => {
         expect(JSON.parse(php(['tests/e2e/support/record-state.php', 'user', 'customer@polman.com', 'PasswordBaru-E2E-123'])).password_is).toBe(true);
     });
 });
+
+// ── Phase 9 · CP6A (AUDIT-ONLY, known gap): legacy terbilang on the receipt form ──
+test.describe('CP6A terbilang kuitansi (karakterisasi perilaku lama)', () => {
+    test.use({ storageState: storageFor('staff_finance'), viewport: { width: 1440, height: 900 } });
+
+    test('nominal < Rp12 non-bulat membuat halaman kuitansi error; desimal ≥ 12 menampilkan "Undefined"; tidak ada kuitansi tercipta', async ({ page }) => {
+        const fixtures = JSON.parse(php(['tests/e2e/support/fixtures.php']));
+        const id = fixtures['invoice.pendingVerification'];
+        const original = JSON.parse(php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '6526800.00'])).before;
+        try {
+            for (const amount of ['0.50', '1.50']) {
+                php(['tests/e2e/support/set-invoice-grand-total.php', String(id), amount]);
+                const errors = [];
+                page.on('pageerror', (e) => errors.push(e.message));
+                await page.goto(`/finance/receipts/${id}/create`);
+                await page.waitForTimeout(1500);
+                page.removeAllListeners('pageerror');
+                expect(errors.join(' | '), `Rp${amount}`).toContain("Cannot read properties of undefined (reading 'replace')");
+                await expect(page.getByText('Uang Sejumlah (Terbilang)')).toHaveCount(0);
+            }
+
+            php(['tests/e2e/support/set-invoice-grand-total.php', String(id), '4110.89']);
+            await page.goto(`/finance/receipts/${id}/create`, { waitUntil: 'networkidle' });
+            await expect(page.getByLabel('Uang Sejumlah (Terbilang)')).toHaveValue('Empat Ribu Seratus Undefined Rupiah');
+
+            const after = JSON.parse(php(['tests/e2e/support/invoice-state.php', String(id)]));
+            expect(after).toMatchObject({ status: 'pending_verification', has_receipt: false });
+        } finally {
+            php(['tests/e2e/support/set-invoice-grand-total.php', String(id), original]);
+        }
+    });
+});
+
