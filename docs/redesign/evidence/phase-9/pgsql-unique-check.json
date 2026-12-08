@@ -1,0 +1,42 @@
+[
+    {
+        "check": "constraint aktif",
+        "pass": true,
+        "detail": "[\"invoices_job_sheet_id_unique: UNIQUE (job_sheet_id)\",\"receipts_invoice_id_unique: UNIQUE (invoice_id)\"]"
+    },
+    {
+        "check": "invoice kedua untuk Job Sheet sama ditolak",
+        "pass": true,
+        "detail": "SQLSTATE 23505"
+    },
+    {
+        "check": "kuitansi kedua untuk Invoice sama ditolak",
+        "pass": true,
+        "detail": "SQLSTATE 23505"
+    },
+    {
+        "check": "transaksi gagal tidak meninggalkan data parsial",
+        "pass": true,
+        "detail": "SQLSTATE 23505"
+    },
+    {
+        "check": "rollback migration",
+        "pass": true,
+        "detail": "71 ms"
+    },
+    {
+        "check": "migrate ulang",
+        "pass": true,
+        "detail": "20 ms (termasuk ALTER TABLE ... ADD CONSTRAINT pada tabel kecil)"
+    },
+    {
+        "check": "migration berhenti bila ada duplikat, tanpa mengubah data",
+        "pass": true,
+        "detail": "Duplikat receipts.invoice_id ditemukan (1). Rekonsiliasi lewat proses Finance sebelum migr"
+    },
+    {
+        "check": "database uji kembali ke kondisi termigrasi",
+        "pass": true,
+        "detail": ""
+    }
+]
