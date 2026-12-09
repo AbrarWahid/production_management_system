@@ -1,0 +1,141 @@
+{
+    "scenarios": {
+        "A1 approval antre lebih dulu, delete antre sesudahnya": {
+            "approval_waited": true,
+            "delete_waited": true,
+            "approval": {
+                "result": "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                "http": 302,
+                "location": "http://localhost/purchase-orders"
+            },
+            "delete": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+            "quotation": "approved",
+            "po_count": 1
+        },
+        "A2 transaksi approval ditahan, delete nyata": {
+            "delete_waited": true,
+            "delete": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+            "quotation": "approved",
+            "po_count": 1
+        },
+        "B1 delete antre lebih dulu, approval antre sesudahnya": {
+            "delete_waited": true,
+            "approval_waited": true,
+            "delete": "deleted: Quotation berhasil dihapus secara permanen.",
+            "approval": {
+                "result": "rejected: Penawaran sudah tidak tersedia.",
+                "http": 302,
+                "location": "http://localhost/quotations"
+            },
+            "quotation": null,
+            "po_count": 0
+        },
+        "B2 delete ditahan, approval nyata": {
+            "approval_waited": true,
+            "approval": {
+                "result": "rejected: Penawaran sudah tidak tersedia.",
+                "http": 302,
+                "location": "http://localhost/quotations"
+            },
+            "quotation": null,
+            "po_count": 0
+        },
+        "C dua approval bersamaan": {
+            "both_waited": true,
+            "results": [
+                "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                "rejected: Penawaran ini sudah diproses sebelumnya."
+            ],
+            "quotation": "approved",
+            "po_count": 1
+        }
+    },
+    "results": [
+        {
+            "check": "mirror development: 7C + 8E + 9B diterapkan (11 FK RESTRICT)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A1 approval memperoleh lock dulu → disetujui + 1 PO; delete menunggu lalu ditolak; Quotation tetap",
+            "pass": true,
+            "detail": {
+                "approval_waited": true,
+                "delete_waited": true,
+                "approval": {
+                    "result": "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders"
+                },
+                "delete": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "quotation": "approved",
+                "po_count": 1
+            }
+        },
+        {
+            "check": "A2 delete menunggu lalu ditolak; Quotation & PO tetap",
+            "pass": true,
+            "detail": {
+                "delete_waited": true,
+                "delete": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "quotation": "approved",
+                "po_count": 1
+            }
+        },
+        {
+            "check": "B1 delete menghapus (sah); approval menunggu lalu 302 \"Penawaran sudah tidak tersedia.\"; tanpa PO baru",
+            "pass": true,
+            "detail": {
+                "delete_waited": true,
+                "approval_waited": true,
+                "delete": "deleted: Quotation berhasil dihapus secara permanen.",
+                "approval": {
+                    "result": "rejected: Penawaran sudah tidak tersedia.",
+                    "http": 302,
+                    "location": "http://localhost/quotations"
+                },
+                "quotation": null,
+                "po_count": 0
+            }
+        },
+        {
+            "check": "B2 approval menunggu lalu 302 \"Penawaran sudah tidak tersedia.\"; tanpa PO; tanpa 500",
+            "pass": true,
+            "detail": {
+                "approval_waited": true,
+                "approval": {
+                    "result": "rejected: Penawaran sudah tidak tersedia.",
+                    "http": 302,
+                    "location": "http://localhost/quotations"
+                },
+                "quotation": null,
+                "po_count": 0
+            }
+        },
+        {
+            "check": "C dua approval → tepat 1 PO; yang lain \"sudah diproses sebelumnya\"",
+            "pass": true,
+            "detail": {
+                "both_waited": true,
+                "results": [
+                    "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "rejected: Penawaran ini sudah diproses sebelumnya."
+                ],
+                "quotation": "approved",
+                "po_count": 1
+            }
+        },
+        {
+            "check": "tanpa deadlock (40P01), tanpa exception_500, tanpa PO yatim",
+            "pass": true,
+            "detail": {
+                "orphans": 0
+            }
+        },
+        {
+            "check": "cleanup: 7C/8E/9B tidak tercatat; 11 FK CASCADE (baseline test)",
+            "pass": true,
+            "detail": null
+        }
+    ]
+}

@@ -75,9 +75,17 @@ class CustomerQuotationController extends Controller
         $validated = $request->validate($rules);
 
         $alreadyProcessed = false;
+        $missing = false;
 
-        DB::transaction(function () use ($request, $quotation, $validated, &$alreadyProcessed) {
+        DB::transaction(function () use ($request, $quotation, $validated, &$alreadyProcessed, &$missing) {
             $lockedQuotation = Quotation::where('id', $quotation->id)->lockForUpdate()->first();
+
+            // CP10B: the quotation can be deleted legitimately (DPB destroy) after route binding; the
+            // locked re-read then returns null. Stop with a controlled response instead of a 500.
+            if (! $lockedQuotation) {
+                $missing = true;
+                return;
+            }
 
             if ($lockedQuotation->status !== 'pending_customer_approval' || $lockedQuotation->purchaseOrder()->exists()) {
                 $alreadyProcessed = true;
@@ -103,6 +111,11 @@ class CustomerQuotationController extends Controller
                 ]);
             }
         });
+
+        if ($missing) {
+            return redirect()->route('quotations.index')
+                ->with('error', 'Penawaran sudah tidak tersedia.');
+        }
 
         if ($alreadyProcessed) {
             return redirect()->route('quotations.show', $quotation->id)

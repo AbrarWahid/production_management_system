@@ -50,15 +50,20 @@ $request->setLaravelSession($session = $app['session']->driver('array'));
 $request->setUserResolver(fn () => $user);
 $app->instance('request', $request);
 Auth::setUser($user);
+$http = null;
 try {
-    $call($request, $model);
+    $response = $call($request, $model);
+    $http = $response?->getStatusCode();
     $result = $session->get('status') ? 'created: '.$session->get('status') : 'rejected: '.$session->get('error');
 } catch (ValidationException $e) {
+    $http = 422;
     $result = 'validation_422: '.json_encode($e->errors(), JSON_UNESCAPED_UNICODE);
 } catch (HttpException $e) {
+    $http = $e->getStatusCode();
     $result = 'http_'.$e->getStatusCode();
 } catch (Throwable $e) {
+    $http = 500;
     $prev = $e instanceof Illuminate\Database\QueryException ? $e : $e->getPrevious();
     $result = 'exception_500: '.class_basename($e).' '.($prev instanceof Illuminate\Database\QueryException ? ($prev->errorInfo[0] ?? '') : mb_substr($e->getMessage(), 0, 80));
 }
-echo json_encode(['result' => $result]), "\n";
+echo json_encode(['result' => $result, 'http' => $http, 'location' => isset($response) && method_exists($response, 'getTargetUrl') ? $response->getTargetUrl() : null]), "\n";
