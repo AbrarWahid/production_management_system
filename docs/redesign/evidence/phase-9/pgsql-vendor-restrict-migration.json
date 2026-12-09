@@ -22,12 +22,12 @@
     "migrate": {
         "code": 0,
         "error": null,
-        "output": "INFO  Running migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 7.33ms DONE"
+        "output": "INFO  Running migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 7.51ms DONE"
     },
     "rollback": {
         "code": 0,
         "error": null,
-        "output": "INFO  Rolling back migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 6.09ms DONE"
+        "output": "INFO  Rolling back migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 6.24ms DONE"
     },
     "results": [
         {

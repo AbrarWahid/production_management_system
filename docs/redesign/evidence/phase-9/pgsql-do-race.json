@@ -4,7 +4,7 @@
         "pass": true,
         "detail": {
             "result": "created: Delivery Order berhasil diterbitkan.",
-            "ms": 52
+            "ms": 66
         }
     },
     {
@@ -21,7 +21,7 @@
         "detail": {
             "blocked": 1,
             "result": "created: Delivery Order berhasil diterbitkan.",
-            "ms": 56
+            "ms": 87
         }
     },
     {
@@ -30,7 +30,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet sudah tidak tersedia.",
-            "ms": 54
+            "ms": 70
         }
     },
     {
@@ -39,7 +39,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-            "ms": 87
+            "ms": 75
         }
     },
     {
@@ -48,11 +48,11 @@
         "detail": {
             "do": {
                 "result": "created: Delivery Order berhasil diterbitkan.",
-                "ms": 346
+                "ms": 256
             },
             "delete": {
                 "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-                "ms": 89
+                "ms": 70
             }
         }
     },
@@ -63,12 +63,12 @@
             "blocked": 2,
             "results": [
                 {
-                    "result": "created: Delivery Order berhasil diterbitkan.",
-                    "ms": 128
+                    "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
+                    "ms": 84
                 },
                 {
-                    "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
-                    "ms": 100
+                    "result": "created: Delivery Order berhasil diterbitkan.",
+                    "ms": 81
                 }
             ]
         }
@@ -78,7 +78,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.",
-            "ms": 63
+            "ms": 51
         }
     },
     {
@@ -86,7 +86,7 @@
         "pass": true,
         "detail": {
             "result": "validation: {\"do_number\":[\"The do number field is required.\"]}",
-            "ms": 63
+            "ms": 33
         }
     },
     {
