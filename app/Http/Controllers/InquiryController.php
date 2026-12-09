@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -31,11 +33,6 @@ class InquiryController extends Controller
             'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,zip,rar,png,jpg,jpeg|max:10240',
         ]);
 
-        $attachmentPath = null;
-        if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('inquiries', 'public');
-        }
-
         $details = $validated['details'] ?? [];
         $description = '';
         if ($validated['request_type'] === 'Produksi Rekayasa') {
@@ -44,15 +41,37 @@ class InquiryController extends Controller
             $description = $details['pemesan'] ?? '';
         }
 
-        DB::transaction(function () use ($request, $validated, $description, $details, $attachmentPath) {
-            $request->user()->inquiries()->create([
+        $customerId = $request->user()->getAuthIdentifier();
+        $created = DB::transaction(function () use ($customerId, $validated, $description, $details) {
+            // Queue behind R4 deletion and serialize RFQ number allocation for this customer.
+            $customer = User::whereKey($customerId)->lockForUpdate()->first();
+            if (! $customer) {
+                return false;
+            }
+            abort_unless($customer->role === User::ROLE_CUSTOMER, 403, 'Anda tidak memiliki akses ke halaman ini.');
+
+            $attachmentPath = isset($validated['attachment'])
+                ? $validated['attachment']->store('inquiries', 'public')
+                : null;
+            $customer->inquiries()->create([
                 'request_type' => $validated['request_type'],
                 'description' => $description,
                 'details' => $details,
                 'attachment_path' => $attachmentPath,
                 'feasibility_status' => 'pending',
             ]);
+
+            return true;
         });
+
+        if (! $created) {
+            // No account remains on which to rotate a remember token.
+            Auth::guard('web')->logoutCurrentDevice();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('status', 'Akun sudah tidak tersedia.');
+        }
 
         return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dibuat.');
     }

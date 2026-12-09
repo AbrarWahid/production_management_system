@@ -1,0 +1,176 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "scenarios": {
+        "A": {
+            "waits": [
+                {
+                    "pid": 36986,
+                    "wait_event": "advisory",
+                    "query": "select pg_advisory_xact_lock($1)",
+                    "blockers": "{36954}"
+                },
+                {
+                    "pid": 37022,
+                    "wait_event": "transactionid",
+                    "query": "select * from \"users\" where \"users\".\"id\" = $1 limit 1 for update",
+                    "blockers": "{36986}"
+                }
+            ],
+            "responses": [
+                {
+                    "action": "create",
+                    "authenticated_before_lock": true,
+                    "held_at": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "account_error": null,
+                    "sqlstate": null,
+                    "guest": false,
+                    "session_auth_id": 5,
+                    "session_id_changed": false,
+                    "csrf_changed": false,
+                    "old_session_exists": true,
+                    "new_session_saved": true
+                },
+                {
+                    "action": "delete",
+                    "authenticated_before_lock": true,
+                    "held_at": null,
+                    "http": 302,
+                    "location": "http://localhost/profile",
+                    "status": null,
+                    "account_error": "Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+                    "sqlstate": null,
+                    "guest": false,
+                    "session_auth_id": 5,
+                    "session_id_changed": false,
+                    "csrf_changed": false,
+                    "old_session_exists": true,
+                    "new_session_saved": true
+                }
+            ],
+            "customer_exists": true,
+            "inquiry_count": 1,
+            "numbers": [
+                "RFQ26.0001"
+            ],
+            "orphans": 0,
+            "pass": true
+        },
+        "B": {
+            "waits": [
+                {
+                    "pid": 37084,
+                    "wait_event": "advisory",
+                    "query": "select pg_advisory_xact_lock($1)",
+                    "blockers": "{36954}"
+                },
+                {
+                    "pid": 37121,
+                    "wait_event": "transactionid",
+                    "query": "select * from \"users\" where \"users\".\"id\" = $1 limit 1 for update",
+                    "blockers": "{37084}"
+                }
+            ],
+            "responses": [
+                {
+                    "action": "delete",
+                    "authenticated_before_lock": true,
+                    "held_at": "select * from \"users\" where \"users\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost",
+                    "status": null,
+                    "account_error": null,
+                    "sqlstate": null,
+                    "guest": true,
+                    "session_auth_id": null,
+                    "session_id_changed": true,
+                    "csrf_changed": true,
+                    "old_session_exists": false,
+                    "new_session_saved": true
+                },
+                {
+                    "action": "create",
+                    "authenticated_before_lock": true,
+                    "held_at": null,
+                    "http": 302,
+                    "location": "http://localhost/login",
+                    "status": "Akun sudah tidak tersedia.",
+                    "account_error": null,
+                    "sqlstate": null,
+                    "guest": true,
+                    "session_auth_id": null,
+                    "session_id_changed": true,
+                    "csrf_changed": true,
+                    "old_session_exists": false,
+                    "new_session_saved": true
+                }
+            ],
+            "customer_exists": false,
+            "inquiry_count": 0,
+            "numbers": [],
+            "orphans": 0,
+            "pass": true
+        },
+        "C": {
+            "waits": [
+                {
+                    "pid": 37162,
+                    "wait_event": "advisory",
+                    "query": "select pg_advisory_xact_lock($1)",
+                    "blockers": "{36954}"
+                },
+                {
+                    "pid": 37207,
+                    "wait_event": "transactionid",
+                    "query": "select * from \"users\" where \"users\".\"id\" = $1 limit 1 for update",
+                    "blockers": "{37162}"
+                }
+            ],
+            "responses": [
+                {
+                    "action": "create",
+                    "authenticated_before_lock": true,
+                    "held_at": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "account_error": null,
+                    "sqlstate": null,
+                    "guest": false,
+                    "session_auth_id": 7,
+                    "session_id_changed": false,
+                    "csrf_changed": false,
+                    "old_session_exists": true,
+                    "new_session_saved": true
+                },
+                {
+                    "action": "create",
+                    "authenticated_before_lock": true,
+                    "held_at": null,
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "account_error": null,
+                    "sqlstate": null,
+                    "guest": false,
+                    "session_auth_id": 7,
+                    "session_id_changed": false,
+                    "csrf_changed": false,
+                    "old_session_exists": true,
+                    "new_session_saved": true
+                }
+            ],
+            "customer_exists": true,
+            "inquiry_count": 2,
+            "numbers": [
+                "RFQ26.0001",
+                "RFQ26.0002"
+            ],
+            "orphans": 0,
+            "pass": true
+        }
+    }
+}

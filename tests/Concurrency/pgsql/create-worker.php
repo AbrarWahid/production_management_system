@@ -55,6 +55,9 @@ try {
     $response = $call($request, $model);
     $http = $response?->getStatusCode();
     $result = $session->get('status') ? 'created: '.$session->get('status') : 'rejected: '.$session->get('error');
+    if ($kind === 'inquiry' && $response->getTargetUrl() === route('login') && Auth::guest()) {
+        $result = 'logged_out: '.$session->get('status');
+    }
 } catch (ValidationException $e) {
     $http = 422;
     $result = 'validation_422: '.json_encode($e->errors(), JSON_UNESCAPED_UNICODE);
