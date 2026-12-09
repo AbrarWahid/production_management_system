@@ -4,16 +4,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31231,
+                "pid": 33784,
                 "mode": "request",
                 "result": "created",
-                "ms": 73
+                "ms": 51
             },
             {
-                "pid": 31232,
+                "pid": 33785,
                 "mode": "request",
                 "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
-                "ms": 77
+                "ms": 55
             }
         ]
     },
@@ -22,16 +22,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31240,
+                "pid": 33792,
                 "mode": "hold",
                 "result": "created",
                 "ms": 1575
             },
             {
-                "pid": 31241,
+                "pid": 33793,
                 "mode": "request",
                 "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
-                "ms": 1284
+                "ms": 1285
             }
         ]
     },
@@ -40,16 +40,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31246,
+                "pid": 33802,
                 "mode": "abort",
                 "result": "aborted",
-                "ms": 1014
+                "ms": 1013
             },
             {
-                "pid": 31247,
+                "pid": 33803,
                 "mode": "request",
                 "result": "created",
-                "ms": 760
+                "ms": 757
             }
         ]
     },
@@ -58,13 +58,13 @@
         "pass": true,
         "results": [
             {
-                "pid": 31253,
+                "pid": 33808,
                 "mode": "hold",
                 "result": "created",
-                "ms": 1581
+                "ms": 1557
             },
             {
-                "pid": 31254,
+                "pid": 33809,
                 "mode": "request",
                 "result": "exception: QueryException 55P03 SQLSTATE[55P03]: Lock not available: 7 ERROR:  canceling statement due to lock t",
                 "ms": 331
@@ -76,10 +76,10 @@
         "pass": true,
         "results": [
             {
-                "pid": 31260,
+                "pid": 33814,
                 "mode": "request",
                 "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
-                "ms": 23
+                "ms": 22
             }
         ]
     },
@@ -88,16 +88,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31263,
+                "pid": 33816,
+                "mode": "request",
+                "result": "created",
+                "ms": 62
+            },
+            {
+                "pid": 33817,
                 "mode": "request",
                 "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
                 "ms": 65
-            },
-            {
-                "pid": 31264,
-                "mode": "request",
-                "result": "created",
-                "ms": 61
             }
         ]
     },
@@ -106,16 +106,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31268,
+                "pid": 33822,
                 "mode": "hold",
                 "result": "created",
-                "ms": 1541
+                "ms": 1566
             },
             {
-                "pid": 31269,
+                "pid": 33823,
                 "mode": "request",
                 "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
-                "ms": 1248
+                "ms": 1274
             }
         ]
     },
@@ -124,13 +124,13 @@
         "pass": true,
         "results": [
             {
-                "pid": 31274,
+                "pid": 33828,
                 "mode": "abort",
                 "result": "aborted",
                 "ms": 1013
             },
             {
-                "pid": 31275,
+                "pid": 33829,
                 "mode": "request",
                 "result": "created",
                 "ms": 752
@@ -142,16 +142,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31284,
+                "pid": 33834,
                 "mode": "hold",
                 "result": "created",
-                "ms": 1542
+                "ms": 1563
             },
             {
-                "pid": 31285,
+                "pid": 33835,
                 "mode": "request",
                 "result": "exception: QueryException 55P03 SQLSTATE[55P03]: Lock not available: 7 ERROR:  canceling statement due to lock t",
-                "ms": 325
+                "ms": 327
             }
         ]
     },
@@ -160,10 +160,10 @@
         "pass": true,
         "results": [
             {
-                "pid": 31317,
+                "pid": 33852,
                 "mode": "request",
                 "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
-                "ms": 22
+                "ms": 23
             }
         ]
     },
@@ -172,16 +172,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31320,
-                "mode": "request",
-                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
-                "ms": 57
-            },
-            {
-                "pid": 31321,
+                "pid": 33857,
                 "mode": "request",
                 "result": "created",
-                "ms": 59
+                "ms": 65
+            },
+            {
+                "pid": 33858,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
+                "ms": 63
             }
         ]
     },
@@ -190,16 +190,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31324,
+                "pid": 33863,
                 "mode": "hold",
                 "result": "created",
-                "ms": 1557
+                "ms": 1556
             },
             {
-                "pid": 31325,
+                "pid": 33864,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
-                "ms": 1259
+                "ms": 1257
             }
         ]
     },
@@ -208,16 +208,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31332,
+                "pid": 33869,
                 "mode": "abort",
                 "result": "aborted",
-                "ms": 1012
+                "ms": 1013
             },
             {
-                "pid": 31333,
+                "pid": 33870,
                 "mode": "request",
                 "result": "created",
-                "ms": 748
+                "ms": 762
             }
         ]
     },
@@ -226,16 +226,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31337,
-                "mode": "request",
-                "result": "created",
-                "ms": 67
-            },
-            {
-                "pid": 31338,
+                "pid": 33875,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
-                "ms": 64
+                "ms": 55
+            },
+            {
+                "pid": 33876,
+                "mode": "request",
+                "result": "created",
+                "ms": 60
             }
         ]
     },
@@ -244,10 +244,10 @@
         "pass": true,
         "results": [
             {
-                "pid": 31343,
+                "pid": 33881,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"Job Sheet yang sudah selesai tidak dapat diubah kembali.\"]}",
-                "ms": 20
+                "ms": 21
             }
         ]
     },
@@ -256,7 +256,7 @@
         "pass": true,
         "results": [
             {
-                "pid": 31347,
+                "pid": 33883,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
                 "ms": 21
@@ -268,16 +268,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31351,
+                "pid": 33886,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
-                "ms": 56
+                "ms": 35
             },
             {
-                "pid": 31352,
+                "pid": 33887,
                 "mode": "request",
                 "result": "created",
-                "ms": 58
+                "ms": 37
             }
         ]
     },
@@ -286,10 +286,10 @@
         "pass": true,
         "results": [
             {
-                "pid": 31382,
+                "pid": 33891,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
-                "ms": 23
+                "ms": 25
             }
         ]
     },
@@ -298,10 +298,10 @@
         "pass": true,
         "results": [
             {
-                "pid": 31384,
+                "pid": 33894,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"PO Vendor yang sudah dibuat hanya dapat diselesaikan (barang diterima).\"]}",
-                "ms": 22
+                "ms": 19
             }
         ]
     },
@@ -310,16 +310,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31393,
+                "pid": 33904,
                 "mode": "hold",
                 "result": "created",
-                "ms": 1558
+                "ms": 1534
             },
             {
-                "pid": 31394,
+                "pid": 33905,
                 "mode": "request",
                 "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
-                "ms": 1260
+                "ms": 1236
             }
         ]
     },
@@ -328,16 +328,16 @@
         "pass": true,
         "results": [
             {
-                "pid": 31399,
+                "pid": 33913,
                 "mode": "abort",
                 "result": "aborted",
                 "ms": 1015
             },
             {
-                "pid": 31400,
+                "pid": 33914,
                 "mode": "request",
                 "result": "created",
-                "ms": 756
+                "ms": 751
             }
         ]
     }

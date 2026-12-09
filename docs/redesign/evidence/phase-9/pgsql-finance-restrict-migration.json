@@ -2,12 +2,12 @@
     "migrate": {
         "code": 0,
         "error": null,
-        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.20ms DONE"
+        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.99ms DONE"
     },
     "rollback": {
         "code": 0,
         "error": null,
-        "output": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.27ms DONE"
+        "output": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.90ms DONE"
     },
     "documents": {
         "1 invoice berkuitansi (SQL)": {
@@ -101,8 +101,8 @@
         "C5b dua DELETE DPB paralel Job Sheet pending tanpa dokumen": {
             "blocked": true,
             "deletes": [
-                "deleted: Job Sheet berhasil dihapus secara permanen.",
-                "rejected: Job Sheet sudah tidak tersedia."
+                "rejected: Job Sheet sudah tidak tersedia.",
+                "deleted: Job Sheet berhasil dihapus secara permanen."
             ]
         }
     },
@@ -123,7 +123,7 @@
         {
             "check": "A keempat FK RESTRICT",
             "pass": true,
-            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.20ms DONE"
+            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.99ms DONE"
         },
         {
             "check": "B/C nama, tabel/kolom referensi, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
@@ -229,8 +229,8 @@
             "check": "C5b dua DELETE DPB → satu berhasil, satu \"sudah tidak tersedia\"",
             "pass": true,
             "detail": [
-                "deleted: Job Sheet berhasil dihapus secara permanen.",
-                "rejected: Job Sheet sudah tidak tersedia."
+                "rejected: Job Sheet sudah tidak tersedia.",
+                "deleted: Job Sheet berhasil dihapus secara permanen."
             ]
         },
         {
@@ -241,7 +241,7 @@
         {
             "check": "I rollback: keempat FK kembali CASCADE; seluruh katalog identik baseline",
             "pass": true,
-            "detail": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.27ms DONE"
+            "detail": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.90ms DONE"
         },
         {
             "check": "J migration repository kembali sesuai baseline",

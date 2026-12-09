@@ -21,7 +21,7 @@
         "detail": {
             "blocked": 1,
             "result": "created: Delivery Order berhasil diterbitkan.",
-            "ms": 87
+            "ms": 54
         }
     },
     {
@@ -30,7 +30,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet sudah tidak tersedia.",
-            "ms": 70
+            "ms": 68
         }
     },
     {
@@ -39,7 +39,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-            "ms": 75
+            "ms": 68
         }
     },
     {
@@ -48,11 +48,11 @@
         "detail": {
             "do": {
                 "result": "created: Delivery Order berhasil diterbitkan.",
-                "ms": 256
+                "ms": 271
             },
             "delete": {
                 "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-                "ms": 70
+                "ms": 81
             }
         }
     },
@@ -63,12 +63,12 @@
             "blocked": 2,
             "results": [
                 {
-                    "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
-                    "ms": 84
+                    "result": "created: Delivery Order berhasil diterbitkan.",
+                    "ms": 91
                 },
                 {
-                    "result": "created: Delivery Order berhasil diterbitkan.",
-                    "ms": 81
+                    "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
+                    "ms": 98
                 }
             ]
         }
@@ -78,7 +78,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.",
-            "ms": 51
+            "ms": 49
         }
     },
     {
@@ -86,7 +86,7 @@
         "pass": true,
         "detail": {
             "result": "validation: {\"do_number\":[\"The do number field is required.\"]}",
-            "ms": 33
+            "ms": 28
         }
     },
     {
