@@ -1,0 +1,283 @@
+{
+    "mirror": "vendor FKs RESTRICT (as development after CP7F), inside the rolled-back transaction",
+    "chain": {
+        "users": 5,
+        "inquiries": 1,
+        "vendor_quotations": 1,
+        "quotations": 1,
+        "purchase_orders": 1,
+        "job_sheets": 1,
+        "outbound_pos": 1,
+        "delivery_orders": 1,
+        "invoices": 1,
+        "receipts": 1,
+        "payments": 1,
+        "vendors": 7
+    },
+    "pages_before": {
+        "Finance · Invoice": 200,
+        "Finance · Kuitansi": 200,
+        "Finance · Pembayaran Vendor": 200,
+        "Logistik · Delivery Order": 200,
+        "Logistik · PO Vendor": 200,
+        "PPC · Kanban": 200,
+        "DPB · Job Sheet": 200,
+        "Customer · Invoice": 200
+    },
+    "scenarios": [
+        {
+            "scenario": "S1 hapus kuitansi (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "receipts": 1
+            },
+            "note": {
+                "invoice_status_tersisa": "paid"
+            },
+            "restored": true
+        },
+        {
+            "scenario": "S2 hapus invoice (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": {
+                "payments_yatim": 1,
+                "job_sheet_status": "completed"
+            },
+            "pages_after": {
+                "Finance · Invoice": 200,
+                "Finance · Kuitansi": 200,
+                "Finance · Pembayaran Vendor": 200,
+                "Logistik · Delivery Order": 200,
+                "Logistik · PO Vendor": 200,
+                "PPC · Kanban": 200,
+                "DPB · Job Sheet": 200,
+                "Customer · Invoice": 200
+            },
+            "restored": true
+        },
+        {
+            "scenario": "S3 hapus Job Sheet completed (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1,
+            "pages_after": {
+                "Finance · Invoice": 200,
+                "Finance · Kuitansi": 200,
+                "Finance · Pembayaran Vendor": 200,
+                "Logistik · Delivery Order": 200,
+                "Logistik · PO Vendor": 200,
+                "PPC · Kanban": 200,
+                "DPB · Job Sheet": 200,
+                "Customer · Invoice": 200
+            },
+            "restored": true
+        },
+        {
+            "scenario": "S3b hapus Job Sheet completed (Eloquent)",
+            "sqlstate": null,
+            "removed": {
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": true,
+            "restored": true
+        },
+        {
+            "scenario": "S4 hapus Purchase Order customer (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1,
+            "restored": true
+        },
+        {
+            "scenario": "S5 hapus Quotation approved (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "quotations": 1,
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1,
+            "restored": true
+        },
+        {
+            "scenario": "S5b hapus Quotation approved (Eloquent)",
+            "sqlstate": null,
+            "removed": {
+                "quotations": 1,
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": true,
+            "restored": true
+        },
+        {
+            "scenario": "S6 hapus Inquiry (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "inquiries": 1,
+                "vendor_quotations": 1,
+                "quotations": 1,
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1,
+            "restored": true
+        },
+        {
+            "scenario": "S7 hapus akun Customer (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "users": 1,
+                "inquiries": 1,
+                "vendor_quotations": 1,
+                "quotations": 1,
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1,
+            "restored": true
+        },
+        {
+            "scenario": "S7b hapus akun Customer (Eloquent)",
+            "sqlstate": null,
+            "removed": {
+                "users": 1,
+                "inquiries": 1,
+                "vendor_quotations": 1,
+                "quotations": 1,
+                "purchase_orders": 1,
+                "job_sheets": 1,
+                "outbound_pos": 1,
+                "delivery_orders": 1,
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": true,
+            "restored": true
+        },
+        {
+            "scenario": "S8 hapus Vendor (SQL; RESTRICT seperti development)",
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null,
+            "restored": true
+        },
+        {
+            "scenario": "S9 hapus Delivery Order saja (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "delivery_orders": 1
+            },
+            "note": {
+                "job_sheet_status": "completed"
+            },
+            "restored": true
+        },
+        {
+            "scenario": "S10 hapus PO Vendor saja (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "outbound_pos": 1
+            },
+            "note": {
+                "job_sheet_status": "completed"
+            },
+            "restored": true
+        },
+        {
+            "scenario": "S11 hapus Vendor Quotation saja (SQL)",
+            "sqlstate": null,
+            "removed": {
+                "vendor_quotations": 1
+            },
+            "note": 1,
+            "restored": true
+        },
+        {
+            "scenario": "A1 DpbQuotationController::destroy, quotation approved (state segar)",
+            "sqlstate": null,
+            "removed": [],
+            "note": {
+                "respons": "error: Quotation yang sudah disetujui tidak dapat dihapus."
+            },
+            "restored": true
+        },
+        {
+            "scenario": "A2 DpbJobSheetController::destroy, Job Sheet completed (state segar)",
+            "sqlstate": null,
+            "removed": [],
+            "note": {
+                "respons": "error: Hanya Job Sheet dengan status Pending yang dapat dihapus."
+            },
+            "restored": true
+        },
+        {
+            "scenario": "A3 Quotation destroy dengan model basi: dimuat saat pending, lalu customer menyetujui + PO terbit sebelum destroy",
+            "sqlstate": null,
+            "removed": [],
+            "note": {
+                "respons": "status: Quotation berhasil dihapus secara permanen.",
+                "quotation_approved_masih_ada": false,
+                "po_customer_masih_ada": false
+            },
+            "restored": true
+        },
+        {
+            "scenario": "A4 Job Sheet destroy dengan model basi: dimuat saat pending, lalu Logistik menerbitkan PO Vendor sebelum destroy",
+            "sqlstate": null,
+            "removed": [],
+            "note": {
+                "respons": "status: Job Sheet berhasil dihapus secara permanen.",
+                "job_sheet_masih_ada": false,
+                "po_vendor_masih_ada": false
+            },
+            "restored": true
+        }
+    ],
+    "all_restored": true,
+    "test_db_after": {
+        "vendor_fks": [
+            "CASCADE",
+            "CASCADE"
+        ],
+        "payments": 0,
+        "users_cp8a": 0
+    }
+}
