@@ -7,7 +7,7 @@
         "po_payment_status": "paid",
         "delete_error": null,
         "counts_before": {
-            "vendors": 35,
+            "vendors": 5,
             "vendor_quotations": 1,
             "outbound_pos": 1,
             "job_sheets": 1,
@@ -19,7 +19,7 @@
             "purchase_orders": 1
         },
         "counts_after_delete": {
-            "vendors": 34,
+            "vendors": 4,
             "vendor_quotations": 0,
             "outbound_pos": 0,
             "job_sheets": 1,
@@ -31,7 +31,7 @@
             "purchase_orders": 1
         },
         "counts_after_rollback": {
-            "vendors": 35,
+            "vendors": 5,
             "vendor_quotations": 1,
             "outbound_pos": 1,
             "job_sheets": 1,
@@ -85,7 +85,7 @@
             {
                 "page": "Logistik · Buat PO Vendor untuk Job Sheet",
                 "status": 200,
-                "detail": "vendor terpilih: null, vendor tersedia: 34"
+                "detail": "vendor terpilih: null, vendor tersedia: 4"
             },
             {
                 "page": "Finance · Pembayaran Vendor (index)",
@@ -112,7 +112,7 @@
         "po_payment_status": "unpaid",
         "delete_error": null,
         "counts_before": {
-            "vendors": 35,
+            "vendors": 5,
             "vendor_quotations": 1,
             "outbound_pos": 1,
             "job_sheets": 1,
@@ -124,7 +124,7 @@
             "purchase_orders": 1
         },
         "counts_after_delete": {
-            "vendors": 34,
+            "vendors": 4,
             "vendor_quotations": 0,
             "outbound_pos": 0,
             "job_sheets": 1,
@@ -136,7 +136,7 @@
             "purchase_orders": 1
         },
         "counts_after_rollback": {
-            "vendors": 35,
+            "vendors": 5,
             "vendor_quotations": 1,
             "outbound_pos": 1,
             "job_sheets": 1,
@@ -190,7 +190,7 @@
             {
                 "page": "Logistik · Buat PO Vendor untuk Job Sheet",
                 "status": 200,
-                "detail": "vendor terpilih: null, vendor tersedia: 34"
+                "detail": "vendor terpilih: null, vendor tersedia: 4"
             },
             {
                 "page": "Finance · Pembayaran Vendor (index)",

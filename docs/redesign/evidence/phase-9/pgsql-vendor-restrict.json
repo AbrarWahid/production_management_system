@@ -1,0 +1,244 @@
+{
+    "baseline": {
+        "outbound_pos_vendor_id_foreign": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confdeltype": "c",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "outbound_pos",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        },
+        "vendor_quotations_vendor_id_foreign": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confdeltype": "c",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "vendor_quotations",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        }
+    },
+    "migration_locks": [
+        {
+            "rel": "outbound_pos",
+            "mode": "AccessExclusiveLock"
+        },
+        {
+            "rel": "outbound_pos",
+            "mode": "AccessShareLock"
+        },
+        {
+            "rel": "outbound_pos",
+            "mode": "ShareRowExclusiveLock"
+        },
+        {
+            "rel": "vendor_quotations",
+            "mode": "AccessExclusiveLock"
+        },
+        {
+            "rel": "vendor_quotations",
+            "mode": "AccessShareLock"
+        },
+        {
+            "rel": "vendor_quotations",
+            "mode": "ShareRowExclusiveLock"
+        },
+        {
+            "rel": "vendors",
+            "mode": "AccessExclusiveLock"
+        },
+        {
+            "rel": "vendors",
+            "mode": "AccessShareLock"
+        },
+        {
+            "rel": "vendors",
+            "mode": "RowShareLock"
+        },
+        {
+            "rel": "vendors",
+            "mode": "ShareRowExclusiveLock"
+        }
+    ],
+    "after_restrict": {
+        "outbound_pos_vendor_id_foreign": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confdeltype": "r",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "outbound_pos",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        },
+        "vendor_quotations_vendor_id_foreign": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confdeltype": "r",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "vendor_quotations",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        }
+    },
+    "data_unchanged_by_migration": true,
+    "only_on_delete_changed": true,
+    "matrix": {
+        "A vendor tanpa relasi": {
+            "ok": true,
+            "sqlstate": null,
+            "detail": 1
+        },
+        "B hanya vendor_quotations": {
+            "ok": false,
+            "sqlstate": "23001",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"vendor_quotations_vendor_id_foreign\" on table \"vendor_quotations\"\nDETAIL:  Key (id)=(47) is referenced "
+        },
+        "C hanya outbound_pos": {
+            "ok": false,
+            "sqlstate": "23001",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(48) is referenced from table"
+        },
+        "D keduanya": {
+            "ok": false,
+            "sqlstate": "23001",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(49) is referenced from table"
+        },
+        "E PO selesai & dibayar": {
+            "ok": false,
+            "sqlstate": "23001",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is referenced from table"
+        },
+        "E via Eloquent Vendor::delete()": {
+            "ok": false,
+            "sqlstate": "23001",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is referenced from table"
+        },
+        "F hapus outbound PO langsung": {
+            "ok": true,
+            "sqlstate": null,
+            "detail": {
+                "job_sheet_masih_ada": true,
+                "vendor_E_masih_ada": true
+            }
+        },
+        "G hapus Job Sheet (cascade lain tetap)": {
+            "ok": true,
+            "sqlstate": null,
+            "detail": {
+                "sebelum": {
+                    "outbound_pos": 3,
+                    "delivery_orders": 1,
+                    "invoices": 1,
+                    "receipts": 0
+                },
+                "sesudah": {
+                    "outbound_pos": 2,
+                    "delivery_orders": 0,
+                    "invoices": 0,
+                    "receipts": 0
+                },
+                "vendor_E_masih_ada": true
+            }
+        },
+        "H ganti vendor PO C → A (valid)": {
+            "ok": true,
+            "sqlstate": null,
+            "detail": {
+                "vendor_PO_C": true,
+                "vendor_C_terhapus": true
+            }
+        },
+        "H ganti vendor PO ke id tidak ada": {
+            "ok": false,
+            "sqlstate": "23503",
+            "detail": "ERROR:  insert or update on table \"outbound_pos\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\"\nDETAIL:  Key (vendor_id)=(999999) is not present in table \"vendors\"."
+        },
+        "H ubah vendors.id yang direferensikan (ON UPDATE tetap NO ACTION)": {
+            "ok": false,
+            "sqlstate": "23503",
+            "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(48) is still referenced from table \"outbound_pos"
+        }
+    },
+    "data_unchanged_after_matrix": true,
+    "no_action_variant": {
+        "ok": false,
+        "sqlstate": "23503",
+        "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is still referenced from table \"outbound_pos"
+    },
+    "data_unchanged_after_no_action": true,
+    "after_rollback": {
+        "outbound_pos_vendor_id_foreign": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confdeltype": "c",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "outbound_pos",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        },
+        "vendor_quotations_vendor_id_foreign": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confdeltype": "c",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "tbl": "vendor_quotations",
+            "ref": "vendors",
+            "cols": "vendor_id",
+            "refcols": "id",
+            "column_nullable": "NO",
+            "index_on_vendor_id": 0
+        }
+    },
+    "rollback_identical_to_baseline": true,
+    "atomicity": {
+        "error": "42704",
+        "catalog_still_baseline": true
+    },
+    "lock_timeout": {
+        "error": "55P03",
+        "waited_s": 2,
+        "catalog_still_baseline": true
+    },
+    "final_catalog_is_baseline": true,
+    "final_data_unchanged": true
+}
