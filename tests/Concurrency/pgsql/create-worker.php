@@ -28,7 +28,7 @@ $app = require __DIR__.'/bootstrap.php';
 [$kind, $id] = [$argv[1], (int) $argv[2]];
 DB::statement("SET application_name = 'cp9b-create-worker'");
 
-$uid = uniqid();
+$uid = uniqid('', true); // CP10C: more entropy — two workers started together collided on plain uniqid()
 [$model, $user, $payload, $call] = match ($kind) {
     'inquiry' => [User::find($id), User::find($id), ['request_type' => 'Produksi Rekayasa', 'details' => ['nama_barang' => 'Uji 9B']],
         fn ($r, $m) => app(InquiryController::class)->store($r)],

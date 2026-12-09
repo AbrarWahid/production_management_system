@@ -43,8 +43,8 @@
         "C dua approval bersamaan": {
             "both_waited": true,
             "results": [
-                "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
-                "rejected: Penawaran ini sudah diproses sebelumnya."
+                "rejected: Penawaran ini sudah diproses sebelumnya.",
+                "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN."
             ],
             "quotation": "approved",
             "po_count": 1
@@ -118,8 +118,8 @@
             "detail": {
                 "both_waited": true,
                 "results": [
-                    "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
-                    "rejected: Penawaran ini sudah diproses sebelumnya."
+                    "rejected: Penawaran ini sudah diproses sebelumnya.",
+                    "created: Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN."
                 ],
                 "quotation": "approved",
                 "po_count": 1

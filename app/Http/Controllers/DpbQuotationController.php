@@ -65,10 +65,22 @@ class DpbQuotationController extends Controller
         $validated['products'] = $this->verifiedProducts($validated['products']);
         $totalAmount = collect($validated['products'])->sum('total_price');
         $alreadyCreated = false;
+        $missing = false;
 
-        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
-            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated) {
-                if ($inquiry->quotation()->lockForUpdate()->exists()) {
+        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing) {
+            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing) {
+                // CP10C: lock the parent Inquiry first and decide on the locked row, not the route-bound
+                // snapshot. This serialises concurrent creations (no second Quotation) and queues behind
+                // the Inquiry destroy (R2), which also locks the Inquiry first. A deleted Inquiry yields a
+                // controlled response instead of an FK violation (23503 → 500).
+                $lockedInquiry = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
+
+                if (! $lockedInquiry) {
+                    $missing = true;
+                    return;
+                }
+
+                if ($lockedInquiry->quotation()->exists()) {
                     $alreadyCreated = true;
                     return;
                 }
@@ -78,7 +90,7 @@ class DpbQuotationController extends Controller
                     $quotationNumber = $this->generateQuotationNumber(true);
                 }
 
-                $inquiry->quotation()->create([
+                $lockedInquiry->quotation()->create([
                     'quotation_number' => $quotationNumber,
                     'products' => $validated['products'],
                     'notes' => $validated['notes'] ?? null,
@@ -88,6 +100,11 @@ class DpbQuotationController extends Controller
                 ]);
             });
         });
+
+        if ($missing) {
+            return redirect()->route('dpb.quotations.index')
+                ->with('error', 'Inquiry sudah tidak tersedia.');
+        }
 
         if ($alreadyCreated) {
             return redirect()->route('dpb.quotations.index')
