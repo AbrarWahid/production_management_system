@@ -1,0 +1,265 @@
+{
+    "started_at": "2026-12-09T01:30:56+00:00",
+    "approval": "Persetujuan eksplisit pengguna (CP7F): \"Setuju + backup baru\"",
+    "before": {
+        "migrations_ran": 29,
+        "last_batch": 4,
+        "vendor_fks": [
+            {
+                "conname": "outbound_pos_vendor_id_foreign",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            {
+                "conname": "vendor_quotations_vendor_id_foreign",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            }
+        ]
+    },
+    "backup": {
+        "file": "~/pms-backups/production_management-pre-cp7f-20261209-013056.dump",
+        "exit": 0,
+        "size_bytes": 54364,
+        "mode": "600",
+        "sha256": "ac8b5a437c71e8decb5e7e480e184769a803d402cf77f74ccc6a103c13b4a0ec",
+        "toc_entries": 149,
+        "table_data_entries": 20
+    },
+    "migrate": {
+        "command": "php artisan migrate --path=database/migrations/2026_12_09_000000_restrict_vendor_foreign_keys_on_delete.php",
+        "exit": 0,
+        "output": "INFO Running migrations. 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete .. 11.62ms DONE",
+        "ms": 60
+    },
+    "after": {
+        "vendor_fks": [
+            {
+                "conname": "outbound_pos_vendor_id_foreign",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            {
+                "conname": "vendor_quotations_vendor_id_foreign",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            }
+        ],
+        "migrations_ran": 30,
+        "batch_7c": 5
+    },
+    "smoke": [
+        {
+            "page": "Logistik · PO Vendor (index)",
+            "role": "staff_logistik",
+            "uri": "/logistik/outbound-pos",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "page": "Finance · Pembayaran Vendor",
+            "role": "staff_finance",
+            "uri": "/finance/vendor-payments",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "page": "DPB · Job Sheet",
+            "role": "staff_dpb",
+            "uri": "/dpb/job-sheets",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "page": "DPB · Inquiry (index; tidak ada inquiry untuk detail)",
+            "role": "staff_dpb",
+            "uri": "/dpb/inquiries",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "page": "Otorisasi: Finance → PO Vendor Logistik",
+            "role": "staff_finance",
+            "uri": "/logistik/outbound-pos",
+            "expected": 403,
+            "status": 403
+        },
+        {
+            "page": "Otorisasi: Customer → Pembayaran Vendor",
+            "role": "customer",
+            "uri": "/finance/vendor-payments",
+            "expected": 403,
+            "status": 403
+        },
+        {
+            "page": "Otorisasi: Logistik → Job Sheet DPB",
+            "role": "staff_logistik",
+            "uri": "/dpb/job-sheets",
+            "expected": 403,
+            "status": 403
+        }
+    ],
+    "probe": {
+        "delete_vendor_with_po_and_quotation": "23001",
+        "po_still_there": true,
+        "probe_rows_left": false
+    },
+    "checks": [
+        {
+            "check": "APP_ENV=local",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "database = production_management",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "7C satu-satunya migration pending",
+            "pass": true,
+            "detail": [
+                "2026_12_09_000000_restrict_vendor_foreign_keys_on_delete"
+            ]
+        },
+        {
+            "check": "kedua FK masih CASCADE dengan atribut baseline",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "unique CP5B ada",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tidak ada sesi lain / transaksi panjang",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "pg_dump exit 0 tanpa stderr",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "backup tidak kosong & mode 600",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "TOC terbaca dan memuat kedua FK vendor + unique CP5B",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "migrate --path 7C exit 0",
+            "pass": true,
+            "detail": "INFO Running migrations. 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete .. 11.62ms DONE"
+        },
+        {
+            "check": "kedua FK RESTRICT",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "nama, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "7C tercatat tepat satu kali, batch baru",
+            "pass": true,
+            "detail": 5
+        },
+        {
+            "check": "tidak ada migration lain yang dijalankan",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "constraint lain (termasuk unique CP5B) identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "jumlah baris + md5 seluruh tabel identik (kecuali baris migrations 7C)",
+            "pass": true,
+            "detail": [
+                "migrations"
+            ]
+        },
+        {
+            "check": "smoke: Logistik · PO Vendor (index)",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Finance · Pembayaran Vendor",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: DPB · Job Sheet",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: DPB · Inquiry (index; tidak ada inquiry untuk detail)",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Otorisasi: Finance → PO Vendor Logistik",
+            "pass": true,
+            "detail": 403
+        },
+        {
+            "check": "smoke: Otorisasi: Customer → Pembayaran Vendor",
+            "pass": true,
+            "detail": 403
+        },
+        {
+            "check": "smoke: Otorisasi: Logistik → Job Sheet DPB",
+            "pass": true,
+            "detail": 403
+        },
+        {
+            "check": "smoke: tamu diarahkan ke login",
+            "pass": true,
+            "detail": 302
+        },
+        {
+            "check": "probe: hapus vendor dengan PO + VQ ditolak 23001",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "probe: tidak ada data uji tertinggal & sequence tidak bergerak",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "data akhir identik dengan sesudah migration",
+            "pass": true,
+            "detail": null
+        }
+    ],
+    "finished_at": "2026-12-09T01:30:57+00:00"
+}
