@@ -120,27 +120,27 @@
         "B hanya vendor_quotations": {
             "ok": false,
             "sqlstate": "23001",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"vendor_quotations_vendor_id_foreign\" on table \"vendor_quotations\"\nDETAIL:  Key (id)=(47) is referenced "
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"vendor_quotations_vendor_id_foreign\" on table \"vendor_quotations\"\nDETAIL:  Key (id)=(70) is referenced "
         },
         "C hanya outbound_pos": {
             "ok": false,
             "sqlstate": "23001",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(48) is referenced from table"
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(71) is referenced from table"
         },
         "D keduanya": {
             "ok": false,
             "sqlstate": "23001",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(49) is referenced from table"
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(72) is referenced from table"
         },
         "E PO selesai & dibayar": {
             "ok": false,
             "sqlstate": "23001",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is referenced from table"
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(73) is referenced from table"
         },
         "E via Eloquent Vendor::delete()": {
             "ok": false,
             "sqlstate": "23001",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is referenced from table"
+            "detail": "ERROR:  update or delete on table \"vendors\" violates RESTRICT setting of foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(73) is referenced from table"
         },
         "F hapus outbound PO langsung": {
             "ok": true,
@@ -185,14 +185,14 @@
         "H ubah vendors.id yang direferensikan (ON UPDATE tetap NO ACTION)": {
             "ok": false,
             "sqlstate": "23503",
-            "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(48) is still referenced from table \"outbound_pos"
+            "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(71) is still referenced from table \"outbound_pos"
         }
     },
     "data_unchanged_after_matrix": true,
     "no_action_variant": {
         "ok": false,
         "sqlstate": "23503",
-        "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(50) is still referenced from table \"outbound_pos"
+        "detail": "ERROR:  update or delete on table \"vendors\" violates foreign key constraint \"outbound_pos_vendor_id_foreign\" on table \"outbound_pos\"\nDETAIL:  Key (id)=(73) is still referenced from table \"outbound_pos"
     },
     "data_unchanged_after_no_action": true,
     "after_rollback": {

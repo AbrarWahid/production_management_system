@@ -1,0 +1,147 @@
+{
+    "baseline": [
+        {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true
+        },
+        {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true
+        }
+    ],
+    "migrate": {
+        "code": 0,
+        "error": null,
+        "output": "INFO  Running migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 7.45ms DONE"
+    },
+    "rollback": {
+        "code": 0,
+        "error": null,
+        "output": "INFO  Rolling back migrations.  \n\n  2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 5.56ms DONE"
+    },
+    "results": [
+        {
+            "check": "baseline: migration belum tercatat dan kedua FK CASCADE",
+            "pass": true,
+            "detail": [
+                "CASCADE",
+                "CASCADE"
+            ]
+        },
+        {
+            "check": "A migrate: tercatat dan kedua FK RESTRICT",
+            "pass": true,
+            "detail": [
+                "RESTRICT",
+                "RESTRICT"
+            ]
+        },
+        {
+            "check": "A atribut lain tetap (ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated, nama, kolom)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "M migrate tidak mengubah data",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B vendor tanpa relasi dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C vendor dengan Vendor Quotation ditolak (23001)",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "D vendor dengan Outbound PO ditolak (23001)",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "E vendor dengan keduanya ditolak (23001)",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "F\/H PO selesai & dibayar: hapus vendor via SQL ditolak (23001)",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "F\/H PO selesai & dibayar: Vendor::delete() ditolak (23001)",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "F PO selesai & dibayar tetap utuh",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "G Job Sheet, DO, invoice, kuitansi (dan seluruh data) tidak berubah",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "I rollback: tidak tercatat dan kedua FK kembali CASCADE identik baseline",
+            "pass": true,
+            "detail": [
+                "CASCADE",
+                "CASCADE"
+            ]
+        },
+        {
+            "check": "M rollback tidak mengubah data",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "J reapply: kedua FK RESTRICT lagi",
+            "pass": true,
+            "detail": [
+                "RESTRICT",
+                "RESTRICT"
+            ]
+        },
+        {
+            "check": "K gagal di constraint kedua: migration gagal, tidak tercatat, constraint pertama tetap CASCADE",
+            "pass": true,
+            "detail": "RuntimeException Constraint vendor_quotations.vendor_quotations_vendor_id_foreign tidak sesuai kondisi yang diharapkan (FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE "
+        },
+        {
+            "check": "L lock_timeout: gagal aman (55P03) setelah ±5 s, tidak tercatat, tidak ada perubahan parsial",
+            "pass": true,
+            "detail": {
+                "waited_s": 5.01,
+                "error": "55P03 SQLSTATE[55P03]: Lock not available: 7 ERROR:  canceling statement due to lock timeout (Connection: pgsql, Host: 127.0.0.1, Port: 5432, Database: production_man"
+            }
+        },
+        {
+            "check": "M seluruh langkah tidak mengubah data",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "cleanup: migration tidak tercatat, kedua FK CASCADE (baseline)",
+            "pass": true,
+            "detail": [
+                "CASCADE",
+                "CASCADE"
+            ]
+        }
+    ]
+}
