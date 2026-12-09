@@ -29,11 +29,12 @@ $TABLES = ['users', 'inquiries', 'vendor_quotations', 'quotations', 'purchase_or
 $counts = fn () => collect($TABLES)->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
 $diff = fn (array $a, array $b) => collect($a)->map(fn ($n, $t) => $b[$t] - $n)->filter()->all();
 
-// CP8E: this script characterises the historical CASCADE behaviour (CP8A). The CP8E migration's own harness
-// (finance-restrict-migration.php) covers RESTRICT; refuse to run rather than report a misleading matrix.
-$financeRules = array_map(fn ($r) => substr($r->d, strrpos($r->d, ' ') + 1), DB::select("select pg_get_constraintdef(oid) d from pg_constraint where conname in ('receipts_invoice_id_foreign', 'invoices_job_sheet_id_foreign', 'outbound_pos_job_sheet_id_foreign', 'delivery_orders_job_sheet_id_foreign')"));
-if ($financeRules !== ['CASCADE', 'CASCADE', 'CASCADE', 'CASCADE']) {
-    fwrite(STDERR, "cascade-audit.php membutuhkan baseline CASCADE pada keempat FK dokumen; gunakan finance-restrict-migration.php untuk RESTRICT.\n");
+// CP8E/CP9B: this script characterises the historical CASCADE behaviour (CP8A), including the upstream chain
+// (S4–S7). The RESTRICT behaviour is covered by finance-restrict-migration.php (8E) and
+// upstream-restrict-migration.php (9B); refuse to run rather than report a misleading matrix.
+$cascadeRules = array_map(fn ($r) => substr($r->d, strrpos($r->d, ' ') + 1), DB::select("select pg_get_constraintdef(oid) d from pg_constraint where conname in ('receipts_invoice_id_foreign', 'invoices_job_sheet_id_foreign', 'outbound_pos_job_sheet_id_foreign', 'delivery_orders_job_sheet_id_foreign', 'inquiries_customer_id_foreign', 'quotations_inquiry_id_foreign', 'vendor_quotations_inquiry_id_foreign', 'purchase_orders_quotation_id_foreign', 'job_sheets_po_id_foreign')"));
+if ($cascadeRules !== array_fill(0, 9, 'CASCADE')) {
+    fwrite(STDERR, "cascade-audit.php membutuhkan baseline CASCADE pada FK dokumen (4) dan hulu (5); gunakan harness migration 8E/9B untuk RESTRICT.\n");
     exit(1);
 }
 

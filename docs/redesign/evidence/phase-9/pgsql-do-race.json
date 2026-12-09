@@ -4,7 +4,7 @@
         "pass": true,
         "detail": {
             "result": "created: Delivery Order berhasil diterbitkan.",
-            "ms": 66
+            "ms": 70
         }
     },
     {
@@ -21,7 +21,7 @@
         "detail": {
             "blocked": 1,
             "result": "created: Delivery Order berhasil diterbitkan.",
-            "ms": 54
+            "ms": 57
         }
     },
     {
@@ -30,7 +30,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet sudah tidak tersedia.",
-            "ms": 68
+            "ms": 69
         }
     },
     {
@@ -39,7 +39,7 @@
         "detail": {
             "blocked": 1,
             "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-            "ms": 68
+            "ms": 72
         }
     },
     {
@@ -48,11 +48,11 @@
         "detail": {
             "do": {
                 "result": "created: Delivery Order berhasil diterbitkan.",
-                "ms": 271
+                "ms": 277
             },
             "delete": {
                 "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-                "ms": 81
+                "ms": 83
             }
         }
     },
@@ -68,7 +68,7 @@
                 },
                 {
                     "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
-                    "ms": 98
+                    "ms": 94
                 }
             ]
         }
@@ -86,7 +86,7 @@
         "pass": true,
         "detail": {
             "result": "validation: {\"do_number\":[\"The do number field is required.\"]}",
-            "ms": 28
+            "ms": 29
         }
     },
     {

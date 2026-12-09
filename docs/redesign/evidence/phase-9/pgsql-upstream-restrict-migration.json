@@ -1,0 +1,382 @@
+{
+    "migrate": {
+        "code": 0,
+        "error": null,
+        "output": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.27ms DONE"
+    },
+    "rollback": {
+        "code": 0,
+        "error": null,
+        "output": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.87ms DONE"
+    },
+    "matrix": {
+        "1 akun tanpa transaksi (SQL)": {
+            "sqlstate": null,
+            "note": 1
+        },
+        "1b akun tanpa transaksi (Eloquent)": {
+            "sqlstate": null,
+            "note": true
+        },
+        "2 akun dengan Inquiry (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "2b akun dengan Inquiry (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "3 Inquiry tanpa anak (SQL)": {
+            "sqlstate": null,
+            "note": 1
+        },
+        "4 Inquiry dengan Quotation (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "4b Inquiry dengan Quotation (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "5 Inquiry dengan Vendor Quotation (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "5b Inquiry dengan Vendor Quotation (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "6 Quotation rejected tanpa PO (SQL)": {
+            "sqlstate": null,
+            "note": 1
+        },
+        "7 Quotation dengan PO (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "7b Quotation dengan PO (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "8 PO customer dengan Job Sheet (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "8b PO customer dengan Job Sheet (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "9 Job Sheet pending tanpa dokumen (SQL)": {
+            "sqlstate": null,
+            "note": 1
+        },
+        "10 rantai berdokumen: hapus akun (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "10b rantai berdokumen: hapus Quotation (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "12a endpoint Profile: akun tanpa Inquiry": {
+            "sqlstate": null,
+            "note": "deleted"
+        },
+        "12b endpoint Profile: akun dengan Inquiry": {
+            "sqlstate": null,
+            "note": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses."
+        },
+        "12c endpoint Inquiry: tanpa anak": {
+            "sqlstate": null,
+            "note": "deleted: Inquiry berhasil dihapus secara permanen."
+        },
+        "12d endpoint Inquiry: rejected + VQ": {
+            "sqlstate": null,
+            "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan."
+        },
+        "12e endpoint Quotation: rejected tanpa PO": {
+            "sqlstate": null,
+            "note": "deleted: Quotation berhasil dihapus secara permanen."
+        },
+        "12f endpoint Quotation: dengan PO": {
+            "sqlstate": null,
+            "note": "rejected: Quotation yang sudah disetujui tidak dapat dihapus."
+        },
+        "12g endpoint Job Sheet: pending tanpa dokumen": {
+            "sqlstate": null,
+            "note": "deleted: Job Sheet berhasil dihapus secara permanen."
+        },
+        "13 insert/update normal": {
+            "sqlstate": null,
+            "note": "ok"
+        }
+    },
+    "concurrency": {
+        "1A insert Inquiry ditahan → endpoint hapus akun (R4)": {
+            "blocked": true,
+            "result": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+            "akun_ada": true,
+            "inquiry_ada": true
+        },
+        "1A2 insert Inquiry ditahan → DELETE akun (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "inquiry_ada": true
+        },
+        "1B DELETE akun ditahan → customer membuat Inquiry (InquiryController::store)": {
+            "blocked": true,
+            "result": "exception_500: QueryException 23503",
+            "inquiry_yatim": false
+        },
+        "2A insert Quotation ditahan → endpoint hapus Inquiry (R2)": {
+            "blocked": true,
+            "result": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+            "inquiry_ada": true,
+            "quotation_ada": true
+        },
+        "2B DELETE Inquiry ditahan → DPB membuat Quotation (DpbQuotationController::store)": {
+            "blocked": true,
+            "result": "exception_500: QueryException 23503",
+            "quotation_yatim": false
+        },
+        "3A insert Vendor Quotation ditahan → endpoint hapus Inquiry (R2)": {
+            "blocked": true,
+            "result": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+            "inquiry_ada": true,
+            "vq_ada": true
+        },
+        "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": {
+            "blocked": true,
+            "result": "exception_500: QueryException 23503",
+            "vq_yatim": false
+        },
+        "4A approval + PO ditahan → endpoint hapus Quotation (8B)": {
+            "blocked": true,
+            "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+            "quotation_ada": true,
+            "po_ada": true
+        },
+        "4B DELETE Quotation ditahan → customer menyetujui + PO (CustomerQuotationController::updateStatus)": {
+            "blocked": true,
+            "result": "exception_500: ErrorException Attempt to read property \"status\" on null",
+            "po_yatim": false
+        },
+        "5A insert Job Sheet ditahan → DELETE PO customer (SQL; tidak ada endpoint)": {
+            "blocked": true,
+            "result": "23001",
+            "job_sheet_ada": true
+        },
+        "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": {
+            "blocked": true,
+            "result": "exception_500: QueryException 23503",
+            "job_sheet_yatim": false
+        }
+    },
+    "http_500_defects": {
+        "1B DELETE akun ditahan → customer membuat Inquiry (InquiryController::store)": "exception_500: QueryException 23503",
+        "2B DELETE Inquiry ditahan → DPB membuat Quotation (DpbQuotationController::store)": "exception_500: QueryException 23503",
+        "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": "exception_500: QueryException 23503",
+        "4B DELETE Quotation ditahan → customer menyetujui + PO (CustomerQuotationController::updateStatus)": "exception_500: ErrorException Attempt to read property \"status\" on null",
+        "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": "exception_500: QueryException 23503"
+    },
+    "results": [
+        {
+            "check": "baseline test DB: 0 sesi lain, 7C/8E/9B belum tercatat, 11 FK CASCADE",
+            "pass": true,
+            "detail": {
+                "other_sessions": 0
+            }
+        },
+        {
+            "check": "mirror development: 7C + 8E diterapkan (6 FK RESTRICT, 5 CASCADE)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A migrate --path 9B exit 0",
+            "pass": true,
+            "detail": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.27ms DONE"
+        },
+        {
+            "check": "B kelima FK hulu RESTRICT",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C nama, tabel/kolom, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "D 9B tercatat tepat satu kali di batch baru",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "E tidak ada migration lain yang ikut",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "F data identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "G enam FK RESTRICT sebelumnya & seluruh constraint lain identik; total 11 RESTRICT",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.1 akun tanpa transaksi dapat dihapus (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.2 akun dengan Inquiry ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.3 Inquiry tanpa anak dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.4 Inquiry dengan Quotation ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.5 Inquiry dengan Vendor Quotation ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.6 Quotation rejected tanpa PO dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.7 Quotation dengan PO ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.8 PO customer dengan Job Sheet ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.9 Job Sheet pending tanpa dokumen dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.10–11 rantai berdokumen terlindungi; SQL & Eloquent konsisten (23001)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6.12 empat endpoint hapus: tanpa SQLSTATE & tanpa 500; sah terhapus, berdokumen ditolak pesan aplikasi",
+            "pass": true,
+            "detail": {
+                "12a endpoint Profile: akun tanpa Inquiry": "deleted",
+                "12b endpoint Profile: akun dengan Inquiry": "rejected: Akun tidak dapat dihapus karena memiliki riwayat p",
+                "12c endpoint Inquiry: tanpa anak": "deleted: Inquiry berhasil dihapus secara permanen.",
+                "12d endpoint Inquiry: rejected + VQ": "rejected: Inquiry ini tidak dapat dihapus karena sudah dipro",
+                "12e endpoint Quotation: rejected tanpa PO": "deleted: Quotation berhasil dihapus secara permanen.",
+                "12f endpoint Quotation: dengan PO": "rejected: Quotation yang sudah disetujui tidak dapat dihapus",
+                "12g endpoint Job Sheet: pending tanpa dokumen": "deleted: Job Sheet berhasil dihapus secara permanen."
+            }
+        },
+        {
+            "check": "§6.13 insert/update normal berhasil",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§6 matriks tidak meninggalkan data",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K1A R4 menunggu lalu menolak (pesan aplikasi); akun & Inquiry tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K1A2 DELETE akun (SQL) menunggu lalu 23001; Inquiry tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K2A R2 menunggu lalu menolak; Inquiry & Quotation tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K3A R2 menunggu lalu menolak; Inquiry & VQ tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K4A 8B menunggu lalu menolak; Quotation & PO tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K5A DELETE PO (SQL) menunggu lalu 23001; Job Sheet tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K*B urutan delete-dulu: pembuat menunggu lock; tidak ada data yatim (hasil HTTP dicatat apa adanya, §11)",
+            "pass": true,
+            "detail": {
+                "1B DELETE akun ditahan → customer membuat Inquiry (InquiryController::store)": "exception_500: QueryException 23503",
+                "2B DELETE Inquiry ditahan → DPB membuat Quotation (DpbQuotationController::store)": "exception_500: QueryException 23503",
+                "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": "exception_500: QueryException 23503",
+                "4B DELETE Quotation ditahan → customer menyetujui + PO (CustomerQuotationController::updateStatus)": "exception_500: ErrorException Attempt to read property \"status\" on null",
+                "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": "exception_500: QueryException 23503"
+            }
+        },
+        {
+            "check": "K* tanpa deadlock (40P01)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "J rollback 9B: kelima FK kembali CASCADE; seluruh katalog = mirror development (6 RESTRICT tetap)",
+            "pass": true,
+            "detail": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.87ms DONE"
+        },
+        {
+            "check": "K repository kembali ke kondisi sebelum 9B",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "L reapply 9B → kelima FK RESTRICT lagi",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "H FK ke-5 tidak sesuai: gagal setelah 4 ALTER, tidak tercatat, keempat FK pertama tetap CASCADE",
+            "pass": true,
+            "detail": "RuntimeException Constraint inquiries.inquiries_customer_id_foreign tidak sesuai kondisi yang diharapkan (FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE); migr"
+        },
+        {
+            "check": "I lock_timeout: 55P03 setelah ±5 s, tidak tercatat, tanpa perubahan parsial",
+            "pass": true,
+            "detail": {
+                "waited_s": 5.01
+            }
+        },
+        {
+            "check": "cleanup: 7C/8E/9B tidak tercatat; 11 FK CASCADE; katalog & repository = baseline",
+            "pass": true,
+            "detail": null
+        }
+    ]
+}

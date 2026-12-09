@@ -2,12 +2,12 @@
     "migrate": {
         "code": 0,
         "error": null,
-        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.99ms DONE"
+        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 11.14ms DONE"
     },
     "rollback": {
         "code": 0,
         "error": null,
-        "output": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.90ms DONE"
+        "output": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 7.69ms DONE"
     },
     "documents": {
         "1 invoice berkuitansi (SQL)": {
@@ -123,7 +123,7 @@
         {
             "check": "A keempat FK RESTRICT",
             "pass": true,
-            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 10.99ms DONE"
+            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 11.14ms DONE"
         },
         {
             "check": "B/C nama, tabel/kolom referensi, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
@@ -241,7 +241,7 @@
         {
             "check": "I rollback: keempat FK kembali CASCADE; seluruh katalog identik baseline",
             "pass": true,
-            "detail": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 9.90ms DONE"
+            "detail": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 7.69ms DONE"
         },
         {
             "check": "J migration repository kembali sesuai baseline",
