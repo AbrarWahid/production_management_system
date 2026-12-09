@@ -32,43 +32,48 @@ class DpbInquiryController extends Controller
 
     public function updateFeasibility(Request $request, Inquiry $inquiry)
     {
-        $isSpecial = in_array($inquiry->request_type, ['Konsultasi', 'Pelatihan']);
-        
-        $rules = [
-            'feasibility_status' => 'required|in:feasible_inhouse,feasible_outhouse,rejected',
-            'vendor_id' => 'required_if:feasibility_status,feasible_outhouse|nullable|string',
-            'sifat_pesanan' => 'required|string',
-        ];
+        $updated = DB::transaction(function () use ($request, $inquiry) {
+            // R2 deletion and DPB quotation creation lock the same parent first.
+            $locked = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
+            if (! $locked) {
+                return false;
+            }
 
-        if (!$isSpecial) {
-            $rules['jenis_pesanan'] = 'required|string';
-            $rules['dasar_pesanan'] = 'required|string';
-            $rules['status_gambar_kerja'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
-            $rules['no_gambar'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
-            $rules['contoh_benda_jadi'] = 'nullable|string|required_if:dasar_pesanan,Contoh barang jadi';
-        }
+            $rules = [
+                'feasibility_status' => 'required|in:feasible_inhouse,feasible_outhouse,rejected',
+                'vendor_id' => 'required_if:feasibility_status,feasible_outhouse|nullable|string',
+                'sifat_pesanan' => 'required|string',
+            ];
+            if (! in_array($locked->request_type, ['Konsultasi', 'Pelatihan'])) {
+                $rules['jenis_pesanan'] = 'required|string';
+                $rules['dasar_pesanan'] = 'required|string';
+                $rules['status_gambar_kerja'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
+                $rules['no_gambar'] = 'nullable|string|required_if:dasar_pesanan,Gambar kerja';
+                $rules['contoh_benda_jadi'] = 'nullable|string|required_if:dasar_pesanan,Contoh barang jadi';
+            }
+            $validated = $request->validate($rules);
 
-        $validated = $request->validate($rules);
-
-        $inquiry->update([
-            'feasibility_status' => $validated['feasibility_status'],
-            'sifat_pesanan' => $validated['sifat_pesanan'],
-            'jenis_pesanan' => $validated['jenis_pesanan'] ?? null,
-            'dasar_pesanan' => $validated['dasar_pesanan'] ?? null,
-            'status_gambar_kerja' => $validated['status_gambar_kerja'] ?? null,
-            'no_gambar' => $validated['no_gambar'] ?? null,
-            'contoh_benda_jadi' => $validated['contoh_benda_jadi'] ?? null,
-        ]);
-
-        // Jika Outhouse, otomatis buat record permintaan penawaran ke Vendor
-        if ($validated['feasibility_status'] === 'feasible_outhouse' && !empty($validated['vendor_id'])) {
-            // Karena dari frontend yang dikirim adalah string nama vendor
-            $vendor = Vendor::firstOrCreate(['name' => $validated['vendor_id']]);
-
-            VendorQuotation::firstOrCreate([
-                'inquiry_id' => $inquiry->id,
-                'vendor_id' => $vendor->id
+            $locked->update([
+                'feasibility_status' => $validated['feasibility_status'],
+                'sifat_pesanan' => $validated['sifat_pesanan'],
+                'jenis_pesanan' => $validated['jenis_pesanan'] ?? null,
+                'dasar_pesanan' => $validated['dasar_pesanan'] ?? null,
+                'status_gambar_kerja' => $validated['status_gambar_kerja'] ?? null,
+                'no_gambar' => $validated['no_gambar'] ?? null,
+                'contoh_benda_jadi' => $validated['contoh_benda_jadi'] ?? null,
             ]);
+
+            if ($validated['feasibility_status'] === 'feasible_outhouse' && ! empty($validated['vendor_id'])) {
+                // The form submits a vendor name, not its database ID.
+                $vendor = Vendor::firstOrCreate(['name' => $validated['vendor_id']]);
+                VendorQuotation::firstOrCreate(['inquiry_id' => $locked->getKey(), 'vendor_id' => $vendor->id]);
+            }
+
+            return true;
+        });
+
+        if (! $updated) {
+            return redirect()->route('dpb.inquiries.index')->with('error', 'Inquiry sudah tidak tersedia.');
         }
 
         return redirect()->route('dpb.inquiries.index')->with('status', 'Status kelayakan Inquiry berhasil diperbarui.');
