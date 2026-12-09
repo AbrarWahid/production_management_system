@@ -2,12 +2,12 @@
     "migrate": {
         "code": 0,
         "error": null,
-        "output": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.16ms DONE"
+        "output": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.58ms DONE"
     },
     "rollback": {
         "code": 0,
         "error": null,
-        "output": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.72ms DONE"
+        "output": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 12.14ms DONE"
     },
     "matrix": {
         "1 akun tanpa transaksi (SQL)": {
@@ -195,7 +195,7 @@
         {
             "check": "A migrate --path 9B exit 0",
             "pass": true,
-            "detail": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.16ms DONE"
+            "detail": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.58ms DONE"
         },
         {
             "check": "B kelima FK hulu RESTRICT",
@@ -349,7 +349,7 @@
         {
             "check": "J rollback 9B: kelima FK kembali CASCADE; seluruh katalog = mirror development (6 RESTRICT tetap)",
             "pass": true,
-            "detail": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.72ms DONE"
+            "detail": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 12.14ms DONE"
         },
         {
             "check": "K repository kembali ke kondisi sebelum 9B",

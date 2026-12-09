@@ -4,7 +4,7 @@
         "pass": true,
         "detail": {
             "result": "deleted: Quotation berhasil dihapus secara permanen.",
-            "ms": 29
+            "ms": 55
         }
     },
     {
@@ -12,7 +12,7 @@
         "pass": true,
         "detail": {
             "result": "deleted: Quotation berhasil dihapus secara permanen.",
-            "ms": 29
+            "ms": 63
         }
     },
     {
@@ -20,7 +20,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
-            "ms": 50
+            "ms": 59
         }
     },
     {
@@ -28,7 +28,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
-            "ms": 54
+            "ms": 72
         }
     },
     {
@@ -37,7 +37,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
-                "ms": 33
+                "ms": 50
             },
             "delete_was_blocked": true
         }
@@ -48,7 +48,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
-                "ms": 77
+                "ms": 33
             },
             "delete_was_blocked": true
         }
@@ -58,7 +58,7 @@
         "pass": true,
         "detail": {
             "result": "deleted: Job Sheet berhasil dihapus secara permanen.",
-            "ms": 60
+            "ms": 42
         }
     },
     {
@@ -74,7 +74,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-            "ms": 49
+            "ms": 51
         }
     },
     {
@@ -82,7 +82,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-            "ms": 51
+            "ms": 52
         }
     },
     {
@@ -98,7 +98,7 @@
         "pass": true,
         "detail": {
             "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-            "ms": 56
+            "ms": 57
         }
     },
     {
@@ -107,7 +107,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-                "ms": 70
+                "ms": 41
             },
             "delete_was_blocked": true
         }
@@ -118,7 +118,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
-                "ms": 70
+                "ms": 56
             },
             "delete_was_blocked": true
         }
@@ -129,7 +129,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-                "ms": 50
+                "ms": 70
             },
             "delete_was_blocked": true
         }
@@ -140,7 +140,7 @@
         "detail": {
             "delete": {
                 "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
-                "ms": 77
+                "ms": 41
             },
             "delete_was_blocked": true
         }
@@ -152,12 +152,12 @@
             "blocked": 2,
             "results": [
                 {
-                    "result": "rejected: Quotation sudah tidak tersedia.",
-                    "ms": 73
+                    "result": "deleted: Quotation berhasil dihapus secara permanen.",
+                    "ms": 80
                 },
                 {
-                    "result": "deleted: Quotation berhasil dihapus secara permanen.",
-                    "ms": 73
+                    "result": "rejected: Quotation sudah tidak tersedia.",
+                    "ms": 63
                 }
             ]
         }
@@ -169,12 +169,12 @@
             "blocked": 2,
             "results": [
                 {
-                    "result": "rejected: Job Sheet sudah tidak tersedia.",
-                    "ms": 77
+                    "result": "deleted: Job Sheet berhasil dihapus secara permanen.",
+                    "ms": 95
                 },
                 {
-                    "result": "deleted: Job Sheet berhasil dihapus secara permanen.",
-                    "ms": 77
+                    "result": "rejected: Job Sheet sudah tidak tersedia.",
+                    "ms": 85
                 }
             ]
         }

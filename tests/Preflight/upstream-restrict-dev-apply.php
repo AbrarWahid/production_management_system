@@ -150,7 +150,15 @@ $check('enam FK lain tetap RESTRICT; total 11 FK RESTRICT', collect(SIX)->every(
 $check('nama, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap', collect(array_keys(UP))->every(fn ($n) => array_diff_key($c1[$n], ['def' => 1]) == array_diff_key($c0[$n], ['def' => 1])));
 $check('kolom (termasuk NOT NULL) identik', $columns() === $cols0);
 $check('index identik; unique 5B & constraint lain identik', $indexes() === $idx0 && collect($c1)->except(array_keys(UP))->all() == collect($c0)->except(array_keys(UP))->all());
-$check('sequence identik', $sequences() === $seq0);
+// CP10A: the run of 2026-12-09 (evidence dev-upstream-restrict-apply.json, 35/36) used a blanket "sequence
+// identik" check and flagged migrations_id_seq 38 → 39 caused by the allowed 9B row. Precise rule: the 14
+// non-migrations sequences are identical; migrations_id_seq = before + 1 = id of the single 9B row.
+// Post-migration verification is the separate read-only script upstream-restrict-dev-verify.php.
+$seqMap = fn (array $s) => collect($s)->mapWithKeys(fn ($x) => [explode(' ', $x)[0] => explode(' ', $x)[1]])->all();
+[$sBefore, $sAfter] = [$seqMap($seq0), $seqMap($sequences())];
+$check('sequence bisnis identik (14); migrations_id_seq = sebelum + 1 = id baris 9B', collect($sBefore)->except('migrations_id_seq')->all() === collect($sAfter)->except('migrations_id_seq')->all()
+    && (int) $sAfter['migrations_id_seq'] === (int) $sBefore['migrations_id_seq'] + 1 && (int) $sAfter['migrations_id_seq'] === (int) DB::table('migrations')->where('migration', MIGRATION_NAME)->value('id'),
+    ['migrations_id_seq' => [$sBefore['migrations_id_seq'], $sAfter['migrations_id_seq']]]);
 $data1 = $data();
 $check('data identik (hanya +1 baris migrations)', collect($data0)->except('migrations')->all() === collect($data1)->except('migrations')->all() && (int) explode(':', $data1['migrations'])[0] === (int) explode(':', $data0['migrations'])[0] + 1);
 $check('9B tercatat tepat satu kali di batch baru', DB::table('migrations')->where('migration', MIGRATION_NAME)->count() === 1 && $r['migrate']['batch'] === $lastBatch + 1, $r['migrate']['batch']);
