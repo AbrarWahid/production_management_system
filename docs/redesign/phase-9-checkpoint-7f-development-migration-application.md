@@ -65,3 +65,12 @@ Tidak dilakukan / tidak diperlukan. Bila kelak diperlukan: baca batch 7C (5), `p
 - Development kini berbeda dari database test (`production_management_test` tetap CASCADE sebagai baseline harness) dan dari SQLite (tetap CASCADE).
 - CASCADE lain tetap (Job Sheet → PO Vendor/DO/invoice/kuitansi; inquiry → VQ; rantai users/inquiries/quotations/PO); belum ada index `vendor_id`.
 - Produksi: belum diterapkan — butuh preflight, backup, dan persetujuan produksi sendiri.
+
+## Addendum — instruksi 7F kedua (persetujuan eksplisit diulang)
+Migration 7C **sudah diterapkan** pada putaran sebelumnya (batch 5, commit `2229f34`), sehingga **tidak dijalankan ulang**. Preflight 7D kini (sesuai rancangan) menolak karena 7C tidak lagi pending — bukan anomali. Sebagai gantinya dijalankan verifikasi pascapenerapan `tests/Preflight/vendor-restrict-dev-probe.php` (evidence `dev-vendor-restrict-probe.json`), **10/10**:
+- 7C tercatat satu kali (batch 5), 30 migration, tidak ada pending; kedua FK `ON DELETE RESTRICT` dengan NO ACTION / SIMPLE / NOT DEFERRABLE / validated; unique CP5B ada.
+- Probe dalam satu transaksi yang di-rollback (id eksplisit, savepoint per kasus): vendor tanpa relasi → terhapus; hanya Vendor Quotation → **23001**; hanya Outbound PO → **23001**; keduanya dengan PO selesai & dibayar → **23001**; PO & VQ probe tetap utuh.
+- Setelah rollback: seluruh 20 tabel identik (baris + md5) dan semua sequence tidak bergerak; vendors 2, migrations 30.
+- Backup: pre-cp7e SHA-256 `8014570e…dab9c75` dan pre-cp7f SHA-256 `ac8b5a43…13b4a0ec` cocok, mode 600, `pg_restore --list` berhasil, keduanya memuat kedua FK vendor + kedua unique CP5B. Backup 7F diambil tepat sebelum penerapan (snapshot terekspor) karena isi data sejak 7E tidak dapat dibuktikan identik dengan md5 (hanya jumlah baris).
+- Halaman "Vendor Logistics" terpisah tidak ada; pemilihan vendor ada di form PO Vendor. Detail Inquiry DPB tidak dapat diuji karena development tidak memiliki inquiry; daftar Inquiry 200.
+Regression setelah penerapan (putaran sebelumnya, kode identik): Laravel 367/367; concurrency 21/21; unique 8/8; precision 48/48; integration 16/16; verifikasi RESTRICT (test DB) 19/19. Playwright tidak dijalankan ulang.

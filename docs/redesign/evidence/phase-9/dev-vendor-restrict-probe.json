@@ -1,0 +1,105 @@
+{
+    "at": "2026-12-09T01:42:37+00:00",
+    "fks": [
+        {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "convalidated": true
+        },
+        {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "convalidated": true
+        }
+    ],
+    "rows": {
+        "cache": 0,
+        "cache_locks": 0,
+        "delivery_orders": 0,
+        "failed_jobs": 0,
+        "inquiries": 0,
+        "invoices": 0,
+        "job_batches": 0,
+        "job_sheets": 0,
+        "jobs": 0,
+        "migrations": 30,
+        "outbound_pos": 0,
+        "password_reset_tokens": 0,
+        "payments": 0,
+        "purchase_orders": 0,
+        "quotations": 0,
+        "receipts": 0,
+        "sessions": 4,
+        "users": 11,
+        "vendor_quotations": 0,
+        "vendors": 2
+    },
+    "probe": {
+        "tanpa relasi": "TERHAPUS",
+        "hanya VQ": "23001",
+        "hanya PO": "23001",
+        "keduanya, PO selesai & dibayar": "23001",
+        "PO & VQ masih ada": true
+    },
+    "checks": [
+        {
+            "check": "7C tercatat tepat satu kali (batch 5), tidak ada pending",
+            "pass": true,
+            "detail": {
+                "ran": 30
+            }
+        },
+        {
+            "check": "kedua FK RESTRICT; NO ACTION / SIMPLE / NOT DEFERRABLE / validated",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "unique CP5B ada",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "vendor tanpa relasi dapat dihapus (dalam probe)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "vendor hanya dengan Vendor Quotation ditolak 23001",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "vendor hanya dengan Outbound PO ditolak 23001",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "vendor dengan keduanya (PO selesai & dibayar) ditolak 23001",
+            "pass": true,
+            "detail": "23001"
+        },
+        {
+            "check": "PO & VQ probe tetap utuh setelah penolakan",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tidak ada data probe tertinggal: semua tabel identik (baris + md5) & sequence tidak bergerak",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "jumlah baris sama dengan sesudah migration 7F",
+            "pass": true,
+            "detail": null
+        }
+    ],
+    "apply_backup": "~/pms-backups/production_management-pre-cp7f-20261209-013056.dump"
+}
