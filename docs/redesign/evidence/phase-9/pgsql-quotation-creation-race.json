@@ -43,8 +43,8 @@
         "C dua creation bersamaan": {
             "both_waited": true,
             "results": [
-                "rejected: Quotation untuk Inquiry ini sudah dibuat.",
-                "created: Quotation berhasil dikirim ke Customer."
+                "created: Quotation berhasil dikirim ke Customer.",
+                "rejected: Quotation untuk Inquiry ini sudah dibuat."
             ],
             "http": [
                 302,
@@ -122,8 +122,8 @@
             "detail": {
                 "both_waited": true,
                 "results": [
-                    "rejected: Quotation untuk Inquiry ini sudah dibuat.",
-                    "created: Quotation berhasil dikirim ke Customer."
+                    "created: Quotation berhasil dikirim ke Customer.",
+                    "rejected: Quotation untuk Inquiry ini sudah dibuat."
                 ],
                 "http": [
                     302,

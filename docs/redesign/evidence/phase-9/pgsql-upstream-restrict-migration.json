@@ -2,12 +2,12 @@
     "migrate": {
         "code": 0,
         "error": null,
-        "output": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.72ms DONE"
+        "output": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.60ms DONE"
     },
     "rollback": {
         "code": 0,
         "error": null,
-        "output": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete ..... 8.96ms DONE"
+        "output": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.04ms DONE"
     },
     "matrix": {
         "1 akun tanpa transaksi (SQL)": {
@@ -168,14 +168,13 @@
         },
         "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": {
             "blocked": true,
-            "result": "exception_500: QueryException 23503",
+            "result": "rejected: Purchase Order sudah tidak tersedia.",
             "job_sheet_yatim": false
         }
     },
     "http_500_defects": {
         "1B DELETE akun ditahan → customer membuat Inquiry (InquiryController::store)": "exception_500: QueryException 23503",
-        "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": "exception_500: QueryException 23503",
-        "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": "exception_500: QueryException 23503"
+        "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": "exception_500: QueryException 23503"
     },
     "results": [
         {
@@ -193,7 +192,7 @@
         {
             "check": "A migrate --path 9B exit 0",
             "pass": true,
-            "detail": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.72ms DONE"
+            "detail": "INFO Running migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 10.60ms DONE"
         },
         {
             "check": "B kelima FK hulu RESTRICT",
@@ -336,7 +335,7 @@
                 "2B DELETE Inquiry ditahan → DPB membuat Quotation (DpbQuotationController::store)": "rejected: Inquiry sudah tidak tersedia.",
                 "3B DELETE Inquiry ditahan → DPB kelayakan outhouse membuat VQ (DpbInquiryController::updateFeasibility)": "exception_500: QueryException 23503",
                 "4B DELETE Quotation ditahan → customer menyetujui + PO (CustomerQuotationController::updateStatus)": "rejected: Penawaran sudah tidak tersedia.",
-                "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": "exception_500: QueryException 23503"
+                "5B DELETE PO customer ditahan → DPB membuat Job Sheet (DpbJobSheetController::store)": "rejected: Purchase Order sudah tidak tersedia."
             }
         },
         {
@@ -347,7 +346,7 @@
         {
             "check": "J rollback 9B: kelima FK kembali CASCADE; seluruh katalog = mirror development (6 RESTRICT tetap)",
             "pass": true,
-            "detail": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete ..... 8.96ms DONE"
+            "detail": "INFO Rolling back migrations. 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete .... 11.04ms DONE"
         },
         {
             "check": "K repository kembali ke kondisi sebelum 9B",
@@ -368,7 +367,7 @@
             "check": "I lock_timeout: 55P03 setelah ±5 s, tidak tercatat, tanpa perubahan parsial",
             "pass": true,
             "detail": {
-                "waited_s": 5.01
+                "waited_s": 5.04
             }
         },
         {

@@ -55,24 +55,34 @@ class DpbJobSheetController extends Controller
             'details' => 'nullable|string',
         ]);
 
-        $purchaseOrder->load('quotation.inquiry');
-        $inquiry = $purchaseOrder->quotation->inquiry;
-        
-        $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
         $alreadyCreated = false;
+        $missing = false;
 
-        DB::transaction(function () use ($purchaseOrder, $inquiry, $validated, $executionType, &$alreadyCreated) {
-            if ($purchaseOrder->jobSheet()->lockForUpdate()->exists()) {
+        DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing) {
+            // CP10D: lock the parent Purchase Order first and decide on the locked row, not the
+            // route-bound snapshot. This serialises concurrent creations (no second Job Sheet) and turns a
+            // PO deleted after route binding into a controlled response instead of an FK violation (23503 → 500).
+            $lockedPo = PurchaseOrder::whereKey($purchaseOrder->getKey())->lockForUpdate()->first();
+
+            if (! $lockedPo) {
+                $missing = true;
+                return;
+            }
+
+            if ($lockedPo->jobSheet()->exists()) {
                 $alreadyCreated = true;
                 return;
             }
+
+            $inquiry = $lockedPo->quotation->inquiry;
+            $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
 
             $jobSheetNumber = $validated['job_sheet_number'];
             if (JobSheet::where('job_sheet_number', $jobSheetNumber)->lockForUpdate()->exists()) {
                 $jobSheetNumber = $this->generateJobSheetNumber($inquiry, true);
             }
 
-            $purchaseOrder->jobSheet()->create([
+            $lockedPo->jobSheet()->create([
                 'job_sheet_number' => $jobSheetNumber,
                 'execution_type' => $executionType,
                 'status' => 'pending',
@@ -81,6 +91,11 @@ class DpbJobSheetController extends Controller
                 'details' => $validated['details'] ?? null,
             ]);
         });
+
+        if ($missing) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Purchase Order sudah tidak tersedia.');
+        }
 
         if ($alreadyCreated) {
             return redirect()->route('dpb.job-sheets.index')

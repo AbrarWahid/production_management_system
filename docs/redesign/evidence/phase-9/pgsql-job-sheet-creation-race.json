@@ -1,0 +1,149 @@
+{
+    "scenarios": {
+        "A1 creation antre dulu, DELETE PO sesudahnya": {
+            "creation_waited": true,
+            "delete_waited": true,
+            "creation": {
+                "result": "created: Job Sheet berhasil diregistrasi.",
+                "http": 302,
+                "location": "http://localhost/dpb/job-sheets"
+            },
+            "delete": "23001",
+            "po": true,
+            "job_sheets": 1
+        },
+        "A2 transaksi creation ditahan, DELETE PO": {
+            "delete_waited": true,
+            "delete": "23001",
+            "po": true,
+            "job_sheets": 1
+        },
+        "B1 DELETE PO antre dulu, creation sesudahnya": {
+            "delete_waited": true,
+            "creation_waited": true,
+            "delete": "ok:1",
+            "creation": {
+                "result": "rejected: Purchase Order sudah tidak tersedia.",
+                "http": 302,
+                "location": "http://localhost/dpb/job-sheets"
+            },
+            "po": false,
+            "job_sheets": 0
+        },
+        "B2 DELETE PO ditahan, creation nyata": {
+            "creation_waited": true,
+            "creation": {
+                "result": "rejected: Purchase Order sudah tidak tersedia.",
+                "http": 302,
+                "location": "http://localhost/dpb/job-sheets"
+            },
+            "po": false,
+            "job_sheets": 0
+        },
+        "C dua creation bersamaan": {
+            "both_waited": true,
+            "results": [
+                "rejected: Job Sheet untuk Purchase Order ini sudah dibuat.",
+                "created: Job Sheet berhasil diregistrasi."
+            ],
+            "http": [
+                302,
+                302
+            ],
+            "po": true,
+            "job_sheets": 1
+        }
+    },
+    "results": [
+        {
+            "check": "mirror development: 7C + 8E + 9B diterapkan (11 FK RESTRICT)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A1 creation membuat 1 Job Sheet; DELETE PO menunggu lalu 23001 (RESTRICT); PO & Job Sheet tetap",
+            "pass": true,
+            "detail": {
+                "creation_waited": true,
+                "delete_waited": true,
+                "creation": {
+                    "result": "created: Job Sheet berhasil diregistrasi.",
+                    "http": 302,
+                    "location": "http://localhost/dpb/job-sheets"
+                },
+                "delete": "23001",
+                "po": true,
+                "job_sheets": 1
+            }
+        },
+        {
+            "check": "A2 DELETE PO menunggu lalu 23001; Job Sheet tetap",
+            "pass": true,
+            "detail": {
+                "delete_waited": true,
+                "delete": "23001",
+                "po": true,
+                "job_sheets": 1
+            }
+        },
+        {
+            "check": "B1 DELETE PO berhasil; creation menunggu lalu 302 \"Purchase Order sudah tidak tersedia.\"; 0 Job Sheet",
+            "pass": true,
+            "detail": {
+                "delete_waited": true,
+                "creation_waited": true,
+                "delete": "ok:1",
+                "creation": {
+                    "result": "rejected: Purchase Order sudah tidak tersedia.",
+                    "http": 302,
+                    "location": "http://localhost/dpb/job-sheets"
+                },
+                "po": false,
+                "job_sheets": 0
+            }
+        },
+        {
+            "check": "B2 creation menunggu lalu 302 \"Purchase Order sudah tidak tersedia.\"; 0 Job Sheet; tanpa 500",
+            "pass": true,
+            "detail": {
+                "creation_waited": true,
+                "creation": {
+                    "result": "rejected: Purchase Order sudah tidak tersedia.",
+                    "http": 302,
+                    "location": "http://localhost/dpb/job-sheets"
+                },
+                "po": false,
+                "job_sheets": 0
+            }
+        },
+        {
+            "check": "C dua creation → tepat 1 Job Sheet; yang lain \"Job Sheet untuk Purchase Order ini sudah dibuat.\"",
+            "pass": true,
+            "detail": {
+                "both_waited": true,
+                "results": [
+                    "rejected: Job Sheet untuk Purchase Order ini sudah dibuat.",
+                    "created: Job Sheet berhasil diregistrasi."
+                ],
+                "http": [
+                    302,
+                    302
+                ],
+                "po": true,
+                "job_sheets": 1
+            }
+        },
+        {
+            "check": "tanpa deadlock (40P01), tanpa exception_500, tanpa Job Sheet yatim",
+            "pass": true,
+            "detail": {
+                "orphans": 0
+            }
+        },
+        {
+            "check": "cleanup: 7C/8E/9B tidak tercatat; 11 FK CASCADE (baseline test)",
+            "pass": true,
+            "detail": null
+        }
+    ]
+}
