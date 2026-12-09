@@ -29,6 +29,14 @@ $TABLES = ['users', 'inquiries', 'vendor_quotations', 'quotations', 'purchase_or
 $counts = fn () => collect($TABLES)->mapWithKeys(fn ($t) => [$t => DB::table($t)->count()])->all();
 $diff = fn (array $a, array $b) => collect($a)->map(fn ($n, $t) => $b[$t] - $n)->filter()->all();
 
+// CP8E: this script characterises the historical CASCADE behaviour (CP8A). The CP8E migration's own harness
+// (finance-restrict-migration.php) covers RESTRICT; refuse to run rather than report a misleading matrix.
+$financeRules = array_map(fn ($r) => substr($r->d, strrpos($r->d, ' ') + 1), DB::select("select pg_get_constraintdef(oid) d from pg_constraint where conname in ('receipts_invoice_id_foreign', 'invoices_job_sheet_id_foreign', 'outbound_pos_job_sheet_id_foreign', 'delivery_orders_job_sheet_id_foreign')"));
+if ($financeRules !== ['CASCADE', 'CASCADE', 'CASCADE', 'CASCADE']) {
+    fwrite(STDERR, "cascade-audit.php membutuhkan baseline CASCADE pada keempat FK dokumen; gunakan finance-restrict-migration.php untuk RESTRICT.\n");
+    exit(1);
+}
+
 fixture(true); // isolated test DB: fixture rows only (customer, inquiry, quotation, PO, completed job sheet, DO, invoice)
 DB::beginTransaction();
 $report = ['mirror' => 'vendor FKs RESTRICT (as development after CP7F), inside the rolled-back transaction'];

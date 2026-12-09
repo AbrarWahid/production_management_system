@@ -1,0 +1,274 @@
+{
+    "migrate": {
+        "code": 0,
+        "error": null,
+        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 11.94ms DONE"
+    },
+    "rollback": {
+        "code": 0,
+        "error": null,
+        "output": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 8.39ms DONE"
+    },
+    "documents": {
+        "1 invoice berkuitansi (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "1b invoice berkuitansi (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "2 Job Sheet dengan invoice": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "3 Job Sheet dengan PO Vendor": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "4 Job Sheet dengan DO": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "5 Job Sheet completed dengan semua dokumen (SQL)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "5b Job Sheet completed dengan semua dokumen (Eloquent)": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "6 hulu: quotation": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "6b hulu: akun customer": {
+            "sqlstate": "23001",
+            "note": null
+        },
+        "7 Job Sheet pending tanpa dokumen": {
+            "sqlstate": null,
+            "note": 1
+        },
+        "8 insert/update normal": {
+            "sqlstate": null,
+            "note": "ok"
+        }
+    },
+    "concurrency": {
+        "C1 insert invoice ditahan vs DELETE Job Sheet": {
+            "blocked": true,
+            "delete": "23001",
+            "invoice_ada": true
+        },
+        "C2a insert kuitansi ditahan vs DELETE invoice": {
+            "blocked": true,
+            "delete": "23001",
+            "kuitansi_ada": true
+        },
+        "C2b DELETE invoice ditahan vs insert kuitansi": {
+            "blocked": true,
+            "insert": "23503",
+            "kuitansi_yatim": false
+        },
+        "C3a DELETE Job Sheet ditahan vs request DO": {
+            "blocked": true,
+            "do": "rejected: Job Sheet sudah tidak tersedia."
+        },
+        "C3b pembuatan DO ditahan vs DELETE Job Sheet (DPB)": {
+            "blocked": true,
+            "delete": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+            "do_ada": true
+        },
+        "C4a DELETE Job Sheet ditahan vs request PO Vendor": {
+            "blocked": true,
+            "po": "not_found_404 (ModelNotFoundException → 404)",
+            "po_yatim": false
+        },
+        "C4b pembuatan PO Vendor ditahan vs DELETE Job Sheet (DPB)": {
+            "blocked": true,
+            "delete": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+            "po_ada": true
+        },
+        "C5a dua DELETE paralel Job Sheet berinvoice": {
+            "blocked": true,
+            "deletes": [
+                "23001",
+                "23001"
+            ],
+            "invoice_ada": true
+        },
+        "C5b dua DELETE DPB paralel Job Sheet pending tanpa dokumen": {
+            "blocked": true,
+            "deletes": [
+                "deleted: Job Sheet berhasil dihapus secara permanen.",
+                "rejected: Job Sheet sudah tidak tersedia."
+            ]
+        }
+    },
+    "results": [
+        {
+            "check": "baseline: database test, tanpa sesi lain, migration belum tercatat, keempat FK CASCADE",
+            "pass": true,
+            "detail": {
+                "other_sessions": 0,
+                "rules": [
+                    "CASCADE",
+                    "CASCADE",
+                    "CASCADE",
+                    "CASCADE"
+                ]
+            }
+        },
+        {
+            "check": "A keempat FK RESTRICT",
+            "pass": true,
+            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 11.94ms DONE"
+        },
+        {
+            "check": "B/C nama, tabel/kolom referensi, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "D migration tercatat tepat satu kali di batch baru",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "E tidak ada migration lain yang ikut",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "F data identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "L constraint lain (termasuk FK vendor dan unique CP5B) tidak berubah",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.1 invoice berkuitansi tidak dapat dihapus (SQL & Eloquent) — 23001",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.2–5.4 Job Sheet dengan invoice / PO Vendor / DO — 23001",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.5 Job Sheet completed dengan semua dokumen (SQL & Eloquent) — 23001",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.6 hapus hulu (quotation, akun customer) tidak dapat menghapus dokumen — 23001",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.7 Job Sheet pending tanpa dokumen tetap dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.8 insert/update normal berhasil",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "§5.9 nilai Finance invoice tidak berubah",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C1 DELETE Job Sheet menunggu lalu 23001; invoice tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C2a DELETE invoice menunggu lalu 23001; kuitansi tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C2b insert kuitansi menunggu lalu 23503; tanpa yatim",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C3a request DO ditolak terkontrol (tanpa 500)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C3b DELETE DPB ditolak, DO tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C4a request PO Vendor → 404 (ModelNotFoundException), tanpa 500 & tanpa PO yatim",
+            "pass": true,
+            "detail": "not_found_404 (ModelNotFoundException → 404)"
+        },
+        {
+            "check": "C4b DELETE DPB ditolak, PO Vendor tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C5a dua DELETE paralel → keduanya 23001; invoice tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C5b dua DELETE DPB → satu berhasil, satu \"sudah tidak tersedia\"",
+            "pass": true,
+            "detail": [
+                "deleted: Job Sheet berhasil dihapus secara permanen.",
+                "rejected: Job Sheet sudah tidak tersedia."
+            ]
+        },
+        {
+            "check": "C* tanpa deadlock (40P01) dan tanpa exception_500",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "I rollback: keempat FK kembali CASCADE; seluruh katalog identik baseline",
+            "pass": true,
+            "detail": "INFO Rolling back migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 8.39ms DONE"
+        },
+        {
+            "check": "J migration repository kembali sesuai baseline",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "K reapply → RESTRICT lagi",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "G FK ke-4 tidak sesuai: gagal setelah 3 ALTER, tidak tercatat, ketiga FK pertama tetap CASCADE",
+            "pass": true,
+            "detail": "RuntimeException Constraint delivery_orders.delivery_orders_job_sheet_id_foreign tidak sesuai kondisi yang diharapkan (FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DE"
+        },
+        {
+            "check": "H lock_timeout: 55P03 setelah ±5 s, tidak tercatat, tidak ada perubahan parsial",
+            "pass": true,
+            "detail": {
+                "waited_s": 5.01
+            }
+        },
+        {
+            "check": "cleanup: tidak tercatat, keempat FK CASCADE, katalog & repository = baseline",
+            "pass": true,
+            "detail": null
+        }
+    ]
+}

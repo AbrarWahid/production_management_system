@@ -12,7 +12,7 @@
         "invoices": 1,
         "receipts": 1,
         "payments": 1,
-        "vendors": 13
+        "vendors": 31
     },
     "pages_before": {
         "Finance · Invoice": 200,
