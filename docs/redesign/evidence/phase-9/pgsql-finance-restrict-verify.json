@@ -1,0 +1,229 @@
+{
+    "baseline_rules": {
+        "delivery_orders_job_sheet_id_foreign": "CASCADE",
+        "invoices_job_sheet_id_foreign": "CASCADE",
+        "outbound_pos_job_sheet_id_foreign": "CASCADE",
+        "receipts_invoice_id_foreign": "CASCADE"
+    },
+    "phase_a_rules": {
+        "delivery_orders_job_sheet_id_foreign": "RESTRICT",
+        "invoices_job_sheet_id_foreign": "RESTRICT",
+        "outbound_pos_job_sheet_id_foreign": "RESTRICT",
+        "receipts_invoice_id_foreign": "RESTRICT"
+    },
+    "phase_a": {
+        "1 invoice dengan kuitansi (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "1b invoice dengan kuitansi (Eloquent)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "2 Job Sheet hanya dengan invoice (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "3 Job Sheet hanya dengan PO Vendor (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "4 Job Sheet hanya dengan DO (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "5 Job Sheet dengan semua dokumen, completed\/paid (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "5b Job Sheet dengan semua dokumen (Eloquent)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "6 hulu: PO customer dengan rantai berdokumen (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "6b hulu: akun customer dengan rantai berdokumen (SQL)": {
+            "sqlstate": "23001",
+            "removed": [],
+            "note": null
+        },
+        "7 kuitansi saja (anak, SQL)": {
+            "sqlstate": null,
+            "removed": {
+                "receipts": 1
+            },
+            "note": 1
+        },
+        "8 invoice tanpa kuitansi (SQL)": {
+            "sqlstate": null,
+            "removed": {
+                "invoices": 1,
+                "receipts": 1
+            },
+            "note": 1
+        },
+        "9 Job Sheet pending tanpa dokumen (SQL)": {
+            "sqlstate": null,
+            "removed": [],
+            "note": 1
+        },
+        "10 insert\/update normal (invoice\/kuitansi\/PO Vendor\/DO + status)": {
+            "sqlstate": null,
+            "removed": {
+                "job_sheets": -1,
+                "outbound_pos": -1,
+                "delivery_orders": -1,
+                "invoices": -1,
+                "receipts": -1
+            },
+            "note": "ok"
+        },
+        "11 pindah anak ke Job Sheet tidak ada (update FK)": {
+            "sqlstate": "23503",
+            "removed": [],
+            "note": null
+        },
+        "12 controller destroy Job Sheet completed berdokumen": {
+            "sqlstate": null,
+            "removed": [],
+            "note": "error: Hanya Job Sheet dengan status Pending yang dapat dihapus."
+        },
+        "13 controller destroy Job Sheet pending tanpa dokumen": {
+            "sqlstate": null,
+            "removed": [],
+            "note": "Job Sheet berhasil dihapus secara permanen."
+        }
+    },
+    "phase_b_harness": {
+        "concurrency": "21\/21 skenario lulus",
+        "delete race 8B": "19\/19 skenario lulus",
+        "DO race 8C": "10\/10 skenario lulus",
+        "precision": "48\/48 pemeriksaan lulus"
+    },
+    "checks": [
+        {
+            "check": "A0 keempat FK RESTRICT di dalam transaksi; atribut lain identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A1 invoice berkuitansi ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A2–A4 Job Sheet dengan invoice \/ PO Vendor \/ DO ditolak 23001",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A5 Job Sheet completed dengan semua dokumen paid ditolak 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A6 hapus hulu (PO customer, akun customer) ikut ditolak karena rantai berdokumen",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A7 hapus dokumen anak tetap diizinkan (kuitansi; invoice tanpa kuitansi)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A8 Job Sheet pending tanpa dokumen tetap dapat dihapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A9 insert\/update normal tidak terdampak",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A10 update FK ke induk tidak ada tetap 23503",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A11 controller: completed ditolak pesan aplikasi; pending tanpa dokumen terhapus",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A12 rollback: keempat FK kembali CASCADE identik baseline; data identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B0 DDL RESTRICT ter-commit di test DB",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B1 paralel: insert invoice ditahan → DELETE Job Sheet menunggu lalu 23001; invoice & Job Sheet tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "delete": "23001"
+            }
+        },
+        {
+            "check": "B2 paralel: DELETE Job Sheet ditahan → request DO menunggu lalu ditolak terkontrol (tanpa 500)",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "do": "rejected: Job Sheet sudah tidak tersedia."
+            }
+        },
+        {
+            "check": "B3 paralel: DELETE invoice ditahan → insert kuitansi menunggu lalu 23503 (tanpa yatim; sama seperti CASCADE)",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "receipt": "23503"
+            }
+        },
+        {
+            "check": "B4 harness concurrency lulus dengan RESTRICT",
+            "pass": true,
+            "detail": "21\/21 skenario lulus"
+        },
+        {
+            "check": "B4 harness delete race 8B lulus dengan RESTRICT",
+            "pass": true,
+            "detail": "19\/19 skenario lulus"
+        },
+        {
+            "check": "B4 harness DO race 8C lulus dengan RESTRICT",
+            "pass": true,
+            "detail": "10\/10 skenario lulus"
+        },
+        {
+            "check": "B4 harness precision lulus dengan RESTRICT",
+            "pass": true,
+            "detail": "48\/48 pemeriksaan lulus"
+        },
+        {
+            "check": "B5 CASCADE dipulihkan; seluruh katalog FK identik baseline",
+            "pass": true,
+            "detail": {
+                "delivery_orders_job_sheet_id_foreign": "CASCADE",
+                "invoices_job_sheet_id_foreign": "CASCADE",
+                "outbound_pos_job_sheet_id_foreign": "CASCADE",
+                "receipts_invoice_id_foreign": "CASCADE"
+            }
+        }
+    ]
+}
