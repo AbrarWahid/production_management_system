@@ -178,13 +178,29 @@ class DpbQuotationController extends Controller
 
     public function destroy(Quotation $quotation)
     {
-        if (!in_array($quotation->status, ['pending_customer_approval', 'rejected'])) {
-            return back()->with('error', 'Quotation yang sudah disetujui tidak dapat dihapus.');
-        }
+        // CP8B: decide on the locked, current row, not the route-bound snapshot. FOR UPDATE serialises
+        // against the customer approval (which locks this row before creating the PO) and against any
+        // PO insert (its FK check needs a key-share lock on this row).
+        $result = DB::transaction(function () use ($quotation) {
+            $locked = Quotation::whereKey($quotation->getKey())->lockForUpdate()->first();
 
-        $quotation->delete();
+            if (! $locked) {
+                return 'missing';
+            }
+            if (! in_array($locked->status, ['pending_customer_approval', 'rejected'], true) || $locked->purchaseOrder()->exists()) {
+                return 'blocked';
+            }
 
-        return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil dihapus secara permanen.');
+            $locked->delete();
+
+            return 'deleted';
+        });
+
+        return match ($result) {
+            'deleted' => redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil dihapus secara permanen.'),
+            'missing' => redirect()->route('dpb.quotations.index')->with('error', 'Quotation sudah tidak tersedia.'),
+            default => back()->with('error', 'Quotation yang sudah disetujui tidak dapat dihapus.'),
+        };
     }
 
     public function print(Quotation $quotation)

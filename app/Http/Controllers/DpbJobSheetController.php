@@ -163,12 +163,32 @@ class DpbJobSheetController extends Controller
 
     public function destroy(JobSheet $jobSheet)
     {
-        if ($jobSheet->status !== 'pending') {
-            return back()->with('error', 'Hanya Job Sheet dengan status Pending yang dapat dihapus.');
-        }
+        // CP8B: decide on the locked, current row, not the route-bound snapshot. FOR UPDATE also
+        // serialises against vendor PO / invoice / PPC writers (they lock this row first) and against
+        // any child insert (its FK check needs a key-share lock on this row).
+        $result = DB::transaction(function () use ($jobSheet) {
+            $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->first();
 
-        $jobSheet->delete();
+            if (! $locked) {
+                return 'missing';
+            }
+            if ($locked->status !== 'pending') {
+                return 'not_pending';
+            }
+            if ($locked->outboundPo()->exists() || $locked->deliveryOrder()->exists() || $locked->invoice()->exists()) {
+                return 'has_documents';
+            }
 
-        return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil dihapus secara permanen.');
+            $locked->delete();
+
+            return 'deleted';
+        });
+
+        return match ($result) {
+            'deleted' => redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil dihapus secara permanen.'),
+            'missing' => redirect()->route('dpb.job-sheets.index')->with('error', 'Job Sheet sudah tidak tersedia.'),
+            'has_documents' => back()->with('error', 'Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.'),
+            default => back()->with('error', 'Hanya Job Sheet dengan status Pending yang dapat dihapus.'),
+        };
     }
 }

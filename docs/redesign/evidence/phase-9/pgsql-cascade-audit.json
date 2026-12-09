@@ -12,7 +12,7 @@
         "invoices": 1,
         "receipts": 1,
         "payments": 1,
-        "vendors": 7
+        "vendors": 13
     },
     "pages_before": {
         "Finance · Invoice": 200,
@@ -251,22 +251,28 @@
         {
             "scenario": "A3 Quotation destroy dengan model basi: dimuat saat pending, lalu customer menyetujui + PO terbit sebelum destroy",
             "sqlstate": null,
-            "removed": [],
+            "removed": {
+                "quotations": -1,
+                "purchase_orders": -1
+            },
             "note": {
-                "respons": "status: Quotation berhasil dihapus secara permanen.",
-                "quotation_approved_masih_ada": false,
-                "po_customer_masih_ada": false
+                "respons": "error: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "quotation_approved_masih_ada": true,
+                "po_customer_masih_ada": true
             },
             "restored": true
         },
         {
             "scenario": "A4 Job Sheet destroy dengan model basi: dimuat saat pending, lalu Logistik menerbitkan PO Vendor sebelum destroy",
             "sqlstate": null,
-            "removed": [],
+            "removed": {
+                "job_sheets": -1,
+                "outbound_pos": -1
+            },
             "note": {
-                "respons": "status: Job Sheet berhasil dihapus secara permanen.",
-                "job_sheet_masih_ada": false,
-                "po_vendor_masih_ada": false
+                "respons": "error: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+                "job_sheet_masih_ada": true,
+                "po_vendor_masih_ada": true
             },
             "restored": true
         }

@@ -1,0 +1,187 @@
+[
+    {
+        "scenario": "A quotation pending tanpa PO → terhapus",
+        "pass": true,
+        "detail": {
+            "result": "deleted: Quotation berhasil dihapus secara permanen.",
+            "ms": 55
+        }
+    },
+    {
+        "scenario": "B quotation rejected tanpa PO → terhapus",
+        "pass": true,
+        "detail": {
+            "result": "deleted: Quotation berhasil dihapus secara permanen.",
+            "ms": 54
+        }
+    },
+    {
+        "scenario": "C quotation approved → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+            "ms": 50
+        }
+    },
+    {
+        "scenario": "D quotation pending tetapi sudah punya PO → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+            "ms": 52
+        }
+    },
+    {
+        "scenario": "E approval (lock + approved + PO) commit sebelum DELETE mendapat lock → DELETE ditolak",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "ms": 73
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "F PO dibuat (tanpa ubah status) sebelum DELETE mendapat lock → DELETE ditolak",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "ms": 47
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "G Job Sheet pending tanpa dokumen → terhapus",
+        "pass": true,
+        "detail": {
+            "result": "deleted: Job Sheet berhasil dihapus secara permanen.",
+            "ms": 57
+        }
+    },
+    {
+        "scenario": "H Job Sheet in_progress → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+            "ms": 50
+        }
+    },
+    {
+        "scenario": "I Job Sheet completed → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+            "ms": 50
+        }
+    },
+    {
+        "scenario": "J Job Sheet pending tetapi punya PO Vendor → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+            "ms": 28
+        }
+    },
+    {
+        "scenario": "K Job Sheet pending tetapi punya Delivery Order → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+            "ms": 53
+        }
+    },
+    {
+        "scenario": "L Job Sheet pending tetapi punya Invoice → ditolak",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+            "ms": 57
+        }
+    },
+    {
+        "scenario": "M status → in_progress commit sebelum DELETE mendapat lock → DELETE ditolak",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+                "ms": 47
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "N PO Vendor dibuat (Logistik) sebelum DELETE mendapat lock → DELETE ditolak, PO Vendor tetap",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+                "ms": 73
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "N2 DO dibuat tanpa lock Job Sheet (FK key-share) → DELETE menunggu lalu ditolak",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+                "ms": 75
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "N3 invoice dibuat sebelum DELETE mendapat lock → DELETE ditolak, invoice tetap",
+        "pass": true,
+        "detail": {
+            "delete": {
+                "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+                "ms": 71
+            },
+            "delete_was_blocked": true
+        }
+    },
+    {
+        "scenario": "O dua DELETE quotation bersamaan → tepat satu sukses, satu 'sudah tidak tersedia'",
+        "pass": true,
+        "detail": {
+            "blocked": 2,
+            "results": [
+                {
+                    "result": "rejected: Quotation sudah tidak tersedia.",
+                    "ms": 61
+                },
+                {
+                    "result": "deleted: Quotation berhasil dihapus secara permanen.",
+                    "ms": 61
+                }
+            ]
+        }
+    },
+    {
+        "scenario": "O dua DELETE jobsheet bersamaan → tepat satu sukses, satu 'sudah tidak tersedia'",
+        "pass": true,
+        "detail": {
+            "blocked": 2,
+            "results": [
+                {
+                    "result": "rejected: Job Sheet sudah tidak tersedia.",
+                    "ms": 82
+                },
+                {
+                    "result": "deleted: Job Sheet berhasil dihapus secara permanen.",
+                    "ms": 82
+                }
+            ]
+        }
+    },
+    {
+        "scenario": "P tidak ada dokumen hilang akibat race (lihat flag exists pada E\/F\/M\/N\/N2\/N3)",
+        "pass": true,
+        "detail": []
+    }
+]
