@@ -54,38 +54,37 @@ class LogistikDeliveryOrderController extends Controller
 
     public function store(Request $request, JobSheet $jobSheet)
     {
-        if ($jobSheet->status !== 'completed') {
-            return redirect()->route('logistik.delivery-orders.index')
-                ->with('error', 'Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.');
-        }
+        // CP8C: every decision uses the Job Sheet row locked inside the transaction, not the route-bound
+        // snapshot. Lock order matches the other Job Sheet writers (destroy, vendor PO, PPC, invoice):
+        // Job Sheet row first, then its documents. Checks keep their original order (status, existing DO,
+        // then input validation); a validation failure rolls the transaction back.
+        $result = DB::transaction(function () use ($request, $jobSheet) {
+            $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->first();
 
-        if ($jobSheet->deliveryOrder) {
-            return redirect()->route('logistik.delivery-orders.index')
-                ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
-        }
-
-        $validated = $request->validate([
-            'do_number' => 'required|string',
-            'delivery_date' => 'required|date',
-            'quantity' => 'required|string|max:255',
-            'description' => 'required|string',
-            'forwarding_instructions' => 'nullable|string'
-        ]);
-
-        $alreadyCreated = false;
-
-        DB::transaction(function () use ($jobSheet, $validated, &$alreadyCreated) {
-            if ($jobSheet->deliveryOrder()->lockForUpdate()->exists()) {
-                $alreadyCreated = true;
-                return;
+            if (! $locked) {
+                return 'missing';
             }
+            if ($locked->status !== 'completed') {
+                return 'not_completed';
+            }
+            if ($locked->deliveryOrder()->exists()) {
+                return 'exists';
+            }
+
+            $validated = $request->validate([
+                'do_number' => 'required|string',
+                'delivery_date' => 'required|date',
+                'quantity' => 'required|string|max:255',
+                'description' => 'required|string',
+                'forwarding_instructions' => 'nullable|string'
+            ]);
 
             $doNumber = $validated['do_number'];
             if (DeliveryOrder::where('do_number', $doNumber)->lockForUpdate()->exists()) {
                 $doNumber = $this->generateDoNumber(true);
             }
 
-            $jobSheet->deliveryOrder()->create([
+            $locked->deliveryOrder()->create([
                 'do_number' => $doNumber,
                 'delivery_date' => $validated['delivery_date'],
                 'quantity' => $validated['quantity'],
@@ -93,15 +92,18 @@ class LogistikDeliveryOrderController extends Controller
                 'forwarding_instructions' => $validated['forwarding_instructions'],
                 'status' => 'delivered'
             ]);
+
+            return 'created';
         });
 
-        if ($alreadyCreated) {
-            return redirect()->route('logistik.delivery-orders.index')
-                ->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.');
-        }
+        $redirect = redirect()->route('logistik.delivery-orders.index');
 
-        return redirect()->route('logistik.delivery-orders.index')
-            ->with('status', 'Delivery Order berhasil diterbitkan.');
+        return match ($result) {
+            'created' => $redirect->with('status', 'Delivery Order berhasil diterbitkan.'),
+            'missing' => $redirect->with('error', 'Job Sheet sudah tidak tersedia.'),
+            'not_completed' => $redirect->with('error', 'Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.'),
+            default => $redirect->with('error', 'Delivery Order untuk Job Sheet ini sudah ada.'),
+        };
     }
 
     public function edit(DeliveryOrder $deliveryOrder)
