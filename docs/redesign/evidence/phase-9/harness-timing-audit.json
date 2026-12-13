@@ -1,0 +1,214 @@
+{
+  "moderate_contention_2_hogs_per_core": {
+    "cpus": 4,
+    "hogs_under_contention": 8,
+    "samples": 10,
+    "boot_idle": {
+      "ms": [
+        142,
+        143,
+        146,
+        147,
+        148,
+        148,
+        150,
+        151,
+        152,
+        153
+      ],
+      "median": 148,
+      "max": 153
+    },
+    "replay_idle": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      }
+    },
+    "boot_contended": {
+      "ms": [
+        473,
+        530,
+        540,
+        555,
+        566,
+        580,
+        588,
+        610,
+        630,
+        644
+      ],
+      "median": 580,
+      "max": 644
+    },
+    "replay_contended": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      }
+    },
+    "inverted_order_idle": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 0,
+        "of": 1,
+        "failed_signatures": [
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1532ms)",
+            "created (62ms)"
+          ]
+        ]
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 0,
+        "of": 1,
+        "failed_signatures": [
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1525ms)",
+            "created (31ms)"
+          ]
+        ]
+      }
+    }
+  },
+  "heavy_contention_6_hogs_per_core": {
+    "cpus": 4,
+    "hogs_under_contention": 24,
+    "samples": 10,
+    "boot_idle": {
+      "ms": [
+        142,
+        144,
+        144,
+        145,
+        148,
+        148,
+        150,
+        151,
+        151,
+        177
+      ],
+      "median": 148,
+      "max": 177
+    },
+    "replay_idle": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 10,
+        "of": 10,
+        "failed_signatures": []
+      }
+    },
+    "boot_contended": {
+      "ms": [
+        942,
+        1107,
+        1408,
+        1455,
+        1485,
+        1710,
+        1902,
+        1986,
+        2369,
+        2587
+      ],
+      "median": 1710,
+      "max": 2587
+    },
+    "replay_contended": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 6,
+        "of": 10,
+        "failed_signatures": [
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1927ms)",
+            "created (420ms)"
+          ],
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1628ms)",
+            "created (492ms)"
+          ],
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1851ms)",
+            "created (423ms)"
+          ],
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1812ms)",
+            "created (384ms)"
+          ]
+        ]
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 4,
+        "of": 10,
+        "failed_signatures": [
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1881ms)",
+            "created (403ms)"
+          ],
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1779ms)",
+            "created (346ms)"
+          ],
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1686ms)",
+            "created (298ms)"
+          ],
+          [
+            "created (1709ms)",
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (284ms)"
+          ],
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1849ms)",
+            "created (211ms)"
+          ],
+          [
+            "created (1692ms)",
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (502ms)"
+          ]
+        ]
+      }
+    },
+    "inverted_order_idle": {
+      "kuitansi: lock_timeout terkendali": {
+        "passed": 0,
+        "of": 1,
+        "failed_signatures": [
+          [
+            "rejected: Kuitansi untuk Invoice ini sudah ada. (1550ms)",
+            "created (61ms)"
+          ]
+        ]
+      },
+      "logistik: request kedua menunggu lock lalu ditolak": {
+        "passed": 0,
+        "of": 1,
+        "failed_signatures": [
+          [
+            "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]} (1526ms)",
+            "created (36ms)"
+          ]
+        ]
+      }
+    }
+  },
+  "reference_10e_failures": [
+    "FAIL kuitansi: lock_timeout terkendali  [\"rejected: Kuitansi untuk Invoice ini sudah ada. (1717ms)\",\"created (180ms)\"]",
+    "FAIL logistik: request kedua menunggu lock lalu ditolak  [\"validation: {\\\"status\\\":[\\\"PO Vendor ini sudah diselesaikan sebelumnya.\\\"]} (1674ms)\",\"created (261ms)\"]"
+  ]
+}
