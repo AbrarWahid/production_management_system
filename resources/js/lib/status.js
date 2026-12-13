@@ -12,14 +12,14 @@ export const STATUS_TONES = ['neutral', 'info', 'warning', 'success', 'danger'];
 
 export const STATUS = {
     inquiry: {
-        pending: { tone: 'warning', label: { internal: 'Pending Approval', customer: 'Menunggu Peninjauan' } },
-        feasible_inhouse: { tone: 'success', label: { internal: 'Approved (Inhouse)', customer: 'Disetujui' } },
-        feasible_outhouse: { tone: 'success', label: { internal: 'Approved (Outhouse)', customer: 'Disetujui' } },
-        rejected: { tone: 'danger', label: { internal: 'Rejected', customer: 'Ditolak' } },
+        pending: { tone: 'warning', label: { internal: 'Menunggu Kajian', customer: 'Menunggu Peninjauan' } },
+        feasible_inhouse: { tone: 'success', label: { internal: 'Layak (Inhouse)', customer: 'Disetujui' } },
+        feasible_outhouse: { tone: 'success', label: { internal: 'Layak (Outhouse)', customer: 'Disetujui' } },
+        rejected: { tone: 'danger', label: { internal: 'Ditolak', customer: 'Ditolak' } },
     },
     quotation: {
-        draft: { tone: 'neutral', label: { internal: 'Draft', customer: 'Draft' } },
-        pending_customer_approval: { tone: 'warning', label: { internal: 'Pending Approval', customer: 'Menunggu Persetujuan Anda' } },
+        draft: { tone: 'neutral', label: { internal: 'Draf', customer: 'Draf' } },
+        pending_customer_approval: { tone: 'warning', label: { internal: 'Menunggu Persetujuan Customer', customer: 'Menunggu Persetujuan Anda' } },
         approved: { tone: 'success', label: { internal: 'Disetujui', customer: 'Disetujui' } },
         rejected: { tone: 'danger', label: { internal: 'Ditolak', customer: 'Ditolak' } },
     },

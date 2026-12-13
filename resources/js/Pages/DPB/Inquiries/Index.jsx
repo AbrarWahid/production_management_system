@@ -11,10 +11,10 @@ const DELETABLE = ['pending', 'rejected'];
 
 const FILTERS = [
     { value: 'all', label: 'Semua' },
-    { value: 'pending', label: 'Pending' },
+    { value: 'pending', label: 'Menunggu' },
     { value: 'feasible_inhouse', label: 'Inhouse' },
     { value: 'feasible_outhouse', label: 'Outhouse' },
-    { value: 'rejected', label: 'Rejected' },
+    { value: 'rejected', label: 'Ditolak' },
 ];
 
 export default function Index({ inquiries }) {

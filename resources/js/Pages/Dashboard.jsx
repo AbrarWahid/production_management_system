@@ -31,10 +31,10 @@ const DIVISIONS = {
             { title: 'Job Sheet', description: 'Kelola pelaksanaan dan progres pekerjaan layanan.', icon: FileText, route: 'dpb.job-sheets.index' },
         ],
         stats: [
-            { key: 'total_inquiries', title: 'Total Pengajuan', description: 'Permintaan masuk bulan ini', icon: ClipboardList, tone: 'info', route: 'dpb.inquiries.index' },
-            { key: 'active_quotations', title: 'Quotation Aktif', description: 'Penawaran menunggu persetujuan customer', icon: PenTool, tone: 'warning', route: 'dpb.quotations.index' },
-            { key: 'pending_pos', title: 'PO Menunggu Proses', description: 'PO yang belum dibuatkan Job Sheet', icon: Award, tone: 'warning', route: 'dpb.job-sheets.index' },
-            { key: 'active_job_sheets', title: 'Job Sheet Aktif', description: 'Pekerjaan yang sedang berjalan', icon: Activity, tone: 'info', route: 'dpb.job-sheets.index' },
+            { key: 'total_inquiries', title: 'Total Pengajuan', description: 'Permintaan masuk bulan ini', icon: ClipboardList, tone: 'info', route: 'dpb.inquiries.index', destination: 'daftar Inquiry' },
+            { key: 'active_quotations', title: 'Quotation Aktif', description: 'Penawaran menunggu persetujuan customer', icon: PenTool, tone: 'warning', route: 'dpb.quotations.index', destination: 'daftar Quotation' },
+            { key: 'pending_pos', title: 'PO Menunggu Proses', description: 'PO yang belum dibuatkan Job Sheet', icon: Award, tone: 'warning', route: 'dpb.job-sheets.index', destination: 'daftar Job Sheet' },
+            { key: 'active_job_sheets', title: 'Job Sheet Aktif', description: 'Pekerjaan yang sedang berjalan', icon: Activity, tone: 'info', route: 'dpb.job-sheets.index', destination: 'daftar Job Sheet' },
         ],
     },
     ppc: {
@@ -44,9 +44,9 @@ const DIVISIONS = {
             { title: 'Manajemen Produksi', description: 'Pantau dan perbarui status pengerjaan Job Sheet Inhouse pada papan Kanban.', icon: Factory, route: 'ppc.job-sheets.index' },
         ],
         stats: [
-            { key: 'ppc_pending', title: 'Antrean Masuk', description: 'Job Sheet Inhouse menunggu produksi', icon: Clock, tone: 'warning', route: 'ppc.job-sheets.index' },
-            { key: 'ppc_in_progress', title: 'Sedang Diproses', description: 'Pekerjaan Inhouse sedang berjalan', icon: Activity, tone: 'info', route: 'ppc.job-sheets.index' },
-            { key: 'ppc_completed', title: 'Produksi Selesai', description: 'Job Sheet Inhouse telah rampung', icon: CheckCircle2, tone: 'success', route: 'ppc.job-sheets.index' },
+            { key: 'ppc_pending', title: 'Antrean Masuk', description: 'Job Sheet Inhouse menunggu produksi', icon: Clock, tone: 'warning', route: 'ppc.job-sheets.index', destination: 'papan produksi' },
+            { key: 'ppc_in_progress', title: 'Sedang Diproses', description: 'Pekerjaan Inhouse sedang berjalan', icon: Activity, tone: 'info', route: 'ppc.job-sheets.index', destination: 'papan produksi' },
+            { key: 'ppc_completed', title: 'Produksi Selesai', description: 'Job Sheet Inhouse telah rampung', icon: CheckCircle2, tone: 'success', route: 'ppc.job-sheets.index', destination: 'papan produksi' },
         ],
     },
     logistik: {
@@ -57,10 +57,10 @@ const DIVISIONS = {
             { title: 'Pengiriman (Delivery Order)', description: 'Terbitkan dan cetak Surat Jalan (DO) untuk pekerjaan yang telah selesai.', icon: Truck, route: 'logistik.delivery-orders.index' },
         ],
         stats: [
-            { key: 'logistik_pending_vendor_pos', title: 'Antrean PO Vendor', description: 'Job Sheet Outhouse belum diterbitkan PO', icon: ShoppingCart, tone: 'warning', route: 'logistik.outbound-pos.index' },
-            { key: 'logistik_active_vendor_pos', title: 'Menunggu Vendor', description: 'PO Vendor sedang dikerjakan', icon: Hourglass, tone: 'info', route: 'logistik.outbound-pos.index' },
-            { key: 'logistik_ready_for_do', title: 'Siap Kirim (Antrean DO)', description: 'Produksi selesai menunggu Surat Jalan', icon: Truck, tone: 'warning', route: 'logistik.delivery-orders.index' },
-            { key: 'logistik_completed_dos', title: 'DO Terbit', description: 'Total Surat Jalan diterbitkan', icon: CheckCircle2, tone: 'success', route: 'logistik.delivery-orders.index' },
+            { key: 'logistik_pending_vendor_pos', title: 'Antrean PO Vendor', description: 'Job Sheet Outhouse belum diterbitkan PO', icon: ShoppingCart, tone: 'warning', route: 'logistik.outbound-pos.index', destination: 'daftar PO Vendor' },
+            { key: 'logistik_active_vendor_pos', title: 'Menunggu Vendor', description: 'PO Vendor sedang dikerjakan', icon: Hourglass, tone: 'info', route: 'logistik.outbound-pos.index', destination: 'daftar PO Vendor' },
+            { key: 'logistik_ready_for_do', title: 'Siap Kirim (Antrean DO)', description: 'Produksi selesai menunggu Surat Jalan', icon: Truck, tone: 'warning', route: 'logistik.delivery-orders.index', destination: 'daftar Surat Jalan' },
+            { key: 'logistik_completed_dos', title: 'DO Terbit', description: 'Total Surat Jalan diterbitkan', icon: CheckCircle2, tone: 'success', route: 'logistik.delivery-orders.index', destination: 'daftar Surat Jalan' },
         ],
     },
     finance: {
@@ -72,10 +72,10 @@ const DIVISIONS = {
             { title: 'Pembayaran Vendor', description: 'Kelola pelunasan tagihan PO vendor yang telah selesai.', icon: Wallet, route: 'finance.vendor-payments.index' },
         ],
         stats: [
-            { key: 'finance_pending_invoices', title: 'Antrean Invoice', description: 'DO terbit yang belum dibuatkan Invoice', icon: FileText, tone: 'warning', route: 'finance.invoices.index' },
-            { key: 'finance_pending_verification', title: 'Verifikasi Pembayaran', description: 'Menunggu pengecekan bukti bayar', icon: ShieldCheck, tone: 'info', route: 'finance.receipts.index' },
-            { key: 'finance_unpaid_invoices', title: 'Invoice Belum Lunas', description: 'Total tagihan customer belum lunas', icon: CreditCard, tone: 'danger', route: 'finance.invoices.index' },
-            { key: 'finance_unpaid_vendors', title: 'Tagihan Vendor', description: 'PO Vendor selesai yang belum dibayar', icon: Wallet, tone: 'warning', route: 'finance.vendor-payments.index' },
+            { key: 'finance_pending_invoices', title: 'Antrean Invoice', description: 'DO terbit yang belum dibuatkan Invoice', icon: FileText, tone: 'warning', route: 'finance.invoices.index', destination: 'daftar Invoice' },
+            { key: 'finance_pending_verification', title: 'Verifikasi Pembayaran', description: 'Menunggu pengecekan bukti bayar', icon: ShieldCheck, tone: 'info', route: 'finance.receipts.index', destination: 'daftar Kuitansi' },
+            { key: 'finance_unpaid_invoices', title: 'Invoice Belum Lunas', description: 'Total tagihan customer belum lunas', icon: CreditCard, tone: 'danger', route: 'finance.invoices.index', destination: 'daftar Invoice' },
+            { key: 'finance_unpaid_vendors', title: 'Tagihan Vendor', description: 'PO Vendor selesai yang belum dibayar', icon: Wallet, tone: 'warning', route: 'finance.vendor-payments.index', destination: 'pembayaran vendor' },
         ],
     },
 };
@@ -169,7 +169,7 @@ function DivisionDashboard({ user, division, counts }) {
                 <motion.ul initial="hidden" animate="visible" variants={variants.stagger('operational')} className="grid grid-cols-2 gap-3 sm:gap-panel-gap xl:grid-cols-4">
                     {[feature, ...rest].map((stat, i) => (
                         <motion.li key={stat.key} variants={variants.fadeUp('operational')} className={cn(i === 0 && 'col-span-2', i === 0 && rest.length === 3 && 'xl:col-span-1')}>
-                            <Link href={route(stat.route)} className="group block h-full rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                            <Link href={route(stat.route)} className="group block h-full rounded-lg outline-none transition-transform duration-(--duration-fast) ease-precise focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.99]">
                                 <StatCard
                                     index={pad(i + 1)}
                                     label={stat.title}
@@ -178,9 +178,9 @@ function DivisionDashboard({ user, division, counts }) {
                                     icon={stat.icon}
                                     tone={stat.tone}
                                     variant={i === 0 ? 'feature' : 'default'}
-                                    className={cn('h-full max-sm:min-h-32 max-sm:gap-4 max-sm:p-4', i === 0 ? 'group-hover:bg-brand-strong' : 'group-hover:border-line-strong')}
+                                    actionLabel={`Buka ${stat.destination}`}
+                                    className={cn('h-full max-sm:min-h-32 max-sm:gap-4 max-sm:p-4 group-hover:shadow-raised group-focus-visible:shadow-raised', i === 0 ? 'group-hover:bg-brand-strong' : 'group-hover:border-line-strong')}
                                 />
-                                <span className="sr-only">, buka modul</span>
                             </Link>
                         </motion.li>
                     ))}

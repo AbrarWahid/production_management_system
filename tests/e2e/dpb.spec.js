@@ -28,6 +28,21 @@ const parseNumber = (text) => Number(text.replace(/[^\d,-]/g, '').replace(/\./g,
 test.describe('dpb staff', () => {
     test.use({ storageState: storageFor('staff_dpb'), viewport: { width: 1440, height: 900 } });
 
+    test('CP13B: KPI dashboard adalah tautan ke halaman yang valid dan dapat diaktifkan dengan keyboard', async ({ page: p }) => {
+        await p.goto('/dashboard', { waitUntil: 'networkidle' });
+        const kpis = p.getByRole('region', { name: 'Ringkasan Operasional' }).getByRole('link');
+        await expect(kpis).toHaveCount(4);
+        for (const link of await kpis.all()) {
+            await expect(link).toHaveAccessibleName(/Buka /);
+            await expect(link).toContainText(/Buka /); // visible affordance, not only for screen readers
+            const href = await link.getAttribute('href');
+            expect((await p.request.get(href)).status()).toBe(200);
+        }
+        await kpis.first().focus();
+        await p.keyboard.press('Enter');
+        await expect(p).toHaveURL(/\/dpb\/inquiries$/);
+    });
+
     for (const id of DPB) {
         test(`${id}: axe WCAG 2.2 AA dan satu h1`, async ({ page: p }) => {
             await openPage(p, page(id));
@@ -162,7 +177,7 @@ test.describe('dpb staff', () => {
         const rows = p.locator('table tbody tr');
         const count = await rows.count();
         expect(count).toBeGreaterThan(0);
-        for (let i = 0; i < count; i++) await expect(rows.nth(i)).toContainText('Pending Approval');
+        for (let i = 0; i < count; i++) await expect(rows.nth(i)).toContainText('Menunggu Kajian'); // CP13B: Indonesian label for status pending (value unchanged)
     });
 });
 

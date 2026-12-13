@@ -1,4 +1,5 @@
 import { animate, useReducedMotion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { duration, ease } from '@/lib/motion';
 import { formatNumber } from '@/lib/format';
@@ -39,7 +40,8 @@ function CountUp({ value }) {
     );
 }
 
-export default function StatCard({ label, value, description, icon: Icon, tone = 'neutral', index, variant = 'default', className }) {
+/** CP13B: `actionLabel` shows a visible "open" cue when the card is wrapped in a link (hover/focus handled by the parent group). */
+export default function StatCard({ label, value, description, icon: Icon, tone = 'neutral', index, variant = 'default', actionLabel, className }) {
     const feature = variant === 'feature';
     return (
         <div className={cn('relative flex min-h-40 flex-col justify-between gap-6 rounded-lg border p-5 transition-ui', feature ? 'border-brand bg-brand text-ink-inverse' : 'border-line bg-surface', className)}>
@@ -57,6 +59,12 @@ export default function StatCard({ label, value, description, icon: Icon, tone =
             <div className="space-y-1">
                 <p className={cn('numeric', feature ? 'text-display-xl text-ink-inverse' : 'text-display-lg text-ink')}><CountUp value={value} /></p>
                 {description && <p className={cn('text-body-sm', feature ? 'text-ink-inverse/80' : 'text-ink-muted')}>{description}</p>}
+                {actionLabel && (
+                    <p className={cn('inline-flex items-center gap-1 pt-1 text-caption font-medium', feature ? 'text-ink-inverse/90' : 'text-signal')}>
+                        {actionLabel}
+                        <ArrowUpRight aria-hidden="true" className="size-3.5 transition-transform duration-(--duration-fast) ease-precise motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-0.5" />
+                    </p>
+                )}
             </div>
         </div>
     );

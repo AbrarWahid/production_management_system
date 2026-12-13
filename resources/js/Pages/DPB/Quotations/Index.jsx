@@ -8,7 +8,7 @@ import { useState } from 'react';
 
 const FILTERS = [
     { value: 'all', label: 'Semua' },
-    { value: 'pending_customer_approval', label: 'Pending Approval' },
+    { value: 'pending_customer_approval', label: 'Menunggu Persetujuan' },
     { value: 'approved', label: 'Disetujui' },
     { value: 'rejected', label: 'Ditolak' },
 ];
