@@ -6,6 +6,7 @@ use App\Models\Inquiry;
 use App\Models\Quotation;
 use Illuminate\Http\Request;
 use App\Support\DecimalColumnParam;
+use App\Support\ManualNumberConflict;
 use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
@@ -156,33 +157,38 @@ class DpbQuotationController extends Controller
         $totalAmount = collect($validated['products'])->sum('total_price');
         $result = null;
 
-        $this->guardTotalOverflow($totalAmount, function () use ($quotation, $validated, $totalAmount, &$result) {
-            DB::transaction(function () use ($quotation, $validated, $totalAmount, &$result) {
-                // CP11B: same row lock as customer approval (10B) and destroy (8B); decide on the current row,
-                // never on the route-bound snapshot, so a stale edit form cannot rewrite an approved quotation.
-                $locked = Quotation::whereKey($quotation->getKey())->lockForUpdate()->first();
+        // CP12E: a quotation number taken by another quotation's concurrent edit after validation becomes the same
+        // validation error (decided after the 11B locked transaction rolled back); nothing is changed, nothing retried.
+        // A regular closure (not fn): $result must be captured by reference.
+        ManualNumberConflict::guard(function () use ($quotation, $validated, $totalAmount, &$result) {
+            $this->guardTotalOverflow($totalAmount, function () use ($quotation, $validated, $totalAmount, &$result) {
+                DB::transaction(function () use ($quotation, $validated, $totalAmount, &$result) {
+                    // CP11B: same row lock as customer approval (10B) and destroy (8B); decide on the current row,
+                    // never on the route-bound snapshot, so a stale edit form cannot rewrite an approved quotation.
+                    $locked = Quotation::whereKey($quotation->getKey())->lockForUpdate()->first();
 
-                if (! $locked) {
-                    $result = 'missing';
-                    return;
-                }
-                if (! in_array($locked->status, ['pending_customer_approval', 'rejected'], true) || $locked->purchaseOrder()->exists()) {
-                    $result = 'processed';
-                    return;
-                }
+                    if (! $locked) {
+                        $result = 'missing';
+                        return;
+                    }
+                    if (! in_array($locked->status, ['pending_customer_approval', 'rejected'], true) || $locked->purchaseOrder()->exists()) {
+                        $result = 'processed';
+                        return;
+                    }
 
-                $result = $locked->status === 'rejected' ? 'revised' : 'updated';
-                $locked->update([
-                    'quotation_number' => $validated['quotation_number'],
-                    'products' => $validated['products'],
-                    'notes' => $validated['notes'] ?? null,
-                    'payment_terms' => $validated['payment_terms'] ?? null,
-                    'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
-                    'status' => 'pending_customer_approval',
-                    'rejection_reason' => null,
-                ]);
+                    $result = $locked->status === 'rejected' ? 'revised' : 'updated';
+                    $locked->update([
+                        'quotation_number' => $validated['quotation_number'],
+                        'products' => $validated['products'],
+                        'notes' => $validated['notes'] ?? null,
+                        'payment_terms' => $validated['payment_terms'] ?? null,
+                        'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
+                        'status' => 'pending_customer_approval',
+                        'rejection_reason' => null,
+                    ]);
+                });
             });
-        });
+        }, 'quotations', 'quotation_number', 'quotations_quotation_number_unique', 'quotation_number', $validated['quotation_number'], 'unique:quotations,quotation_number,'.$quotation->id);
 
         $redirect = redirect()->route('dpb.quotations.index');
 

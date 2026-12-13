@@ -1,0 +1,163 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "4/7",
+    "scenarios": {
+        "A": {
+            "claim": "PO Vendor create, nomor sama: request kedua menunggu entri unik, lalu error validasi po_number (bukan 500); Job Sheet kedua tetap pending, tanpa PO",
+            "pass": false,
+            "first_paused": {
+                "pid": 199441,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 199444,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"outbound_pos\" (\"vendor_id\", \"po_number\", \"amount\", \"status\", \"job_sheet_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": "Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null
+                },
+                {
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "outbound_pos_po_number_unique",
+                    "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"outbound_pos_po_number_unique\"\nDETAIL:  Key (po_number)=(VPO-SAMA-A) already exists. (Connection: pgsql, Host: /home/abrar/Desktop/Magang/productio"
+                }
+            ]
+        },
+        "B": {
+            "claim": "PO Vendor update, nomor sama: request yang lolos validasi lalu kalah mendapat error validasi po_number (bukan 500); PO-nya tidak berubah",
+            "pass": false,
+            "first_paused": {
+                "pid": 199448,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished without waiting for the first request",
+            "responses": [
+                {
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "outbound_pos_po_number_unique",
+                    "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"outbound_pos_po_number_unique\"\nDETAIL:  Key (po_number)=(VPO-SAMA-B) already exists. (Connection: pgsql, Host: /home/abrar/Desktop/Magang/productio"
+                },
+                {
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null
+                }
+            ]
+        },
+        "C": {
+            "claim": "Edit Quotation, nomor sama: request kedua menunggu entri unik, lalu error validasi quotation_number; Quotation kedua (produk, total, status) tidak berubah",
+            "pass": false,
+            "first_paused": {
+                "pid": 199452,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 199454,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "update \"quotations\" set \"total_amount\" = $1, \"status\" = $2, \"quotation_number\" = $3, \"products\" = $4, \"notes\" = $5, \"updated_at\" = $6 where \"id\" = $7"
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null
+                },
+                {
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "quotations_quotation_number_unique",
+                    "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"quotations_quotation_number_unique\"\nDETAIL:  Key (quotation_number)=(Q26.0888) already exists. (Connection: pgsql, Host: /home/abrar/Desktop/Magang"
+                }
+            ]
+        },
+        "D1": {
+            "claim": "outbound_pos: 23505 dari constraint lain tidak dipetakan menjadi error nomor; 500 dengan error asli",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp12e_other_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"cp12e_other_unique\"\nCONTEXT:  PL/pgSQL function cp12e_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/production_manage"
+            }
+        },
+        "D2": {
+            "claim": "quotations: 23505 dari constraint lain tidak dipetakan menjadi error nomor; 500 dengan error asli",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp12e_other_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"cp12e_other_unique\"\nCONTEXT:  PL/pgSQL function cp12e_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/production_manage"
+            }
+        },
+        "K": {
+            "claim": "Quotation approved tetap immutable",
+            "pass": true,
+            "response": {
+                "http": 302,
+                "location": "http://localhost/dpb/quotations",
+                "status": null,
+                "error": "Quotation yang sudah disetujui tidak dapat diubah.",
+                "errors": null,
+                "sqlstate": null,
+                "constraint": null,
+                "exception": null
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), trigger uji terhapus",
+            "pass": true,
+            "triggers_left": 0
+        }
+    }
+}

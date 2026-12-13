@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\ManualNumberConflict;
 use Illuminate\Http\Request;
 
 use App\Models\JobSheet;
@@ -72,34 +73,38 @@ class LogistikOutboundPoController extends Controller
         $error = null;
 
         // Lock order (both endpoints): Job Sheet row first, then the vendor PO row.
-        DB::transaction(function () use ($jobSheet, $validated, &$error) {
-            $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->firstOrFail();
+        // CP12E: a vendor PO number taken by a concurrent request after validation becomes the same validation error.
+        // A regular closure (not fn): $error must be captured by reference.
+        ManualNumberConflict::guard(function () use ($jobSheet, $validated, &$error) {
+            DB::transaction(function () use ($jobSheet, $validated, &$error) {
+                $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->firstOrFail();
 
-            if ($locked->execution_type !== 'outhouse') {
-                $error = 'PO Vendor hanya dapat diterbitkan untuk Job Sheet outhouse.';
-                return;
-            }
-            if ($locked->outboundPo()->exists()) {
-                $error = 'Outbound PO untuk Job Sheet ini sudah diterbitkan.';
-                return;
-            }
-            if ($locked->status === 'completed') {
-                $error = 'Job Sheet yang sudah selesai tidak dapat diproses ulang.';
-                return;
-            }
+                if ($locked->execution_type !== 'outhouse') {
+                    $error = 'PO Vendor hanya dapat diterbitkan untuk Job Sheet outhouse.';
+                    return;
+                }
+                if ($locked->outboundPo()->exists()) {
+                    $error = 'Outbound PO untuk Job Sheet ini sudah diterbitkan.';
+                    return;
+                }
+                if ($locked->status === 'completed') {
+                    $error = 'Job Sheet yang sudah selesai tidak dapat diproses ulang.';
+                    return;
+                }
 
-            $locked->outboundPo()->create([
-                'vendor_id' => $validated['vendor_id'],
-                'po_number' => $validated['po_number'],
-                'amount' => $validated['amount'],
-                'status' => 'pending',
-            ]);
+                $locked->outboundPo()->create([
+                    'vendor_id' => $validated['vendor_id'],
+                    'po_number' => $validated['po_number'],
+                    'amount' => $validated['amount'],
+                    'status' => 'pending',
+                ]);
 
-            // Otomatis ubah status Job Sheet induk menjadi in_progress
-            $locked->update([
-                'status' => 'in_progress',
-            ]);
-        });
+                // Otomatis ubah status Job Sheet induk menjadi in_progress
+                $locked->update([
+                    'status' => 'in_progress',
+                ]);
+            });
+        }, 'outbound_pos', 'po_number', 'outbound_pos_po_number_unique', 'po_number', $validated['po_number'], 'unique:outbound_pos,po_number');
 
         if ($error) {
             return redirect()->route('logistik.outbound-pos.index')->with('error', $error);
@@ -125,10 +130,10 @@ class LogistikOutboundPoController extends Controller
             'amount' => 'required|numeric|min:0|'.self::AMOUNT_MAX,
         ]);
 
-        $outboundPo->update([
+        ManualNumberConflict::guard(fn () => $outboundPo->update([
             'po_number' => $validated['po_number'],
             'amount' => $validated['amount'],
-        ]);
+        ]), 'outbound_pos', 'po_number', 'outbound_pos_po_number_unique', 'po_number', $validated['po_number'], 'unique:outbound_pos,po_number,'.$outboundPo->id);
 
         return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil diperbarui.');
     }
