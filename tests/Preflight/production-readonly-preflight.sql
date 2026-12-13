@@ -9,7 +9,11 @@
 -- catalog/system functions are used (version, current_setting, pg_get_constraintdef, pg_get_indexdef,
 -- pg_database_size, pg_total_relation_size, pg_size_pretty, format_type, pg_is_in_recovery, now). No DDL/DML, no
 -- temp tables, no row data or query text from other sessions is printed (counts and ids only).
--- Expected repository state: 32 migrations ending with 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete.
+-- Expected repository state (12N): 33 migrations ending with 2026_12_12_000000_add_unique_one_to_one_foreign_keys (12J).
+-- Section 12 gives the 12J verdict: READY (pre-migration: constraints absent, data clean), ALREADY APPLIED
+-- (post-migration: exact constraints present) or BLOCKED (duplicates, NULL/orphan parents, drift, unknown migrations,
+-- or a migration table that disagrees with the catalog). Counts alone (32/33) are never proof: names, batches and
+-- the catalog are checked.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -30,7 +34,7 @@ SELECT pg_size_pretty(pg_database_size(current_database())) AS database_size;
 SELECT state, count(*) AS sessions, count(*) FILTER (WHERE xact_start < now() - interval '5 minutes') AS xact_older_than_5min
   FROM pg_stat_activity WHERE datname = current_database() AND pid <> pg_backend_pid() GROUP BY state ORDER BY state;
 
-\echo '== 2. Migration history (repository expects 32; the 4 Phase 9 schema migrations are listed explicitly)'
+\echo '== 2. Migration history (repository expects 33 incl. 12J; the 5 Phase 9 schema migrations are listed explicitly)'
 WITH expected(migration) AS (VALUES
  ('0001_01_01_000000_create_users_table'), ('0001_01_01_000001_create_cache_table'), ('0001_01_01_000002_create_jobs_table'),
  ('2026_07_17_031044_add_role_to_users_table'), ('2026_07_21_031253_create_vendors_table'), ('2026_07_21_031254_create_inquiries_table'),
@@ -44,7 +48,7 @@ WITH expected(migration) AS (VALUES
  ('2026_08_25_053627_add_payment_info_to_invoices_table'), ('2026_11_11_140000_add_rejection_reason_to_quotations_table'),
  ('2026_11_18_201500_add_dp_proof_path_to_invoices_table'), ('2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts'),
  ('2026_12_09_000000_restrict_vendor_foreign_keys_on_delete'), ('2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete'),
- ('2026_12_11_000000_restrict_upstream_foreign_keys_on_delete'))
+ ('2026_12_11_000000_restrict_upstream_foreign_keys_on_delete'), ('2026_12_12_000000_add_unique_one_to_one_foreign_keys'))
 SELECT coalesce(e.migration, m.migration) AS migration,
        CASE WHEN m.migration IS NULL THEN 'PENDING' WHEN e.migration IS NULL THEN 'NOT IN REPOSITORY' ELSE 'ran (batch ' || m.batch || ')' END AS state
   FROM expected e FULL JOIN migrations m ON m.migration = e.migration
@@ -74,13 +78,14 @@ SELECT conrelid::regclass AS tbl, conname, pg_get_constraintdef(oid) AS definiti
 SELECT conrelid::regclass AS tbl, conname, pg_get_constraintdef(oid) AS definition FROM pg_constraint
  WHERE connamespace = 'public'::regnamespace AND contype = 'u' ORDER BY 1, 2;
 
-\echo '== 5. Duplicates (must be 0 before the matching unique exists; one-to-one relations are app-enforced only)'
+\echo '== 5. Duplicates (must be 0 before the matching unique exists: 5B for invoices/receipts, 12J for the five one-to-one relations)'
 SELECT 'invoices.job_sheet_id (5B)' AS relation, count(*) AS duplicated_values, min(v) AS example_min, max(v) AS example_max FROM (SELECT job_sheet_id v FROM invoices GROUP BY 1 HAVING count(*) > 1) d
 UNION ALL SELECT 'receipts.invoice_id (5B)', count(*), min(v), max(v) FROM (SELECT invoice_id v FROM receipts GROUP BY 1 HAVING count(*) > 1) d
-UNION ALL SELECT 'quotations.inquiry_id (1:1, no constraint)', count(*), min(v), max(v) FROM (SELECT inquiry_id v FROM quotations GROUP BY 1 HAVING count(*) > 1) d
-UNION ALL SELECT 'job_sheets.po_id (1:1, no constraint)', count(*), min(v), max(v) FROM (SELECT po_id v FROM job_sheets GROUP BY 1 HAVING count(*) > 1) d
-UNION ALL SELECT 'delivery_orders.job_sheet_id (1:1, no constraint)', count(*), min(v), max(v) FROM (SELECT job_sheet_id v FROM delivery_orders GROUP BY 1 HAVING count(*) > 1) d
-UNION ALL SELECT 'outbound_pos.job_sheet_id (1:1, no constraint)', count(*), min(v), max(v) FROM (SELECT job_sheet_id v FROM outbound_pos GROUP BY 1 HAVING count(*) > 1) d;
+UNION ALL SELECT 'quotations.inquiry_id (12J)', count(*), min(v), max(v) FROM (SELECT inquiry_id v FROM quotations GROUP BY 1 HAVING count(*) > 1) d
+UNION ALL SELECT 'purchase_orders.quotation_id (12J)', count(*), min(v), max(v) FROM (SELECT quotation_id v FROM purchase_orders GROUP BY 1 HAVING count(*) > 1) d
+UNION ALL SELECT 'job_sheets.po_id (12J)', count(*), min(v), max(v) FROM (SELECT po_id v FROM job_sheets GROUP BY 1 HAVING count(*) > 1) d
+UNION ALL SELECT 'delivery_orders.job_sheet_id (12J)', count(*), min(v), max(v) FROM (SELECT job_sheet_id v FROM delivery_orders GROUP BY 1 HAVING count(*) > 1) d
+UNION ALL SELECT 'outbound_pos.job_sheet_id (12J)', count(*), min(v), max(v) FROM (SELECT job_sheet_id v FROM outbound_pos GROUP BY 1 HAVING count(*) > 1) d;
 SELECT 'inquiries.document_number' AS number_column, count(*) AS duplicated_values FROM (SELECT document_number FROM inquiries WHERE document_number IS NOT NULL GROUP BY 1 HAVING count(*) > 1) d
 UNION ALL SELECT 'quotations.quotation_number', count(*) FROM (SELECT quotation_number FROM quotations GROUP BY 1 HAVING count(*) > 1) d
 UNION ALL SELECT 'purchase_orders.po_number', count(*) FROM (SELECT po_number FROM purchase_orders GROUP BY 1 HAVING count(*) > 1) d
@@ -147,6 +152,59 @@ UNION ALL SELECT 'invoices.dp_proof_path', count(*) FILTER (WHERE dp_proof_path 
 \else
 \echo '== 11. SKIPPED: schema older than 2026_11_18'
 \endif
+
+\echo '== 12. Migration 12J (five one-to-one UNIQUE constraints): per-relation state and overall verdict'
+WITH rel(con, tbl, col, parent, ord) AS (VALUES
+ ('quotations_inquiry_id_unique', 'quotations', 'inquiry_id', 'inquiries', 1),
+ ('purchase_orders_quotation_id_unique', 'purchase_orders', 'quotation_id', 'quotations', 2),
+ ('job_sheets_po_id_unique', 'job_sheets', 'po_id', 'purchase_orders', 3),
+ ('delivery_orders_job_sheet_id_unique', 'delivery_orders', 'job_sheet_id', 'job_sheets', 4),
+ ('outbound_pos_job_sheet_id_unique', 'outbound_pos', 'job_sheet_id', 'job_sheets', 5)),
+data AS (
+ SELECT 1 AS ord, (SELECT count(*) FROM (SELECT inquiry_id FROM quotations GROUP BY 1 HAVING count(*) > 1) d) AS dup,
+        (SELECT count(*) FROM quotations WHERE inquiry_id IS NULL) AS nulls,
+        (SELECT count(*) FROM quotations c LEFT JOIN inquiries p ON p.id = c.inquiry_id WHERE c.inquiry_id IS NOT NULL AND p.id IS NULL) AS orphans
+ UNION ALL SELECT 2, (SELECT count(*) FROM (SELECT quotation_id FROM purchase_orders GROUP BY 1 HAVING count(*) > 1) d),
+        (SELECT count(*) FROM purchase_orders WHERE quotation_id IS NULL),
+        (SELECT count(*) FROM purchase_orders c LEFT JOIN quotations p ON p.id = c.quotation_id WHERE c.quotation_id IS NOT NULL AND p.id IS NULL)
+ UNION ALL SELECT 3, (SELECT count(*) FROM (SELECT po_id FROM job_sheets GROUP BY 1 HAVING count(*) > 1) d),
+        (SELECT count(*) FROM job_sheets WHERE po_id IS NULL),
+        (SELECT count(*) FROM job_sheets c LEFT JOIN purchase_orders p ON p.id = c.po_id WHERE c.po_id IS NOT NULL AND p.id IS NULL)
+ UNION ALL SELECT 4, (SELECT count(*) FROM (SELECT job_sheet_id FROM delivery_orders GROUP BY 1 HAVING count(*) > 1) d),
+        (SELECT count(*) FROM delivery_orders WHERE job_sheet_id IS NULL),
+        (SELECT count(*) FROM delivery_orders c LEFT JOIN job_sheets p ON p.id = c.job_sheet_id WHERE c.job_sheet_id IS NOT NULL AND p.id IS NULL)
+ UNION ALL SELECT 5, (SELECT count(*) FROM (SELECT job_sheet_id FROM outbound_pos GROUP BY 1 HAVING count(*) > 1) d),
+        (SELECT count(*) FROM outbound_pos WHERE job_sheet_id IS NULL),
+        (SELECT count(*) FROM outbound_pos c LEFT JOIN job_sheets p ON p.id = c.job_sheet_id WHERE c.job_sheet_id IS NOT NULL AND p.id IS NULL)),
+state AS (
+ SELECT r.*, d.dup, d.nulls, d.orphans,
+        (SELECT a.attnotnull FROM pg_attribute a WHERE a.attrelid = to_regclass('public.' || r.tbl) AND a.attname = r.col AND NOT a.attisdropped) AS not_null,
+        (SELECT pg_get_constraintdef(c.oid) FROM pg_constraint c WHERE c.conname = r.con AND c.connamespace = 'public'::regnamespace LIMIT 1) AS con_def,
+        (SELECT c.conrelid = to_regclass('public.' || r.tbl) AND c.contype = 'u' FROM pg_constraint c WHERE c.conname = r.con AND c.connamespace = 'public'::regnamespace LIMIT 1) AS con_on_table,
+        EXISTS (SELECT 1 FROM pg_class i WHERE i.relname = r.con AND i.relnamespace = 'public'::regnamespace) AS name_taken,
+        EXISTS (SELECT 1 FROM pg_constraint f WHERE f.conrelid = to_regclass('public.' || r.tbl) AND f.contype = 'f' AND f.confdeltype = 'r' AND f.convalidated
+                AND f.confrelid = to_regclass('public.' || r.parent) AND pg_get_constraintdef(f.oid) LIKE 'FOREIGN KEY (' || r.col || ')%') AS fk_restrict
+   FROM rel r JOIN data d USING (ord)),
+classified AS (
+ SELECT *, CASE WHEN con_def IS NULL AND NOT name_taken THEN 'ABSENT'
+                WHEN con_def = 'UNIQUE (' || col || ')' AND con_on_table THEN 'PRESENT (exact)'
+                ELSE 'DRIFT' END AS constraint_state
+   FROM state),
+inventory AS (
+ SELECT EXISTS (SELECT 1 FROM migrations WHERE migration = '2026_12_12_000000_add_unique_one_to_one_foreign_keys') AS j_recorded,
+        (SELECT count(*) FROM migrations WHERE migration > '2026_12_12_000000_add_unique_one_to_one_foreign_keys') AS later_migrations)
+SELECT ord::text AS n, tbl || '.' || col AS relation, con AS constraint_name, constraint_state, dup AS duplicated_values, nulls AS null_rows,
+       orphans, not_null, fk_restrict FROM classified
+UNION ALL
+SELECT 'VERDICT', '12J', NULL, CASE
+         WHEN (SELECT later_migrations FROM inventory) > 0 THEN 'BLOCKED: migrations newer than 12J recorded (unknown to this package)'
+         WHEN bool_or(constraint_state = 'DRIFT') THEN 'BLOCKED: schema drift (name taken or different definition)'
+         WHEN sum(dup) > 0 OR sum(nulls) > 0 OR sum(orphans) > 0 OR bool_or(NOT not_null) OR bool_or(NOT fk_restrict) THEN 'BLOCKED: data or FK prerequisites not met'
+         WHEN bool_and(constraint_state = 'ABSENT') AND NOT (SELECT j_recorded FROM inventory) THEN 'READY (pre-migration)'
+         WHEN bool_and(constraint_state = 'PRESENT (exact)') AND (SELECT j_recorded FROM inventory) THEN 'ALREADY APPLIED (post-migration)'
+         ELSE 'BLOCKED: migration table and catalog disagree (partial or manual change)' END,
+       sum(dup), sum(nulls), sum(orphans), NULL, NULL
+  FROM classified;
 
 ROLLBACK;
 \echo '== Pre-flight finished (transaction rolled back; nothing was changed).'

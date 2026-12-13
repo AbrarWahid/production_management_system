@@ -1,5 +1,7 @@
 -- Phase 9 · Checkpoint 12B — POST-MIGRATION VERIFICATION (READ-ONLY). Run ONLY by the authorised operator, manually,
--- right after 5B/7C/8E/9B were applied (and again after any recovery). No credentials; never connects by itself.
+-- right after 5B/7C/8E/9B/12J were applied (and again after any recovery). No credentials; never connects by itself.
+-- 12N: this is a POST-migration check; on a database where 12J is intentionally not applied yet, V02/V12 FAIL by design
+-- (use the pre-flight section 12 verdict there).
 --
 --   PGOPTIONS='-c default_transaction_read_only=on' \
 --   psql -X -v ON_ERROR_STOP=1 -h <host> -p <port> -U <read_only_role> -d <database> \
@@ -29,7 +31,11 @@ WITH expected_migration(migration) AS (VALUES
  ('2026_08_25_053627_add_payment_info_to_invoices_table'), ('2026_11_11_140000_add_rejection_reason_to_quotations_table'),
  ('2026_11_18_201500_add_dp_proof_path_to_invoices_table'), ('2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts'),
  ('2026_12_09_000000_restrict_vendor_foreign_keys_on_delete'), ('2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete'),
- ('2026_12_11_000000_restrict_upstream_foreign_keys_on_delete')),
+ ('2026_12_11_000000_restrict_upstream_foreign_keys_on_delete'), ('2026_12_12_000000_add_unique_one_to_one_foreign_keys')),
+expected_one_to_one(con, tbl, col) AS (VALUES
+ ('quotations_inquiry_id_unique', 'quotations', 'inquiry_id'), ('purchase_orders_quotation_id_unique', 'purchase_orders', 'quotation_id'),
+ ('job_sheets_po_id_unique', 'job_sheets', 'po_id'), ('delivery_orders_job_sheet_id_unique', 'delivery_orders', 'job_sheet_id'),
+ ('outbound_pos_job_sheet_id_unique', 'outbound_pos', 'job_sheet_id')),
 expected_fk(tbl, con, col, parent) AS (VALUES
  ('outbound_pos', 'outbound_pos_vendor_id_foreign', 'vendor_id', 'vendors'), ('vendor_quotations', 'vendor_quotations_vendor_id_foreign', 'vendor_id', 'vendors'),
  ('receipts', 'receipts_invoice_id_foreign', 'invoice_id', 'invoices'), ('invoices', 'invoices_job_sheet_id_foreign', 'job_sheet_id', 'job_sheets'),
@@ -55,11 +61,11 @@ orphans AS (
 checks(id, expectation, status, detail) AS (
  SELECT 'V01', 'session is read-only', CASE WHEN current_setting('transaction_read_only') = 'on' THEN 'PASS' ELSE 'FAIL' END, current_database() || ' as ' || current_user
  UNION ALL
- SELECT 'V02', 'all 32 repository migrations recorded', CASE WHEN count(*) FILTER (WHERE m.migration IS NULL) = 0 THEN 'PASS' ELSE 'FAIL' END,
+ SELECT 'V02', 'all 33 repository migrations recorded (incl. 12J)', CASE WHEN count(*) FILTER (WHERE m.migration IS NULL) = 0 THEN 'PASS' ELSE 'FAIL' END,
         'pending: ' || coalesce(string_agg(e.migration, ', ') FILTER (WHERE m.migration IS NULL), 'none')
    FROM expected_migration e LEFT JOIN migrations m ON m.migration = e.migration
  UNION ALL
- SELECT 'V03', 'no migration unknown to the repository', CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'WARN' END, coalesce(string_agg(m.migration, ', '), 'none')
+ SELECT 'V03', 'no migration unknown to the repository (unknown = STOP)', CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END, coalesce(string_agg(m.migration, ', '), 'none')
    FROM migrations m WHERE m.migration NOT IN (SELECT migration FROM expected_migration)
  UNION ALL
  SELECT 'V04', '5B unique invoices_job_sheet_id_unique present', CASE WHEN count(*) = 1 THEN 'PASS' ELSE 'FAIL' END, coalesce(max(pg_get_constraintdef(oid)), 'missing')
@@ -86,9 +92,19 @@ checks(id, expectation, status, detail) AS (
         count(*)::text || ' rows' || coalesce(' (ids ' || min(id) || '..' || max(id) || ')', '')
    FROM job_sheets WHERE execution_type NOT IN ('inhouse', 'outhouse')
  UNION ALL
- SELECT 'V11', 'one-to-one relations without a constraint have no duplicates', CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'WARN' END, count(*)::text || ' duplicated values'
-   FROM (SELECT inquiry_id FROM quotations GROUP BY 1 HAVING count(*) > 1 UNION ALL SELECT po_id FROM job_sheets GROUP BY 1 HAVING count(*) > 1
-         UNION ALL SELECT job_sheet_id FROM delivery_orders GROUP BY 1 HAVING count(*) > 1 UNION ALL SELECT job_sheet_id FROM outbound_pos GROUP BY 1 HAVING count(*) > 1) d)
+ SELECT 'V11', 'no duplicate parent on the five one-to-one relations (12J)', CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END, count(*)::text || ' duplicated values'
+   FROM (SELECT inquiry_id FROM quotations GROUP BY 1 HAVING count(*) > 1 UNION ALL SELECT quotation_id FROM purchase_orders GROUP BY 1 HAVING count(*) > 1
+         UNION ALL SELECT po_id FROM job_sheets GROUP BY 1 HAVING count(*) > 1
+         UNION ALL SELECT job_sheet_id FROM delivery_orders GROUP BY 1 HAVING count(*) > 1 UNION ALL SELECT job_sheet_id FROM outbound_pos GROUP BY 1 HAVING count(*) > 1) d
+ UNION ALL
+ SELECT 'V12-' || o.con, o.tbl || ' UNIQUE (' || o.col || ') present with the exact definition (12J)',
+        CASE WHEN c.oid IS NOT NULL AND c.contype = 'u' AND pg_get_constraintdef(c.oid) = 'UNIQUE (' || o.col || ')' THEN 'PASS' ELSE 'FAIL' END,
+        coalesce(pg_get_constraintdef(c.oid), 'missing')
+   FROM expected_one_to_one o LEFT JOIN pg_constraint c ON c.conname = o.con AND c.conrelid = to_regclass('public.' || o.tbl)
+ UNION ALL
+ SELECT 'V13', 'the five one-to-one FK columns are NOT NULL', CASE WHEN count(*) FILTER (WHERE a.attnotnull) = 5 THEN 'PASS' ELSE 'FAIL' END,
+        coalesce(string_agg(o.tbl || '.' || o.col, ', ') FILTER (WHERE a.attnotnull IS DISTINCT FROM true), 'none nullable')
+   FROM expected_one_to_one o LEFT JOIN pg_attribute a ON a.attrelid = to_regclass('public.' || o.tbl) AND a.attname = o.col AND NOT a.attisdropped)
 SELECT id, expectation, status, detail FROM (
   SELECT id, expectation, status, detail FROM checks
   UNION ALL
