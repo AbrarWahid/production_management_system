@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobSheet;
 use App\Models\DeliveryOrder;
+use App\Support\DocumentNumberRetry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -79,19 +80,17 @@ class LogistikDeliveryOrderController extends Controller
                 'forwarding_instructions' => 'nullable|string'
             ]);
 
-            $doNumber = $validated['do_number'];
-            if (DeliveryOrder::where('do_number', $doNumber)->lockForUpdate()->exists()) {
-                $doNumber = $this->generateDoNumber(true);
-            }
-
-            $locked->deliveryOrder()->create([
-                'do_number' => $doNumber,
+            // CP12D: the Job Sheet lock does not serialise other Job Sheets; the number choice and insert retry on the unique number only.
+            DocumentNumberRetry::run(fn () => $locked->deliveryOrder()->create([
+                'do_number' => DeliveryOrder::where('do_number', $validated['do_number'])->lockForUpdate()->exists()
+                    ? $this->generateDoNumber(true)
+                    : $validated['do_number'],
                 'delivery_date' => $validated['delivery_date'],
                 'quantity' => $validated['quantity'],
                 'description' => $validated['description'],
                 'forwarding_instructions' => $validated['forwarding_instructions'],
                 'status' => 'delivered'
-            ]);
+            ]), 'delivery_orders', 'do_number', 'delivery_orders_do_number_unique');
 
             return 'created';
         });

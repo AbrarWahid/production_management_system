@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\JobSheet;
 use App\Models\PurchaseOrder;
+use App\Support\DocumentNumberRetry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -85,19 +86,17 @@ class DpbJobSheetController extends Controller
                 return;
             }
 
-            $jobSheetNumber = $validated['job_sheet_number'];
-            if (JobSheet::where('job_sheet_number', $jobSheetNumber)->lockForUpdate()->exists()) {
-                $jobSheetNumber = $this->generateJobSheetNumber($inquiry, true);
-            }
-
-            $lockedPo->jobSheet()->create([
-                'job_sheet_number' => $jobSheetNumber,
+            // CP12D: the PO lock does not serialise other POs; the number choice and insert retry on the unique number only.
+            DocumentNumberRetry::run(fn () => $lockedPo->jobSheet()->create([
+                'job_sheet_number' => JobSheet::where('job_sheet_number', $validated['job_sheet_number'])->lockForUpdate()->exists()
+                    ? $this->generateJobSheetNumber($inquiry, true)
+                    : $validated['job_sheet_number'],
                 'execution_type' => $executionType,
                 'status' => 'pending',
                 'pic' => $validated['pic'],
                 'delivery_date' => $validated['delivery_date'],
                 'details' => $validated['details'] ?? null,
-            ]);
+            ]), 'job_sheets', 'job_sheet_number', 'job_sheets_job_sheet_number_unique');
         });
 
         if ($missing) {

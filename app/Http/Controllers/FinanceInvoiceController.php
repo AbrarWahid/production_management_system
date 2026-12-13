@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JobSheet;
 use App\Models\Invoice;
 use App\Support\DecimalColumnParam;
+use App\Support\DocumentNumberRetry;
 use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -140,13 +141,12 @@ class FinanceInvoiceController extends Controller
                 $customer->update(['address' => $validated['address']]);
             }
 
-            $invoiceNumber = $validated['invoice_number'];
-            if (Invoice::where('invoice_number', $invoiceNumber)->lockForUpdate()->exists()) {
-                $invoiceNumber = $this->generateInvoiceNumber(true);
-            }
-
-            $lockedJobSheet->invoice()->create([
-                'invoice_number' => $invoiceNumber,
+            // CP12D: the Job Sheet lock does not serialise other Job Sheets; only the number choice and the insert are
+            // retried, on the unique invoice number only. The calculation above runs once and is not repeated.
+            DocumentNumberRetry::run(fn () => $lockedJobSheet->invoice()->create([
+                'invoice_number' => Invoice::where('invoice_number', $validated['invoice_number'])->lockForUpdate()->exists()
+                    ? $this->generateInvoiceNumber(true)
+                    : $validated['invoice_number'],
                 'up' => $validated['up'] ?? null,
                 'date' => $validated['date'],
                 'products' => $products,
@@ -163,7 +163,7 @@ class FinanceInvoiceController extends Controller
                 'amount' => $calc['grand_total'], // legacy column keeping sync
                 'payment_method_preference' => $quotation->inquiry?->details['terms_of_payment'] ?? 'Transfer',
                 'status' => 'unpaid',
-            ]);
+            ]), 'invoices', 'invoice_number', 'invoices_invoice_number_unique');
         });
 
         if ($alreadyCreated) {

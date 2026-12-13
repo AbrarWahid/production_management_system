@@ -24,11 +24,18 @@ config(['logging.default' => 'null', 'session.driver' => 'array', 'cache.default
 DB::selectOne("select set_config('application_name', ?, false)", [$spec['label']]);
 DB::statement("set lock_timeout = '20s'");
 
-$sqlstate = $constraint = $paused = null;
+$sqlstate = $constraint = $paused = $exception = null;
 $trace = [];
 $app->make(ExceptionHandler::class)->reportable(function (QueryException $e) use (&$sqlstate, &$constraint) {
     $sqlstate = $e->errorInfo[0] ?? null;
     $constraint = preg_match('/constraint "([^"]+)"/', $e->getMessage(), $m) ? $m[1] : null;
+});
+// CP12D: also record other reported exceptions (e.g. a PDOException raised by COMMIT, which is not a QueryException).
+$app->make(ExceptionHandler::class)->reportable(function (Throwable $e) use (&$sqlstate, &$exception) {
+    $exception = get_class($e).': '.substr($e->getMessage(), 0, 240);
+    if ($sqlstate === null && $e instanceof PDOException) {
+        $sqlstate = $e->errorInfo[0] ?? (is_string($e->getCode()) ? $e->getCode() : null);
+    }
 });
 DB::listen(function (QueryExecuted $q) use ($spec, &$paused, &$trace) {
     $trace[] = $q->sql;
@@ -64,6 +71,6 @@ if (is_dir($spec['disk_root'])) {
 echo json_encode([
     'label' => $spec['label'], 'paused_after' => $paused, 'http' => $response->getStatusCode(),
     'location' => $response->headers->get('Location'), 'status' => $session->get('status'), 'error' => $session->get('error'),
-    'errors' => $session->get('errors')?->getBag('default')->toArray() ?: null, 'sqlstate' => $sqlstate, 'constraint' => $constraint,
+    'errors' => $session->get('errors')?->getBag('default')->toArray() ?: null, 'sqlstate' => $sqlstate, 'constraint' => $constraint, 'exception' => $exception,
     'files_on_disk' => $stored, 'trace' => ($spec['trace'] ?? false) ? $trace : null, 'ms' => (int) ((microtime(true) - $t0) * 1000),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR).PHP_EOL;

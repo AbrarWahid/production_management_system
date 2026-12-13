@@ -1,0 +1,385 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "13/13",
+    "scenarios": {
+        "job_sheet-A": {
+            "claim": "job_sheet: dua parent, nomor sama — request kedua menunggu entri unik, retry, keduanya berhasil dengan nomor berbeda",
+            "pass": true,
+            "first_paused": {
+                "pid": 183973,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 183975,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"job_sheets\" (\"job_sheet_number\", \"execution_type\", \"status\", \"pic\", \"delivery_date\", \"details\", \"po_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 2
+                }
+            ],
+            "documents": [
+                {
+                    "po_id": 1,
+                    "job_sheet_number": "PO26.0.0001"
+                },
+                {
+                    "po_id": 2,
+                    "job_sheet_number": "PO26.0.0002"
+                }
+            ],
+            "invoice_grand_totals": null
+        },
+        "job_sheet-C": {
+            "claim": "job_sheet: request pertama rollback saat commit — request kedua tetap konsisten dengan nomor yang dikirim, tanpa retry",
+            "pass": true,
+            "first_paused": {
+                "pid": 183977,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 183979,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"job_sheets\" (\"job_sheet_number\", \"execution_type\", \"status\", \"pic\", \"delivery_date\", \"details\", \"po_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 500,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23514",
+                    "constraint": null,
+                    "exception": "PDOException: SQLSTATE[23514]: Check violation: 7 ERROR:  cp12d injected commit failure\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE",
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                }
+            ],
+            "documents": [
+                {
+                    "po_id": 4,
+                    "job_sheet_number": "PO26.0.0001"
+                }
+            ]
+        },
+        "job_sheet-D": {
+            "claim": "job_sheet: 23505 dari constraint lain (cp12d_other_unique) tidak diretry; 500 dengan error asli; tanpa dokumen",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp12d_other_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"cp12d_other_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/production_manage",
+                "number_attempts": 1
+            },
+            "documents": []
+        },
+        "job_sheet-E": {
+            "claim": "job_sheet: konflik nomor terus-menerus — 5 percobaan lalu 500 23505; tanpa dokumen parsial",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "job_sheets_job_sheet_number_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"job_sheets_job_sheet_number_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/p",
+                "number_attempts": 5
+            },
+            "documents": []
+        },
+        "delivery_order-A": {
+            "claim": "delivery_order: dua parent, nomor sama — request kedua menunggu entri unik, retry, keduanya berhasil dengan nomor berbeda",
+            "pass": true,
+            "first_paused": {
+                "pid": 183996,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 183998,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"delivery_orders\" (\"do_number\", \"delivery_date\", \"quantity\", \"description\", \"forwarding_instructions\", \"status\", \"job_sheet_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Delivery Order berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Delivery Order berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 2
+                }
+            ],
+            "documents": [
+                {
+                    "job_sheet_id": 12,
+                    "do_number": "DO26.0001"
+                },
+                {
+                    "job_sheet_id": 13,
+                    "do_number": "DO26.0002"
+                }
+            ],
+            "invoice_grand_totals": null
+        },
+        "delivery_order-C": {
+            "claim": "delivery_order: request pertama rollback saat commit — request kedua tetap konsisten dengan nomor yang dikirim, tanpa retry",
+            "pass": true,
+            "first_paused": {
+                "pid": 184001,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 184003,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"delivery_orders\" (\"do_number\", \"delivery_date\", \"quantity\", \"description\", \"forwarding_instructions\", \"status\", \"job_sheet_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 500,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23514",
+                    "constraint": null,
+                    "exception": "PDOException: SQLSTATE[23514]: Check violation: 7 ERROR:  cp12d injected commit failure\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE",
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Delivery Order berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                }
+            ],
+            "documents": [
+                {
+                    "job_sheet_id": 15,
+                    "do_number": "DO26.0001"
+                }
+            ]
+        },
+        "delivery_order-D": {
+            "claim": "delivery_order: 23505 dari constraint lain (cp12d_other_unique) tidak diretry; 500 dengan error asli; tanpa dokumen",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp12d_other_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"cp12d_other_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/production_manage",
+                "number_attempts": 1
+            },
+            "documents": []
+        },
+        "delivery_order-E": {
+            "claim": "delivery_order: konflik nomor terus-menerus — 5 percobaan lalu 500 23505; tanpa dokumen parsial",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "delivery_orders_do_number_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"delivery_orders_do_number_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/pro",
+                "number_attempts": 5
+            },
+            "documents": []
+        },
+        "invoice-A": {
+            "claim": "invoice: dua parent, nomor sama — request kedua menunggu entri unik, retry, keduanya berhasil dengan nomor berbeda",
+            "pass": true,
+            "first_paused": {
+                "pid": 184012,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 184014,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"invoices\" (\"invoice_number\", \"up\", \"date\", \"products\", \"sub_total\", \"down_payment\", \"discount\", \"dpp\", \"tax_ppn\", \"shipping_cost\", \"grand_total\", \"remarks\", \"amount\", \"payment_method_preference\", \"status\", \"job_sheet_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Invoice berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Invoice berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 2
+                }
+            ],
+            "documents": [
+                {
+                    "job_sheet_id": 18,
+                    "invoice_number": "Inv-26.12.0001"
+                },
+                {
+                    "job_sheet_id": 19,
+                    "invoice_number": "Inv-26.12.0002"
+                }
+            ],
+            "invoice_grand_totals": [
+                "1110000.00",
+                "1110000.00"
+            ]
+        },
+        "invoice-C": {
+            "claim": "invoice: request pertama rollback saat commit — request kedua tetap konsisten dengan nomor yang dikirim, tanpa retry",
+            "pass": true,
+            "first_paused": {
+                "pid": 184019,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 184025,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"invoices\" (\"invoice_number\", \"up\", \"date\", \"products\", \"sub_total\", \"down_payment\", \"discount\", \"dpp\", \"tax_ppn\", \"shipping_cost\", \"grand_total\", \"remarks\", \"amount\", \"payment_method_preference\", \"status\", \"job_sheet_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) returning \"id\""
+            },
+            "responses": [
+                {
+                    "http": 500,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23514",
+                    "constraint": null,
+                    "exception": "PDOException: SQLSTATE[23514]: Check violation: 7 ERROR:  cp12d injected commit failure\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE",
+                    "number_attempts": 1
+                },
+                {
+                    "http": 302,
+                    "status": "Invoice berhasil diterbitkan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "exception": null,
+                    "number_attempts": 1
+                }
+            ],
+            "documents": [
+                {
+                    "job_sheet_id": 21,
+                    "invoice_number": "Inv-26.12.0001"
+                }
+            ]
+        },
+        "invoice-D": {
+            "claim": "invoice: 23505 dari constraint lain (invoices_job_sheet_id_unique) tidak diretry; 500 dengan error asli; tanpa dokumen",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "invoices_job_sheet_id_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"invoices_job_sheet_id_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/product",
+                "number_attempts": 1
+            },
+            "documents": []
+        },
+        "invoice-E": {
+            "claim": "invoice: konflik nomor terus-menerus — 5 percobaan lalu 500 23505; tanpa dokumen parsial",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "invoices_invoice_number_unique",
+                "exception": "Illuminate\\Database\\UniqueConstraintViolationException: SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint \"invoices_invoice_number_unique\"\nCONTEXT:  PL/pgSQL function cp12d_fail() line 1 at RAISE (Connection: pgsql, Host: /home/abrar/Desktop/Magang/produ",
+                "number_attempts": 5
+            },
+            "documents": []
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa parent dengan dokumen ganda, trigger uji terhapus",
+            "pass": true,
+            "duplicate_children": 0,
+            "triggers_left": 0
+        }
+    }
+}
