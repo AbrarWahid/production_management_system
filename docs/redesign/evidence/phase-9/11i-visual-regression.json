@@ -1,0 +1,54 @@
+{
+  "visual_before_new_coverage": {
+    "desktop": {
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mobile": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 38
+    },
+    "summary": [
+      "  38 skipped",
+      "  60 passed (1.4m)"
+    ]
+  },
+  "after": {
+    "desktop": {
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mobile": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 38
+    },
+    "smoke": {
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0
+    },
+    "print": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "quality": {
+      "passed": 448,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "mutation": "26 passed (1.8m)",
+  "laravel": "495/495 (4118 assertions)",
+  "new_snapshots": [
+    "desktop/dpb-dpb-inquiries-show-locked.png",
+    "desktop/dpb-dpb-inquiries-show-locked-approved.png",
+    "mobile/dpb-dpb-inquiries-show-locked.png",
+    "mobile/dpb-dpb-inquiries-show-locked-approved.png"
+  ],
+  "existing_snapshots_changed": []
+}

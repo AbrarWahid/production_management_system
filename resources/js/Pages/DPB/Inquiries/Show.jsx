@@ -57,6 +57,8 @@ const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, d
 export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
+    // CP11I: once a quotation exists the whole feasibility form (step 1 evaluation included) is read-only, as for Ketua DPB.
+    const evaluationReadOnly = isKetuaDpb || feasibilityLocked;
     const isSpecialRequest = ['Konsultasi', 'Pelatihan'].includes(inquiry.request_type);
 
     const { data, setData, patch, processing, errors } = useForm({
@@ -133,18 +135,18 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                         value={data.sifat_pesanan}
                                                         onValueChange={(val) => setData('sifat_pesanan', val)}
                                                         className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                                                        disabled={isKetuaDpb}
+                                                        disabled={evaluationReadOnly}
                                                     >
                                                         {isSpecialRequest ? (
                                                             <>
-                                                                <RadioCard value="Pesanan Normal" id="sifat-1" title="Pesanan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Pesanan Khusus" id="sifat-special-2" title="Pesanan Khusus" icon={AlertCircle} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Lainnya" id="sifat-special-3" title="Lainnya" icon={PlusCircle} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
+                                                                <RadioCard value="Pesanan Normal" id="sifat-1" title="Pesanan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Pesanan Khusus" id="sifat-special-2" title="Pesanan Khusus" icon={AlertCircle} selectedValue={data.sifat_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Lainnya" id="sifat-special-3" title="Lainnya" icon={PlusCircle} selectedValue={data.sifat_pesanan} disabled={evaluationReadOnly} />
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <RadioCard value="Pekerjaan Normal" id="sifat-1" title="Pekerjaan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" title="Pekerjaan Rekayasa" icon={Wrench} selectedValue={data.sifat_pesanan} disabled={isKetuaDpb} />
+                                                                <RadioCard value="Pekerjaan Normal" id="sifat-1" title="Pekerjaan Normal" icon={Settings} selectedValue={data.sifat_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Pekerjaan Rekayasa (Engineering)" id="sifat-2" title="Pekerjaan Rekayasa" icon={Wrench} selectedValue={data.sifat_pesanan} disabled={evaluationReadOnly} />
                                                             </>
                                                         )}
                                                     </RadioGroup>
@@ -170,10 +172,10 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                         value={data.jenis_pesanan}
                                                                 onValueChange={(val) => setData('jenis_pesanan', val)}
                                                                 className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                                                                disabled={isKetuaDpb}
+                                                                disabled={evaluationReadOnly}
                                                             >
-                                                                <RadioCard value="Pesanan ulang" id="jenis-1" title="Pesanan Ulang" icon={RefreshCw} selectedValue={data.jenis_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Pesanan baru" id="jenis-2" title="Pesanan Baru" icon={PlusCircle} selectedValue={data.jenis_pesanan} disabled={isKetuaDpb} />
+                                                                <RadioCard value="Pesanan ulang" id="jenis-1" title="Pesanan Ulang" icon={RefreshCw} selectedValue={data.jenis_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Pesanan baru" id="jenis-2" title="Pesanan Baru" icon={PlusCircle} selectedValue={data.jenis_pesanan} disabled={evaluationReadOnly} />
                                                             </RadioGroup>
                                                             <FieldError>{errors.jenis_pesanan}</FieldError>
                                                         </Field>
@@ -195,12 +197,12 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                         value={data.dasar_pesanan}
                                                                 onValueChange={(val) => setData('dasar_pesanan', val)}
                                                                 className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                                                                disabled={isKetuaDpb}
+                                                                disabled={evaluationReadOnly}
                                                             >
-                                                                <RadioCard value="Gambar kerja" id="dasar-1" title="Gambar Kerja" icon={FileText} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Contoh barang jadi" id="dasar-2" title="Barang Jadi" icon={Box} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Ide desain produk" id="dasar-3" title="Ide Desain" icon={Lightbulb} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
-                                                                <RadioCard value="Lainnya" id="dasar-4" title="Lainnya" icon={PlusCircle} selectedValue={data.dasar_pesanan} disabled={isKetuaDpb} />
+                                                                <RadioCard value="Gambar kerja" id="dasar-1" title="Gambar Kerja" icon={FileText} selectedValue={data.dasar_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Contoh barang jadi" id="dasar-2" title="Barang Jadi" icon={Box} selectedValue={data.dasar_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Ide desain produk" id="dasar-3" title="Ide Desain" icon={Lightbulb} selectedValue={data.dasar_pesanan} disabled={evaluationReadOnly} />
+                                                                <RadioCard value="Lainnya" id="dasar-4" title="Lainnya" icon={PlusCircle} selectedValue={data.dasar_pesanan} disabled={evaluationReadOnly} />
                                                             </RadioGroup>
                                                             <FieldError>{errors.dasar_pesanan}</FieldError>
                                                         </Field>
@@ -229,7 +231,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                                     <Field>
                                                                         <FieldLabel id="status-gambar-label" className="font-medium text-ink">Status Gambar kerja</FieldLabel>
-                                                                        <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={isKetuaDpb}>
+                                                                        <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={evaluationReadOnly}>
                                                                             <SelectTrigger aria-labelledby="status-gambar-label" className="w-full">
                                                                                 <SelectValue placeholder="Pilih status" />
                                                                             </SelectTrigger>
@@ -248,7 +250,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                                             value={data.no_gambar} 
                                                                             onChange={e => setData('no_gambar', e.target.value)} 
                                                                             placeholder="Masukkan nomor..." 
-                                                                            disabled={isKetuaDpb}
+                                                                            disabled={evaluationReadOnly}
                                                                             className="bg-surface border-line"
                                                                         />
                                                                         <FieldError>{errors.no_gambar}</FieldError>
@@ -266,10 +268,10 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                         value={data.contoh_benda_jadi}
                                                                     onValueChange={(val) => setData('contoh_benda_jadi', val)}
                                                                     className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                                                                    disabled={isKetuaDpb}
+                                                                    disabled={evaluationReadOnly}
                                                                 >
-                                                                    <RadioCard value="Ada" id="benda-1" title="Tersedia" icon={CheckSquare} selectedValue={data.contoh_benda_jadi} disabled={isKetuaDpb} />
-                                                                    <RadioCard value="Tidak ada" id="benda-2" title="Tidak Tersedia" icon={XSquare} selectedValue={data.contoh_benda_jadi} disabled={isKetuaDpb} />
+                                                                    <RadioCard value="Ada" id="benda-1" title="Tersedia" icon={CheckSquare} selectedValue={data.contoh_benda_jadi} disabled={evaluationReadOnly} />
+                                                                    <RadioCard value="Tidak ada" id="benda-2" title="Tidak Tersedia" icon={XSquare} selectedValue={data.contoh_benda_jadi} disabled={evaluationReadOnly} />
                                                                 </RadioGroup>
                                                                 <FieldError>{errors.contoh_benda_jadi}</FieldError>
                                                             </Field>

@@ -42,6 +42,9 @@ export const PAGES = [
     { id: 'dpb-dashboard', flow: 'dpb', role: 'staff_dpb', path: () => '/dashboard', component: 'Dashboard' },
     { id: 'dpb-inquiries-index', flow: 'dpb', role: 'staff_dpb', path: () => '/dpb/inquiries', component: 'DPB/Inquiries/Index' },
     { id: 'dpb-inquiries-show', flow: 'dpb', role: 'staff_dpb', path: () => `/dpb/inquiries/${fx('inquiry.pending')}`, component: 'DPB/Inquiries/Show' },
+    // CP11I: feasibility decision locked once a quotation exists (11H): pending and approved quotation.
+    { id: 'dpb-inquiries-show-locked', flow: 'dpb', role: 'staff_dpb', path: () => `/dpb/inquiries/${fx('inquiry.quotedPending')}`, component: 'DPB/Inquiries/Show', mobile: true },
+    { id: 'dpb-inquiries-show-locked-approved', flow: 'dpb', role: 'staff_dpb', path: () => `/dpb/inquiries/${fx('inquiry.quotedApproved')}`, component: 'DPB/Inquiries/Show', mobile: true },
     { id: 'dpb-quotations-index', flow: 'dpb', role: 'staff_dpb', path: () => '/dpb/quotations', component: 'DPB/Quotations/Index' },
     { id: 'dpb-quotations-index-ketua', flow: 'dpb', role: 'ketua_dpb', path: () => '/dpb/quotations', component: 'DPB/Quotations/Index' },
     { id: 'dpb-quotations-create', flow: 'dpb', role: 'staff_dpb', path: () => `/dpb/quotations/${fx('inquiry.feasibleNoQuotation')}/create`, component: 'DPB/Quotations/Create' },

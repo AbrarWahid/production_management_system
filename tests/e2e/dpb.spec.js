@@ -7,7 +7,7 @@ import { openPage, storageFor } from './support/stabilize.mjs';
 
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const WIDTHS = [390, 600, 768, 900, 1024, 1200, 1440];
-const DPB = ['dpb-inquiries-index', 'dpb-inquiries-show', 'dpb-quotations-index', 'dpb-quotations-create', 'dpb-quotations-edit-rejected', 'dpb-job-sheets-index', 'dpb-job-sheets-create', 'dpb-job-sheets-edit'];
+const DPB = ['dpb-inquiries-index', 'dpb-inquiries-show', 'dpb-inquiries-show-locked', 'dpb-inquiries-show-locked-approved', 'dpb-quotations-index', 'dpb-quotations-create', 'dpb-quotations-edit-rejected', 'dpb-job-sheets-index', 'dpb-job-sheets-create', 'dpb-job-sheets-edit'];
 const page = (id) => PAGES.find((def) => def.id === id);
 const state = (kind, id) => JSON.parse(execFileSync('php', ['tests/e2e/support/record-state.php', kind, String(id)], { cwd: ROOT, env: { ...process.env, ...E2E_ENV }, encoding: 'utf8' }));
 
@@ -36,6 +36,38 @@ test.describe('dpb staff', () => {
             await expect(p.locator('main h1')).toHaveCount(1);
         });
     }
+
+    test('feasibility: form aktif tanpa Quotation, terkunci (read-only, tanpa kontrol fokus) setelah Quotation ada', async ({ page: p }) => {
+        // CP11I (11H UI): the decision controls exist only while the Inquiry has no quotation.
+        await openPage(p, page('dpb-inquiries-show'));
+        await expect(p.getByText('Keputusan Kelayakan', { exact: true })).toBeVisible();
+        await expect(p.getByRole('radio')).not.toHaveCount(0);
+        await expect(p.getByText('Keputusan kelayakan dikunci')).toHaveCount(0);
+
+        for (const id of ['dpb-inquiries-show-locked', 'dpb-inquiries-show-locked-approved']) {
+            await openPage(p, page(id));
+            const panel = p.getByRole('status').filter({ hasText: 'Keputusan kelayakan dikunci' });
+            await expect(panel).toBeVisible();
+            await expect(panel).toContainText('hapus Quotation yang masih pending atau ditolak');
+            await expect(panel.locator('[data-slot="badge"], [class*="badge"]').or(panel.getByText(/Inhouse|Outhouse|Internal|Eksternal/i)).first()).toBeVisible();
+            await expect(p.getByText('Keputusan Kelayakan', { exact: true })).toHaveCount(0);
+            await expect(p.getByRole('radio', { disabled: false })).toHaveCount(0); // step-1 evaluation is shown read-only
+            await expect(p.getByRole('button', { name: /Simpan/ })).toHaveCount(0);
+            await expect(p.locator('main h1')).toHaveCount(1);
+
+            // Keyboard: no decision control is reachable; read-only evaluation radios that keep focus are announced as disabled.
+            const reached = [];
+            for (let i = 0; i < 40; i++) {
+                await p.keyboard.press('Tab');
+                reached.push(await p.evaluate(() => {
+                    const el = document.activeElement;
+                    const disabled = el?.getAttribute('aria-disabled') === 'true' || el?.hasAttribute('data-disabled') || el?.disabled === true;
+                    return `${el?.getAttribute('role') ?? el?.tagName}|${disabled ? 'disabled' : 'enabled'}|${el?.textContent?.trim().slice(0, 40)}`;
+                }));
+            }
+            expect(reached.filter((r) => /^radio\|enabled|Simpan|Dikerjakan|Tidak Dilanjutkan/.test(r))).toEqual([]);
+        }
+    });
 
     test('quotation: kalkulasi identik dengan algoritma sebelum redesign (input sama)', async ({ page: p }) => {
         await openPage(p, page('dpb-quotations-create'));

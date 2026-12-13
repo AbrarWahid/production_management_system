@@ -26,6 +26,9 @@ echo json_encode([
     'inquiry.pending' => $id(Inquiry::class, 'document_number', 'RFQ26.0001'),
     'inquiry.rejected' => $id(Inquiry::class, 'document_number', 'RFQ26.0003'),
     'inquiry.feasibleNoQuotation' => $id(Inquiry::class, 'document_number', 'RFQ26.0004'),
+    // CP11I: feasibility locked (11H) — Inquiry with a pending quotation / with an approved quotation and PO.
+    'inquiry.quotedPending' => Quotation::where('quotation_number', 'Q26.0001')->value('inquiry_id'),
+    'inquiry.quotedApproved' => PurchaseOrder::where('po_number', 'PO/STM/2026/0107')->first()?->quotation?->inquiry_id,
     'quotation.pending' => $id(Quotation::class, 'quotation_number', 'Q26.0001'),
     'quotation.rejected' => $id(Quotation::class, 'quotation_number', 'Q26.0002'),
     'po.withoutJobSheet' => $id(PurchaseOrder::class, 'po_number', 'PO/STM/2026/0107'),
