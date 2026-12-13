@@ -12,7 +12,7 @@ Diisi oleh operator production dan disetujui approver change **sebelum** jendela
 | 6 | Duplikat `invoices.job_sheet_id` dan `receipts.invoice_id` = 0 | Belum | |
 | 7 | Orphan pada 11 FK = 0 | Belum | |
 | 8 | Hasil integritas feasibility (Q1–Q10) dicatat; temuan ditinjau pemilik bisnis (koreksi manual, bukan otomatis) | Belum | |
-| 9 | Preflight 1:1 (12J) PASS: preflight §12 VERDICT = `READY (pre-migration)`; duplikat/NULL/orphan pada `quotations.inquiry_id`, `purchase_orders.quotation_id`, `job_sheets.po_id`, `delivery_orders.job_sheet_id`, `outbound_pos.job_sheet_id` = 0; tidak ada drift nama/definisi | Belum | |
+| 9 | Preflight 1:1 (12J) PASS: preflight §12 VERDICT = `READY AFTER 7C/8E/9B …` atau `READY (pre-migration)` (handoff §7); duplikat/NULL/orphan pada `quotations.inquiry_id`, `purchase_orders.quotation_id`, `job_sheets.po_id`, `delivery_orders.job_sheet_id`, `outbound_pos.job_sheet_id` = 0; tidak ada drift nama/definisi | Belum | |
 | 10 | Backup penuh dibuat dengan checksum dan disimpan di lokasi yang disetujui | Belum | |
 | 11 | Restore rehearsal ke database scratch berhasil; jumlah tabel, migration, constraint cocok | Belum | |
 | 12 | Representative migration rehearsal: kelima migration dijalankan pada salinan hasil restore; durasi per migration dicatat; `production-readonly-verify.sql` = `SUMMARY PASS` dan `one-to-one-constraints-verify.sql` C1–C3 PASS | Belum | |

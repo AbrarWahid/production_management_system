@@ -199,6 +199,10 @@ UNION ALL
 SELECT 'VERDICT', '12J', NULL, CASE
          WHEN (SELECT later_migrations FROM inventory) > 0 THEN 'BLOCKED: migrations newer than 12J recorded (unknown to this package)'
          WHEN bool_or(constraint_state = 'DRIFT') THEN 'BLOCKED: schema drift (name taken or different definition)'
+         WHEN sum(dup) = 0 AND sum(nulls) = 0 AND sum(orphans) = 0 AND bool_and(not_null) AND bool_or(NOT fk_restrict)
+              AND bool_and(constraint_state = 'ABSENT') AND NOT (SELECT j_recorded FROM inventory)
+              AND NOT EXISTS (SELECT 1 FROM migrations WHERE migration = '2026_12_11_000000_restrict_upstream_foreign_keys_on_delete')
+              THEN 'READY AFTER 7C/8E/9B (data clean; FK RESTRICT migrations still pending)'
          WHEN sum(dup) > 0 OR sum(nulls) > 0 OR sum(orphans) > 0 OR bool_or(NOT not_null) OR bool_or(NOT fk_restrict) THEN 'BLOCKED: data or FK prerequisites not met'
          WHEN bool_and(constraint_state = 'ABSENT') AND NOT (SELECT j_recorded FROM inventory) THEN 'READY (pre-migration)'
          WHEN bool_and(constraint_state = 'PRESENT (exact)') AND (SELECT j_recorded FROM inventory) THEN 'ALREADY APPLIED (post-migration)'

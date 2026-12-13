@@ -1,6 +1,6 @@
 # Runbook Terpadu Deployment Production — Migration 5B · 7C · 8E · 9B · 12J
 
-> **Status: belum dijalankan.** Dokumen ini disiapkan di Checkpoint 12B dan diselaraskan dengan migration 12J di Checkpoint 12N. Setiap langkah production dijalankan **hanya** oleh operator yang berwenang, setelah change disetujui dan GO/NO-GO checklist (`production-go-no-go-checklist.md`) seluruhnya terpenuhi. Workspace pengembangan tidak memiliki akses production.
+> **Status: belum dijalankan.** Dokumen ini disiapkan di Checkpoint 12B dan diselaraskan dengan migration 12J di Checkpoint 12N. Titik masuk operator: `production-operator-handoff.md` (12O). Setiap langkah production dijalankan **hanya** oleh operator yang berwenang, setelah change disetujui dan GO/NO-GO checklist (`production-go-no-go-checklist.md`) seluruhnya terpenuhi. Workspace pengembangan tidak memiliki akses production.
 
 ## 0. Ringkasan migration
 
@@ -41,7 +41,7 @@ Urutan yang dianjurkan: **deploy kode 12J dulu, lalu migration 12J** (atau kedua
    - target benar (§1 output);
    - migration pending = hanya kelima di atas (atau sudah ran); tidak ada baris `NOT IN REPOSITORY`;
    - duplikat 5B = 0;
-   - **§12 VERDICT 12J = `READY (pre-migration)`** (atau `ALREADY APPLIED`); `BLOCKED: …` = NO-GO (duplikat/NULL/orphan, drift nama/definisi, migration lebih baru tak dikenal, atau tabel migration ≠ katalog); tidak ada deduplikasi otomatis;
+   - **§12 VERDICT 12J = `READY AFTER 7C/8E/9B …`** (database pra-Fase-9) **atau `READY (pre-migration)`** (atau `ALREADY APPLIED`); interpretasi lengkap: `production-operator-handoff.md` §7; `BLOCKED: …` = NO-GO (duplikat/NULL/orphan, drift nama/definisi, migration lebih baru tak dikenal, atau tabel migration ≠ katalog); tidak ada deduplikasi otomatis;
    - orphan = 0 untuk FK yang akan divalidasi;
    - hasil feasibility (Q1–Q10) dicatat;
    - tidak ada transaksi panjang (> 5 menit).

@@ -168,7 +168,7 @@ Ringkasan ada di `evidence/phase-9/12j-regression.json`.
 6. Tetapkan lock dan maintenance window (ACCESS EXCLUSIVE per tabel; `lock_timeout` 5 s).
 7. Backup.
 8. Restore rehearsal.
-9. Siapkan rollback (`migrate:rollback --path=…2026_12_12…`, hanya menghapus lima constraint).
+9. Siapkan rollback (`migrate:rollback --path=…2026_12_12…`, hanya menghapus lima constraint). **Diganti 12N/12O:** `--path` saja tidak aman bila ada batch yang lebih baru; gunakan `--batch=<B> --path=<file>` setelah meninjau `--pretend` (lihat `production-operator-handoff.md` §14).
 10. Persetujuan operator.
 11. Migration pada deployment terpisah, bersama kode 12J.
 12. Verifikasi pasca-migration: `one-to-one-constraints-verify.sql` (C1–C3 PASS) dan preflight 12B.
