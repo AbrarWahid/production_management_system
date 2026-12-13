@@ -85,19 +85,15 @@ class DpbQuotationController extends Controller
                     return;
                 }
 
-                $quotationNumber = $validated['quotation_number'];
-                if (Quotation::where('quotation_number', $quotationNumber)->lockForUpdate()->exists()) {
-                    $quotationNumber = $this->generateQuotationNumber(true);
-                }
-
-                $lockedInquiry->quotation()->create([
-                    'quotation_number' => $quotationNumber,
+                // CP11F (E3): the Inquiry lock does not serialise other Inquiries; see createWithFreshNumber.
+                $this->createWithFreshNumber(fn () => $lockedInquiry->quotation()->create([
+                    'quotation_number' => $this->availableQuotationNumber($validated['quotation_number']),
                     'products' => $validated['products'],
                     'notes' => $validated['notes'] ?? null,
                     'payment_terms' => $validated['payment_terms'] ?? null,
                     'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
                     'status' => 'pending_customer_approval',
-                ]);
+                ]));
             });
         });
 
@@ -184,6 +180,46 @@ class DpbQuotationController extends Controller
             'revised' => $redirect->with('status', 'Revisi Quotation berhasil disimpan dan dikirim ulang ke Customer.'),
             default => $redirect->with('status', 'Quotation berhasil diperbarui.'),
         };
+    }
+
+    /** CP11F (E3): attempts per request when another Inquiry's quotation committed the same number first. */
+    private const NUMBER_ATTEMPTS = 5;
+
+    /** The submitted (pre-generated) number unless it is already taken, then the generator's next number (unchanged rule). */
+    private function availableQuotationNumber(string $submitted): string
+    {
+        return Quotation::where('quotation_number', $submitted)->lockForUpdate()->exists()
+            ? $this->generateQuotationNumber(true)
+            : $submitted;
+    }
+
+    /**
+     * Runs one quotation insert (number choice included) in its own savepoint. The unique index on quotation_number
+     * arbitrates concurrent creations for different Inquiries: a competing insert waits for the first to commit and
+     * then fails. Only that violation is retried; under READ COMMITTED each new statement sees the committed number,
+     * so the submitted number now counts as taken and the generator reads the latest one. Other errors are rethrown.
+     */
+    private function createWithFreshNumber(callable $create): void
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                DB::transaction($create);
+
+                return;
+            } catch (QueryException $e) {
+                if ($attempt >= self::NUMBER_ATTEMPTS || ! $this->isQuotationNumberConflict($e)) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    private function isQuotationNumberConflict(QueryException $e): bool
+    {
+        $state = $e->errorInfo[0] ?? null;
+
+        return ($state === '23505' && str_contains($e->getMessage(), '"quotations_quotation_number_unique"'))
+            || ($state === '23000' && str_contains($e->getMessage(), 'UNIQUE constraint failed: quotations.quotation_number'));
     }
 
     private function generateQuotationNumber(bool $lock = false)
