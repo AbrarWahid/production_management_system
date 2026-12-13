@@ -7,8 +7,12 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 use App\Models\PurchaseOrder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Throwable;
 
 class CustomerQuotationController extends Controller
 {
@@ -77,40 +81,54 @@ class CustomerQuotationController extends Controller
         $alreadyProcessed = false;
         $missing = false;
 
-        DB::transaction(function () use ($request, $quotation, $validated, &$alreadyProcessed, &$missing) {
-            $lockedQuotation = Quotation::where('id', $quotation->id)->lockForUpdate()->first();
+        $documentPath = null;
+        try {
+            DB::transaction(function () use ($request, $quotation, $validated, &$alreadyProcessed, &$missing, &$documentPath) {
+                $lockedQuotation = Quotation::where('id', $quotation->id)->lockForUpdate()->first();
 
-            // CP10B: the quotation can be deleted legitimately (DPB destroy) after route binding; the
-            // locked re-read then returns null. Stop with a controlled response instead of a 500.
-            if (! $lockedQuotation) {
-                $missing = true;
-                return;
-            }
-
-            if ($lockedQuotation->status !== 'pending_customer_approval' || $lockedQuotation->purchaseOrder()->exists()) {
-                $alreadyProcessed = true;
-                return;
-            }
-
-            $lockedQuotation->update([
-                'status' => $validated['status'],
-                'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
-            ]);
-
-            if ($validated['status'] === 'approved') {
-                $documentPath = null;
-                if ($request->hasFile('document')) {
-                    $documentPath = $request->file('document')->store('po-documents', 'public');
+                // CP10B: the quotation can be deleted legitimately (DPB destroy) after route binding; the
+                // locked re-read then returns null. Stop with a controlled response instead of a 500.
+                if (! $lockedQuotation) {
+                    $missing = true;
+                    return;
                 }
 
-                PurchaseOrder::create([
-                    'quotation_id' => $lockedQuotation->id,
-                    'po_number' => $validated['po_number'],
-                    'document_path' => $documentPath,
-                    'issued_date' => now(),
+                if ($lockedQuotation->status !== 'pending_customer_approval' || $lockedQuotation->purchaseOrder()->exists()) {
+                    $alreadyProcessed = true;
+                    return;
+                }
+
+                $lockedQuotation->update([
+                    'status' => $validated['status'],
+                    'rejection_reason' => $validated['status'] === 'rejected' ? $validated['rejection_reason'] : null,
                 ]);
+
+                if ($validated['status'] === 'approved') {
+                    if ($request->hasFile('document')) {
+                        $documentPath = $request->file('document')->store('po-documents', 'public');
+                    }
+
+                    PurchaseOrder::create([
+                        'quotation_id' => $lockedQuotation->id,
+                        'po_number' => $validated['po_number'],
+                        'document_path' => $documentPath,
+                        'issued_date' => now(),
+                    ]);
+                }
+            });
+        } catch (Throwable $e) {
+            // CP11D (E1): the transaction has rolled back; remove only the file this request stored.
+            if ($documentPath) {
+                Storage::disk('public')->delete($documentPath);
             }
-        });
+            // A PO number taken by a concurrent approval after validation is the same business error the
+            // `unique` rule reports: re-run that rule (now that the other row is committed) for the identical
+            // message. Any other database error, including another unique violation, is rethrown.
+            if ($e instanceof QueryException && $this->isPoNumberConflict($e)) {
+                Validator::make(['po_number' => $validated['po_number']], ['po_number' => 'unique:purchase_orders,po_number'])->validate();
+            }
+            throw $e;
+        }
 
         if ($missing) {
             return redirect()->route('quotations.index')
@@ -129,5 +147,13 @@ class CustomerQuotationController extends Controller
 
         return redirect()->route('quotations.index')
             ->with('status', 'Penawaran telah ditolak.');
+    }
+
+    private function isPoNumberConflict(QueryException $e): bool
+    {
+        $state = $e->errorInfo[0] ?? null;
+
+        return ($state === '23505' && str_contains($e->getMessage(), '"purchase_orders_po_number_unique"'))
+            || ($state === '23000' && str_contains($e->getMessage(), 'UNIQUE constraint failed: purchase_orders.po_number'));
     }
 }

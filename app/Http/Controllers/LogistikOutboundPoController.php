@@ -13,6 +13,9 @@ use Inertia\Inertia;
 
 class LogistikOutboundPoController extends Controller
 {
+    /** CP11D (E7): capacity of outbound_pos.amount numeric(15,2); compared exactly (BigNumber), like Finance invoice amounts. */
+    private const AMOUNT_MAX = 'max:9999999999999.99';
+
     public function index()
     {
         $pendingJobSheets = JobSheet::with('purchaseOrder.quotation.inquiry.customer')
@@ -63,7 +66,7 @@ class LogistikOutboundPoController extends Controller
         $validated = $request->validate([
             'vendor_id' => 'required|exists:vendors,id',
             'po_number' => 'required|string|unique:outbound_pos,po_number|max:255',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|'.self::AMOUNT_MAX,
         ]);
 
         $error = null;
@@ -119,7 +122,7 @@ class LogistikOutboundPoController extends Controller
     {
         $validated = $request->validate([
             'po_number' => 'required|string|max:255|unique:outbound_pos,po_number,' . $outboundPo->id,
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|'.self::AMOUNT_MAX,
         ]);
 
         $outboundPo->update([
