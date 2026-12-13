@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\JobSheet;
 use App\Models\PurchaseOrder;
 use App\Support\DocumentNumberRetry;
+use App\Support\OneToOneConflict;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -60,44 +62,52 @@ class DpbJobSheetController extends Controller
         $missing = false;
         $notExecutable = false;
 
-        DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing, &$notExecutable) {
-            // CP10D: lock the parent Purchase Order first and decide on the locked row, not the
-            // route-bound snapshot. This serialises concurrent creations (no second Job Sheet) and turns a
-            // PO deleted after route binding into a controlled response instead of an FK violation (23503 → 500).
-            $lockedPo = PurchaseOrder::whereKey($purchaseOrder->getKey())->lockForUpdate()->first();
+        // CP12J: job_sheets_po_id_unique backs up the PO lock; a violation is answered like the existing guard.
+        try {
+            DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing, &$notExecutable) {
+                // CP10D: lock the parent Purchase Order first and decide on the locked row, not the
+                // route-bound snapshot. This serialises concurrent creations (no second Job Sheet) and turns a
+                // PO deleted after route binding into a controlled response instead of an FK violation (23503 → 500).
+                $lockedPo = PurchaseOrder::whereKey($purchaseOrder->getKey())->lockForUpdate()->first();
 
-            if (! $lockedPo) {
-                $missing = true;
-                return;
+                if (! $lockedPo) {
+                    $missing = true;
+                    return;
+                }
+
+                if ($lockedPo->jobSheet()->exists()) {
+                    $alreadyCreated = true;
+                    return;
+                }
+
+                $inquiry = $lockedPo->quotation->inquiry;
+                $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
+
+                // CP11H (E6): PPC handles only inhouse and Logistik only outhouse; never register a Job Sheet no queue can
+                // process (no number allocated). Feasibility is frozen once a quotation exists, so no Inquiry lock is needed.
+                if (! in_array($executionType, ['inhouse', 'outhouse'], true)) {
+                    $notExecutable = true;
+                    return;
+                }
+
+                // CP12D: the PO lock does not serialise other POs; the number choice and insert retry on the unique number only.
+                DocumentNumberRetry::run(fn () => $lockedPo->jobSheet()->create([
+                    'job_sheet_number' => JobSheet::where('job_sheet_number', $validated['job_sheet_number'])->lockForUpdate()->exists()
+                        ? $this->generateJobSheetNumber($inquiry, true)
+                        : $validated['job_sheet_number'],
+                    'execution_type' => $executionType,
+                    'status' => 'pending',
+                    'pic' => $validated['pic'],
+                    'delivery_date' => $validated['delivery_date'],
+                    'details' => $validated['details'] ?? null,
+                ]), 'job_sheets', 'job_sheet_number', 'job_sheets_job_sheet_number_unique');
+            });
+        } catch (QueryException $e) {
+            if (! OneToOneConflict::matches($e, 'job_sheets_po_id_unique')) {
+                throw $e;
             }
-
-            if ($lockedPo->jobSheet()->exists()) {
-                $alreadyCreated = true;
-                return;
-            }
-
-            $inquiry = $lockedPo->quotation->inquiry;
-            $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
-
-            // CP11H (E6): PPC handles only inhouse and Logistik only outhouse; never register a Job Sheet no queue can
-            // process (no number allocated). Feasibility is frozen once a quotation exists, so no Inquiry lock is needed.
-            if (! in_array($executionType, ['inhouse', 'outhouse'], true)) {
-                $notExecutable = true;
-                return;
-            }
-
-            // CP12D: the PO lock does not serialise other POs; the number choice and insert retry on the unique number only.
-            DocumentNumberRetry::run(fn () => $lockedPo->jobSheet()->create([
-                'job_sheet_number' => JobSheet::where('job_sheet_number', $validated['job_sheet_number'])->lockForUpdate()->exists()
-                    ? $this->generateJobSheetNumber($inquiry, true)
-                    : $validated['job_sheet_number'],
-                'execution_type' => $executionType,
-                'status' => 'pending',
-                'pic' => $validated['pic'],
-                'delivery_date' => $validated['delivery_date'],
-                'details' => $validated['details'] ?? null,
-            ]), 'job_sheets', 'job_sheet_number', 'job_sheets_job_sheet_number_unique');
-        });
+            $alreadyCreated = true;
+        }
 
         if ($missing) {
             return redirect()->route('dpb.job-sheets.index')

@@ -126,12 +126,13 @@ class DocumentNumberAllocationTest extends TestCase
         $this->assertSame([DocumentNumberRetry::ATTEMPTS, 0], [count($attempts), JobSheet::where('po_id', $po->id)->count()]);
         JobSheet::flushEventListeners();
 
-        $other = $this->failInserts(JobSheet::class, 'job_sheets.po_id', PHP_INT_MAX);
+        // CP12J: job_sheets.po_id is now the approved one-to-one constraint (mapped); use a still-unrelated target.
+        $other = $this->failInserts(JobSheet::class, 'job_sheets.pic', PHP_INT_MAX);
         try {
             $this->postJobSheet($po, $p.'0001');
             $this->fail('expected the unrelated violation to surface');
         } catch (QueryException $e) {
-            $this->assertStringContainsString('job_sheets.po_id', $e->getMessage());
+            $this->assertStringContainsString('job_sheets.pic', $e->getMessage());
         }
         $this->assertSame([1, 0], [count($other), JobSheet::where('po_id', $po->id)->count()]);
         JobSheet::flushEventListeners();
@@ -179,12 +180,13 @@ class DocumentNumberAllocationTest extends TestCase
         $this->assertSame([DocumentNumberRetry::ATTEMPTS, 0], [count($attempts), DeliveryOrder::where('job_sheet_id', $js->id)->count()]);
         DeliveryOrder::flushEventListeners();
 
-        $other = $this->failInserts(DeliveryOrder::class, 'delivery_orders.job_sheet_id', PHP_INT_MAX);
+        // CP12J: delivery_orders.job_sheet_id is now the approved one-to-one constraint (mapped); use a still-unrelated target.
+        $other = $this->failInserts(DeliveryOrder::class, 'delivery_orders.quantity', PHP_INT_MAX);
         try {
             $this->postDo($js, $p.'0001');
             $this->fail('expected the unrelated violation to surface');
         } catch (QueryException $e) {
-            $this->assertStringContainsString('delivery_orders.job_sheet_id', $e->getMessage());
+            $this->assertStringContainsString('delivery_orders.quantity', $e->getMessage());
         }
         $this->assertSame(1, count($other));
         DeliveryOrder::flushEventListeners();

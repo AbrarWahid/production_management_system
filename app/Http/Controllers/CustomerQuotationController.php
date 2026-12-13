@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Quotation;
+use App\Support\OneToOneConflict;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -127,7 +128,11 @@ class CustomerQuotationController extends Controller
             if ($e instanceof QueryException && $this->isPoNumberConflict($e)) {
                 Validator::make(['po_number' => $validated['po_number']], ['po_number' => 'unique:purchase_orders,po_number'])->validate();
             }
-            throw $e;
+            // CP12J: purchase_orders_quotation_id_unique backs up the quotation lock: same "already processed" answer.
+            if (! ($e instanceof QueryException && OneToOneConflict::matches($e, 'purchase_orders_quotation_id_unique'))) {
+                throw $e;
+            }
+            $alreadyProcessed = true;
         }
 
         if ($missing) {

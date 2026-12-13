@@ -7,6 +7,7 @@ use App\Models\Quotation;
 use Illuminate\Http\Request;
 use App\Support\DecimalColumnParam;
 use App\Support\ManualNumberConflict;
+use App\Support\OneToOneConflict;
 use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Database\QueryException;
@@ -69,41 +70,50 @@ class DpbQuotationController extends Controller
         $missing = false;
         $notFeasible = false;
 
-        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
-            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
-                // CP10C: lock the parent Inquiry first and decide on the locked row, not the route-bound
-                // snapshot. This serialises concurrent creations (no second Quotation) and queues behind
-                // the Inquiry destroy (R2), which also locks the Inquiry first. A deleted Inquiry yields a
-                // controlled response instead of an FK violation (23503 → 500).
-                $lockedInquiry = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
+        // CP12J: quotations_inquiry_id_unique backs up the Inquiry lock above; if it ever fires, the transaction has
+        // rolled back and the answer is the existing "already created" response (never retried).
+        try {
+            $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
+                DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
+                    // CP10C: lock the parent Inquiry first and decide on the locked row, not the route-bound
+                    // snapshot. This serialises concurrent creations (no second Quotation) and queues behind
+                    // the Inquiry destroy (R2), which also locks the Inquiry first. A deleted Inquiry yields a
+                    // controlled response instead of an FK violation (23503 → 500).
+                    $lockedInquiry = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
 
-                if (! $lockedInquiry) {
-                    $missing = true;
-                    return;
-                }
+                    if (! $lockedInquiry) {
+                        $missing = true;
+                        return;
+                    }
 
-                if ($lockedInquiry->quotation()->exists()) {
-                    $alreadyCreated = true;
-                    return;
-                }
+                    if ($lockedInquiry->quotation()->exists()) {
+                        $alreadyCreated = true;
+                        return;
+                    }
 
-                // CP11H (E6): only a feasible Inquiry gets a quotation, decided on the locked row (no number allocated otherwise).
-                if (! in_array($lockedInquiry->feasibility_status, ['feasible_inhouse', 'feasible_outhouse'], true)) {
-                    $notFeasible = true;
-                    return;
-                }
+                    // CP11H (E6): only a feasible Inquiry gets a quotation, decided on the locked row (no number allocated otherwise).
+                    if (! in_array($lockedInquiry->feasibility_status, ['feasible_inhouse', 'feasible_outhouse'], true)) {
+                        $notFeasible = true;
+                        return;
+                    }
 
-                // CP11F (E3): the Inquiry lock does not serialise other Inquiries; see createWithFreshNumber.
-                $this->createWithFreshNumber(fn () => $lockedInquiry->quotation()->create([
-                    'quotation_number' => $this->availableQuotationNumber($validated['quotation_number']),
-                    'products' => $validated['products'],
-                    'notes' => $validated['notes'] ?? null,
-                    'payment_terms' => $validated['payment_terms'] ?? null,
-                    'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
-                    'status' => 'pending_customer_approval',
-                ]));
+                    // CP11F (E3): the Inquiry lock does not serialise other Inquiries; see createWithFreshNumber.
+                    $this->createWithFreshNumber(fn () => $lockedInquiry->quotation()->create([
+                        'quotation_number' => $this->availableQuotationNumber($validated['quotation_number']),
+                        'products' => $validated['products'],
+                        'notes' => $validated['notes'] ?? null,
+                        'payment_terms' => $validated['payment_terms'] ?? null,
+                        'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
+                        'status' => 'pending_customer_approval',
+                    ]));
+                });
             });
-        });
+        } catch (QueryException $e) {
+            if (! OneToOneConflict::matches($e, 'quotations_inquiry_id_unique')) {
+                throw $e;
+            }
+            $alreadyCreated = true;
+        }
 
         if ($missing) {
             return redirect()->route('dpb.quotations.index')

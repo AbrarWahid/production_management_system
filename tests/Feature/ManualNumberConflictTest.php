@@ -157,7 +157,8 @@ class ManualNumberConflictTest extends TestCase
     {
         $js = $this->jobSheet();
         $before = $this->row('job_sheets', $js->id);
-        OutboundPo::creating(fn () => throw $this->otherConflict('outbound_pos.job_sheet_id'));
+        // CP12J: outbound_pos.job_sheet_id is now the approved one-to-one constraint (mapped); use a still-unrelated target.
+        OutboundPo::creating(fn () => throw $this->otherConflict('outbound_pos.vendor_id'));
         $q = $this->quotation();
         $qBefore = $this->row('quotations', $q->id);
         Quotation::updating(fn () => throw $this->otherConflict('quotations.inquiry_id'));
@@ -168,7 +169,7 @@ class ManualNumberConflictTest extends TestCase
                 $call();
                 $this->fail("call $i: expected the unrelated violation to surface");
             } catch (QueryException $e) {
-                $this->assertStringContainsString($i === 0 ? 'outbound_pos.job_sheet_id' : 'quotations.inquiry_id', $e->getMessage());
+                $this->assertStringContainsString($i === 0 ? 'outbound_pos.vendor_id' : 'quotations.inquiry_id', $e->getMessage());
             }
         }
         $this->assertSame([$before, $qBefore, 0], [$this->row('job_sheets', $js->id), $this->row('quotations', $q->id), OutboundPo::count()]);

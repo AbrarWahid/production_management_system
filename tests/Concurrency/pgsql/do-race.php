@@ -48,7 +48,19 @@ DB::table('delivery_orders')->delete();
 $poId = DB::table('purchase_orders')->value('id');
 User::firstOrCreate(['email' => 'logistik.8c@polman.test'], ['name' => 'Staff Logistik 8C', 'password' => bcrypt('x'), 'role' => User::ROLE_STAFF_LOGISTIK]);
 User::firstOrCreate(['email' => 'dpb.8c@polman.test'], ['name' => 'Staff DPB 8C', 'password' => bcrypt('x'), 'role' => User::ROLE_STAFF_DPB]);
-$js = fn (string $status) => DB::table('job_sheets')->insertGetId(['po_id' => $poId, 'job_sheet_number' => 'JS-8C-'.uniqid(), 'execution_type' => 'inhouse', 'status' => $status, 'delivery_date' => '2026-12-09', 'created_at' => now(), 'updated_at' => now()]);
+// CP12J: one job sheet per PO, one PO per quotation, one quotation per inquiry (database-enforced): every fixture job
+// sheet gets its own inquiry → quotation → PO chain, copied from the fixture rows (fixture data only).
+$js = function (string $status) use ($poId) {
+    $po = (array) DB::table('purchase_orders')->find($poId);
+    $q = (array) DB::table('quotations')->find($po['quotation_id']);
+    $i = (array) DB::table('inquiries')->find($q['inquiry_id']);
+    $tag = uniqid();
+    $newI = DB::table('inquiries')->insertGetId(array_merge(array_diff_key($i, ['id' => 1]), ['document_number' => 'RFQ-8C-'.$tag]));
+    $newQ = DB::table('quotations')->insertGetId(array_merge(array_diff_key($q, ['id' => 1]), ['inquiry_id' => $newI, 'quotation_number' => 'Q-8C-'.$tag]));
+    $newPo = DB::table('purchase_orders')->insertGetId(array_merge(array_diff_key($po, ['id' => 1]), ['quotation_id' => $newQ, 'po_number' => 'PO-8C-'.$tag]));
+
+    return DB::table('job_sheets')->insertGetId(['po_id' => $newPo, 'job_sheet_number' => 'JS-8C-'.$tag, 'execution_type' => 'inhouse', 'status' => $status, 'delivery_date' => '2026-12-09', 'created_at' => now(), 'updated_at' => now()]);
+};
 $doCount = fn (int $id) => DB::table('delivery_orders')->where('job_sheet_id', $id)->count();
 $status = fn (int $id) => DB::table('job_sheets')->where('id', $id)->value('status');
 $no = fn () => 'DO-8C-'.uniqid();

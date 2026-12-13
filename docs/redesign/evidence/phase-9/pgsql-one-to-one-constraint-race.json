@@ -1,0 +1,228 @@
+{
+    "database": "production_management_test",
+    "migration_left_applied": true,
+    "passed": "9/9",
+    "scenarios": {
+        "M1": {
+            "claim": "Migrasi pada schema bersih: kelima UNIQUE ada",
+            "pass": true,
+            "present": [
+                "delivery_orders_job_sheet_id_unique",
+                "job_sheets_po_id_unique",
+                "outbound_pos_job_sheet_id_unique",
+                "purchase_orders_quotation_id_unique",
+                "quotations_inquiry_id_unique"
+            ]
+        },
+        "M2": {
+            "claim": "Anak kedua untuk induk yang sama ditolak 23505 dengan constraint yang tepat (5/5)",
+            "pass": true,
+            "results": {
+                "quotations_inquiry_id_unique": {
+                    "accepted": false,
+                    "sqlstate": "23505",
+                    "constraint": "quotations_inquiry_id_unique"
+                },
+                "purchase_orders_quotation_id_unique": {
+                    "accepted": false,
+                    "sqlstate": "23505",
+                    "constraint": "purchase_orders_quotation_id_unique"
+                },
+                "job_sheets_po_id_unique": {
+                    "accepted": false,
+                    "sqlstate": "23505",
+                    "constraint": "job_sheets_po_id_unique"
+                },
+                "delivery_orders_job_sheet_id_unique": {
+                    "accepted": false,
+                    "sqlstate": "23505",
+                    "constraint": "delivery_orders_job_sheet_id_unique"
+                },
+                "outbound_pos_job_sheet_id_unique": {
+                    "accepted": false,
+                    "sqlstate": "23505",
+                    "constraint": "outbound_pos_job_sheet_id_unique"
+                }
+            }
+        },
+        "M3": {
+            "claim": "Anak pada induk berbeda diterima (5/5)",
+            "pass": true,
+            "results": {
+                "delivery_orders_job_sheet_id_unique": {
+                    "accepted": true
+                },
+                "outbound_pos_job_sheet_id_unique": {
+                    "accepted": true
+                },
+                "R1-R3 independent chains (quotation, PO, job sheet per parent)": {
+                    "accepted": true
+                }
+            }
+        },
+        "M5": {
+            "claim": "Rollback hanya menghapus kelima UNIQUE; FK RESTRICT, unique 5B, constraint lain & data utuh",
+            "pass": true
+        },
+        "M4": {
+            "claim": "Duplikat pada tiap relasi: migrasi gagal terkendali sebelum DDL, tanpa constraint parsial, tanpa perubahan data (5/5)",
+            "pass": true,
+            "results": {
+                "quotations_inquiry_id_unique": {
+                    "outcome": "Duplikat quotations.inquiry_id ditemukan (contoh inquiry_id: 1). Rekonsiliasi lewat proses bisnis sebelum migrasi; data ",
+                    "constraints_after": [],
+                    "data_unchanged": true
+                },
+                "purchase_orders_quotation_id_unique": {
+                    "outcome": "Duplikat purchase_orders.quotation_id ditemukan (contoh quotation_id: 1). Rekonsiliasi lewat proses bisnis sebelum migra",
+                    "constraints_after": [],
+                    "data_unchanged": true
+                },
+                "job_sheets_po_id_unique": {
+                    "outcome": "Duplikat job_sheets.po_id ditemukan (contoh po_id: 1). Rekonsiliasi lewat proses bisnis sebelum migrasi; data tidak diub",
+                    "constraints_after": [],
+                    "data_unchanged": true
+                },
+                "delivery_orders_job_sheet_id_unique": {
+                    "outcome": "Duplikat delivery_orders.job_sheet_id ditemukan (contoh job_sheet_id: 1). Rekonsiliasi lewat proses bisnis sebelum migra",
+                    "constraints_after": [],
+                    "data_unchanged": true
+                },
+                "outbound_pos_job_sheet_id_unique": {
+                    "outcome": "Duplikat outbound_pos.job_sheet_id ditemukan (contoh job_sheet_id: 1). Rekonsiliasi lewat proses bisnis sebelum migrasi;",
+                    "constraints_after": [],
+                    "data_unchanged": true
+                }
+            }
+        },
+        "M6": {
+            "claim": "Migrasi ulang pada data bersih: kelima UNIQUE aktif kembali",
+            "pass": true
+        },
+        "M7": {
+            "claim": "Constraint lain (FK RESTRICT 7C/8E/9B, unique 5B, unique nomor dokumen, pkey) identik sebelum/sesudah",
+            "pass": true
+        },
+        "M8": {
+            "claim": "Migrasi kedua kali (drift) ditolak tanpa IF NOT EXISTS",
+            "pass": true,
+            "outcome": "Index quotations_inquiry_id_unique sudah ada (schema drift). Migrasi dihentikan "
+        },
+        "H": {
+            "claim": "HTTP: 23505 constraint relasi yang tepat → respons \"sudah dibuat\" existing tanpa perubahan parsial (5/5); 23505 constraint lain tetap 500 asli (5/5)",
+            "pass": true,
+            "results": {
+                "quotations_inquiry_id_unique/exact": {
+                    "ok": true,
+                    "response": {
+                        "http": 302,
+                        "status": null,
+                        "error": "Quotation untuk Inquiry ini sudah dibuat.",
+                        "sqlstate": null,
+                        "constraint": null
+                    },
+                    "children_or_side_effects": 0
+                },
+                "quotations_inquiry_id_unique/unrelated": {
+                    "ok": true,
+                    "response": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "sqlstate": "23505",
+                        "constraint": "cp12j_other_unique"
+                    },
+                    "children_or_side_effects": 0
+                },
+                "purchase_orders_quotation_id_unique/exact": {
+                    "ok": true,
+                    "response": {
+                        "http": 302,
+                        "status": null,
+                        "error": "Penawaran ini sudah diproses sebelumnya.",
+                        "sqlstate": null,
+                        "constraint": null
+                    },
+                    "children_or_side_effects": 0
+                },
+                "purchase_orders_quotation_id_unique/unrelated": {
+                    "ok": true,
+                    "response": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "sqlstate": "23505",
+                        "constraint": "cp12j_other_unique"
+                    },
+                    "children_or_side_effects": 0
+                },
+                "job_sheets_po_id_unique/exact": {
+                    "ok": true,
+                    "response": {
+                        "http": 302,
+                        "status": null,
+                        "error": "Job Sheet untuk Purchase Order ini sudah dibuat.",
+                        "sqlstate": null,
+                        "constraint": null
+                    },
+                    "children_or_side_effects": 0
+                },
+                "job_sheets_po_id_unique/unrelated": {
+                    "ok": true,
+                    "response": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "sqlstate": "23505",
+                        "constraint": "cp12j_other_unique"
+                    },
+                    "children_or_side_effects": 0
+                },
+                "delivery_orders_job_sheet_id_unique/exact": {
+                    "ok": true,
+                    "response": {
+                        "http": 302,
+                        "status": null,
+                        "error": "Delivery Order untuk Job Sheet ini sudah ada.",
+                        "sqlstate": null,
+                        "constraint": null
+                    },
+                    "children_or_side_effects": 0
+                },
+                "delivery_orders_job_sheet_id_unique/unrelated": {
+                    "ok": true,
+                    "response": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "sqlstate": "23505",
+                        "constraint": "cp12j_other_unique"
+                    },
+                    "children_or_side_effects": 0
+                },
+                "outbound_pos_job_sheet_id_unique/exact": {
+                    "ok": true,
+                    "response": {
+                        "http": 302,
+                        "status": null,
+                        "error": "Outbound PO untuk Job Sheet ini sudah diterbitkan.",
+                        "sqlstate": null,
+                        "constraint": null
+                    },
+                    "children_or_side_effects": 0
+                },
+                "outbound_pos_job_sheet_id_unique/unrelated": {
+                    "ok": true,
+                    "response": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "sqlstate": "23505",
+                        "constraint": "cp12j_other_unique"
+                    },
+                    "children_or_side_effects": 0
+                }
+            }
+        }
+    }
+}
