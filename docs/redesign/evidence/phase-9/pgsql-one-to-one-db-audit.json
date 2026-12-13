@@ -1,0 +1,52 @@
+{
+    "database": "production_management_test",
+    "second_child": {
+        "R1 inquiry -> second quotation": {
+            "accepted": true
+        },
+        "R2 quotation -> second customer PO": {
+            "accepted": true
+        },
+        "R3 purchase order -> second job sheet": {
+            "accepted": true
+        },
+        "R4 job sheet -> second delivery order": {
+            "accepted": true
+        },
+        "R5 job sheet -> second vendor PO": {
+            "accepted": true
+        },
+        "R6 job sheet -> second invoice (control, 5B)": {
+            "accepted": false,
+            "sqlstate": "23505",
+            "constraint": "invoices_job_sheet_id_unique"
+        },
+        "R7 invoice -> second receipt (control, 5B)": {
+            "accepted": false,
+            "sqlstate": "23505",
+            "constraint": "receipts_invoice_id_unique"
+        }
+    },
+    "parent_delete": {
+        "inquiry with quotation": {
+            "accepted": false,
+            "sqlstate": "23001",
+            "constraint": "quotations_inquiry_id_foreign"
+        },
+        "quotation with PO": {
+            "accepted": false,
+            "sqlstate": "23001",
+            "constraint": "purchase_orders_quotation_id_foreign"
+        },
+        "purchase order with job sheet": {
+            "accepted": false,
+            "sqlstate": "23001",
+            "constraint": "job_sheets_po_id_foreign"
+        },
+        "job sheet with DO / vendor PO / invoice": {
+            "accepted": false,
+            "sqlstate": "23001",
+            "constraint": "delivery_orders_job_sheet_id_foreign"
+        }
+    }
+}
