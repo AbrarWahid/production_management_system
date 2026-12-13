@@ -26,7 +26,8 @@ class DpbInquiryController extends Controller
 
         return Inertia::render('DPB/Inquiries/Show', [
             'inquiry' => $inquiry,
-            'vendors' => $vendors
+            'vendors' => $vendors,
+            'feasibilityLocked' => $inquiry->quotation()->exists(), // CP11H: mirrors the backend guard
         ]);
     }
 
@@ -36,7 +37,12 @@ class DpbInquiryController extends Controller
             // R2 deletion and DPB quotation creation lock the same parent first.
             $locked = Inquiry::whereKey($inquiry->getKey())->lockForUpdate()->first();
             if (! $locked) {
-                return false;
+                return 'missing';
+            }
+            // CP11H (E6): the decision is locked once a DPB quotation exists. Quotation creation takes this same
+            // row lock first, so no quotation can appear between this check and the commit.
+            if ($locked->quotation()->exists()) {
+                return 'locked';
             }
 
             $rules = [
@@ -69,15 +75,20 @@ class DpbInquiryController extends Controller
                 VendorQuotation::firstOrCreate(['inquiry_id' => $locked->getKey(), 'vendor_id' => $vendor->id]);
             }
 
-            return true;
+            return 'updated';
         });
 
-        if (! $updated) {
+        if ($updated === 'missing') {
             return redirect()->route('dpb.inquiries.index')->with('error', 'Inquiry sudah tidak tersedia.');
+        }
+        if ($updated === 'locked') {
+            return redirect()->route('dpb.inquiries.show', $inquiry)->with('error', self::FEASIBILITY_LOCKED_MESSAGE);
         }
 
         return redirect()->route('dpb.inquiries.index')->with('status', 'Status kelayakan Inquiry berhasil diperbarui.');
     }
+
+    public const FEASIBILITY_LOCKED_MESSAGE = 'Feasibility tidak dapat diubah karena Inquiry sudah memiliki Quotation.';
 
     /** Statuses whose inquiries never reached a quotation and may be removed (R2). */
     public const DELETABLE_STATUSES = ['pending', 'rejected'];

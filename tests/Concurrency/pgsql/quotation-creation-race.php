@@ -49,7 +49,9 @@ $check('mirror development: 7C + 8E + 9B diterapkan (11 FK RESTRICT)', $fkRules(
 fixture(false);
 User::firstOrCreate(['email' => 'dpb.10c@polman.test'], ['name' => 'DPB 10C', 'password' => bcrypt('x'), 'role' => User::ROLE_STAFF_DPB]);
 $cust = User::create(['name' => 'Customer 10C', 'email' => 'c10c.'.uniqid().'@polman.test', 'password' => bcrypt('x'), 'role' => User::ROLE_CUSTOMER])->id;
-$inquiry = fn () => DB::table('inquiries')->insertGetId(['customer_id' => $cust, 'document_number' => 'RFQ-10C-'.uniqid(), 'request_type' => 'Produksi Rekayasa', 'description' => 'uji', 'details' => '[]', 'feasibility_status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+// CP11H: quotations need a feasible Inquiry and R2 deletes only pending/rejected ones, so creation-side scenarios use a
+// feasible Inquiry (R2 is then refused by its guard) and delete-first scenarios a pending one (creation sees it missing).
+$inquiry = fn (string $status = 'feasible_inhouse') => DB::table('inquiries')->insertGetId(['customer_id' => $cust, 'document_number' => 'RFQ-10C-'.uniqid(), 'request_type' => 'Produksi Rekayasa', 'description' => 'uji', 'details' => '[]', 'feasibility_status' => $status, 'created_at' => now(), 'updated_at' => now()]);
 
 $cfg = config('database.connections.pgsql');
 $raw = fn () => new PDO("pgsql:host={$cfg['host']};port={$cfg['port']};dbname={$cfg['database']}", $cfg['username'], $cfg['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -117,7 +119,7 @@ $report['A2 transaksi creation ditahan, delete R2 nyata'] = ['delete_waited' => 
 $check('A2 delete menunggu lalu ditolak; Quotation tetap', $dWaits && str_starts_with($rd['result'], 'rejected') && $state($i) === ['inquiry' => true, 'quotations' => 1], $report['A2 transaksi creation ditahan, delete R2 nyata']);
 
 // B1. real R2 delete queued first, real creation queued second → delete wins, creation gets a controlled response
-$i = $inquiry();
+$i = $inquiry('pending');
 $g = $gate($i);
 $wD = $destroy($i);
 $dWaits = $waitFor('cp9a-guard-worker');
@@ -131,7 +133,7 @@ $check('B1 delete sah; creation menunggu lalu 302 "Inquiry sudah tidak tersedia.
     && $state($i) === ['inquiry' => false, 'quotations' => 0], $report['B1 delete R2 antre dulu, creation sesudahnya']);
 
 // B2. delete (lock + delete) held uncommitted; real creation waits, then gets the controlled response
-$i = $inquiry();
+$i = $inquiry('pending');
 $held = $raw();
 $held->beginTransaction();
 $held->exec("select id from inquiries where id = $i for update");

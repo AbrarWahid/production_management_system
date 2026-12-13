@@ -3,7 +3,7 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2, Settings, AlertCircle, Wrench, RefreshCw, PlusCircle, FileText, Box, Lightbulb, CheckSquare, XSquare, Briefcase } from 'lucide-react';
+import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2, Settings, AlertCircle, Wrench, RefreshCw, PlusCircle, FileText, Box, Lightbulb, CheckSquare, XSquare, Briefcase, Lock } from 'lucide-react';
 import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -54,7 +54,7 @@ const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, d
     );
 };
 
-export default function Show({ inquiry, vendors }) {
+export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const isSpecialRequest = ['Konsultasi', 'Pelatihan'].includes(inquiry.request_type);
@@ -282,8 +282,20 @@ export default function Show({ inquiry, vendors }) {
                                 </CardContent>
                             </Card>
 
+                            {/* CP11H: the decision is locked once a quotation exists (the backend enforces it too) */}
+                            {feasibilityLocked && !isKetuaDpb && (
+                                <div role="status" className="flex items-start gap-3 rounded-xl border border-line bg-canvas p-5 text-body-sm text-ink-secondary">
+                                    <Lock aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-signal" />
+                                    <div className="space-y-2">
+                                        <p className="font-medium text-ink">Keputusan kelayakan dikunci</p>
+                                        <p>Inquiry ini sudah memiliki Quotation, sehingga feasibility tidak dapat diubah. Untuk koreksi sebelum customer menyetujui, hapus Quotation yang masih pending atau ditolak terlebih dahulu.</p>
+                                        <StatusBadge domain="inquiry" value={inquiry.feasibility_status} />
+                                    </div>
+                                </div>
+                            )}
+
                             {/* STEP 2: Keputusan Kelayakan */}
-                            {!isKetuaDpb && !isSpecialRequest && (
+                            {!isKetuaDpb && !feasibilityLocked && !isSpecialRequest && (
                                 <Card className="border-line shadow-sm overflow-hidden rounded-xl">
                                     <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">
@@ -384,7 +396,7 @@ export default function Show({ inquiry, vendors }) {
                             )}
                             
                             {/* IF SPECIAL REQUEST BUTTON */}
-                            {isSpecialRequest && !isKetuaDpb && (
+                            {isSpecialRequest && !isKetuaDpb && !feasibilityLocked && (
                                 <Card className="border-line shadow-sm overflow-hidden rounded-xl">
                                     <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">

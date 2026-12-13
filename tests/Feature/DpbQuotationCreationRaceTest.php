@@ -86,14 +86,13 @@ class DpbQuotationCreationRaceTest extends TestCase
         $this->assertSame(0, Quotation::count());
     }
 
-    public function test_d_store_has_no_feasibility_status_rule_today_and_keeps_that_behaviour(): void
+    public function test_d_store_requires_a_feasible_inquiry_since_11h(): void
     {
-        // Characterisation (CP10C finding): store() never checked feasibility_status (only index() lists
-        // feasible inquiries). The fix keeps business rules identical, so a rejected Inquiry is still accepted.
+        // CP11H (approved rule): the CP10C characterisation "a rejected Inquiry is still accepted" no longer holds.
         $inquiry = $this->inquiry('rejected');
 
-        $this->store($this->user(User::ROLE_STAFF_DPB), $inquiry)->assertSessionHas('status', 'Quotation berhasil dikirim ke Customer.');
-        $this->assertSame(1, Quotation::where('inquiry_id', $inquiry->id)->count());
+        $this->store($this->user(User::ROLE_STAFF_DPB), $inquiry)->assertSessionHas('error', 'Quotation hanya dapat dibuat untuk Inquiry yang dinyatakan layak (inhouse atau outhouse).');
+        $this->assertSame(0, Quotation::where('inquiry_id', $inquiry->id)->count());
     }
 
     public function test_e_f_existing_or_repeated_creation_is_rejected_and_stays_one(): void

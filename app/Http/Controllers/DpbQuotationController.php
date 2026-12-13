@@ -66,9 +66,10 @@ class DpbQuotationController extends Controller
         $totalAmount = collect($validated['products'])->sum('total_price');
         $alreadyCreated = false;
         $missing = false;
+        $notFeasible = false;
 
-        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing) {
-            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing) {
+        $this->guardTotalOverflow($totalAmount, function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
+            DB::transaction(function () use ($inquiry, $validated, $totalAmount, &$alreadyCreated, &$missing, &$notFeasible) {
                 // CP10C: lock the parent Inquiry first and decide on the locked row, not the route-bound
                 // snapshot. This serialises concurrent creations (no second Quotation) and queues behind
                 // the Inquiry destroy (R2), which also locks the Inquiry first. A deleted Inquiry yields a
@@ -82,6 +83,12 @@ class DpbQuotationController extends Controller
 
                 if ($lockedInquiry->quotation()->exists()) {
                     $alreadyCreated = true;
+                    return;
+                }
+
+                // CP11H (E6): only a feasible Inquiry gets a quotation, decided on the locked row (no number allocated otherwise).
+                if (! in_array($lockedInquiry->feasibility_status, ['feasible_inhouse', 'feasible_outhouse'], true)) {
+                    $notFeasible = true;
                     return;
                 }
 
@@ -105,6 +112,11 @@ class DpbQuotationController extends Controller
         if ($alreadyCreated) {
             return redirect()->route('dpb.quotations.index')
                 ->with('error', 'Quotation untuk Inquiry ini sudah dibuat.');
+        }
+
+        if ($notFeasible) {
+            return redirect()->route('dpb.quotations.index')
+                ->with('error', 'Quotation hanya dapat dibuat untuk Inquiry yang dinyatakan layak (inhouse atau outhouse).');
         }
 
         return redirect()->route('dpb.quotations.index')->with('status', 'Quotation berhasil dikirim ke Customer.');

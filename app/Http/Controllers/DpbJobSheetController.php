@@ -57,8 +57,9 @@ class DpbJobSheetController extends Controller
 
         $alreadyCreated = false;
         $missing = false;
+        $notExecutable = false;
 
-        DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing) {
+        DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing, &$notExecutable) {
             // CP10D: lock the parent Purchase Order first and decide on the locked row, not the
             // route-bound snapshot. This serialises concurrent creations (no second Job Sheet) and turns a
             // PO deleted after route binding into a controlled response instead of an FK violation (23503 → 500).
@@ -76,6 +77,13 @@ class DpbJobSheetController extends Controller
 
             $inquiry = $lockedPo->quotation->inquiry;
             $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
+
+            // CP11H (E6): PPC handles only inhouse and Logistik only outhouse; never register a Job Sheet no queue can
+            // process (no number allocated). Feasibility is frozen once a quotation exists, so no Inquiry lock is needed.
+            if (! in_array($executionType, ['inhouse', 'outhouse'], true)) {
+                $notExecutable = true;
+                return;
+            }
 
             $jobSheetNumber = $validated['job_sheet_number'];
             if (JobSheet::where('job_sheet_number', $jobSheetNumber)->lockForUpdate()->exists()) {
@@ -100,6 +108,11 @@ class DpbJobSheetController extends Controller
         if ($alreadyCreated) {
             return redirect()->route('dpb.job-sheets.index')
                 ->with('error', 'Job Sheet untuk Purchase Order ini sudah dibuat.');
+        }
+
+        if ($notExecutable) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Job Sheet tidak dapat dibuat karena feasibility Inquiry bukan inhouse atau outhouse.');
         }
 
         return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil diregistrasi.');
