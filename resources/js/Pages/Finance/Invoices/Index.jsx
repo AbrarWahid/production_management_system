@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import { ArrowRight, FileText, Printer, Receipt, SearchX } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
 import { DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { invoiceSettlementOf } from '@/lib/status';
 import { useState } from 'react';

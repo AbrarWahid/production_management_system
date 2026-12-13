@@ -6,7 +6,7 @@ import {
     Activity, ArrowRight, Award, BookOpen, CheckCircle2, ClipboardList, Clock, CreditCard, Factory, FileText,
     Hourglass, PenTool, Plus, Receipt, ShieldCheck, ShoppingCart, Truck, Wallet,
 } from 'lucide-react';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import { DateText, ProcessRail, StatCard } from '@/components/system';
 import { PRODUCTION_FLOW } from '@/lib/flow';
 import { variants } from '@/lib/motion';

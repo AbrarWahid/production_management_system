@@ -138,3 +138,102 @@ Gambar aktual ada di `docs/redesign/evidence/phase-10/13b-visual-diff/`. Pembaru
 |---|---|
 | 13B (UI) | **PASS**, dengan syarat persetujuan baseline visual |
 | Production | tetap **NO-GO** |
+
+---
+
+## Revisi finalisasi — baseline yang disetujui & penghapusan shadcn/ui
+
+### A. Audit shadcn/ui
+
+- **Asal komponen:** shadcn/ui bukan library runtime. CLI-nya menyalin kode komponen ke repository. Yang ditemukan:
+  - `components.json` (konfigurasi CLI, style `base-vega`);
+  - devDependency `shadcn` 4.23.1;
+  - `@import 'shadcn/tailwind.css'` di `resources/css/app.css` (keyframes, `@custom-variant`, dan utilitas data-state, 637 baris);
+  - 16 komponen di `resources/js/Components/ui/`.
+- **Primitive dasar:** komponen dibangun di atas **`@base-ui/react`**, bukan Radix. Radix tidak dipakai di project ini.
+- **Pemakaian:** ke-16 komponen masih dipakai, dengan jumlah file pengimpor per komponen:
+
+| Komponen | Jumlah file |
+|---|---|
+| button | 42 |
+| input | 23 |
+| table | 10 |
+| textarea | 10 |
+| label | 8 |
+| popover | 7 |
+| calendar | 6 |
+| alert-dialog | 5 |
+| select | 5 |
+| field | 3 |
+| badge | 2 |
+| card | 2 |
+| checkbox | 1 |
+| radio-group | 1 |
+| separator | 1 |
+| sonner | 1 |
+
+  Tidak ada komponen yatim.
+
+### B. Tindakan
+
+| Item | Tindakan |
+|---|---|
+| `components.json` | **dihapus** |
+| devDependency `shadcn` | **dihapus** (`npm uninstall`; `package.json` dan `package-lock.json`) |
+| `shadcn/tailwind.css` | **dipindahkan** ke `resources/css/design-system/primitives.css` (isi identik, header provenance MIT); `app.css` mengimpor file internal |
+| 16 komponen `Components/ui/*` | **dimigrasikan** ke `resources/js/Components/primitives/*` (`git mv`, kode identik) sebagai primitive internal PMS; semua impor `@/components/ui/…` diganti `@/components/primitives/…` (0 impor lama tersisa) |
+| `AGENTS.md` | stack diperbarui: "komponen primitive internal (`Components/primitives`, di atas @base-ui/react)" |
+
+Tidak ada komponen yang ditulis ulang. Dialog, Select, Popover, Calendar, dan RadioGroup tetap memakai `@base-ui/react`, sehingga perilaku keyboard, fokus, dan ARIA tidak berubah.
+
+### C. Dependency yang dipertahankan
+
+| Dependency | Alasan |
+|---|---|
+| `@base-ui/react` | primitive aksesibel untuk Dialog/Select/Popover/Checkbox/Radio |
+| `class-variance-authority` | varian di `button`, `badge`, dan komponen sistem |
+| `clsx`, `tailwind-merge` | `cn()` di `lib/utils` (dipakai luas, bukan hanya primitive) |
+| `tw-animate-css` | animasi `animate-in/out` dipakai primitive |
+| `sonner` | toast (`useFlashToasts`) |
+| `react-day-picker`, `date-fns` | Calendar dan format tanggal |
+| `lucide-react` | ikon |
+
+### D. Regresi
+
+| Suite | Hasil |
+|---|---|
+| Build | lulus |
+| Laravel | 532/532 |
+| Visual vs baseline **lama** (setelah migrasi, sebelum update) | tepat **8** snapshot berbeda, yaitu yang disetujui. Tidak ada perbedaan tambahan akibat penghapusan shadcn |
+| Pembaruan baseline | `--update-snapshots=changed` dibatasi `-g` pada 8 nama. `git status`: tepat 8 file PNG berubah |
+| Smoke / print / desktop / mobile (setelah update) | 57/57 · 5/5 (0 piksel) · 51/51 · 13 lulus + 38 dilewati |
+| Quality (run gabungan 5 proyek) | 447/449 |
+| Quality (dua kegagalan itu dijalankan ulang terpisah) | lulus |
+| Mutation | 26/26 |
+
+**Dua kegagalan quality pada run gabungan:**
+1. **Dialog RFQ:** axe sempat melaporkan `color-contrast` pada `select-value`. Saat dijalankan ulang terisolasi, `--repeat-each=3` memberi 9/9 lulus. Kemungkinan axe memindai saat transisi dialog masih berlangsung di bawah beban.
+2. **Laporan a11y "pindai seluruh halaman (laporan saja)":** timeout 10 menit di bawah beban. Saat dijalankan ulang terisolasi: 5/5 lulus.
+
+Run 13B sebelumnya (3 proyek) juga lulus 449/449. Kedua kasus dicatat sebagai **flaky di bawah beban**, bukan regresi.
+
+### E. Status 8 baseline
+
+**Diperbarui:**
+- desktop: `dpb-dpb-dashboard`, `ppc-ppc-dashboard`, `logistik-logistik-dashboard`, `finance-finance-dashboard`, `dpb-dpb-inquiries-index`, `dpb-dpb-quotations-index`, `dpb-dpb-quotations-index-ketua`;
+- mobile: `finance-finance-dashboard`.
+
+Baseline lain dan print tidak berubah.
+
+### F. File yang berubah (revisi)
+
+- `components.json` (dihapus)
+- `package.json`, `package-lock.json`
+- `resources/css/app.css`, `resources/css/design-system/primitives.css` (baru)
+- `resources/js/Components/ui/*` → `resources/js/Components/primitives/*`
+- semua file yang mengimpor primitive: hanya path impor yang berubah
+- 8 PNG baseline
+- `AGENTS.md`
+- dokumen ini
+
+Production tidak diakses; development tidak diubah; migration 12J tetap pending.

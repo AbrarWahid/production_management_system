@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, Factory, Save } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 
 const required = <><span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></>;

@@ -1,9 +1,9 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/primitives/input';
+import { Label } from '@/components/primitives/label';
+import { Button } from '@/components/primitives/button';
+import { Checkbox } from '@/components/primitives/checkbox';
 import { AuthField, AuthHeader, authLinkClass } from '@/components/auth/AuthKit';
 import { useEffect } from 'react';
 import { toast } from 'sonner';

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Production Management System Polman — Laravel 13 + Inertia 2 + React 18 (JSX) + Tailwind v4 + shadcn (base-ui) + Framer Motion. Database pengembangan: PostgreSQL (`.env`).
+Production Management System Polman — Laravel 13 + Inertia 2 + React 18 (JSX) + Tailwind v4 + komponen primitive internal (`resources/js/Components/primitives`, di atas @base-ui/react) + Framer Motion. Database pengembangan: PostgreSQL (`.env`).
 
 ## Verifikasi wajib
 

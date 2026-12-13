@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
+import { Textarea } from '@/components/primitives/textarea';
 import { ArrowLeft, CheckCircle2, Info, Paperclip, XCircle } from 'lucide-react';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 import { useState } from 'react';

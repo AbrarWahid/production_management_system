@@ -2,11 +2,11 @@ import { Link } from '@inertiajs/react';
 import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { ArrowLeft, CalendarDays, ClipboardList, FileText, Save } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
+import { Textarea } from '@/components/primitives/textarea';
+import { Calendar } from '@/components/primitives/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
 import { ConfirmDialog, DocNumber, FormField, FormSection, PageHeader, ProcessRail, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 

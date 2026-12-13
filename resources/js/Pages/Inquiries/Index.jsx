@@ -1,6 +1,6 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import { Clock, FileText, Pencil, Plus, SearchX } from 'lucide-react';
 import { DateText, DocNumber, EmptyState, PageHeader, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';

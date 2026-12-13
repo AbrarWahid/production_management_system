@@ -1,7 +1,7 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/components/primitives/input';
+import { Button } from '@/components/primitives/button';
 import { AuthField, AuthHeader, AuthNotice, authLinkClass } from '@/components/auth/AuthKit';
 
 export default function ForgotPassword({ status }) {

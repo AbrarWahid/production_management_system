@@ -1,7 +1,7 @@
 import { cloneElement, isValidElement } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
-import { Label } from '@/components/ui/label';
+import { Label } from '@/components/primitives/label';
 import { transition } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 

@@ -1,8 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
 import { ConfirmDialog, FormField, FormSection } from '@/components/system';
 
 export default function DeleteUserForm({ className = '' }) {

@@ -1,8 +1,8 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
+import { Label } from '@/components/primitives/label';
 import { Banknote, CheckCircle2, Circle, Clock, CreditCard, Info, Paperclip, Printer, Receipt, SearchX } from 'lucide-react';
 import {
     AlertDialog,
@@ -11,7 +11,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/components/primitives/alert-dialog';
 import { DateText, DocNumber, EmptyState, Money, PageHeader, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';

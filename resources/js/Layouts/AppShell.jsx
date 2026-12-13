@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { LogOut, Plus, Settings } from 'lucide-react';
 import { useRef } from 'react';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import MobileMenu from '@/components/shell/MobileMenu';
 import { Avatar, Brand, Breadcrumb, MonitorChip, NavList, UserMenu, logout } from '@/components/shell/ShellParts';
 import { useFlashToasts } from '@/hooks/useFlashToasts';

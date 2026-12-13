@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/primitives/button';
 import { CalendarDays, CheckCircle2, Clock, Inbox, PlayCircle, Printer, Wrench } from 'lucide-react';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, PageHeader, StatusBadge } from '@/components/system';
 import { getStatus } from '@/lib/status';

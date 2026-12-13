@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { buttonVariants, Button } from '@/components/ui/button';
+import { buttonVariants, Button } from '@/components/primitives/button';
 import { ArrowRight, CheckCircle2, FileText, Paperclip, Printer, ReceiptText, SearchX, XCircle } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 

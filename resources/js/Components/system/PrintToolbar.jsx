@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import { Printer, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/primitives/button';
 
 const division = (role = '') => (role === 'customer' ? 'customer' : role.split('_')[1] ?? '');
 

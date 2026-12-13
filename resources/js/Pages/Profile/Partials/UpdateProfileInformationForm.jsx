@@ -1,7 +1,7 @@
 import { Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
 import { FormField, FormSection } from '@/components/system';
 import { authLinkClass } from '@/components/auth/AuthKit';
 

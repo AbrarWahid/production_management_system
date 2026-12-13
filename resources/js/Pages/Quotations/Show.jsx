@@ -1,8 +1,8 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
+import { Textarea } from '@/components/primitives/textarea';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Printer, XCircle } from 'lucide-react';
 import {
     AlertDialog,
@@ -12,7 +12,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+} from '@/components/primitives/alert-dialog';
 import { DateText, DocNumber, Money, PageHeader, Section, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';

@@ -3,15 +3,15 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ClipboardList, FileText, Inbox, Printer, Receipt, Search, Trash2, Wallet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Button } from '@/components/primitives/button';
+import { Badge } from '@/components/primitives/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/primitives/card';
+import { Input } from '@/components/primitives/input';
+import { Label } from '@/components/primitives/label';
+import { Textarea } from '@/components/primitives/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/primitives/popover';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
 import {
     ConfirmDialog, CtaButton, DateText, DocNumber, EmptyState, Money, PageHeader, ProcessRail,
     QueueRow, SearchField, Section, SegmentedFilter, StatCard, StatusBadge,

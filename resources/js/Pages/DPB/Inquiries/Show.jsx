@@ -1,13 +1,13 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/primitives/button';
+import { Label } from '@/components/primitives/label';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/primitives/card';
 import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2, Settings, AlertCircle, Wrench, RefreshCw, PlusCircle, FileText, Box, Lightbulb, CheckSquare, XSquare, Briefcase, Lock } from 'lucide-react';
-import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/primitives/field';
+import { Input } from '@/components/primitives/input';
+import { RadioGroup, RadioGroupItem } from '@/components/primitives/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -17,10 +17,10 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+} from "@/components/primitives/alert-dialog";
 import { useState } from 'react';
 import { DocNumber, PageHeader, StatusBadge } from '@/components/system';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import { usePage } from '@inertiajs/react';
 
 const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, disabled, className = '' }) => {

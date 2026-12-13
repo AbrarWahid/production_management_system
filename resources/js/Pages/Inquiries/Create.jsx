@@ -1,10 +1,10 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm, Link } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
+import { Button, buttonVariants } from '@/components/primitives/button';
+import { Input } from '@/components/primitives/input';
+import { Label } from '@/components/primitives/label';
+import { Textarea } from '@/components/primitives/textarea';
+import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/primitives/field';
 import { Loader2, ArrowLeft, Plus, Trash2, CheckCircle2, Calendar as CalendarIcon, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
 import {
     AlertDialog,
@@ -15,10 +15,10 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
+} from "@/components/primitives/alert-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
+import { Calendar } from '@/components/primitives/calendar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useState, Fragment } from 'react';

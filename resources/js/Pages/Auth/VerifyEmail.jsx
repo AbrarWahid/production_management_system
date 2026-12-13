@@ -1,6 +1,6 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/primitives/button';
 import { AuthHeader, AuthNotice } from '@/components/auth/AuthKit';
 import { cn } from '@/lib/utils';
 

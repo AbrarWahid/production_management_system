@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, GraduationCap, MessageSquare, Plus, Wrench } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/primitives/button';
 import { Brand } from '@/components/shell/ShellParts';
 import RfqDialog from '@/components/landing/RfqDialog';
 import { ease, transition } from '@/lib/motion';
