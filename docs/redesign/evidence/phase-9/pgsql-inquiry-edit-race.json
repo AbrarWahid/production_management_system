@@ -1,0 +1,237 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "7/7",
+    "scenarios": {
+        "A": {
+            "claim": "Kegagalan UPDATE setelah lampiran baru disimpan: 500 dengan SQLSTATE asli; Inquiry & lampiran lama utuh; lampiran baru dihapus",
+            "pass": true,
+            "response": {
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null
+            },
+            "state": {
+                "request_type": "Produksi Rekayasa",
+                "description": "Poros lama",
+                "feasibility_status": "pending",
+                "attachment_path": "inquiries/lama-1.pdf",
+                "files_on_disk": [
+                    "inquiries/lama-1.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "B1": {
+            "claim": "Customer dulu: DPB menunggu lock Inquiry, lalu memutuskan atas isi yang sudah diedit; lampiran lama dihapus setelah commit",
+            "pass": true,
+            "first_paused": {
+                "pid": 168856,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 168858,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                },
+                {
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                }
+            ],
+            "state": {
+                "request_type": "Konsultasi",
+                "description": "Edit dulu",
+                "feasibility_status": "feasible_inhouse",
+                "attachment_path": "inquiries/kjqpFVhLCmZNLblZ4JPkjPtmZUv8wuKDEDo8jMya.pdf",
+                "files_on_disk": [
+                    "inquiries/kjqpFVhLCmZNLblZ4JPkjPtmZUv8wuKDEDo8jMya.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "B2": {
+            "claim": "DPB dulu: edit customer menunggu, membaca keputusan, ditolak; isi & lampiran yang dinilai DPB tidak tertimpa",
+            "pass": true,
+            "first_paused": {
+                "pid": 168860,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 168863,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                },
+                {
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": null,
+                    "error": "Inquiry yang sudah diproses tidak dapat diubah.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                }
+            ],
+            "state": {
+                "request_type": "Produksi Rekayasa",
+                "description": "Poros lama",
+                "feasibility_status": "feasible_inhouse",
+                "attachment_path": "inquiries/lama-3.pdf",
+                "files_on_disk": [
+                    "inquiries/lama-3.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "B3": {
+            "claim": "Form edit basi (terikat saat pending, DPB memutuskan di antaranya): edit ditolak; isi & lampiran tetap",
+            "pass": true,
+            "first_paused": {
+                "pid": 168867,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished while the first request was still paused",
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": null,
+                    "error": "Inquiry yang sudah diproses tidak dapat diubah.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                },
+                {
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                }
+            ],
+            "state": {
+                "request_type": "Produksi Rekayasa",
+                "description": "Poros lama",
+                "feasibility_status": "feasible_inhouse",
+                "attachment_path": "inquiries/lama-4.pdf",
+                "files_on_disk": [
+                    "inquiries/lama-4.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "C": {
+            "claim": "Setelah Quotation: edit ditolak (aturan existing: hanya saat pending); tanpa file baru",
+            "pass": true,
+            "response": {
+                "http": 302,
+                "location": "http://localhost/inquiries",
+                "status": null,
+                "error": "Inquiry yang sudah diproses tidak dapat diubah.",
+                "errors": null,
+                "sqlstate": null,
+                "constraint": null
+            },
+            "state": {
+                "request_type": "Produksi Rekayasa",
+                "description": "Poros lama",
+                "feasibility_status": "feasible_inhouse",
+                "attachment_path": "inquiries/lama-5.pdf",
+                "files_on_disk": [
+                    "inquiries/lama-5.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "E": {
+            "claim": "Dua edit: edit kedua menunggu, melihat lampiran edit pertama dan menggantinya; tepat satu file (yang dirujuk), lampiran lama dihapus setelah commit",
+            "pass": true,
+            "first_paused": {
+                "pid": 168875,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 168877,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                },
+                {
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null
+                }
+            ],
+            "state": {
+                "request_type": "Konsultasi",
+                "description": "Kedua",
+                "feasibility_status": "pending",
+                "attachment_path": "inquiries/qYHKzwUIZ9sZXWgSbLg4JZrFkLUL9W0KpVKDlwQ2.pdf",
+                "files_on_disk": [
+                    "inquiries/qYHKzwUIZ9sZXWgSbLg4JZrFkLUL9W0KpVKDlwQ2.pdf"
+                ],
+                "attachment_exists": true
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), trigger uji terhapus",
+            "pass": true,
+            "triggers_left": 0
+        }
+    }
+}
