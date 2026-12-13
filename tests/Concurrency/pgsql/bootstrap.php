@@ -20,7 +20,14 @@ require __DIR__.'/../../../vendor/autoload.php';
 $app = require __DIR__.'/../../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if (DB::connection()->getDriverName() !== 'pgsql' || DB::selectOne('select current_database() as d')->d !== PMS_CONCURRENCY_DB) {
+// CP12H: an unreachable database must not end with exit 0 (Laravel's handler renders the exception and returns).
+try {
+    $pmsCurrentDb = DB::connection()->getDriverName() === 'pgsql' ? DB::selectOne('select current_database() as d')->d : null;
+} catch (Throwable $e) {
+    fwrite(STDERR, 'ENVIRONMENT: database tidak dapat dihubungi: '.substr($e->getMessage(), 0, 200)."\n");
+    exit(2);
+}
+if ($pmsCurrentDb !== PMS_CONCURRENCY_DB) {
     fwrite(STDERR, "Menolak berjalan: hanya untuk database ".PMS_CONCURRENCY_DB."\n");
     exit(2);
 }

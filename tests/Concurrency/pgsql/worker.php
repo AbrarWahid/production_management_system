@@ -22,6 +22,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 $app = require __DIR__.'/bootstrap.php';
+// CP12H (test-only): PMS_GATE = advisory lock the parent holds; a hold/abort worker keeps its row lock until the parent
+// releases the gate (deterministic, instead of sleeping hold_ms). PMS_LABEL = application_name for pg_stat_activity.
+// PMS_HARNESS_FAULT injects harness faults: crash | throw | never_ready.
+$gate = (int) getenv('PMS_GATE');
+$fault = (string) getenv('PMS_HARNESS_FAULT');
+if ($label = getenv('PMS_LABEL')) {
+    DB::selectOne("select set_config('application_name', ?, false)", [$label]);
+}
+if ($fault === 'crash') {
+    exit(9); // dies before any request, without output
+}
 
 [, $kind, $id, $mode] = $argv;
 $startAt = (int) ($argv[4] ?? 0);
@@ -59,6 +70,10 @@ $action = function () use ($kind, $id, $app, $target, $from) {
         app(FinanceReceiptController::class)->store($request, $invoice);
     }
 
+    if ($GLOBALS['fault'] === 'throw') {
+        throw new RuntimeException('injected non-query failure');
+    }
+
     return $session->get('status') ? 'created' : 'rejected: '.$session->get('error');
 };
 
@@ -73,6 +88,9 @@ try {
     if ($mode === 'request') {
         $result = $action();
     } else {
+        if ($fault === 'never_ready') {
+            sleep(60); // never reaches the lock within the harness bound
+        }
         DB::beginTransaction();
         match ($kind) {
             'invoice', 'ppc' => JobSheet::whereKey($id)->lockForUpdate()->first(),
@@ -80,7 +98,12 @@ try {
             'vendor' => [JobSheet::whereKey(OutboundPo::findOrFail($id)->job_sheet_id)->lockForUpdate()->first(), OutboundPo::whereKey($id)->lockForUpdate()->first()],
             default => Invoice::whereKey($id)->lockForUpdate()->first(),
         };
-        usleep($holdMs * 1000);
+        if ($gate > 0) {
+            DB::selectOne('select pg_advisory_lock(?)', [$gate]);   // blocks until the parent releases the gate
+            DB::selectOne('select pg_advisory_unlock(?)', [$gate]);
+        } else {
+            usleep($holdMs * 1000);
+        }
         if ($mode === 'abort') {
             DB::rollBack();
             $result = 'aborted';
