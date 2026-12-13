@@ -88,7 +88,7 @@ class LogistikDeliveryOrderController extends Controller
                 'delivery_date' => $validated['delivery_date'],
                 'quantity' => $validated['quantity'],
                 'description' => $validated['description'],
-                'forwarding_instructions' => $validated['forwarding_instructions'],
+                'forwarding_instructions' => $validated['forwarding_instructions'] ?? null, // CP12G: optional; an absent key is stored as NULL
                 'status' => 'delivered'
             ]), 'delivery_orders', 'do_number', 'delivery_orders_do_number_unique');
 
@@ -123,7 +123,7 @@ class LogistikDeliveryOrderController extends Controller
 
         $deliveryOrder->update([
             'delivery_date' => $validated['delivery_date'],
-            'forwarding_instructions' => $validated['forwarding_instructions'],
+            'forwarding_instructions' => $validated['forwarding_instructions'] ?? null, // CP12G: optional; an absent key is stored as NULL
         ]);
 
         return redirect()->route('logistik.delivery-orders.index')

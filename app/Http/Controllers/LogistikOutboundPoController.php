@@ -130,12 +130,39 @@ class LogistikOutboundPoController extends Controller
             'amount' => 'required|numeric|min:0|'.self::AMOUNT_MAX,
         ]);
 
-        ManualNumberConflict::guard(fn () => $outboundPo->update([
-            'po_number' => $validated['po_number'],
-            'amount' => $validated['amount'],
-        ]), 'outbound_pos', 'po_number', 'outbound_pos_po_number_unique', 'po_number', $validated['po_number'], 'unique:outbound_pos,po_number,'.$outboundPo->id);
+        // CP12G: decide on the rows locked inside the transaction, in the order store() and updateStatus() use
+        // (Job Sheet, then vendor PO), so an edit and a completion are serialised and never pass each other's guard.
+        // Only a pending, unpaid vendor PO is editable here; post-completion corrections are a separate workflow.
+        $result = null;
+        ManualNumberConflict::guard(function () use ($outboundPo, $validated, &$result) {
+            DB::transaction(function () use ($outboundPo, $validated, &$result) {
+                JobSheet::whereKey($outboundPo->job_sheet_id)->lockForUpdate()->first();
+                $locked = OutboundPo::whereKey($outboundPo->getKey())->lockForUpdate()->first();
 
-        return redirect()->route('logistik.outbound-pos.index')->with('status', 'Outbound PO berhasil diperbarui.');
+                if (! $locked) {
+                    $result = 'missing';
+                    return;
+                }
+                if ($locked->status !== 'pending' || $locked->payment_status === 'paid') {
+                    $result = 'processed';
+                    return;
+                }
+
+                $locked->update([
+                    'po_number' => $validated['po_number'],
+                    'amount' => $validated['amount'],
+                ]);
+                $result = 'updated';
+            });
+        }, 'outbound_pos', 'po_number', 'outbound_pos_po_number_unique', 'po_number', $validated['po_number'], 'unique:outbound_pos,po_number,'.$outboundPo->id);
+
+        $redirect = redirect()->route('logistik.outbound-pos.index');
+
+        return match ($result) {
+            'missing' => $redirect->with('error', 'Purchase Order Vendor sudah tidak tersedia.'),
+            'processed' => $redirect->with('error', 'Purchase Order Vendor yang sudah diproses tidak dapat diubah.'),
+            default => $redirect->with('status', 'Outbound PO berhasil diperbarui.'),
+        };
     }
 
     public function updateStatus(Request $request, OutboundPo $outboundPo)
