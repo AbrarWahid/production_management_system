@@ -146,25 +146,44 @@ class DpbQuotationController extends Controller
 
         $validated['products'] = $this->verifiedProducts($validated['products']);
         $totalAmount = collect($validated['products'])->sum('total_price');
-        $wasRejected = $quotation->status === 'rejected';
+        $result = null;
 
-        $this->guardTotalOverflow($totalAmount, fn () => DB::transaction(function () use ($quotation, $validated, $totalAmount) {
-            $quotation->update([
-                'quotation_number' => $validated['quotation_number'],
-                'products' => $validated['products'],
-                'notes' => $validated['notes'] ?? null,
-                'payment_terms' => $validated['payment_terms'] ?? null,
-                'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
-                'status' => 'pending_customer_approval',
-                'rejection_reason' => null,
-            ]);
-        }));
+        $this->guardTotalOverflow($totalAmount, function () use ($quotation, $validated, $totalAmount, &$result) {
+            DB::transaction(function () use ($quotation, $validated, $totalAmount, &$result) {
+                // CP11B: same row lock as customer approval (10B) and destroy (8B); decide on the current row,
+                // never on the route-bound snapshot, so a stale edit form cannot rewrite an approved quotation.
+                $locked = Quotation::whereKey($quotation->getKey())->lockForUpdate()->first();
 
-        $message = $wasRejected
-            ? 'Revisi Quotation berhasil disimpan dan dikirim ulang ke Customer.'
-            : 'Quotation berhasil diperbarui.';
+                if (! $locked) {
+                    $result = 'missing';
+                    return;
+                }
+                if (! in_array($locked->status, ['pending_customer_approval', 'rejected'], true) || $locked->purchaseOrder()->exists()) {
+                    $result = 'processed';
+                    return;
+                }
 
-        return redirect()->route('dpb.quotations.index')->with('status', $message);
+                $result = $locked->status === 'rejected' ? 'revised' : 'updated';
+                $locked->update([
+                    'quotation_number' => $validated['quotation_number'],
+                    'products' => $validated['products'],
+                    'notes' => $validated['notes'] ?? null,
+                    'payment_terms' => $validated['payment_terms'] ?? null,
+                    'total_amount' => DecimalColumnParam::fromFloat($totalAmount), // CP6E.2 A2: storage text only
+                    'status' => 'pending_customer_approval',
+                    'rejection_reason' => null,
+                ]);
+            });
+        });
+
+        $redirect = redirect()->route('dpb.quotations.index');
+
+        return match ($result) {
+            'missing' => $redirect->with('error', 'Quotation sudah tidak tersedia.'),
+            'processed' => $redirect->with('error', 'Quotation yang sudah disetujui tidak dapat diubah.'),
+            'revised' => $redirect->with('status', 'Revisi Quotation berhasil disimpan dan dikirim ulang ke Customer.'),
+            default => $redirect->with('status', 'Quotation berhasil diperbarui.'),
+        };
     }
 
     private function generateQuotationNumber(bool $lock = false)
