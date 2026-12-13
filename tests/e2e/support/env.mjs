@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { e2eStorageRoot, verifyStorageRoot } from './storage-guard.mjs';
 
 export const ROOT = path.resolve(import.meta.dirname, '../../..');
 export const CACHE_DIR = path.join(ROOT, 'tests/e2e/.cache');
@@ -9,6 +10,8 @@ export const FIXTURES_FILE = path.join(CACHE_DIR, 'fixtures.json');
 export const DB_PATH = path.join(ROOT, 'database/e2e.sqlite');
 export const PORT = Number(process.env.E2E_PORT || 8010);
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
+// CP12L: isolated public-disk root for this run (verified; throws before the server starts if unsafe).
+export const STORAGE_ROOT = verifyStorageRoot(e2eStorageRoot(PORT), { create: true });
 
 function appKey() {
     const file = path.join(CACHE_DIR, 'app-key');
@@ -42,6 +45,7 @@ export const E2E_ENV = {
     LOG_CHANNEL: 'stderr',
     PHP_CLI_SERVER_WORKERS: '4',
     PHP_INI_SCAN_DIR: `:${path.join(ROOT, '.php')}`,
+    FILESYSTEM_PUBLIC_ROOT: STORAGE_ROOT,
 };
 
 export const ROLE_ACCOUNTS = {

@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DB_PATH, E2E_ENV, FIXTURES_FILE, ROOT } from './env.mjs';
+import { DB_PATH, E2E_ENV, FIXTURES_FILE, ROOT, STORAGE_ROOT } from './env.mjs';
+import { resetStorageRoot, verifyStorageRoot } from './storage-guard.mjs';
 
 const run = (args) => execFileSync('php', args, {
     cwd: ROOT,
@@ -23,12 +24,23 @@ function assertSafeTarget() {
     }
 }
 
+/** CP12L: the application (same env as the server) must resolve exactly this run's verified test storage root. */
+function assertIsolatedStorage() {
+    const expected = verifyStorageRoot(STORAGE_ROOT);
+    const resolved = run(['tests/e2e/support/storage-root.php']).trim();
+    if (resolved !== expected) {
+        throw new Error(`[e2e] Menolak: disk public aplikasi = ${resolved}, seharusnya ${expected}.`);
+    }
+}
+
 export function prepareDatabase() {
     if (!fs.existsSync(DB_PATH)) {
         fs.writeFileSync(DB_PATH, '');
     }
 
     assertSafeTarget();
+    assertIsolatedStorage();
+    resetStorageRoot(STORAGE_ROOT); // only this run's verified test root; development storage is never touched
 
     run(['artisan', 'migrate:fresh', '--database=sqlite', '--force', '--seed', '--seeder=Database\\Seeders\\E2EBaselineSeeder']);
 

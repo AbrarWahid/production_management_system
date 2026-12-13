@@ -32,6 +32,17 @@ $sources = [
 ];
 $managed = ['inquiries', 'po-documents', 'payment_proofs']; // directories the application writes to (allowlist)
 $root = rtrim(config('filesystems.disks.public.root'), '/');
+// CP12L: --disk-root=PATH inventories another root explicitly (e.g. an isolated E2E run). Only the configured public
+// root or a directory under storage/framework/testing/e2e-storage is accepted; anything unresolvable is refused.
+if ($opt = preg_grep('/^--disk-root=/', $argv)) {
+    $requested = realpath(substr(current($opt), strlen('--disk-root=')));
+    $e2eBase = realpath(__DIR__.'/../../storage/framework/testing/e2e-storage');
+    if (! $requested || ! is_dir($requested) || ($requested !== realpath($root) && ! ($e2eBase && str_starts_with($requested, $e2eBase.'/')))) {
+        fwrite(STDERR, "Menolak: --disk-root tidak dapat diverifikasi (harus root disk public terkonfigurasi atau di bawah storage/framework/testing/e2e-storage).\n");
+        exit(2);
+    }
+    $root = $requested;
+}
 
 DB::beginTransaction();
 if (DB::getDriverName() === 'pgsql') {
@@ -93,6 +104,9 @@ $report = [
     'shared_paths_referenced_by_more_than_one_row' => count($shared),
     'abnormal_stored_paths' => count($abnormal),
     'bytes_in_orphan_candidates' => array_sum(array_column($candidates, 0)),
+    // CP12L: candidates are never definitive — other databases or sources sharing this root are not checked here.
+    'candidates_definitive' => false,
+    'note' => 'Only this database was compared. A candidate is not proof that a file is unused (see 12K design).',
 ];
 if ($list) {
     $report += ['list_orphan_candidates' => array_keys($candidates), 'list_missing' => array_map(null, array_keys($missing), array_values($missing)),
