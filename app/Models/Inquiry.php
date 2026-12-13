@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 
 class Inquiry extends Model
 {
@@ -39,6 +41,36 @@ class Inquiry extends Model
                 $inquiry->document_number = self::generateDocumentNumber();
             }
         });
+    }
+
+    /** CP11E (E2): attempts per request when a concurrent request committed the same RFQ number first. */
+    public const DOCUMENT_NUMBER_ATTEMPTS = 5;
+
+    /**
+     * Runs $create (an insert that lets the `creating` hook allocate the RFQ number) in its own savepoint/transaction.
+     * The unique index on document_number arbitrates concurrent allocations across customers: a competing insert waits
+     * for the first one to commit and then fails. Only that violation is retried, with a fresh read of the latest
+     * number; the format, sequence rule and numbering after deletion are unchanged. Any other error is rethrown.
+     */
+    public static function createWithDocumentNumber(callable $create): self
+    {
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                return DB::transaction($create);
+            } catch (QueryException $e) {
+                if ($attempt >= self::DOCUMENT_NUMBER_ATTEMPTS || ! self::isDocumentNumberConflict($e)) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    private static function isDocumentNumberConflict(QueryException $e): bool
+    {
+        $state = $e->errorInfo[0] ?? null;
+
+        return ($state === '23505' && str_contains($e->getMessage(), '"inquiries_document_number_unique"'))
+            || ($state === '23000' && str_contains($e->getMessage(), 'UNIQUE constraint failed: inquiries.document_number'));
     }
 
     public static function generateDocumentNumber(): string

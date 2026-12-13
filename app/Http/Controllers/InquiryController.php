@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 use Inertia\Inertia;
 
 class InquiryController extends Controller
@@ -42,27 +43,37 @@ class InquiryController extends Controller
         }
 
         $customerId = $request->user()->getAuthIdentifier();
-        $created = DB::transaction(function () use ($customerId, $validated, $description, $details) {
-            // Queue behind R4 deletion and serialize RFQ number allocation for this customer.
-            $customer = User::whereKey($customerId)->lockForUpdate()->first();
-            if (! $customer) {
-                return false;
+        $attachmentPath = null;
+        try {
+            $created = DB::transaction(function () use ($customerId, $validated, $description, $details, &$attachmentPath) {
+                // Queue behind R4 deletion and serialize RFQ number allocation for this customer.
+                $customer = User::whereKey($customerId)->lockForUpdate()->first();
+                if (! $customer) {
+                    return false;
+                }
+                abort_unless($customer->role === User::ROLE_CUSTOMER, 403, 'Anda tidak memiliki akses ke halaman ini.');
+
+                $attachmentPath = isset($validated['attachment'])
+                    ? $validated['attachment']->store('inquiries', 'public')
+                    : null;
+                // CP11E: other customers share the RFQ namespace; see Inquiry::createWithDocumentNumber.
+                Inquiry::createWithDocumentNumber(fn () => $customer->inquiries()->create([
+                    'request_type' => $validated['request_type'],
+                    'description' => $description,
+                    'details' => $details,
+                    'attachment_path' => $attachmentPath,
+                    'feasibility_status' => 'pending',
+                ]));
+
+                return true;
+            });
+        } catch (Throwable $e) {
+            // The transaction rolled back: remove only the attachment this request stored.
+            if ($attachmentPath) {
+                Storage::disk('public')->delete($attachmentPath);
             }
-            abort_unless($customer->role === User::ROLE_CUSTOMER, 403, 'Anda tidak memiliki akses ke halaman ini.');
-
-            $attachmentPath = isset($validated['attachment'])
-                ? $validated['attachment']->store('inquiries', 'public')
-                : null;
-            $customer->inquiries()->create([
-                'request_type' => $validated['request_type'],
-                'description' => $description,
-                'details' => $details,
-                'attachment_path' => $attachmentPath,
-                'feasibility_status' => 'pending',
-            ]);
-
-            return true;
-        });
+            throw $e;
+        }
 
         if (! $created) {
             // No account remains on which to rotate a remember token.

@@ -6,9 +6,10 @@ use App\Models\Inquiry;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules;
+use Throwable;
 
 class PublicInquiryController extends Controller
 {
@@ -69,15 +70,22 @@ class PublicInquiryController extends Controller
         }
 
         // Buat Inquiry (document_number otomatis di-generate oleh Model Inquiry di dalam transaksi)
-        DB::transaction(function () use ($user, $validated, $description, $details, $attachmentPath) {
-            $user->inquiries()->create([
+        try {
+            // CP11E: shares the RFQ namespace with authenticated customers; see Inquiry::createWithDocumentNumber.
+            Inquiry::createWithDocumentNumber(fn () => $user->inquiries()->create([
                 'request_type' => $validated['request_type'],
                 'description' => $description,
                 'details' => $details,
                 'attachment_path' => $attachmentPath,
                 'feasibility_status' => 'pending',
-            ]);
-        });
+            ]));
+        } catch (Throwable $e) {
+            // Nothing was written for this inquiry: remove only the attachment this request stored.
+            if ($attachmentPath) {
+                Storage::disk('public')->delete($attachmentPath);
+            }
+            throw $e;
+        }
 
         return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil dikirim. Anda sekarang telah masuk ke Dashboard Pelanggan.');
     }

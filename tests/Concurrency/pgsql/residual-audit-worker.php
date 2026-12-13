@@ -44,7 +44,9 @@ foreach ($spec['files'] ?? [] as $field => $f) {
     file_put_contents($tmp, $f['content']);
     $files[$field] = new UploadedFile($tmp, $f['name'], $f['mime'], null, true);
 }
-Auth::setUser(User::findOrFail($spec['user']));
+if ($spec['user'] ?? null) { // CP11E: null = guest request (public RFQ)
+    Auth::setUser(User::findOrFail($spec['user']));
+}
 $request = Request::create($spec['uri'], $spec['method'], $spec['data'] ?? [], [], $files, ['HTTP_REFERER' => url($spec['referer'] ?? '/')]);
 $kernel = $app->make(Kernel::class);
 $t0 = microtime(true);

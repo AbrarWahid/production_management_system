@@ -1,0 +1,445 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "2/9",
+    "scenarios": {
+        "A": {
+            "claim": "Dua customer berbeda (RFQ sudah ada): request kedua menunggu, membaca nomor terbaru lewat retry; keduanya berhasil, nomor berbeda, tanpa 500/yatim",
+            "pass": false,
+            "first_paused": {
+                "pid": 96511,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 96513,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"document_number\"::text like $1 order by \"id\" desc limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "a-1",
+                    "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/mG0tKqoXnhxmEcMCLXi0tukvbyyaYWMv2VmBTHTf.pdf",
+                        "inquiries/myZkWlVZAt490gUtWWcOpjWzWEVtVffjJ7OxWZts.pdf"
+                    ],
+                    "ms": 305,
+                    "inquiry_insert_attempts": 1
+                },
+                {
+                    "label": "a-2",
+                    "paused_after": null,
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "inquiries_document_number_unique",
+                    "files_on_disk": [
+                        "inquiries/mG0tKqoXnhxmEcMCLXi0tukvbyyaYWMv2VmBTHTf.pdf",
+                        "inquiries/myZkWlVZAt490gUtWWcOpjWzWEVtVffjJ7OxWZts.pdf"
+                    ],
+                    "ms": 120,
+                    "inquiry_insert_attempts": 1
+                }
+            ],
+            "state": {
+                "numbers": [
+                    "RFQ26.0001",
+                    "RFQ26.0002"
+                ],
+                "owners": [
+                    3,
+                    1
+                ],
+                "files_on_disk": [
+                    "inquiries/mG0tKqoXnhxmEcMCLXi0tukvbyyaYWMv2VmBTHTf.pdf",
+                    "inquiries/myZkWlVZAt490gUtWWcOpjWzWEVtVffjJ7OxWZts.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/myZkWlVZAt490gUtWWcOpjWzWEVtVffjJ7OxWZts.pdf"
+                ]
+            }
+        },
+        "A2": {
+            "claim": "Dua customer berbeda (belum ada RFQ tahun ini): insert kedua menunggu entri unik pertama, lalu retry; 0001 & 0002",
+            "pass": false,
+            "first_paused": {
+                "pid": 96515,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 96518,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"inquiries\" (\"request_type\", \"description\", \"details\", \"attachment_path\", \"feasibility_status\", \"customer_id\", \"document_number\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "label": "a2-1",
+                    "paused_after": "insert into \"inquiries\" (\"request_type\", \"description\", \"details\", \"attachment_path\", \"feasibility_status\", \"customer_id\", \"document_number\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/5ISGPMR7EMdG7LF4qoqDsMq9Jb462NbOc0eAQ3wn.pdf",
+                        "inquiries/ZLxpN8CGB1HgWkXwYuvC9inXLS2PM5DwTvxXXC1d.pdf"
+                    ],
+                    "ms": 328,
+                    "inquiry_insert_attempts": 1
+                },
+                {
+                    "label": "a2-2",
+                    "paused_after": null,
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "inquiries_document_number_unique",
+                    "files_on_disk": [
+                        "inquiries/5ISGPMR7EMdG7LF4qoqDsMq9Jb462NbOc0eAQ3wn.pdf",
+                        "inquiries/ZLxpN8CGB1HgWkXwYuvC9inXLS2PM5DwTvxXXC1d.pdf"
+                    ],
+                    "ms": 133,
+                    "inquiry_insert_attempts": 1
+                }
+            ],
+            "state": {
+                "numbers": [
+                    "RFQ26.0001"
+                ],
+                "owners": [
+                    1
+                ],
+                "files_on_disk": [
+                    "inquiries/5ISGPMR7EMdG7LF4qoqDsMq9Jb462NbOc0eAQ3wn.pdf",
+                    "inquiries/ZLxpN8CGB1HgWkXwYuvC9inXLS2PM5DwTvxXXC1d.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/5ISGPMR7EMdG7LF4qoqDsMq9Jb462NbOc0eAQ3wn.pdf"
+                ]
+            }
+        },
+        "E": {
+            "claim": "Reproduksi E2a 11A: request yang dijeda kehilangan 0001 ke request lain, retry, dan mendapat 0002 (kode lama: 500 + lampiran yatim)",
+            "pass": false,
+            "first_paused": {
+                "pid": 96520,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished while the first request was still paused",
+            "responses": [
+                {
+                    "label": "e-1",
+                    "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "inquiries_document_number_unique",
+                    "files_on_disk": [
+                        "inquiries/ECI2mhvMwCKjzeItueVpliIy1fuveluL84fbucqR.pdf",
+                        "inquiries/Nxm3jBz9NYvVcOOTjhiZJaLwG7bx84cPW1fZqOcF.pdf"
+                    ],
+                    "ms": 280,
+                    "inquiry_insert_attempts": 1
+                },
+                {
+                    "label": "e-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/ECI2mhvMwCKjzeItueVpliIy1fuveluL84fbucqR.pdf",
+                        "inquiries/Nxm3jBz9NYvVcOOTjhiZJaLwG7bx84cPW1fZqOcF.pdf"
+                    ],
+                    "ms": 41,
+                    "inquiry_insert_attempts": 1
+                }
+            ],
+            "state": {
+                "numbers": [
+                    "RFQ26.0001"
+                ],
+                "owners": [
+                    2
+                ],
+                "files_on_disk": [
+                    "inquiries/ECI2mhvMwCKjzeItueVpliIy1fuveluL84fbucqR.pdf",
+                    "inquiries/Nxm3jBz9NYvVcOOTjhiZJaLwG7bx84cPW1fZqOcF.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/ECI2mhvMwCKjzeItueVpliIy1fuveluL84fbucqR.pdf"
+                ]
+            }
+        },
+        "B": {
+            "claim": "Customer yang sama: request kedua menunggu lock customer (10F), lalu membaca nomor terbaru tanpa retry; nomor berbeda",
+            "pass": true,
+            "first_paused": {
+                "pid": 96530,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 96532,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"users\" where \"users\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "b-1",
+                    "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/5ISAH5jzapecfuzw36MoirS2GDbZzOqfq6oL4ZTA.pdf",
+                        "inquiries/IDjv7MrjeToegfW0wNGhM6raTTKQ96yVGj7PEvth.pdf"
+                    ],
+                    "ms": 266,
+                    "inquiry_insert_attempts": 1
+                },
+                {
+                    "label": "b-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/5ISAH5jzapecfuzw36MoirS2GDbZzOqfq6oL4ZTA.pdf",
+                        "inquiries/IDjv7MrjeToegfW0wNGhM6raTTKQ96yVGj7PEvth.pdf"
+                    ],
+                    "ms": 74,
+                    "inquiry_insert_attempts": 1
+                }
+            ],
+            "state": {
+                "numbers": [
+                    "RFQ26.0001",
+                    "RFQ26.0002",
+                    "RFQ26.0003"
+                ],
+                "owners": [
+                    3,
+                    1,
+                    1
+                ],
+                "files_on_disk": [
+                    "inquiries/5ISAH5jzapecfuzw36MoirS2GDbZzOqfq6oL4ZTA.pdf",
+                    "inquiries/IDjv7MrjeToegfW0wNGhM6raTTKQ96yVGj7PEvth.pdf"
+                ],
+                "unreferenced_files": []
+            }
+        },
+        "C": {
+            "claim": "Public RFQ + customer terautentikasi bersamaan: keduanya berhasil, nomor berbeda, kepemilikan benar",
+            "pass": false,
+            "first_paused": {
+                "pid": 96534,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 96536,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"document_number\"::text like $1 order by \"id\" desc limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "c-1",
+                    "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/inquiries",
+                    "status": "Inquiry berhasil dibuat.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "inquiries/bCLPY8qKFispEo4ItlY1SkzNWjP0gri62lTZgZ8W.pdf",
+                        "inquiries/iNgPjkiyDBkOdjv1ILmfwRzAtoqVAvcQBwcgLKMG.pdf"
+                    ],
+                    "ms": 514,
+                    "inquiry_insert_attempts": 1
+                },
+                {
+                    "label": "c-2",
+                    "paused_after": null,
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "inquiries_document_number_unique",
+                    "files_on_disk": [
+                        "inquiries/bCLPY8qKFispEo4ItlY1SkzNWjP0gri62lTZgZ8W.pdf",
+                        "inquiries/iNgPjkiyDBkOdjv1ILmfwRzAtoqVAvcQBwcgLKMG.pdf"
+                    ],
+                    "ms": 337,
+                    "inquiry_insert_attempts": 1
+                }
+            ],
+            "state": {
+                "numbers": [
+                    "RFQ26.0001",
+                    "RFQ26.0002"
+                ],
+                "owners": [
+                    3,
+                    1
+                ],
+                "files_on_disk": [
+                    "inquiries/bCLPY8qKFispEo4ItlY1SkzNWjP0gri62lTZgZ8W.pdf",
+                    "inquiries/iNgPjkiyDBkOdjv1ILmfwRzAtoqVAvcQBwcgLKMG.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/iNgPjkiyDBkOdjv1ILmfwRzAtoqVAvcQBwcgLKMG.pdf"
+                ]
+            }
+        },
+        "D1": {
+            "claim": "Kegagalan lain setelah lampiran disimpan: 500 dengan SQLSTATE asli, tanpa retry, tanpa Inquiry, lampiran baru dihapus, lampiran historis tetap",
+            "pass": false,
+            "response": {
+                "label": "d1",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "files_on_disk": [
+                    "inquiries/E5MJX9fwoMMV6r1tLUcLprtl7LhJynTOL3DgI8ya.pdf",
+                    "inquiries/historis.pdf"
+                ],
+                "ms": 44,
+                "inquiry_insert_attempts": 1
+            },
+            "state": {
+                "numbers": [],
+                "owners": [],
+                "files_on_disk": [
+                    "inquiries/E5MJX9fwoMMV6r1tLUcLprtl7LhJynTOL3DgI8ya.pdf",
+                    "inquiries/historis.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/E5MJX9fwoMMV6r1tLUcLprtl7LhJynTOL3DgI8ya.pdf"
+                ]
+            }
+        },
+        "D2": {
+            "claim": "Konflik nomor yang terus berulang: retry terbatas (5) lalu 500 dengan 23505; tanpa Inquiry; lampiran baru dihapus",
+            "pass": false,
+            "response": {
+                "label": "d2",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "inquiries_document_number_unique",
+                "files_on_disk": [
+                    "inquiries/historis.pdf",
+                    "inquiries/zlNbUQxbQYoAtlInzIyGz0c5EfCOHVWs32rJk2cL.pdf"
+                ],
+                "ms": 46,
+                "inquiry_insert_attempts": 1
+            },
+            "state": {
+                "numbers": [],
+                "owners": [],
+                "files_on_disk": [
+                    "inquiries/historis.pdf",
+                    "inquiries/zlNbUQxbQYoAtlInzIyGz0c5EfCOHVWs32rJk2cL.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/zlNbUQxbQYoAtlInzIyGz0c5EfCOHVWs32rJk2cL.pdf"
+                ]
+            }
+        },
+        "D3": {
+            "claim": "Public RFQ gagal setelah lampiran disimpan: 500 dengan SQLSTATE asli, tanpa Inquiry, lampiran baru dihapus (akun publik yang sudah dibuat tetap, perilaku existing)",
+            "pass": false,
+            "response": {
+                "label": "d3",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "files_on_disk": [
+                    "inquiries/historis.pdf",
+                    "inquiries/lUaLWJxvKuXAoSLYdlwVbX3lyLNWi9Lr2FUzV5ln.pdf"
+                ],
+                "ms": 313,
+                "inquiry_insert_attempts": 1
+            },
+            "state": {
+                "numbers": [],
+                "owners": [],
+                "files_on_disk": [
+                    "inquiries/historis.pdf",
+                    "inquiries/lUaLWJxvKuXAoSLYdlwVbX3lyLNWi9Lr2FUzV5ln.pdf"
+                ],
+                "unreferenced_files": [
+                    "inquiries/lUaLWJxvKuXAoSLYdlwVbX3lyLNWi9Lr2FUzV5ln.pdf"
+                ]
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa Inquiry yatim, trigger uji terhapus",
+            "pass": true,
+            "orphans": 0,
+            "triggers_left": 0
+        }
+    }
+}
