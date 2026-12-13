@@ -70,4 +70,4 @@ This project is in development. See [CHANGELOG.md](CHANGELOG.md) and the [roadma
 
 ## License
 
-See the repository's LICENSE file once an explicit project license has been approved by the relevant copyright holders. Until then, do not assume permission to redistribute the application merely because the source is visible. Third-party dependencies remain subject to their respective licenses.
+The original project code is licensed under the [MIT License](LICENSE). Third-party dependencies and assets remain subject to their respective licenses. Institutional names and marks are not licensed under MIT by this project.
