@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # No secrets: tests run on an in-memory SQLite database defined in phpunit.xml.
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Guard - isolated test database, no migrate or seed steps
+        run: |
+          grep -q '<env name="APP_ENV" value="testing"/>' phpunit.xml
+          grep -q '<env name="DB_CONNECTION" value="sqlite"/>' phpunit.xml
+          grep -q '<env name="DB_DATABASE" value=":memory:"/>' phpunit.xml
+          if grep -nE '^\s*(- )?(run:)?\s*php artisan (migrate|db:seed)' .github/workflows/*.yml; then
+            echo "::error::Workflows must not run migrations or seeders"; exit 1
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, sqlite3, dom, curl, xml, zip, intl, gd
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: npm
+
+      - name: Install PHP dependencies (lockfile)
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install frontend dependencies (lockfile)
+        run: npm ci
+
+      - name: Prepare local environment file
+        run: |
+          cp .env.example .env
+          php artisan key:generate --ansi
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Laravel tests
+        run: php artisan test
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+
+      # Reported as its own job so a known advisory is visible and never hidden behind a green build.
+      - name: composer audit
+        run: composer audit --locked --no-interaction
+
+      - name: npm audit
+        if: always()
+        run: npm audit --audit-level=moderate
