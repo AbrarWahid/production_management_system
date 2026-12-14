@@ -10,7 +10,7 @@ Route::get('/', function () {
     return Inertia::render('Landing');
 })->name('landing');
 
-Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->middleware('throttle:10,1')->name('public-inquiry.store');
+Route::post('/public-inquiry', [\App\Http\Controllers\PublicInquiryController::class, 'store'])->middleware('throttle:5,1')->name('public-inquiry.store');
 
 Route::get('/dashboard', function () {
     $role = auth()->user()->role;

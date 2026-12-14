@@ -76,7 +76,7 @@ Detailed procedures are in `phase-11-security-infrastructure-hardening.md` (§5 
 |---|---|---|---|---|
 | 1 | Application code and security behaviour | **VERIFIED** (local) | §5 test matrix | — |
 | 2 | Migration preflight + 12J apply/rollback/reapply | **VERIFIED** (throwaway cluster, synthetic data) | validator 38/0, dry-run 19/0 (`evidence/phase-11/gate-*.txt`) | Repeat on production data (row 12) |
-| 3 | Production environment and secrets | PREPARED | `.env.example`, `pms:check-production` | Fill env; key from vault; `pms:check-production` = 0 FAIL → ☐ |
+| 3 | Production environment and secrets | PREPARED | `docs/redesign/deploy/env.production.example`, `pms:check-production` | Fill env; key from vault; `pms:check-production` = 0 FAIL → ☐ |
 | 4 | HTTPS | PREPARED | nginx/Apache examples | Certificate, redirect, HSTS after confirmation → ☐ |
 | 5 | Trusted proxies | PREPARED | `TRUSTED_PROXIES`, tests | Empty, or the exact proxy address; never `*` → ☐ |
 | 6 | Secure session cookies | PREPARED | `SESSION_SECURE_COOKIE=true` in the template; check command | ☐ |

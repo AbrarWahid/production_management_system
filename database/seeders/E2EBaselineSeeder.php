@@ -41,7 +41,7 @@ class E2EBaselineSeeder extends Seeder
         $this->base = Carbon::parse('2026-11-02 08:00:00');
 
         Model::unguarded(function () {
-            $this->call(RoleSeeder::class);
+            $this->seedTestAccounts();
 
             $customer = User::where('email', 'customer@polman.com')->firstOrFail();
             $customer->forceFill([
@@ -78,6 +78,31 @@ class E2EBaselineSeeder extends Seeder
             $this->seedPipeline($customer, $vendorA, $vendorB);
             $this->seedSecondCustomer($second);
         });
+    }
+
+    /**
+     * The nine role accounts the E2E fixtures, storage states and feature tests log in with. Created here (not by
+     * RoleSeeder, which is for local demo accounts with an operator-chosen password) and only after guard() has
+     * proven this is an isolated SQLite testing/e2e database, so the fixed test password never reaches a shared or
+     * production database.
+     */
+    protected function seedTestAccounts(): void
+    {
+        $accounts = [
+            ['Customer', 'customer@polman.com', User::ROLE_CUSTOMER],
+            ['Staff DPB', 'staff.dpb@polman.com', User::ROLE_STAFF_DPB],
+            ['Ketua DPB', 'ketua.dpb@polman.com', User::ROLE_KETUA_DPB],
+            ['Staff PPC Jurusan', 'staff.ppc@polman.com', User::ROLE_STAFF_PPC],
+            ['Ketua PPC Jurusan', 'ketua.ppc@polman.com', User::ROLE_KETUA_PPC],
+            ['Staff UPT Logistik', 'staff.logistik@polman.com', User::ROLE_STAFF_LOGISTIK],
+            ['Ketua UPT Logistik', 'ketua.logistik@polman.com', User::ROLE_KETUA_LOGISTIK],
+            ['Staff Finance', 'staff.finance@polman.com', User::ROLE_STAFF_FINANCE],
+            ['Ketua Finance', 'ketua.finance@polman.com', User::ROLE_KETUA_FINANCE],
+        ];
+
+        foreach ($accounts as [$name, $email, $role]) {
+            User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => Hash::make('password'), 'role' => $role]);
+        }
     }
 
     protected function guard(): void

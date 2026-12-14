@@ -25,7 +25,7 @@
   - Applied: `guzzlehttp/guzzle` 7.17.4 and `psr7` 2.13.7. Both guzzle advisories are cleared.
   - Deferred: `laravel/framework` 13.46.0 (10 medium advisories). It was released 2026-12-08, so it is 6 days old today and becomes eligible on **2026-12-15**. Exposure assessment is in §7.
 - **Infrastructure — prepared, not verified.**
-  - `.env.example` (no secrets).
+  - `docs/redesign/deploy/env.production.example` (production template, no secrets; `.env.example` is the local development template).
   - Configurable trusted proxies.
   - `pms:check-production` (read-only server check).
   - nginx and Apache examples.
@@ -169,9 +169,9 @@ The guzzle update is a targeted patch-level change: no other package moved and t
 | CORS | No CORS configuration and no API used cross-origin (same-origin Inertia) |
 | Session | Database driver, `http_only`, `lax`; `secure` must be true (env template + check) |
 | Dependencies | `npm audit` 0; Composer 10 (framework, deferred) |
-| Secrets | None in the repository; `.env.example` has placeholders only |
+| Secrets | None in the repository; `docs/redesign/deploy/env.production.example` and `.env.example` have placeholders only |
 
-## 9. Environment template (`.env.example`)
+## 9. Environment template (`docs/redesign/deploy/env.production.example`)
 
 Production-oriented defaults with placeholders `<...>`. Values marked **[WAJIB]** must be set by the operator:
 - `APP_ENV=production`, `APP_KEY` (generated on the server), `APP_DEBUG=false`, `APP_URL=https://…`;
@@ -245,7 +245,7 @@ Never log file contents, passwords, tokens or full request bodies. The new log e
 - full application regression (§14).
 
 **PREPARED** (artefact exists, not run on the target):
-- `.env.example`;
+- `docs/redesign/deploy/env.production.example`;
 - nginx and Apache examples;
 - cutover steps 1–8;
 - the backup/restore runbook;
@@ -256,7 +256,7 @@ Never log file contents, passwords, tokens or full request bodies. The new log e
 
 | # | Item | Owner | Done (date / signature) |
 |---|---|---|---|
-| 1 | Server env set per `.env.example`; `pms:check-production` = 0 FAIL | Operator | |
+| 1 | Server env set per `docs/redesign/deploy/env.production.example`; `pms:check-production` = 0 FAIL | Operator | |
 | 2 | HTTPS + redirect + HSTS; certificate valid | Operator | |
 | 3 | `TRUSTED_PROXIES` matches the real proxy (or none) | Operator | |
 | 4 | Web-server deny rule active at deploy (before any migration step); `curl` on a legacy `/storage/inquiries/...` = 403/404 | Operator | |
