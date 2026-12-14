@@ -118,7 +118,9 @@ The same label pairs are visible in the mobile and tablet crops listed in §6.
 
 **Handling.**
 - `desktop/customer-customer-inquiries-edit.png` contains only 13B.2 changes and is committed.
-- The 3 gallery snapshots are regenerated in the working tree and verified (all suites below run against them), but **not committed** until the extra status-label content is explicitly approved.
+- The 3 gallery snapshots were regenerated and verified (all suites below ran against them). They were held back until the extra status-label content was explicitly approved.
+- **Approval received:** the user approved the 3 gallery snapshots, covering both the 13B.2 change and the refresh of the 13B Indonesian status labels that had stayed under the 0.2 % tolerance. They were committed unchanged (the files tested, with no code, config or snapshot change since the last run) in `8459018`, which contains only these 3 files.
+- **Why the old labels are refreshed:** the previous gallery baselines no longer matched the approved 13B design (they showed "Pending Approval", "Approved (Inhouse)" and so on). Keeping them would leave stale references that a future larger change could expose as an unexplained failure.
 
 Regression with the 4 regenerated baselines in place (run sequentially):
 
@@ -144,5 +146,5 @@ Regression with the 4 regenerated baselines in place (run sequentially):
 ## 11. GO/NO-GO
 
 - **13B.2 implementation: GO (local).** All suites pass with the regenerated baselines: quality 461/461, visual 64/64, print 0 px.
-- **Status: not CLOSED yet.** The acceptance criterion "exactly four snapshots updated" is ready but not fully committed: 1 of 4 is committed, and 3 gallery snapshots are verified in the working tree, pending approval of the extra 13B status-label content (§9). Once you approve, those 3 files are committed as-is and 13B.2 can be declared CLOSED without re-running anything.
+- **Status: CLOSED.** Exactly 4 approved snapshots were updated: `b024514` (customer Inquiry edit) and `8459018` (3 gallery snapshots). No other baseline changed. Quality 461/461, visual 64/64 and print 0 px all ran against these files.
 - **Production: NO-GO** (unchanged). No backend or data change; migration 12J is still pending in development.
