@@ -1,0 +1,234 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "vendor_po": {
+        "V1_completed_and_paid_edit": {
+            "steps": {
+                "store": {
+                    "http": 302,
+                    "status": "Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                "complete": {
+                    "http": 302,
+                    "status": "Status Vendor PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                "finance_pay": {
+                    "http": 302,
+                    "status": "Tagihan Vendor berhasil dibayar.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                "edit_page_GET": {
+                    "http": 200,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                "update_number_and_amount": {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            },
+            "after_payment": {
+                "po_number": "VPO-12F-1",
+                "amount": "1000.00",
+                "status": "completed",
+                "payment_status": "paid",
+                "vendor_id": 1
+            },
+            "after_edit": {
+                "po_number": "VPO-12F-1-UBAH",
+                "amount": "999999.00",
+                "status": "completed",
+                "payment_status": "paid",
+                "vendor_id": 1
+            },
+            "job_sheet_status": "completed",
+            "note": "update() accepts only po_number and amount (vendor_id is not editable); the UI shows the edit link only for pending POs"
+        },
+        "V2_concurrent_edits_same_po": {
+            "second_waited": false,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12F-2-A",
+                "amount": "1111.00",
+                "status": "pending",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V3_stale_edit_vs_completion": {
+            "second_waited": false,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Status Vendor PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12F-3-A",
+                "amount": "3333.00",
+                "status": "completed",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            },
+            "job_sheet_status": "completed"
+        },
+        "V4_completion_holds_lock_vs_edit": {
+            "second_waited": true,
+            "wait": "update \"outbound_pos\" set \"po_number\" = $1, \"amount\" = $2, \"updated_at\" = $3 where \"id\" = $4",
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Status Vendor PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12F-4-A",
+                "amount": "4444.00",
+                "status": "completed",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            },
+            "job_sheet_status": "completed"
+        }
+    },
+    "delivery_order": {
+        "create_A_valid": {
+            "response": {
+                "http": 302,
+                "status": "Delivery Order berhasil diterbitkan.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "stored": {
+                "do_number": "DO26.0001",
+                "forwarding_instructions": "Kirim pagi hari"
+            }
+        },
+        "create_B_empty_string": {
+            "response": {
+                "http": 302,
+                "status": "Delivery Order berhasil diterbitkan.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "stored": {
+                "do_number": "DO26.0002",
+                "forwarding_instructions": null
+            }
+        },
+        "create_C_null": {
+            "response": {
+                "http": 302,
+                "status": "Delivery Order berhasil diterbitkan.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "stored": {
+                "do_number": "DO26.0003",
+                "forwarding_instructions": null
+            }
+        },
+        "create_D_missing": {
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": "ErrorException: Undefined array key \"forwarding_instructions\""
+            },
+            "stored": null
+        },
+        "create_E_wrong_type_array": {
+            "response": {
+                "http": 302,
+                "status": null,
+                "error": null,
+                "errors": {
+                    "forwarding_instructions": [
+                        "The forwarding instructions field must be a string."
+                    ]
+                },
+                "sqlstate": null,
+                "exception": null
+            },
+            "stored": null
+        },
+        "update_D_missing": {
+            "response": {
+                "http": 500,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": "ErrorException: Undefined array key \"forwarding_instructions\""
+            }
+        }
+    },
+    "deadlock": false
+}

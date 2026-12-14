@@ -43,9 +43,9 @@ The diagram is a simplified overview, not a specification of every status transi
 ## Technology stack
 
 - Backend: PHP, Laravel 13, Inertia Laravel 2, Eloquent ORM
-- Frontend: React 18, Inertia.js 2, Tailwind CSS 4, Vite 8
-- Database: Laravel database connections; SQLite is the configured default, with other drivers available in configuration. Compatibility across drivers has not been verified.
-- Testing: PHPUnit 12 and Laravel's testing tools
+- Frontend: React 18, Inertia.js 2, Tailwind CSS 4, Vite 8, Framer Motion; internal UI components in `resources/js/Components/system` (accessible primitives from @base-ui/react)
+- Database: SQLite is the default for local setup and the automated test suites; development and the concurrency tests use PostgreSQL 18. Other drivers have not been verified.
+- Testing: PHPUnit 12; Playwright (smoke, accessibility with axe-core, keyboard, visual and print regression, mutation flows); PostgreSQL concurrency harnesses in `tests/Concurrency`
 
 ## Getting started
 

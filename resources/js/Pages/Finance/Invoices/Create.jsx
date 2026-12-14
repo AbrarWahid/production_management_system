@@ -1,26 +1,38 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { FieldLabel } from '@/components/ui/field';
-import { ArrowLeft, Loader2, Receipt, Calculator, Save, FileText, Banknote, MapPin, CalendarDays, ClipboardList, Calendar as CalendarIcon } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { ArrowLeft, Save } from 'lucide-react';
+import DatePicker from '@/components/system/DatePicker';
+import DataTable from '@/components/system/DataTable';
+import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader } from '@/components/system';
 import { cn } from '@/lib/utils';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { useState, useEffect } from 'react';
+
+function AmountInput({ id, label, value, onChange, error, badge }) {
+    return (
+        <div className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_12rem]">
+            <label htmlFor={id} className="flex flex-wrap items-center gap-2 text-body-sm text-ink-secondary">
+                {label}
+                {badge && <span className="rounded-sm bg-signal-tint px-1.5 py-0.5 text-caption font-medium text-signal-hover">{badge}</span>}
+            </label>
+            <div className="relative">
+                <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-body-sm text-ink-muted">Rp</span>
+                <Input id={id} type="number" inputMode="decimal" value={value} onChange={onChange} aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined} className="h-11 pl-9 text-right numeric" />
+            </div>
+            {error && <p id={`${id}-error`} role="alert" className="text-body-sm text-status-danger-fg sm:col-start-2">{error}</p>}
+        </div>
+    );
+}
+
+function SummaryRow({ label, value, strong }) {
+    return (
+        <div className={cn('flex items-center justify-between gap-4 py-2', strong && 'border-t border-line pt-3')}>
+            <dt className={cn('text-body-sm', strong ? 'font-medium text-ink' : 'text-ink-secondary')}>{label}</dt>
+            <dd className={cn('text-right', strong ? 'text-heading-2 text-ink' : 'text-body text-ink')}><Money value={value} /></dd>
+        </div>
+    );
+}
 
 export default function Create({ jobSheet, generatedInvoiceNumber }) {
     const customer = jobSheet.purchase_order?.quotation?.inquiry?.customer;
@@ -118,344 +130,130 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Terbitkan Invoice</h2>
-                    <Link href={route('finance.invoices.index')}>
-                        <Button variant="outline" size="sm" className="gap-2">
-                            <ArrowLeft className="w-4 h-4" />
-                            Kembali
-                        </Button>
-                    </Link>
-                </div>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Buat Invoice" />
 
-            <div className="py-8">
-                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Header Referensi Invoice (Premium Light Card) */}
-                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200 shadow-sm">
-                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
-                            <Receipt className="w-64 h-64" />
+            <div className="mx-auto max-w-content space-y-stack px-gutter py-8 pb-36">
+                <PageHeader
+                    eyebrow="Finance · Pembuatan Penagihan"
+                    title="Terbitkan Invoice"
+                    description={<>Customer <span className="font-medium text-ink">{customerName}</span> · SPK <DocNumber value={jobSheet.job_sheet_number} /></>}
+                    actions={
+                        <Link href={route('finance.invoices.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+                            <ArrowLeft aria-hidden="true" /> Kembali
+                        </Link>
+                    }
+                />
+
+                <dl className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+                    {[['No. Invoice', data.invoice_number], ['Ref PO Customer', poNumber], ['Ref DO Logistik', doNumber]].map(([label, value]) => (
+                        <div key={label} className="space-y-1.5 bg-surface p-4">
+                            <dt className="eyebrow text-ink-muted">{label}</dt>
+                            <dd className="text-heading-3"><DocNumber value={value} /></dd>
                         </div>
-                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
-                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
-                                    Pembuatan Penagihan
-                                </div>
-                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">{data.invoice_number}</h3>
-                                <p className="text-slate-500 text-base font-medium max-w-xl">Customer: <span className="text-slate-900">{customerName}</span> &nbsp;&bull;&nbsp; SPK: <span className="text-slate-900">{jobSheet.job_sheet_number}</span></p>
+                    ))}
+                </dl>
+
+                <form onSubmit={submit} className="space-y-stack">
+                    <FormSection index="01" title="Informasi Penagihan & Dokumen" description="Tanggal, alamat, dan tujuan penagihan.">
+                        <div className="grid gap-5 md:grid-cols-2">
+                            <div className="space-y-2">
+                                <p id="date-label" className="text-body-sm font-medium text-ink">Tanggal Invoice <span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></p>
+                                <DatePicker value={data.date} onChange={(value) => setData('date', value)} valueId="date-value" labelledBy="date-label date-value" describedBy={['date-hint', errors.date && 'date-error'].filter(Boolean).join(' ')} invalid={errors.date} />
+                                <p id="date-hint" className="text-caption text-ink-muted">Tanggal penagihan resmi yang akan tertera pada dokumen.</p>
+                                {errors.date && <p id="date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.date}</p>}
                             </div>
-                            <div className="shrink-0 text-left md:text-right border-t md:border-t-0 md:border-l border-slate-200 pt-4 md:pt-0 md:pl-8 flex flex-col gap-3">
-                                <div>
-                                    <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-1">Ref PO Customer</p>
-                                    <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
-                                        {poNumber}
-                                    </span>
-                                </div>
-                                <div>
-                                    <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-1">Ref DO Logistik</p>
-                                    <span className="inline-flex items-center px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
-                                        {doNumber}
-                                    </span>
-                                </div>
+                            <FormField id="up" label="Untuk Perhatian (UP)" hint="Ditujukan kepada divisi/orang tertentu di pihak customer." error={errors.up}>
+                                <Input value={data.up} onChange={e => setData('up', e.target.value)} placeholder="Contoh: Bapak/Ibu Direktur Keuangan, Divisi Finance" />
+                            </FormField>
+                            <div className="md:col-span-2">
+                                <FormField id="address" label={<>Alamat Penagihan <span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></>} hint="Alamat tujuan untuk penagihan. Secara default mengikuti alamat Customer." error={errors.address}>
+                                    <Textarea value={data.address} onChange={e => setData('address', e.target.value)} placeholder="Alamat lengkap customer..." rows={3} className="h-auto" />
+                                </FormField>
                             </div>
                         </div>
+                    </FormSection>
+
+                    <FormSection index="02" title="Rincian Produk (Dari Quotation)" description="Data produk ditarik secara otomatis dari penawaran dan tidak dapat diubah di sini.">
+                        <div className="overflow-hidden rounded-lg border border-line">
+                            <DataTable className="min-w-xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head className="w-12">No</DataTable.Head>
+                                        <DataTable.Head>Nama Produk/Layanan</DataTable.Head>
+                                        <DataTable.Head className="text-right">Qty</DataTable.Head>
+                                        <DataTable.Head className="text-right">Harga Satuan (Rp)</DataTable.Head>
+                                        <DataTable.Head className="text-right">Total (Rp)</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
+                                    {data.products.map((product, index) => (
+                                        <DataTable.Row key={index}>
+                                            <DataTable.Cell className="numeric text-ink-muted">{index + 1}</DataTable.Cell>
+                                            <DataTable.Cell className="font-medium whitespace-normal text-ink">{product.name}</DataTable.Cell>
+                                            <DataTable.Cell className="numeric text-right">{product.quantity}</DataTable.Cell>
+                                            <DataTable.Cell className="text-right"><Money value={product.unit_price} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={product.total_price} /></DataTable.Cell>
+                                        </DataTable.Row>
+                                    ))}
+                                    {data.products.length === 0 && (
+                                        <DataTable.Row>
+                                            <DataTable.Cell colSpan="5" className="py-6 text-center text-ink-muted">Tidak ada produk di dalam Quotation.</DataTable.Cell>
+                                        </DataTable.Row>
+                                    )}
+                                </DataTable.Body>
+                            </DataTable>
+                        </div>
+                    </FormSection>
+
+                    <FormSection index="03" title="Kalkulasi Penagihan" description="DPP = (Sub Total − Uang Muka) × 11/12 · PPN 12% dari DPP. Dihitung otomatis.">
+                        <div className="grid gap-6 lg:grid-cols-2">
+                            <div className="space-y-5">
+                                <FormField id="payment_terms" label="Term of Payment">
+                                    <Textarea value={paymentTerms} readOnly rows={2} className="h-auto" />
+                                </FormField>
+                                <FormField id="remarks" label="Remarks (Keterangan Tambahan)" error={errors.remarks}>
+                                    <Textarea value={data.remarks} onChange={e => setData('remarks', e.target.value)} placeholder="Catatan tambahan (Bisa dari PO)..." rows={3} className="h-auto" />
+                                </FormField>
+                            </div>
+                            <div className="space-y-4 rounded-lg border border-line bg-canvas p-4">
+                                <AmountInput id="down_payment" label="Uang Muka / DP" badge={dpPercentage > 0 && `Otomatis ${dpPercentage}%`} value={data.down_payment} onChange={e => setData('down_payment', e.target.value)} error={errors.down_payment} />
+                                <AmountInput id="discount" label="Diskon" value={data.discount} onChange={e => setData('discount', e.target.value)} error={errors.discount} />
+                                <AmountInput id="shipping_cost" label="Biaya Pengiriman" value={data.shipping_cost} onChange={e => setData('shipping_cost', e.target.value)} error={errors.shipping_cost} />
+                                <dl aria-live="polite" className="border-t border-line pt-2">
+                                    <SummaryRow label="Sub Total" value={data.sub_total} />
+                                    <SummaryRow label="DPP (11/12)" value={data.dpp} />
+                                    <SummaryRow label="PPN (12%)" value={data.tax_ppn} />
+                                </dl>
+                            </div>
+                        </div>
+                        {(errors.products || errors.grand_total || errors.invoice_number) && (
+                            <p role="alert" className="text-body-sm text-status-danger-fg">{errors.products || errors.grand_total || errors.invoice_number}</p>
+                        )}
+                    </FormSection>
+
+                    <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl border border-brand bg-brand p-4 text-ink-inverse shadow-overlay sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                        <div>
+                            <p className="eyebrow text-ink-inverse/75">Grand Total</p>
+                            <p aria-live="polite" className="text-display-lg text-ink-inverse"><Money value={data.grand_total} /></p>
+                        </div>
+                        <Button type="button" size="lg" onClick={() => setIsConfirming(true)} loading={processing} className="h-12 bg-surface px-6 text-base text-ink hover:bg-signal-tint">
+                            {!processing && <Save aria-hidden="true" />} Terbitkan Invoice
+                        </Button>
                     </div>
-
-                    <form onSubmit={submit} className="space-y-8">
-                        
-                        {/* Informasi Dokumen & Customer */}
-                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
-                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
-                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <MapPin className="w-5 h-5 text-primary" />
-                                    Informasi Penagihan & Dokumen
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-8">
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-                                    <div className="lg:col-span-12 space-y-8">
-                                        
-                                        {/* Tanggal Invoice */}
-                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                            <div className="lg:col-span-4 space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Tanggal Invoice <span className="text-red-500">*</span></FieldLabel>
-                                                <p className="text-sm text-slate-500">Tanggal penagihan resmi yang akan tertera pada dokumen.</p>
-                                            </div>
-                                            <div className="lg:col-span-8">
-                                                <div className="relative">
-                                                    <Popover>
-                                                        <PopoverTrigger asChild>
-                                                            <Button
-                                                                variant={"outline"}
-                                                                className={cn(
-                                                                    "w-full text-base rounded-xl border-slate-200 justify-start text-left font-normal bg-white hover:bg-slate-50 h-12 shadow-sm",
-                                                                    !data.date && "text-muted-foreground"
-                                                                )}
-                                                            >
-                                                                <CalendarIcon className="mr-2 h-5 w-5 text-slate-400" />
-                                                                {data.date ? format(new Date(data.date), "PPP") : <span>Pilih Tanggal</span>}
-                                                            </Button>
-                                                        </PopoverTrigger>
-                                                        <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                            <Calendar
-                                                                mode="single"
-                                                                selected={data.date ? new Date(data.date) : undefined}
-                                                                onSelect={(date) => setData('date', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                initialFocus
-                                                            />
-                                                        </PopoverContent>
-                                                    </Popover>
-                                                </div>
-                                                {errors.date && <p className="text-sm text-red-500 font-medium mt-2">{errors.date}</p>}
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="border-t border-slate-100" />
-                                        
-                                        {/* Alamat Penagihan */}
-                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                            <div className="lg:col-span-4 space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Alamat Penagihan <span className="text-red-500">*</span></FieldLabel>
-                                                <p className="text-sm text-slate-500">Alamat tujuan untuk penagihan. Secara default mengikuti alamat Customer.</p>
-                                            </div>
-                                            <div className="lg:col-span-8">
-                                                <Textarea
-                                                    value={data.address}
-                                                    onChange={e => setData('address', e.target.value)}
-                                                    placeholder="Alamat lengkap customer..."
-                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white px-4 py-3 shadow-sm min-h-[100px]"
-                                                />
-                                                {errors.address && <p className="text-sm text-red-500 font-medium mt-2">{errors.address}</p>}
-                                            </div>
-                                        </div>
-
-                                        <div className="border-t border-slate-100" />
-
-                                        {/* UP (Untuk Perhatian) */}
-                                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                                            <div className="lg:col-span-4 space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Untuk Perhatian (UP)</FieldLabel>
-                                                <p className="text-sm text-slate-500">Ditujukan kepada divisi/orang tertentu di pihak customer.</p>
-                                            </div>
-                                            <div className="lg:col-span-8">
-                                                <Input
-                                                    value={data.up}
-                                                    onChange={e => setData('up', e.target.value)}
-                                                    placeholder="Contoh: Bapak/Ibu Direktur Keuangan, Divisi Finance"
-                                                    className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white h-12 px-4 shadow-sm"
-                                                />
-                                                {errors.up && <p className="text-sm text-red-500 font-medium mt-2">{errors.up}</p>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Rincian Produk */}
-                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
-                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
-                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <ClipboardList className="w-5 h-5 text-primary" />
-                                    Rincian Produk (Dari Quotation)
-                                </CardTitle>
-                                <CardDescription>Data produk ditarik secara otomatis dari penawaran dan tidak dapat diubah di sini.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-0">
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-sm text-left whitespace-nowrap">
-                                        <thead className="text-xs text-slate-500 bg-slate-50/80 uppercase border-b border-slate-100">
-                                            <tr>
-                                                <th className="px-6 py-4 font-semibold tracking-wider w-16">No</th>
-                                                <th className="px-6 py-4 font-semibold tracking-wider">Nama Produk/Layanan</th>
-                                                <th className="px-6 py-4 font-semibold tracking-wider text-right w-32">Qty</th>
-                                                <th className="px-6 py-4 font-semibold tracking-wider text-right w-48">Harga Satuan (Rp)</th>
-                                                <th className="px-6 py-4 font-semibold tracking-wider text-right w-48">Total (Rp)</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-slate-100">
-                                            {data.products.map((product, index) => (
-                                                <tr key={index} className="group hover:bg-slate-50/30 transition-colors">
-                                                    <td className="px-6 py-4 text-slate-500">{index + 1}</td>
-                                                    <td className="px-6 py-4 font-semibold text-slate-900">{product.name}</td>
-                                                    <td className="px-6 py-4 text-right font-medium">{product.quantity}</td>
-                                                    <td className="px-6 py-4 text-right text-slate-600">Rp {Number(product.unit_price).toLocaleString('id-ID')}</td>
-                                                    <td className="px-6 py-4 text-right font-bold text-slate-900">
-                                                        Rp {Number(product.total_price).toLocaleString('id-ID')}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                            {data.products.length === 0 && (
-                                                <tr>
-                                                    <td colSpan="5" className="px-6 py-8 text-center text-slate-500">
-                                                        Tidak ada produk di dalam Quotation.
-                                                    </td>
-                                                </tr>
-                                            )}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Kalkulasi & Keterangan */}
-                        <Card className="border-none shadow-sm rounded-2xl overflow-hidden">
-                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 pb-5">
-                                <CardTitle className="text-lg text-slate-900 flex items-center gap-2">
-                                    <Calculator className="w-5 h-5 text-primary" />
-                                    Kalkulasi Penagihan
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-8">
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                                    
-                                    <div className="space-y-8">
-                                        <div className="space-y-4">
-                                            <div className="space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Term of Payment</FieldLabel>
-                                            </div>
-                                            <Textarea
-                                                value={paymentTerms}
-                                                className="w-full text-base rounded-xl border-slate-200 bg-slate-50 px-4 py-3 shadow-none min-h-[80px]"
-                                                readOnly
-                                            />
-                                        </div>
-                                        <div className="space-y-4">
-                                            <div className="space-y-1">
-                                                <FieldLabel className="text-base font-bold text-slate-900">Remarks (Keterangan Tambahan)</FieldLabel>
-                                            </div>
-                                            <Textarea
-                                                value={data.remarks}
-                                                onChange={e => setData('remarks', e.target.value)}
-                                                placeholder="Catatan tambahan (Bisa dari PO)..."
-                                                className="w-full text-base rounded-xl border-slate-200 focus:ring-primary focus:border-primary bg-white px-4 py-3 shadow-sm min-h-[100px]"
-                                            />
-                                            {errors.remarks && <p className="text-sm text-red-500 font-medium mt-2">{errors.remarks}</p>}
-                                        </div>
-                                    </div>
-
-                                    <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200 space-y-6">
-                                        <div className="flex items-center justify-between text-base">
-                                            <span className="text-slate-500 font-semibold">Sub Total</span>
-                                            <span className="font-bold text-slate-900">Rp {Number(data.sub_total).toLocaleString('id-ID')}</span>
-                                        </div>
-                                        
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-slate-500 font-semibold">Uang Muka / DP</span>
-                                                {dpPercentage > 0 && (
-                                                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                                                        Otomatis {dpPercentage}%
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="relative w-full sm:w-48">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <span className="text-slate-400 font-medium">Rp</span>
-                                                </div>
-                                                <Input
-                                                    type="number"
-                                                    value={data.down_payment}
-                                                    onChange={e => setData('down_payment', e.target.value)}
-                                                    className="w-full pl-9 h-10 text-right bg-white rounded-xl shadow-sm border-slate-200 font-semibold focus:border-primary focus:ring-primary"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <span className="text-slate-500 font-semibold">Diskon</span>
-                                            <div className="relative w-full sm:w-48">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <span className="text-slate-400 font-medium">Rp</span>
-                                                </div>
-                                                <Input
-                                                    type="number"
-                                                    value={data.discount}
-                                                    onChange={e => setData('discount', e.target.value)}
-                                                    className="w-full pl-9 h-10 text-right bg-white rounded-xl shadow-sm border-slate-200 font-semibold focus:border-primary focus:ring-primary"
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-base">
-                                            <span className="text-slate-600 font-bold">DPP (11/12)</span>
-                                            <span className="font-bold text-slate-800">Rp {Number(data.dpp).toLocaleString('id-ID')}</span>
-                                        </div>
-                                        
-                                        <div className="flex items-center justify-between text-base">
-                                            <span className="text-slate-600 font-bold">PPN (12%)</span>
-                                            <span className="font-bold text-slate-800">Rp {Number(data.tax_ppn).toLocaleString('id-ID')}</span>
-                                        </div>
-
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                            <span className="text-slate-500 font-semibold">Biaya Pengiriman</span>
-                                            <div className="relative w-full sm:w-48">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <span className="text-slate-400 font-medium">Rp</span>
-                                                </div>
-                                                <Input
-                                                    type="number"
-                                                    value={data.shipping_cost}
-                                                    onChange={e => setData('shipping_cost', e.target.value)}
-                                                    className="w-full pl-9 h-10 text-right bg-white rounded-xl shadow-sm border-slate-200 font-semibold focus:border-primary focus:ring-primary"
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Grand Total Action Bar */}
-                        <div className="mt-8 p-6 lg:p-8 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-8 sticky bottom-8 z-20">
-                            <div className="flex items-center gap-5 w-full md:w-auto">
-                                <div className="p-4 bg-primary/10 text-primary rounded-2xl shadow-inner shrink-0">
-                                    <Banknote className="w-8 h-8" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Grand Total</p>
-                                    <p className="text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
-                                        <span className="text-slate-300 text-2xl mr-1">Rp</span> 
-                                        {Number(data.grand_total).toLocaleString('id-ID')}
-                                    </p>
-                                </div>
-                            </div>
-                            <Button 
-                                type="button" 
-                                onClick={() => setIsConfirming(true)}
-                                disabled={processing} 
-                                className="w-full md:w-auto h-14 px-10 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
-                            >
-                                {processing ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <Save className="w-5 h-5 mr-2" />}
-                                Terbitkan Invoice
-                            </Button>
-                        </div>
-                    </form>
-                </div>
+                </form>
             </div>
 
-            <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                <AlertDialogContent className="rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Konfirmasi Pembuatan Invoice</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            Pastikan rincian pajak (DPP, PPN) dan nominal diskon sudah sesuai. Invoice dengan nomor <strong>{data.invoice_number}</strong> akan diterbitkan dengan nilai Grand Total <strong>Rp {Number(data.grand_total).toLocaleString('id-ID')}</strong>.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="mt-6">
-                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Cek Kembali</AlertDialogCancel>
-                        <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
-                            Ya, Simpan Invoice
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <ConfirmDialog
+                open={isConfirming}
+                onOpenChange={(open) => !processing && setIsConfirming(open)}
+                title="Konfirmasi Pembuatan Invoice"
+                description={<>Pastikan rincian pajak (DPP, PPN) dan nominal diskon sudah sesuai. Invoice dengan nomor <strong className="font-medium text-ink">{data.invoice_number}</strong> akan diterbitkan dengan nilai Grand Total <strong className="font-medium text-ink">Rp {Number(data.grand_total).toLocaleString('id-ID')}</strong>.</>}
+                cancelLabel="Cek Kembali"
+                confirmLabel="Ya, Simpan Invoice"
+                loading={processing}
+                onConfirm={() => submit()}
+            />
         </AuthenticatedLayout>
     );
 }

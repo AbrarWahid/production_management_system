@@ -1,0 +1,1798 @@
+{
+    "approval": "Persetujuan terbatas pengguna (CP8H): terapkan migration 8E pada development production_management saja",
+    "before": {
+        "repository": [
+            "0001_01_01_000000_create_users_table#1",
+            "0001_01_01_000001_create_cache_table#1",
+            "0001_01_01_000002_create_jobs_table#1",
+            "2026_07_17_031044_add_role_to_users_table#1",
+            "2026_07_21_031253_create_vendors_table#1",
+            "2026_07_21_031254_create_inquiries_table#1",
+            "2026_07_21_031255_create_vendor_quotations_table#1",
+            "2026_07_21_031256_create_quotations_table#1",
+            "2026_07_21_031257_create_purchase_orders_table#1",
+            "2026_07_21_031258_create_job_sheets_table#1",
+            "2026_07_21_031259_create_outbound_pos_table#1",
+            "2026_07_21_031260_create_delivery_orders_table#1",
+            "2026_07_21_031300_create_invoices_table#1",
+            "2026_07_21_031301_create_payments_table#1",
+            "2026_07_24_023956_add_payment_fields_to_outbound_pos_table#1",
+            "2026_08_20_133102_update_inquiries_table_for_rfq_fields#1",
+            "2026_08_20_133337_add_phone_and_institution_to_users_table#1",
+            "2026_08_20_154204_add_feasibility_fields_to_inquiries_table#1",
+            "2026_08_21_154228_add_dynamic_fields_to_inquiries_table#1",
+            "2026_08_23_055849_add_details_to_job_sheets_table#1",
+            "2026_08_23_070219_restructure_quotations_table#1",
+            "2026_08_23_150030_add_details_to_delivery_orders_table#1",
+            "2026_08_24_023317_add_address_to_users_table#1",
+            "2026_08_24_023318_add_details_to_invoices_table#1",
+            "2026_08_24_083006_create_receipts_table#1",
+            "2026_08_25_053627_add_payment_info_to_invoices_table#1",
+            "2026_11_11_140000_add_rejection_reason_to_quotations_table#2",
+            "2026_11_18_201500_add_dp_proof_path_to_invoices_table#3",
+            "2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts#4",
+            "2026_12_09_000000_restrict_vendor_foreign_keys_on_delete#5"
+        ],
+        "constraints": {
+            "cache_expiration_not_null": {
+                "conname": "cache_expiration_not_null",
+                "tbl": "cache",
+                "def": "NOT NULL expiration",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_key_not_null": {
+                "conname": "cache_key_not_null",
+                "tbl": "cache",
+                "def": "NOT NULL key",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_locks_expiration_not_null": {
+                "conname": "cache_locks_expiration_not_null",
+                "tbl": "cache_locks",
+                "def": "NOT NULL expiration",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_locks_key_not_null": {
+                "conname": "cache_locks_key_not_null",
+                "tbl": "cache_locks",
+                "def": "NOT NULL key",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_locks_owner_not_null": {
+                "conname": "cache_locks_owner_not_null",
+                "tbl": "cache_locks",
+                "def": "NOT NULL owner",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_locks_pkey": {
+                "conname": "cache_locks_pkey",
+                "tbl": "cache_locks",
+                "def": "PRIMARY KEY (key)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_pkey": {
+                "conname": "cache_pkey",
+                "tbl": "cache",
+                "def": "PRIMARY KEY (key)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "cache_value_not_null": {
+                "conname": "cache_value_not_null",
+                "tbl": "cache",
+                "def": "NOT NULL value",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_do_number_not_null": {
+                "conname": "delivery_orders_do_number_not_null",
+                "tbl": "delivery_orders",
+                "def": "NOT NULL do_number",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_do_number_unique": {
+                "conname": "delivery_orders_do_number_unique",
+                "tbl": "delivery_orders",
+                "def": "UNIQUE (do_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_id_not_null": {
+                "conname": "delivery_orders_id_not_null",
+                "tbl": "delivery_orders",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_job_sheet_id_foreign": {
+                "conname": "delivery_orders_job_sheet_id_foreign",
+                "tbl": "delivery_orders",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_job_sheet_id_not_null": {
+                "conname": "delivery_orders_job_sheet_id_not_null",
+                "tbl": "delivery_orders",
+                "def": "NOT NULL job_sheet_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_pkey": {
+                "conname": "delivery_orders_pkey",
+                "tbl": "delivery_orders",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "delivery_orders_status_not_null": {
+                "conname": "delivery_orders_status_not_null",
+                "tbl": "delivery_orders",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_connection_not_null": {
+                "conname": "failed_jobs_connection_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL connection",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_exception_not_null": {
+                "conname": "failed_jobs_exception_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL exception",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_failed_at_not_null": {
+                "conname": "failed_jobs_failed_at_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL failed_at",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_id_not_null": {
+                "conname": "failed_jobs_id_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_payload_not_null": {
+                "conname": "failed_jobs_payload_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL payload",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_pkey": {
+                "conname": "failed_jobs_pkey",
+                "tbl": "failed_jobs",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_queue_not_null": {
+                "conname": "failed_jobs_queue_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL queue",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_uuid_not_null": {
+                "conname": "failed_jobs_uuid_not_null",
+                "tbl": "failed_jobs",
+                "def": "NOT NULL uuid",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "failed_jobs_uuid_unique": {
+                "conname": "failed_jobs_uuid_unique",
+                "tbl": "failed_jobs",
+                "def": "UNIQUE (uuid)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_customer_id_foreign": {
+                "conname": "inquiries_customer_id_foreign",
+                "tbl": "inquiries",
+                "def": "FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_customer_id_not_null": {
+                "conname": "inquiries_customer_id_not_null",
+                "tbl": "inquiries",
+                "def": "NOT NULL customer_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_document_number_unique": {
+                "conname": "inquiries_document_number_unique",
+                "tbl": "inquiries",
+                "def": "UNIQUE (document_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_feasibility_status_not_null": {
+                "conname": "inquiries_feasibility_status_not_null",
+                "tbl": "inquiries",
+                "def": "NOT NULL feasibility_status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_id_not_null": {
+                "conname": "inquiries_id_not_null",
+                "tbl": "inquiries",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_pkey": {
+                "conname": "inquiries_pkey",
+                "tbl": "inquiries",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_quantity_not_null": {
+                "conname": "inquiries_quantity_not_null",
+                "tbl": "inquiries",
+                "def": "NOT NULL quantity",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "inquiries_request_type_not_null": {
+                "conname": "inquiries_request_type_not_null",
+                "tbl": "inquiries",
+                "def": "NOT NULL request_type",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_amount_not_null": {
+                "conname": "invoices_amount_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL amount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_discount_not_null": {
+                "conname": "invoices_discount_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL discount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_down_payment_not_null": {
+                "conname": "invoices_down_payment_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL down_payment",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_dpp_not_null": {
+                "conname": "invoices_dpp_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL dpp",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_grand_total_not_null": {
+                "conname": "invoices_grand_total_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL grand_total",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_id_not_null": {
+                "conname": "invoices_id_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_invoice_number_not_null": {
+                "conname": "invoices_invoice_number_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL invoice_number",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_invoice_number_unique": {
+                "conname": "invoices_invoice_number_unique",
+                "tbl": "invoices",
+                "def": "UNIQUE (invoice_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_job_sheet_id_foreign": {
+                "conname": "invoices_job_sheet_id_foreign",
+                "tbl": "invoices",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_job_sheet_id_not_null": {
+                "conname": "invoices_job_sheet_id_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL job_sheet_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_job_sheet_id_unique": {
+                "conname": "invoices_job_sheet_id_unique",
+                "tbl": "invoices",
+                "def": "UNIQUE (job_sheet_id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_pkey": {
+                "conname": "invoices_pkey",
+                "tbl": "invoices",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_shipping_cost_not_null": {
+                "conname": "invoices_shipping_cost_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL shipping_cost",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_status_not_null": {
+                "conname": "invoices_status_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_sub_total_not_null": {
+                "conname": "invoices_sub_total_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL sub_total",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_tax_ppn_not_null": {
+                "conname": "invoices_tax_ppn_not_null",
+                "tbl": "invoices",
+                "def": "NOT NULL tax_ppn",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_created_at_not_null": {
+                "conname": "job_batches_created_at_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL created_at",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_failed_job_ids_not_null": {
+                "conname": "job_batches_failed_job_ids_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL failed_job_ids",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_failed_jobs_not_null": {
+                "conname": "job_batches_failed_jobs_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL failed_jobs",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_id_not_null": {
+                "conname": "job_batches_id_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_name_not_null": {
+                "conname": "job_batches_name_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL name",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_pending_jobs_not_null": {
+                "conname": "job_batches_pending_jobs_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL pending_jobs",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_pkey": {
+                "conname": "job_batches_pkey",
+                "tbl": "job_batches",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_batches_total_jobs_not_null": {
+                "conname": "job_batches_total_jobs_not_null",
+                "tbl": "job_batches",
+                "def": "NOT NULL total_jobs",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_execution_type_not_null": {
+                "conname": "job_sheets_execution_type_not_null",
+                "tbl": "job_sheets",
+                "def": "NOT NULL execution_type",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_id_not_null": {
+                "conname": "job_sheets_id_not_null",
+                "tbl": "job_sheets",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_job_sheet_number_not_null": {
+                "conname": "job_sheets_job_sheet_number_not_null",
+                "tbl": "job_sheets",
+                "def": "NOT NULL job_sheet_number",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_job_sheet_number_unique": {
+                "conname": "job_sheets_job_sheet_number_unique",
+                "tbl": "job_sheets",
+                "def": "UNIQUE (job_sheet_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_pkey": {
+                "conname": "job_sheets_pkey",
+                "tbl": "job_sheets",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_po_id_foreign": {
+                "conname": "job_sheets_po_id_foreign",
+                "tbl": "job_sheets",
+                "def": "FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_po_id_not_null": {
+                "conname": "job_sheets_po_id_not_null",
+                "tbl": "job_sheets",
+                "def": "NOT NULL po_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "job_sheets_status_not_null": {
+                "conname": "job_sheets_status_not_null",
+                "tbl": "job_sheets",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_attempts_not_null": {
+                "conname": "jobs_attempts_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL attempts",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_available_at_not_null": {
+                "conname": "jobs_available_at_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL available_at",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_created_at_not_null": {
+                "conname": "jobs_created_at_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL created_at",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_id_not_null": {
+                "conname": "jobs_id_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_payload_not_null": {
+                "conname": "jobs_payload_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL payload",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_pkey": {
+                "conname": "jobs_pkey",
+                "tbl": "jobs",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "jobs_queue_not_null": {
+                "conname": "jobs_queue_not_null",
+                "tbl": "jobs",
+                "def": "NOT NULL queue",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "migrations_batch_not_null": {
+                "conname": "migrations_batch_not_null",
+                "tbl": "migrations",
+                "def": "NOT NULL batch",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "migrations_id_not_null": {
+                "conname": "migrations_id_not_null",
+                "tbl": "migrations",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "migrations_migration_not_null": {
+                "conname": "migrations_migration_not_null",
+                "tbl": "migrations",
+                "def": "NOT NULL migration",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "migrations_pkey": {
+                "conname": "migrations_pkey",
+                "tbl": "migrations",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_amount_not_null": {
+                "conname": "outbound_pos_amount_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL amount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_id_not_null": {
+                "conname": "outbound_pos_id_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_job_sheet_id_foreign": {
+                "conname": "outbound_pos_job_sheet_id_foreign",
+                "tbl": "outbound_pos",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_job_sheet_id_not_null": {
+                "conname": "outbound_pos_job_sheet_id_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL job_sheet_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_payment_status_check": {
+                "conname": "outbound_pos_payment_status_check",
+                "tbl": "outbound_pos",
+                "def": "CHECK (((payment_status)::text = ANY ((ARRAY['unpaid'::character varying, 'paid'::character varying])::text[])))",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_payment_status_not_null": {
+                "conname": "outbound_pos_payment_status_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL payment_status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_pkey": {
+                "conname": "outbound_pos_pkey",
+                "tbl": "outbound_pos",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_po_number_not_null": {
+                "conname": "outbound_pos_po_number_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL po_number",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_po_number_unique": {
+                "conname": "outbound_pos_po_number_unique",
+                "tbl": "outbound_pos",
+                "def": "UNIQUE (po_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_status_not_null": {
+                "conname": "outbound_pos_status_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_vendor_id_foreign": {
+                "conname": "outbound_pos_vendor_id_foreign",
+                "tbl": "outbound_pos",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_vendor_id_not_null": {
+                "conname": "outbound_pos_vendor_id_not_null",
+                "tbl": "outbound_pos",
+                "def": "NOT NULL vendor_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "password_reset_tokens_email_not_null": {
+                "conname": "password_reset_tokens_email_not_null",
+                "tbl": "password_reset_tokens",
+                "def": "NOT NULL email",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "password_reset_tokens_pkey": {
+                "conname": "password_reset_tokens_pkey",
+                "tbl": "password_reset_tokens",
+                "def": "PRIMARY KEY (email)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "password_reset_tokens_token_not_null": {
+                "conname": "password_reset_tokens_token_not_null",
+                "tbl": "password_reset_tokens",
+                "def": "NOT NULL token",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "payments_amount_paid_not_null": {
+                "conname": "payments_amount_paid_not_null",
+                "tbl": "payments",
+                "def": "NOT NULL amount_paid",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "payments_id_not_null": {
+                "conname": "payments_id_not_null",
+                "tbl": "payments",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "payments_pkey": {
+                "conname": "payments_pkey",
+                "tbl": "payments",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "payments_reference_id_not_null": {
+                "conname": "payments_reference_id_not_null",
+                "tbl": "payments",
+                "def": "NOT NULL reference_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "payments_reference_type_not_null": {
+                "conname": "payments_reference_type_not_null",
+                "tbl": "payments",
+                "def": "NOT NULL reference_type",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_id_not_null": {
+                "conname": "purchase_orders_id_not_null",
+                "tbl": "purchase_orders",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_pkey": {
+                "conname": "purchase_orders_pkey",
+                "tbl": "purchase_orders",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_po_number_not_null": {
+                "conname": "purchase_orders_po_number_not_null",
+                "tbl": "purchase_orders",
+                "def": "NOT NULL po_number",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_po_number_unique": {
+                "conname": "purchase_orders_po_number_unique",
+                "tbl": "purchase_orders",
+                "def": "UNIQUE (po_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_quotation_id_foreign": {
+                "conname": "purchase_orders_quotation_id_foreign",
+                "tbl": "purchase_orders",
+                "def": "FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "purchase_orders_quotation_id_not_null": {
+                "conname": "purchase_orders_quotation_id_not_null",
+                "tbl": "purchase_orders",
+                "def": "NOT NULL quotation_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_id_not_null": {
+                "conname": "quotations_id_not_null",
+                "tbl": "quotations",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_inquiry_id_foreign": {
+                "conname": "quotations_inquiry_id_foreign",
+                "tbl": "quotations",
+                "def": "FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_inquiry_id_not_null": {
+                "conname": "quotations_inquiry_id_not_null",
+                "tbl": "quotations",
+                "def": "NOT NULL inquiry_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_pkey": {
+                "conname": "quotations_pkey",
+                "tbl": "quotations",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_quotation_number_unique": {
+                "conname": "quotations_quotation_number_unique",
+                "tbl": "quotations",
+                "def": "UNIQUE (quotation_number)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_status_not_null": {
+                "conname": "quotations_status_not_null",
+                "tbl": "quotations",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "quotations_total_amount_not_null": {
+                "conname": "quotations_total_amount_not_null",
+                "tbl": "quotations",
+                "def": "NOT NULL total_amount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_amount_not_null": {
+                "conname": "receipts_amount_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL amount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_amount_text_not_null": {
+                "conname": "receipts_amount_text_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL amount_text",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_id_not_null": {
+                "conname": "receipts_id_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_invoice_id_foreign": {
+                "conname": "receipts_invoice_id_foreign",
+                "tbl": "receipts",
+                "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_invoice_id_not_null": {
+                "conname": "receipts_invoice_id_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL invoice_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_invoice_id_unique": {
+                "conname": "receipts_invoice_id_unique",
+                "tbl": "receipts",
+                "def": "UNIQUE (invoice_id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_payment_for_not_null": {
+                "conname": "receipts_payment_for_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL payment_for",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_pkey": {
+                "conname": "receipts_pkey",
+                "tbl": "receipts",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_received_from_not_null": {
+                "conname": "receipts_received_from_not_null",
+                "tbl": "receipts",
+                "def": "NOT NULL received_from",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "sessions_id_not_null": {
+                "conname": "sessions_id_not_null",
+                "tbl": "sessions",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "sessions_last_activity_not_null": {
+                "conname": "sessions_last_activity_not_null",
+                "tbl": "sessions",
+                "def": "NOT NULL last_activity",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "sessions_payload_not_null": {
+                "conname": "sessions_payload_not_null",
+                "tbl": "sessions",
+                "def": "NOT NULL payload",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "sessions_pkey": {
+                "conname": "sessions_pkey",
+                "tbl": "sessions",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_email_not_null": {
+                "conname": "users_email_not_null",
+                "tbl": "users",
+                "def": "NOT NULL email",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_email_unique": {
+                "conname": "users_email_unique",
+                "tbl": "users",
+                "def": "UNIQUE (email)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_id_not_null": {
+                "conname": "users_id_not_null",
+                "tbl": "users",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_name_not_null": {
+                "conname": "users_name_not_null",
+                "tbl": "users",
+                "def": "NOT NULL name",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_password_not_null": {
+                "conname": "users_password_not_null",
+                "tbl": "users",
+                "def": "NOT NULL password",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_pkey": {
+                "conname": "users_pkey",
+                "tbl": "users",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "users_role_not_null": {
+                "conname": "users_role_not_null",
+                "tbl": "users",
+                "def": "NOT NULL role",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_amount_not_null": {
+                "conname": "vendor_quotations_amount_not_null",
+                "tbl": "vendor_quotations",
+                "def": "NOT NULL amount",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_id_not_null": {
+                "conname": "vendor_quotations_id_not_null",
+                "tbl": "vendor_quotations",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_inquiry_id_foreign": {
+                "conname": "vendor_quotations_inquiry_id_foreign",
+                "tbl": "vendor_quotations",
+                "def": "FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_inquiry_id_not_null": {
+                "conname": "vendor_quotations_inquiry_id_not_null",
+                "tbl": "vendor_quotations",
+                "def": "NOT NULL inquiry_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_pkey": {
+                "conname": "vendor_quotations_pkey",
+                "tbl": "vendor_quotations",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_status_not_null": {
+                "conname": "vendor_quotations_status_not_null",
+                "tbl": "vendor_quotations",
+                "def": "NOT NULL status",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_vendor_id_foreign": {
+                "conname": "vendor_quotations_vendor_id_foreign",
+                "tbl": "vendor_quotations",
+                "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendor_quotations_vendor_id_not_null": {
+                "conname": "vendor_quotations_vendor_id_not_null",
+                "tbl": "vendor_quotations",
+                "def": "NOT NULL vendor_id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendors_id_not_null": {
+                "conname": "vendors_id_not_null",
+                "tbl": "vendors",
+                "def": "NOT NULL id",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendors_name_not_null": {
+                "conname": "vendors_name_not_null",
+                "tbl": "vendors",
+                "def": "NOT NULL name",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "vendors_pkey": {
+                "conname": "vendors_pkey",
+                "tbl": "vendors",
+                "def": "PRIMARY KEY (id)",
+                "confupdtype": " ",
+                "confmatchtype": " ",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            }
+        },
+        "indexes": [
+            "CREATE INDEX cache_expiration_index ON public.cache USING btree (expiration)",
+            "CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (expiration)",
+            "CREATE UNIQUE INDEX cache_locks_pkey ON public.cache_locks USING btree (key)",
+            "CREATE UNIQUE INDEX cache_pkey ON public.cache USING btree (key)",
+            "CREATE UNIQUE INDEX delivery_orders_do_number_unique ON public.delivery_orders USING btree (do_number)",
+            "CREATE UNIQUE INDEX delivery_orders_pkey ON public.delivery_orders USING btree (id)",
+            "CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs USING btree (connection, queue, failed_at)",
+            "CREATE UNIQUE INDEX failed_jobs_pkey ON public.failed_jobs USING btree (id)",
+            "CREATE UNIQUE INDEX failed_jobs_uuid_unique ON public.failed_jobs USING btree (uuid)",
+            "CREATE UNIQUE INDEX inquiries_document_number_unique ON public.inquiries USING btree (document_number)",
+            "CREATE UNIQUE INDEX inquiries_pkey ON public.inquiries USING btree (id)",
+            "CREATE UNIQUE INDEX invoices_invoice_number_unique ON public.invoices USING btree (invoice_number)",
+            "CREATE UNIQUE INDEX invoices_job_sheet_id_unique ON public.invoices USING btree (job_sheet_id)",
+            "CREATE UNIQUE INDEX invoices_pkey ON public.invoices USING btree (id)",
+            "CREATE UNIQUE INDEX job_batches_pkey ON public.job_batches USING btree (id)",
+            "CREATE UNIQUE INDEX job_sheets_job_sheet_number_unique ON public.job_sheets USING btree (job_sheet_number)",
+            "CREATE UNIQUE INDEX job_sheets_pkey ON public.job_sheets USING btree (id)",
+            "CREATE UNIQUE INDEX jobs_pkey ON public.jobs USING btree (id)",
+            "CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue)",
+            "CREATE UNIQUE INDEX migrations_pkey ON public.migrations USING btree (id)",
+            "CREATE UNIQUE INDEX outbound_pos_pkey ON public.outbound_pos USING btree (id)",
+            "CREATE UNIQUE INDEX outbound_pos_po_number_unique ON public.outbound_pos USING btree (po_number)",
+            "CREATE UNIQUE INDEX password_reset_tokens_pkey ON public.password_reset_tokens USING btree (email)",
+            "CREATE UNIQUE INDEX payments_pkey ON public.payments USING btree (id)",
+            "CREATE INDEX payments_reference_id_reference_type_index ON public.payments USING btree (reference_id, reference_type)",
+            "CREATE UNIQUE INDEX purchase_orders_pkey ON public.purchase_orders USING btree (id)",
+            "CREATE UNIQUE INDEX purchase_orders_po_number_unique ON public.purchase_orders USING btree (po_number)",
+            "CREATE UNIQUE INDEX quotations_pkey ON public.quotations USING btree (id)",
+            "CREATE UNIQUE INDEX quotations_quotation_number_unique ON public.quotations USING btree (quotation_number)",
+            "CREATE UNIQUE INDEX receipts_invoice_id_unique ON public.receipts USING btree (invoice_id)",
+            "CREATE UNIQUE INDEX receipts_pkey ON public.receipts USING btree (id)",
+            "CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity)",
+            "CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id)",
+            "CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id)",
+            "CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email)",
+            "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+            "CREATE UNIQUE INDEX vendor_quotations_pkey ON public.vendor_quotations USING btree (id)",
+            "CREATE UNIQUE INDEX vendors_pkey ON public.vendors USING btree (id)"
+        ],
+        "data": {
+            "cache": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "cache_locks": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "delivery_orders": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "failed_jobs": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "inquiries": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "invoices": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "job_batches": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "job_sheets": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "jobs": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "migrations": "30:7ef01581d00fc304dd8bf2cbb1c90729",
+            "outbound_pos": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "password_reset_tokens": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "payments": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "purchase_orders": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "quotations": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "receipts": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "sessions": "4:5a4e1edf636a0568469e38af92d76d47",
+            "users": "11:b0958efb5d06ba57144ba587cf33a5a1",
+            "vendor_quotations": "0:d41d8cd98f00b204e9800998ecf8427e",
+            "vendors": "2:6931a4734ab41943ea6b8edf93d1b2e7"
+        }
+    },
+    "migrate": {
+        "command": "php artisan migrate --path=database/migrations/2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete.php",
+        "started_at": "2026-12-09T03:15:59+00:00",
+        "finished_at": "2026-12-09T03:16:00+00:00",
+        "exit": 0,
+        "output": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 33.05ms DONE",
+        "error": null,
+        "ms": 83,
+        "batch": 6
+    },
+    "after": {
+        "constraints": {
+            "delivery_orders_job_sheet_id_foreign": {
+                "conname": "delivery_orders_job_sheet_id_foreign",
+                "tbl": "delivery_orders",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "invoices_job_sheet_id_foreign": {
+                "conname": "invoices_job_sheet_id_foreign",
+                "tbl": "invoices",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "outbound_pos_job_sheet_id_foreign": {
+                "conname": "outbound_pos_job_sheet_id_foreign",
+                "tbl": "outbound_pos",
+                "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            },
+            "receipts_invoice_id_foreign": {
+                "conname": "receipts_invoice_id_foreign",
+                "tbl": "receipts",
+                "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT",
+                "confupdtype": "a",
+                "confmatchtype": "s",
+                "condeferrable": false,
+                "condeferred": false,
+                "convalidated": true
+            }
+        }
+    },
+    "smoke": [
+        {
+            "label": "Dashboard · staff Finance",
+            "role": "staff_finance",
+            "uri": "/dashboard",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Dashboard · customer",
+            "role": "customer",
+            "uri": "/dashboard",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Finance · Invoice",
+            "role": "staff_finance",
+            "uri": "/finance/invoices",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Finance · Kuitansi",
+            "role": "staff_finance",
+            "uri": "/finance/receipts",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Finance · Pembayaran Vendor",
+            "role": "staff_finance",
+            "uri": "/finance/vendor-payments",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Logistik · Delivery Order",
+            "role": "staff_logistik",
+            "uri": "/logistik/delivery-orders",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Logistik · PO Vendor",
+            "role": "staff_logistik",
+            "uri": "/logistik/outbound-pos",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "PPC · Job Sheet",
+            "role": "staff_ppc",
+            "uri": "/ppc/job-sheets",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "DPB · Job Sheet",
+            "role": "staff_dpb",
+            "uri": "/dpb/job-sheets",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Customer · Invoice",
+            "role": "customer",
+            "uri": "/customer/invoices",
+            "expected": 200,
+            "status": 200
+        },
+        {
+            "label": "Otorisasi: Logistik → Finance Invoice",
+            "role": "staff_logistik",
+            "uri": "/finance/invoices",
+            "expected": 403,
+            "status": 403
+        },
+        {
+            "label": "Otorisasi: customer → Logistik DO",
+            "role": "customer",
+            "uri": "/logistik/delivery-orders",
+            "expected": 403,
+            "status": 403
+        }
+    ],
+    "checks": [
+        {
+            "check": "APP_ENV=local, database production_management, PostgreSQL 18.7 lokal",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "31 file, 30 tercatat, hanya 8E pending",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "keempat FK dokumen CASCADE (atribut baseline)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "FK vendor RESTRICT ×2, unique 5B ada",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tanpa orphan",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tidak ada sesi lain",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "backup ada, SHA-256 cocok, mode 600, dapat dibaca",
+            "pass": true,
+            "detail": "a0bea0edf5ef8358646562227cf8d9f70070f91a3abce2589f9e3082bf4e2e10"
+        },
+        {
+            "check": "data development identik dengan snapshot saat backup 8G (20 tabel, jumlah + md5)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "migrate --path 8E exit 0",
+            "pass": true,
+            "detail": "INFO Running migrations. 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete 33.05ms DONE"
+        },
+        {
+            "check": "keempat FK → RESTRICT",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "nama, tabel, ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated tetap",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "kolom (termasuk NOT NULL) identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "FK vendor tetap RESTRICT, unique 5B & seluruh constraint lain identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "index identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "data identik dengan snapshot sebelum (kecuali +1 baris migrations)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "8E tercatat tepat satu kali di batch baru",
+            "pass": true,
+            "detail": 6
+        },
+        {
+            "check": "tidak ada migration lain yang tercatat",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tanpa orphan",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tidak ada perubahan kode Finance / template cetak / migration lain (working tree)",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "smoke: Dashboard · staff Finance",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Dashboard · customer",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Finance · Invoice",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Finance · Kuitansi",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Finance · Pembayaran Vendor",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Logistik · Delivery Order",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Logistik · PO Vendor",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: PPC · Job Sheet",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: DPB · Job Sheet",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Customer · Invoice",
+            "pass": true,
+            "detail": 200
+        },
+        {
+            "check": "smoke: Otorisasi: Logistik → Finance Invoice",
+            "pass": true,
+            "detail": 403
+        },
+        {
+            "check": "smoke: Otorisasi: customer → Logistik DO",
+            "pass": true,
+            "detail": 403
+        },
+        {
+            "check": "smoke: tamu diarahkan ke login",
+            "pass": true,
+            "detail": 302
+        },
+        {
+            "check": "smoke tidak menulis ke database (snapshot identik)",
+            "pass": true,
+            "detail": null
+        }
+    ]
+}

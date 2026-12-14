@@ -1,0 +1,205 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "scenarios": {
+        "A": {
+            "first_wait": {
+                "pid": 24739,
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second_wait": {
+                "pid": 24779,
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "bound": "rejected",
+                    "locked": "rejected",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                },
+                {
+                    "bound": "rejected",
+                    "locked": "feasible_outhouse",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": null,
+                    "error": "Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                    "sqlstate": null
+                }
+            ],
+            "feasibility": "feasible_outhouse",
+            "sifat_pesanan": "Segera",
+            "vendors": [
+                "A"
+            ],
+            "quote_count": 1,
+            "orphans": 0,
+            "pass": true
+        },
+        "B": {
+            "first_wait": {
+                "pid": 24817,
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second_wait": {
+                "pid": 24842,
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "bound": "rejected",
+                    "locked": "rejected",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Inquiry berhasil dihapus secara permanen.",
+                    "error": null,
+                    "sqlstate": null
+                },
+                {
+                    "bound": "rejected",
+                    "locked": null,
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": null,
+                    "error": "Inquiry sudah tidak tersedia.",
+                    "sqlstate": null
+                }
+            ],
+            "feasibility": null,
+            "sifat_pesanan": null,
+            "vendors": [],
+            "quote_count": 0,
+            "orphans": 0,
+            "pass": true
+        },
+        "C-same": {
+            "first_wait": {
+                "pid": 24875,
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second_wait": {
+                "pid": 24915,
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "bound": "rejected",
+                    "locked": "rejected",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                },
+                {
+                    "bound": "rejected",
+                    "locked": "feasible_outhouse",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                }
+            ],
+            "feasibility": "feasible_outhouse",
+            "sifat_pesanan": "Segera",
+            "vendors": [
+                "A"
+            ],
+            "quote_count": 1,
+            "orphans": 0,
+            "pass": true
+        },
+        "C-different": {
+            "first_wait": {
+                "pid": 24938,
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second_wait": {
+                "pid": 24964,
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "bound": "rejected",
+                    "locked": "rejected",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                },
+                {
+                    "bound": "rejected",
+                    "locked": "feasible_outhouse",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                }
+            ],
+            "feasibility": "feasible_outhouse",
+            "sifat_pesanan": "Segera",
+            "vendors": [
+                "A",
+                "B"
+            ],
+            "quote_count": 2,
+            "orphans": 0,
+            "pass": true
+        },
+        "C-reassess": {
+            "first_wait": {
+                "pid": 24983,
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second_wait": {
+                "pid": 25019,
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "bound": "rejected",
+                    "locked": "rejected",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                },
+                {
+                    "bound": "rejected",
+                    "locked": "feasible_outhouse",
+                    "http": 302,
+                    "location": "http://localhost/dpb/inquiries",
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "sqlstate": null
+                }
+            ],
+            "feasibility": "rejected",
+            "sifat_pesanan": "Biasa",
+            "vendors": [
+                "A"
+            ],
+            "quote_count": 1,
+            "orphans": 0,
+            "pass": true
+        }
+    }
+}

@@ -1,0 +1,43 @@
+{
+    "snapshot_commit": "2995e61",
+    "migrations_id_seq": [
+        "38",
+        "39"
+    ],
+    "row_9b": {
+        "id": 39,
+        "batch": 7
+    },
+    "fk_rules": {
+        "delivery_orders_job_sheet_id_foreign": "RESTRICT",
+        "inquiries_customer_id_foreign": "RESTRICT",
+        "invoices_job_sheet_id_foreign": "RESTRICT",
+        "job_sheets_po_id_foreign": "RESTRICT",
+        "outbound_pos_job_sheet_id_foreign": "RESTRICT",
+        "outbound_pos_vendor_id_foreign": "RESTRICT",
+        "purchase_orders_quotation_id_foreign": "RESTRICT",
+        "quotations_inquiry_id_foreign": "RESTRICT",
+        "receipts_invoice_id_foreign": "RESTRICT",
+        "vendor_quotations_inquiry_id_foreign": "RESTRICT",
+        "vendor_quotations_vendor_id_foreign": "RESTRICT"
+    },
+    "orphans": 0,
+    "checks": {
+        "environment local, database production_management": true,
+        "32 migration tercatat; 0 pending; tidak ada tanpa file": true,
+        "9B tercatat tepat satu kali di batch 7": true,
+        "repository = sebelum + hanya baris 9B#7": true,
+        "seluruh 11 FK RESTRICT": true,
+        "lima FK hulu = definisi sebelum dengan CASCADE → RESTRICT; atribut lain identik": true,
+        "ON UPDATE NO ACTION, MATCH SIMPLE, NOT DEFERRABLE, validated pada 11 FK": true,
+        "kolom FK NOT NULL": true,
+        "seluruh constraint selain lima FK hulu identik (termasuk unique 5B & enam FK RESTRICT lama)": true,
+        "unique 5B ada": true,
+        "index identik (38)": true,
+        "tanpa orphan": true,
+        "data 19 tabel selain migrations identik dengan snapshot sebelum": true,
+        "migrations: tepat +1 baris": true,
+        "14 sequence non-migrations identik": true,
+        "migrations_id_seq = sebelum + 1 = id baris 9B": true
+    }
+}

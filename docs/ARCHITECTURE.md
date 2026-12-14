@@ -21,9 +21,10 @@ flowchart LR
 | database/migrations/ | Schema evolution |
 | database/seeders/ | Development data |
 | resources/ | Frontend and assets |
+| resources/js/Components/system/ | Internal UI components (design system) |
 | config/ | Application configuration |
 | tests/ | Automated tests, where implemented |
 
 Domain records include inquiries, quotations, purchase orders, job sheets, outbound purchase orders, delivery orders, invoices, receipts and users. Consult migrations and Eloquent relationships for exact constraints and cardinalities.
 
-Role middleware separates divisions; many head roles are read-only. Record-level ownership checks, shared print routes and upload access must be independently verified. This overview is not a security audit.
+Role middleware separates divisions; many head roles are read-only. Uploaded documents (inquiry drawings, customer PO documents, payment proofs) are stored on a private disk and served only by authorized `/files/...` routes (see docs/redesign/phase-11-security-infrastructure-hardening.md). Route access per role is covered by `tests/Feature/RoleAccessMatrixTest.php`; record-level ownership checks and shared print routes should still be independently verified. This overview is not a security audit.

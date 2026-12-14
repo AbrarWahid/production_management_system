@@ -1,0 +1,304 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "2/9",
+    "scenarios": {
+        "V1": {
+            "claim": "Edit PO pending berhasil; status tetap pending; nilai sesuai request",
+            "pass": true,
+            "response": {
+                "http": 302,
+                "status": "Outbound PO berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "final": {
+                "po_number": "VPO-12G-1-BARU",
+                "amount": "2500.50",
+                "status": "pending",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V2": {
+            "claim": "Dua edit PO yang sama: edit kedua menunggu lock Job Sheet, lalu menulis setelah edit pertama commit (last-write-wins terserialisasi); tanpa perubahan parsial",
+            "pass": false,
+            "first_paused": false,
+            "second_waited": false,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12G-2-B",
+                "amount": "2222.00",
+                "status": "pending",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V3": {
+            "claim": "Edit dulu: completion menunggu, membaca nilai hasil edit, lalu menyelesaikan PO; tidak ada edit setelah completion",
+            "pass": false,
+            "first_paused": false,
+            "second_waited": false,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Status Vendor PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12G-3-A",
+                "amount": "3333.00",
+                "status": "completed",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V4": {
+            "claim": "Completion dulu: edit menunggu, membaca completed, ditolak; nomor & nominal utuh",
+            "pass": false,
+            "first_paused": true,
+            "second_waited": true,
+            "wait": "update \"outbound_pos\" set \"po_number\" = $1, \"amount\" = $2, \"updated_at\" = $3 where \"id\" = $4",
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Status Vendor PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                },
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ],
+            "final": {
+                "po_number": "VPO-12G-4-A",
+                "amount": "4444.00",
+                "status": "completed",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V5": {
+            "claim": "Edit PO completed ditolak; nomor, nominal, status, pembayaran tidak berubah",
+            "pass": false,
+            "response": {
+                "http": 302,
+                "status": "Outbound PO berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "final": {
+                "po_number": "VPO-12G-5-UBAH",
+                "amount": "999999.00",
+                "status": "completed",
+                "payment_status": "unpaid",
+                "vendor_id": 1
+            }
+        },
+        "V6": {
+            "claim": "Edit PO completed + dibayar (workflow sah) ditolak; semua nilai utuh",
+            "pass": false,
+            "payment": {
+                "http": 302,
+                "status": "Tagihan Vendor berhasil dibayar.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "response": {
+                "http": 302,
+                "status": "Outbound PO berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null,
+                "exception": null
+            },
+            "final": {
+                "po_number": "VPO-12G-6-UBAH",
+                "amount": "999999.00",
+                "status": "completed",
+                "payment_status": "paid",
+                "vendor_id": 1
+            }
+        },
+        "V7": {
+            "claim": "PO hilang setelah binding: respons terkontrol (bukan 500); dokumen lain tidak berubah",
+            "pass": false,
+            "first_paused": true,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "exception": null
+                }
+            ]
+        },
+        "D": {
+            "claim": "DO forwarding_instructions: valid/kosong/null/tidak dikirim sukses (kosong, null, tidak dikirim → NULL); tipe salah → error validasi; tanpa 500 (create & update)",
+            "pass": false,
+            "matrix": {
+                "valid": {
+                    "create": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diterbitkan.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "stored": "Kirim pagi",
+                    "update": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diperbarui.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "after_update": "Kirim pagi",
+                    "ok": true
+                },
+                "empty": {
+                    "create": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diterbitkan.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "stored": null,
+                    "update": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diperbarui.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "after_update": null,
+                    "ok": true
+                },
+                "null": {
+                    "create": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diterbitkan.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "stored": null,
+                    "update": {
+                        "http": 302,
+                        "status": "Delivery Order berhasil diperbarui.",
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "after_update": null,
+                    "ok": true
+                },
+                "missing": {
+                    "create": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": "ErrorException: Undefined array key \"forwarding_instructions\""
+                    },
+                    "stored": null,
+                    "update": {
+                        "http": 500,
+                        "status": null,
+                        "error": null,
+                        "errors": null,
+                        "sqlstate": null,
+                        "exception": "ErrorException: Undefined array key \"forwarding_instructions\""
+                    },
+                    "after_update": "Lama",
+                    "ok": false
+                },
+                "wrong_type": {
+                    "create": {
+                        "http": 302,
+                        "status": null,
+                        "error": null,
+                        "errors": {
+                            "forwarding_instructions": [
+                                "The forwarding instructions field must be a string."
+                            ]
+                        },
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "stored": null,
+                    "update": {
+                        "http": 302,
+                        "status": null,
+                        "error": null,
+                        "errors": {
+                            "forwarding_instructions": [
+                                "The forwarding instructions field must be a string."
+                            ]
+                        },
+                        "sqlstate": null,
+                        "exception": null
+                    },
+                    "after_update": "Lama",
+                    "ok": true
+                }
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa HTTP 500 pada skenario Vendor PO",
+            "pass": true
+        }
+    }
+}

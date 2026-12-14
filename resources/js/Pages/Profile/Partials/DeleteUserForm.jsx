@@ -1,11 +1,9 @@
-import DangerButton from '@/Components/DangerButton';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
-import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
+import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import Button from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
+import { ConfirmDialog, FormField, FormSection } from '@/components/system';
 
 export default function DeleteUserForm({ className = '' }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
@@ -46,75 +44,38 @@ export default function DeleteUserForm({ className = '' }) {
     };
 
     return (
-        <section className={`space-y-6 ${className}`}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Delete Account
-                </h2>
+        <FormSection
+            index="03"
+            title="Hapus Akun"
+            description="Setelah akun dihapus, seluruh data dan aksesnya akan terhapus permanen."
+            className={className}
+        >
+            <div className="flex flex-col gap-4 rounded-lg border border-status-danger-line bg-status-danger-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-body-sm text-status-danger-fg">Akun yang memiliki riwayat pengajuan atau transaksi tidak dapat dihapus agar dokumen tetap tersimpan. Unduh atau simpan data yang masih Anda perlukan sebelum menghapus akun.</p>
+                <Button type="button" variant="danger-soft" size="lg" onClick={confirmUserDeletion} className="shrink-0">
+                    <Trash2 aria-hidden="true" /> Hapus Akun
+                </Button>
+            </div>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data
-                    will be permanently deleted. Before deleting your account,
-                    please download any data or information that you wish to
-                    retain.
-                </p>
-            </header>
-
-            <DangerButton onClick={confirmUserDeletion}>
-                Delete Account
-            </DangerButton>
-
-            <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and
-                        data will be permanently deleted. Please enter your
-                        password to confirm you would like to permanently delete
-                        your account.
-                    </p>
-
-                    <div className="mt-6">
-                        <InputLabel
-                            htmlFor="password"
-                            value="Password"
-                            className="sr-only"
-                        />
-
-                        <TextInput
-                            id="password"
-                            type="password"
-                            name="password"
-                            ref={passwordInput}
-                            value={data.password}
-                            onChange={(e) =>
-                                setData('password', e.target.value)
-                            }
-                            className="mt-1 block w-3/4"
-                            isFocused
-                            placeholder="Password"
-                        />
-
-                        <InputError
-                            message={errors.password}
-                            className="mt-2"
-                        />
-                    </div>
-
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>
-                            Cancel
-                        </SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
-                        </DangerButton>
-                    </div>
+            <ConfirmDialog
+                open={confirmingUserDeletion}
+                onOpenChange={(open) => { if (!open && !processing) closeModal(); }}
+                tone="danger"
+                title="Yakin ingin menghapus akun Anda?"
+                description="Setelah akun dihapus, seluruh data akan terhapus permanen. Masukkan password Anda untuk mengonfirmasi penghapusan akun."
+                confirmLabel="Hapus Akun"
+                loading={processing}
+                onConfirm={deleteUser}
+            >
+                {errors.account && (
+                    <p id="delete_account-error" role="alert" className="rounded-md border border-status-danger-line bg-status-danger-bg p-3 text-body-sm text-status-danger-fg">{errors.account}</p>
+                )}
+                <form onSubmit={deleteUser} noValidate>
+                    <FormField id="delete_password" label="Password" error={errors.password}>
+                        <Input ref={passwordInput} type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} placeholder="Password" autoComplete="current-password" />
+                    </FormField>
                 </form>
-            </Modal>
-        </section>
+            </ConfirmDialog>
+        </FormSection>
     );
 }

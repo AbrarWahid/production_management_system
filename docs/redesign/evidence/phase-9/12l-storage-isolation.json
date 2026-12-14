@@ -1,0 +1,44 @@
+{
+  "dev_storage_snapshot": {
+    "before": "d34e0f2c747fc3b0",
+    "after": "identical (sha256 of paths+sizes+mtimes+content hashes)",
+    "files": 123
+  },
+  "e2e_run_root": "storage/framework/testing/e2e-storage/run-18024",
+  "e2e_files_after_mutation": {
+    "inquiries": 2,
+    "payment_proofs": 1,
+    "po-documents": 1
+  },
+  "e2e_inventory": {
+    "reference_columns": {
+      "inquiries.attachment_path": 1,
+      "purchase_orders.document_path": 1,
+      "invoices.payment_proof_path": 0,
+      "invoices.dp_proof_path": 2,
+      "vendor_quotations.document_path": 0,
+      "payments.proof_of_payment": 0
+    },
+    "files_in_managed_directories": 4,
+    "referenced_paths": 4,
+    "orphan_candidates_older_than_min_age": 1,
+    "missing_files_referenced_by_database": 1,
+    "shared_paths_referenced_by_more_than_one_row": 0,
+    "candidates_definitive": false,
+    "missing": [
+      [
+        "payment_proofs/e2e-dp-5.pdf",
+        [
+          "invoices.dp_proof_path#5"
+        ]
+      ]
+    ]
+  },
+  "guard_selftest": "9/9",
+  "laravel": "532/532",
+  "playwright": {
+    "smoke_print_quality": "510/510",
+    "mutation": "26/26"
+  },
+  "build": "ok"
+}

@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import PrintToolbar from '@/components/system/PrintToolbar';
 import React, { useEffect } from 'react';
 
 export default function Print({ quotation }) {
@@ -31,14 +32,7 @@ export default function Print({ quotation }) {
             <div className="w-[210mm] min-h-[297mm] bg-white shadow-xl relative overflow-hidden print:shadow-none print:w-full print:h-auto">
 
                 {/* Fixed Action Button for screen only */}
-                <div className="fixed top-4 right-4 print:hidden flex gap-2 z-50">
-                    <button onClick={() => window.print()} className="bg-blue-600 text-white text-sm px-4 py-2 rounded shadow hover:bg-blue-700 font-semibold cursor-pointer">
-                        Cetak PDF
-                    </button>
-                    <button onClick={() => window.close()} className="bg-gray-600 text-white text-sm px-4 py-2 rounded shadow hover:bg-gray-700 font-semibold cursor-pointer">
-                        Tutup
-                    </button>
-                </div>
+                <PrintToolbar doc="quotation" label="Quotation" />
 
                 {/* Document Content */}
                 <div className="p-[15mm] sm:p-[20mm] print:p-0 text-black font-sans relative z-10">

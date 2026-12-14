@@ -25,6 +25,8 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
+        <!-- Phase 11: a test that forgets Storage::fake('secure') writes here, never into storage/app/secure. -->
+        <env name="FILESYSTEM_SECURE_ROOT" value="storage/framework/testing/secure-unfaked"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

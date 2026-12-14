@@ -1,0 +1,155 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "6/6",
+    "scenarios": {
+        "A": {
+            "claim": "Feasibility dulu: Quotation menunggu lock Inquiry, membaca rejected, ditolak; tanpa Quotation",
+            "pass": true,
+            "second_waited": true,
+            "wait": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update",
+            "first_paused": true,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                {
+                    "http": 302,
+                    "status": null,
+                    "error": "Quotation hanya dapat dibuat untuk Inquiry yang dinyatakan layak (inhouse atau outhouse).",
+                    "errors": null,
+                    "sqlstate": null
+                }
+            ]
+        },
+        "B": {
+            "claim": "Quotation dulu: perubahan feasibility menunggu, melihat Quotation, ditolak; Quotation & feasibility tetap",
+            "pass": true,
+            "second_waited": true,
+            "wait": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update",
+            "first_paused": true,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Quotation berhasil dikirim ke Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                {
+                    "http": 302,
+                    "status": null,
+                    "error": "Feasibility tidak dapat diubah karena Inquiry sudah memiliki Quotation.",
+                    "errors": null,
+                    "sqlstate": null
+                }
+            ]
+        },
+        "C1": {
+            "claim": "Feasibility vs Job Sheet (feasibility dulu): perubahan ditolak, Job Sheet inhouse, tanpa deadlock",
+            "pass": true,
+            "second_waited": false,
+            "first_paused": true,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": null,
+                    "error": "Feasibility tidak dapat diubah karena Inquiry sudah memiliki Quotation.",
+                    "errors": null,
+                    "sqlstate": null
+                },
+                {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                }
+            ],
+            "job_sheet": {
+                "execution_type": "inhouse",
+                "status": "pending"
+            }
+        },
+        "C2": {
+            "claim": "Feasibility vs Job Sheet (job_sheet dulu): perubahan ditolak, Job Sheet inhouse, tanpa deadlock",
+            "pass": true,
+            "second_waited": false,
+            "first_paused": true,
+            "responses": [
+                {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                {
+                    "http": 302,
+                    "status": null,
+                    "error": "Feasibility tidak dapat diubah karena Inquiry sudah memiliki Quotation.",
+                    "errors": null,
+                    "sqlstate": null
+                }
+            ],
+            "job_sheet": {
+                "execution_type": "inhouse",
+                "status": "pending"
+            }
+        },
+        "D": {
+            "claim": "Reproduksi E6: perubahan ke rejected setelah PO ditolak; Job Sheet inhouse masuk antrean PPC dan dapat dimulai",
+            "pass": true,
+            "steps": {
+                "quotation": {
+                    "http": 302,
+                    "status": "Quotation berhasil dikirim ke Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                "approval": {
+                    "http": 302,
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                "feasibility_to_rejected": {
+                    "http": 302,
+                    "status": null,
+                    "error": "Feasibility tidak dapat diubah karena Inquiry sudah memiliki Quotation.",
+                    "errors": null,
+                    "sqlstate": null
+                },
+                "job_sheet": {
+                    "http": 302,
+                    "status": "Job Sheet berhasil diregistrasi.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                },
+                "ppc_start": {
+                    "http": 302,
+                    "status": "Status produksi berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null
+                }
+            },
+            "job_sheet": {
+                "execution_type": "inhouse",
+                "status": "in_progress"
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa HTTP 500, tanpa Job Sheet di luar inhouse/outhouse",
+            "pass": true,
+            "invalid_job_sheets": 0
+        }
+    }
+}

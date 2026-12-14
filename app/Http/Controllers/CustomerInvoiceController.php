@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 
 use App\Models\Invoice;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use App\Support\SecureFiles;
+use Throwable;
 use Inertia\Inertia;
 
 class CustomerInvoiceController extends Controller
@@ -51,52 +53,57 @@ class CustomerInvoiceController extends Controller
             'payment_proof.required_if' => 'Bukti transfer wajib diunggah untuk metode pembayaran Transfer Bank.'
         ]);
 
-        $hasDp = (float) ($invoice->down_payment ?? 0) > 0;
-        $isDpStage = $hasDp && in_array($invoice->status, ['unpaid', 'dp_payment_failed'], true);
+        // CP11C: decide on the invoice row locked inside the transaction, the same lock Finance takes for the receipt,
+        // DP verification and rejection, so a stale upload cannot reopen a verified (paid / receipted) invoice. The new
+        // proof is written only after the final-state check; a failed write removes only that new file; the replaced,
+        // never-verified proof is deleted only after the commit, as before but no longer ahead of the database.
+        $newPath = null;
+        $replaced = null;
+        $outcome = null;
+        try {
+            DB::transaction(function () use ($request, $invoice, $validated, &$newPath, &$replaced, &$outcome) {
+                $locked = Invoice::whereKey($invoice->getKey())->lockForUpdate()->firstOrFail();
+                abort_if((int) $locked->job_sheet_id !== (int) $invoice->job_sheet_id, 403, 'Unauthorized action.');
 
-        if ($isDpStage) {
-            $data = [
-                'payment_method_preference' => $validated['payment_method_preference'],
-                'status' => 'pending_dp_verification',
-            ];
+                if ($locked->status === 'paid' || $locked->receipt()->exists()) {
+                    $outcome = $locked->status === 'paid' ? 'paid' : 'verified';
+                    return;
+                }
 
-            if ($request->hasFile('payment_proof')) {
-                if ($invoice->dp_proof_path) {
-                    Storage::disk('public')->delete($invoice->dp_proof_path);
+                $isDpStage = (float) ($locked->down_payment ?? 0) > 0 && in_array($locked->status, ['unpaid', 'dp_payment_failed'], true);
+                $column = $isDpStage ? 'dp_proof_path' : 'payment_proof_path';
+                $data = [
+                    'payment_method_preference' => $validated['payment_method_preference'],
+                    'status' => $isDpStage ? 'pending_dp_verification' : 'pending_verification',
+                ];
+
+                if ($request->hasFile('payment_proof')) {
+                    $replaced = $locked->{$column};
+                    $data[$column] = $newPath = SecureFiles::store($request->file('payment_proof'), 'payment_proofs');
+                } elseif ($validated['payment_method_preference'] === 'COD') {
+                    $replaced = $locked->{$column};
+                    $data[$column] = null;
                 }
-                $data['dp_proof_path'] = $request->file('payment_proof')->store('payment_proofs', 'public');
-            } elseif ($validated['payment_method_preference'] === 'COD') {
-                if ($invoice->dp_proof_path) {
-                    Storage::disk('public')->delete($invoice->dp_proof_path);
-                }
-                $data['dp_proof_path'] = null;
+
+                $locked->update($data);
+                $outcome = $isDpStage ? 'dp' : 'settlement';
+            });
+        } catch (Throwable $e) {
+            if ($newPath) {
+                SecureFiles::delete($newPath);
             }
-
-            $invoice->update($data);
-
-            return redirect()->back()->with('status', 'Konfirmasi pembayaran Uang Muka (DP) berhasil dikirim dan menunggu verifikasi Finance.');
+            throw $e;
         }
 
-        $data = [
-            'payment_method_preference' => $validated['payment_method_preference'],
-            'status' => 'pending_verification'
-        ];
-
-        if ($request->hasFile('payment_proof')) {
-            if ($invoice->payment_proof_path) {
-                Storage::disk('public')->delete($invoice->payment_proof_path);
-            }
-            $path = $request->file('payment_proof')->store('payment_proofs', 'public');
-            $data['payment_proof_path'] = $path;
-        } elseif ($validated['payment_method_preference'] === 'COD') {
-            if ($invoice->payment_proof_path) {
-                Storage::disk('public')->delete($invoice->payment_proof_path);
-            }
-            $data['payment_proof_path'] = null;
+        if ($replaced) {
+            SecureFiles::delete($replaced);
         }
 
-        $invoice->update($data);
-
-        return redirect()->back()->with('status', 'Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.');
+        return match ($outcome) {
+            'paid' => redirect()->back()->with('error', 'Tagihan ini sudah lunas.'),
+            'verified' => redirect()->back()->with('error', 'Pembayaran sudah diverifikasi dan tidak dapat diubah.'),
+            'dp' => redirect()->back()->with('status', 'Konfirmasi pembayaran Uang Muka (DP) berhasil dikirim dan menunggu verifikasi Finance.'),
+            default => redirect()->back()->with('status', 'Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.'),
+        };
     }
 }

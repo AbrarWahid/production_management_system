@@ -1,0 +1,83 @@
+{
+  "validator": [
+    "static scan: OK (no DDL/DML/admin keyword or credential)",
+    "pms_preflight_clean: catalog, migrations and row counters unchanged",
+    "pms_preflight_dirty: catalog, migrations and row counters unchanged",
+    "  ok   pms_preflight_clean-production-readonly-verify.txt: clean: verify SUMMARY PASS",
+    "  ok   pms_preflight_clean-production-readonly-preflight.txt: clean: preflight completed",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: verify SUMMARY FAIL",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: 4 migrations pending",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: 5B unique missing",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: CASCADE FKs found",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: orphan detected",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: duplicate invoice per job sheet",
+    "  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: invalid execution_type warned",
+    "  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: feasibility Q1 = 1",
+    "  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: preflight duplicate count",
+    "  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: preflight orphan count",
+    "  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: 9B shown pending"
+  ],
+  "clean_verify": [
+    "                    id                    |                                  expectation                                   | status |                                 detail                                  ",
+    " V01                                      | session is read-only                                                           | PASS   | pms_preflight_clean as abrar",
+    " V02                                      | all 32 repository migrations recorded                                          | PASS   | pending: none",
+    " V03                                      | no migration unknown to the repository                                         | PASS   | none",
+    " V04                                      | 5B unique invoices_job_sheet_id_unique present                                 | PASS   | UNIQUE (job_sheet_id)",
+    " V05                                      | 5B unique receipts_invoice_id_unique present                                   | PASS   | UNIQUE (invoice_id)",
+    " V06-delivery_orders_job_sheet_id_foreign | delivery_orders.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated       | PASS   | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+    " V06-inquiries_customer_id_foreign        | inquiries.customer_id -> users ON DELETE RESTRICT, validated                   | PASS   | FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE RESTRICT",
+    " V06-invoices_job_sheet_id_foreign        | invoices.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated              | PASS   | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+    " V06-job_sheets_po_id_foreign             | job_sheets.po_id -> purchase_orders ON DELETE RESTRICT, validated              | PASS   | FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE RESTRICT",
+    " V06-outbound_pos_job_sheet_id_foreign    | outbound_pos.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated          | PASS   | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+    " V06-outbound_pos_vendor_id_foreign       | outbound_pos.vendor_id -> vendors ON DELETE RESTRICT, validated                | PASS   | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+    " V06-purchase_orders_quotation_id_foreign | purchase_orders.quotation_id -> quotations ON DELETE RESTRICT, validated       | PASS   | FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE RESTRICT",
+    " V06-quotations_inquiry_id_foreign        | quotations.inquiry_id -> inquiries ON DELETE RESTRICT, validated               | PASS   | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE RESTRICT",
+    " V06-receipts_invoice_id_foreign          | receipts.invoice_id -> invoices ON DELETE RESTRICT, validated                  | PASS   | FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT",
+    " V06-vendor_quotations_inquiry_id_foreign | vendor_quotations.inquiry_id -> inquiries ON DELETE RESTRICT, validated        | PASS   | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE RESTRICT",
+    " V06-vendor_quotations_vendor_id_foreign  | vendor_quotations.vendor_id -> vendors ON DELETE RESTRICT, validated           | PASS   | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+    " V07                                      | no ON DELETE CASCADE foreign key left in schema public                         | PASS   | none",
+    " V08                                      | no orphan reference on the 11 foreign keys                                     | PASS   | none",
+    " V09                                      | no duplicate invoices.job_sheet_id / receipts.invoice_id                       | PASS   | 0 duplicated values",
+    " V10                                      | no job sheet with execution_type outside inhouse/outhouse (historical, 11G Q4) | PASS   | 0 rows",
+    " V11                                      | one-to-one relations without a constraint have no duplicates                   | PASS   | 0 duplicated values",
+    " SUMMARY                                  | 21 checks                                                                      | PASS   | 0 FAIL, 0 WARN"
+  ],
+  "dirty_verify": [
+    "                    id                    |                                  expectation                                   | status |                                                                                                                                                                                                                                 detail                                                                                                                                                                                                                                 ",
+    " V01                                      | session is read-only                                                           | PASS   | pms_preflight_dirty as abrar",
+    " V02                                      | all 32 repository migrations recorded                                          | FAIL   | pending: 2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts, 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete, 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete, 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete",
+    " V03                                      | no migration unknown to the repository                                         | PASS   | none",
+    " V04                                      | 5B unique invoices_job_sheet_id_unique present                                 | FAIL   | missing",
+    " V05                                      | 5B unique receipts_invoice_id_unique present                                   | FAIL   | missing",
+    " V06-delivery_orders_job_sheet_id_foreign | delivery_orders.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated       | FAIL   | missing",
+    " V06-inquiries_customer_id_foreign        | inquiries.customer_id -> users ON DELETE RESTRICT, validated                   | FAIL   | FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE",
+    " V06-invoices_job_sheet_id_foreign        | invoices.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated              | FAIL   | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+    " V06-job_sheets_po_id_foreign             | job_sheets.po_id -> purchase_orders ON DELETE RESTRICT, validated              | FAIL   | FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE",
+    " V06-outbound_pos_job_sheet_id_foreign    | outbound_pos.job_sheet_id -> job_sheets ON DELETE RESTRICT, validated          | FAIL   | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+    " V06-outbound_pos_vendor_id_foreign       | outbound_pos.vendor_id -> vendors ON DELETE RESTRICT, validated                | FAIL   | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+    " V06-purchase_orders_quotation_id_foreign | purchase_orders.quotation_id -> quotations ON DELETE RESTRICT, validated       | FAIL   | FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE",
+    " V06-quotations_inquiry_id_foreign        | quotations.inquiry_id -> inquiries ON DELETE RESTRICT, validated               | FAIL   | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+    " V06-receipts_invoice_id_foreign          | receipts.invoice_id -> invoices ON DELETE RESTRICT, validated                  | FAIL   | FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE",
+    " V06-vendor_quotations_inquiry_id_foreign | vendor_quotations.inquiry_id -> inquiries ON DELETE RESTRICT, validated        | FAIL   | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+    " V06-vendor_quotations_vendor_id_foreign  | vendor_quotations.vendor_id -> vendors ON DELETE RESTRICT, validated           | FAIL   | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+    " V07                                      | no ON DELETE CASCADE foreign key left in schema public                         | FAIL   | inquiries.inquiries_customer_id_foreign, invoices.invoices_job_sheet_id_foreign, job_sheets.job_sheets_po_id_foreign, outbound_pos.outbound_pos_job_sheet_id_foreign, outbound_pos.outbound_pos_vendor_id_foreign, purchase_orders.purchase_orders_quotation_id_foreign, quotations.quotations_inquiry_id_foreign, receipts.receipts_invoice_id_foreign, vendor_quotations.vendor_quotations_inquiry_id_foreign, vendor_quotations.vendor_quotations_vendor_id_foreign",
+    " V08                                      | no orphan reference on the 11 foreign keys                                     | FAIL   | delivery_orders.job_sheet_id=1",
+    " V09                                      | no duplicate invoices.job_sheet_id / receipts.invoice_id                       | FAIL   | 1 duplicated values",
+    " V10                                      | no job sheet with execution_type outside inhouse/outhouse (historical, 11G Q4) | WARN   | 1 rows (ids 1..1)",
+    " V11                                      | one-to-one relations without a constraint have no duplicates                   | PASS   | 0 duplicated values",
+    " SUMMARY                                  | 21 checks                                                                      | FAIL   | 17 FAIL, 1 WARN"
+  ],
+  "read_only_enforcement": [
+    "BEGIN READ ONLY; CREATE TABLE -> ERROR: cannot execute CREATE TABLE in a read-only transaction",
+    "default_transaction_read_only=on; CREATE TABLE -> same error"
+  ],
+  "development_read_only_verify": [
+    " SUMMARY                                  | 21 checks                                                                      | PASS   | 0 FAIL, 0 WARN"
+  ],
+  "development_read_only_preflight": {
+    "pending_migrations": 0,
+    "finished": "== Pre-flight finished (transaction rolled back; nothing was changed)."
+  },
+  "development_verifier": "16/16",
+  "development_feasibility_integrity": "10/10 = 0"
+}

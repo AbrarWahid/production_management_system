@@ -1,0 +1,468 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "8/8",
+    "scenarios": {
+        "A": {
+            "claim": "Upload lebih dahulu: kuitansi Finance menunggu lock Invoice, membaca bukti terbaru, menerbitkan kuitansi",
+            "pass": true,
+            "first_paused": {
+                "pid": 65332,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 65335,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"invoices\" where \"invoices\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "a-1",
+                    "paused_after": "select * from \"invoices\" where \"invoices\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/kh89lr0BrmvIyjpeVjSjFbOKjq7urnAO90lJZJr3.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 268
+                },
+                {
+                    "label": "a-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/finance/receipts",
+                    "status": "Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/kh89lr0BrmvIyjpeVjSjFbOKjq7urnAO90lJZJr3.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 80
+                }
+            ],
+            "state": {
+                "status": "paid",
+                "payment_proof_path": "payment_proofs/kh89lr0BrmvIyjpeVjSjFbOKjq7urnAO90lJZJr3.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [
+                    {
+                        "amount": "2220000.00",
+                        "amount_text": "Dua Juta Dua Ratus Dua Puluh  Ribu Rupiah"
+                    }
+                ],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/kh89lr0BrmvIyjpeVjSjFbOKjq7urnAO90lJZJr3.pdf"
+                ]
+            }
+        },
+        "A2": {
+            "claim": "Upload DP lebih dahulu: verifikasi DP Finance menunggu, lalu menyetujui bukti DP terbaru",
+            "pass": true,
+            "first_paused": {
+                "pid": 65337,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 65339,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"invoices\" where \"invoices\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "a2-1",
+                    "paused_after": "select * from \"invoices\" where \"invoices\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": "Konfirmasi pembayaran Uang Muka (DP) berhasil dikirim dan menunggu verifikasi Finance.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/QsSiMtlFkLQb0uL18GtE5NnbzYzGR7LafCX9pSCP.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 256
+                },
+                {
+                    "label": "a2-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/finance/receipts",
+                    "status": "Pembayaran Uang Muka (DP) berhasil diverifikasi. Menunggu pelunasan sisa tagihan dari Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/QsSiMtlFkLQb0uL18GtE5NnbzYzGR7LafCX9pSCP.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 64
+                }
+            ],
+            "state": {
+                "status": "dp_paid",
+                "payment_proof_path": null,
+                "dp_proof_path": "payment_proofs/QsSiMtlFkLQb0uL18GtE5NnbzYzGR7LafCX9pSCP.pdf",
+                "money": {
+                    "amount": "1776000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "400000.00",
+                    "discount": "0.00",
+                    "dpp": "1466666.67",
+                    "tax_ppn": "176000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "1776000.00"
+                },
+                "receipts": [],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/QsSiMtlFkLQb0uL18GtE5NnbzYzGR7LafCX9pSCP.pdf"
+                ]
+            }
+        },
+        "B": {
+            "claim": "Finance lebih dahulu: upload menunggu, membaca status lunas, ditolak; bukti terverifikasi & kuitansi tetap, tanpa file baru",
+            "pass": true,
+            "first_paused": {
+                "pid": 65341,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 65344,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"invoices\" where \"invoices\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "b-1",
+                    "paused_after": "select * from \"invoices\" where \"invoices\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/finance/receipts",
+                    "status": "Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/terverifikasi.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 274
+                },
+                {
+                    "label": "b-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": null,
+                    "error": "Tagihan ini sudah lunas.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/terverifikasi.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 79
+                }
+            ],
+            "state": {
+                "status": "paid",
+                "payment_proof_path": "payment_proofs/terverifikasi.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [
+                    {
+                        "amount": "2220000.00",
+                        "amount_text": "Dua Juta Dua Ratus Dua Puluh  Ribu Rupiah"
+                    }
+                ],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/terverifikasi.pdf"
+                ]
+            }
+        },
+        "C": {
+            "claim": "Dua upload: request kedua menunggu lock, melihat bukti pertama dan menggantinya (aturan existing); satu file, tanpa yatim",
+            "pass": true,
+            "first_paused": {
+                "pid": 65346,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 65348,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"invoices\" where \"invoices\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "c-1",
+                    "paused_after": "select * from \"invoices\" where \"invoices\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/nD1MxsrfIQTAwhBO8BPnEDVFmDjYxl1C1dFYbLdX.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 284
+                },
+                {
+                    "label": "c-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/tZ6rBhBE9dUMU7mDPuhq5SMRsX5Wt1wEs1p1IGAZ.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 100
+                }
+            ],
+            "state": {
+                "status": "pending_verification",
+                "payment_proof_path": "payment_proofs/tZ6rBhBE9dUMU7mDPuhq5SMRsX5Wt1wEs1p1IGAZ.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/tZ6rBhBE9dUMU7mDPuhq5SMRsX5Wt1wEs1p1IGAZ.pdf"
+                ]
+            }
+        },
+        "D": {
+            "claim": "Reproduksi E5: tab basi ditolak; Invoice tetap lunas, kuitansi tetap, bukti tab B (yang diverifikasi) tetap dirujuk, tanpa file dari tab A",
+            "pass": true,
+            "first_paused": {
+                "pid": 65350,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished while the first request was still paused",
+            "responses": [
+                {
+                    "label": "d-1",
+                    "paused_after": "select * from \"inquiries\" where \"inquiries\".\"id\" in (5)",
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": null,
+                    "error": "Tagihan ini sudah lunas.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/u84insNaKOfXudRh3Gks01GRT68N2pB8gBaRyBBB.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 532
+                },
+                {
+                    "label": "d-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/customer/invoices",
+                    "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/u84insNaKOfXudRh3Gks01GRT68N2pB8gBaRyBBB.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 70
+                },
+                {
+                    "label": "d-3",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/finance/receipts",
+                    "status": "Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "payment_proofs/u84insNaKOfXudRh3Gks01GRT68N2pB8gBaRyBBB.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 61
+                }
+            ],
+            "state": {
+                "status": "paid",
+                "payment_proof_path": "payment_proofs/u84insNaKOfXudRh3Gks01GRT68N2pB8gBaRyBBB.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [
+                    {
+                        "amount": "2220000.00",
+                        "amount_text": "Dua Juta Dua Ratus Dua Puluh  Ribu Rupiah"
+                    }
+                ],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/u84insNaKOfXudRh3Gks01GRT68N2pB8gBaRyBBB.pdf"
+                ]
+            }
+        },
+        "E1": {
+            "claim": "Kegagalan UPDATE Invoice setelah file baru ditulis: 500 (23514) terlihat, Invoice identik, file baru dihapus, bukti lama tetap",
+            "pass": true,
+            "response": {
+                "label": "e1",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "files_on_disk": [
+                    "payment_proofs/lama.pdf"
+                ],
+                "trace": null,
+                "ms": 432
+            },
+            "state": {
+                "status": "payment_failed",
+                "payment_proof_path": "payment_proofs/lama.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/lama.pdf"
+                ]
+            }
+        },
+        "E2": {
+            "claim": "Kegagalan INSERT kuitansi: 500 (23514) terlihat, tanpa kuitansi parsial, Invoice & bukti identik",
+            "pass": true,
+            "response": {
+                "label": "e2",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "files_on_disk": [
+                    "payment_proofs/menunggu.pdf"
+                ],
+                "trace": null,
+                "ms": 400
+            },
+            "state": {
+                "status": "pending_verification",
+                "payment_proof_path": "payment_proofs/menunggu.pdf",
+                "dp_proof_path": null,
+                "money": {
+                    "amount": "2220000.00",
+                    "sub_total": "2000000.00",
+                    "down_payment": "0.00",
+                    "discount": "0.00",
+                    "dpp": "1833333.33",
+                    "tax_ppn": "220000.00",
+                    "shipping_cost": "0.00",
+                    "grand_total": "2220000.00"
+                },
+                "receipts": [],
+                "payments": 0,
+                "files_on_disk": [
+                    "payment_proofs/menunggu.pdf"
+                ]
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa Payment baru, trigger uji terhapus",
+            "pass": true,
+            "triggers_left": 0
+        }
+    }
+}

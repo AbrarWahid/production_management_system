@@ -1,29 +1,29 @@
+import { initialFilter } from '@/lib/urlFilter';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Calculator, ArrowRight, Building2, User, Pencil, Trash2, Search, Printer } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import Button, { buttonClasses } from '@/components/system/Button';
+import { ArrowRight, Building2, Calculator, Pencil, Printer, SearchX, Trash2 } from 'lucide-react';
+import DataTable from '@/components/system/DataTable';
+import { ConfirmDialog, DateText, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
+
+const FILTERS = [
+    { value: 'all', label: 'Semua' },
+    { value: 'pending_customer_approval', label: 'Menunggu Persetujuan' },
+    { value: 'approved', label: 'Disetujui' },
+    { value: 'rejected', label: 'Ditolak' },
+];
 
 export default function Index({ inquiries, quotations }) {
     const { auth } = usePage().props;
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const [quoteToDelete, setQuoteToDelete] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState(() => initialFilter(FILTERS));
+    const [deleting, setDeleting] = useState(false);
 
     const filteredQuotations = quotations.filter(quote => {
+        if (statusFilter !== 'all' && quote.status !== statusFilter) return false;
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
         return (quote.inquiry?.customer?.name || '').toLowerCase().includes(q) ||
@@ -31,190 +31,129 @@ export default function Index({ inquiries, quotations }) {
                (quote.status || '').toLowerCase().includes(q);
     });
 
+    const countOf = (value) => (value === 'all' ? quotations.length : quotations.filter((quote) => quote.status === value).length);
+
     const executeDelete = () => {
-        if (quoteToDelete) {
-            router.delete(route('dpb.quotations.destroy', quoteToDelete), {
-                onFinish: () => setQuoteToDelete(null)
+        if (quoteToDelete && !deleting) {
+            router.delete(route('dpb.quotations.destroy', quoteToDelete.id), {
+                onStart: () => setDeleting(true),
+                onFinish: () => { setDeleting(false); setQuoteToDelete(null); },
             });
         }
     };
+
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Quotation</h2>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Quotation - DPB" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Daftar Inquiry yang Butuh Quotation */}
-                    <div className="space-y-4">
-                        <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                            <Calculator className="w-5 h-5 text-primary" />
-                            Quotation Queue
-                        </h3>
-                        <div className="w-full">
-                            {inquiries.length === 0 ? (
-                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                    <Calculator className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Belum ada penawaran yang perlu diproses.</p>
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    {inquiries.map(inquiry => (
-                                        <div key={inquiry.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
-                                            {/* Decorative Background Element */}
-                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
-                                            
-                                            <div className="relative z-10 flex-1">
-                                                <div className="flex flex-wrap items-center gap-3 mb-2">
-                                                    <span className="font-semibold text-slate-900">{inquiry.customer?.name}</span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
-                                                        inquiry.feasibility_status === 'feasible_inhouse' 
-                                                            ? 'bg-blue-50 text-blue-700 border border-blue-200' 
-                                                            : 'bg-purple-50 text-purple-700 border border-purple-200'
-                                                    }`}>
-                                                        {inquiry.feasibility_status === 'feasible_inhouse' ? 'Inhouse' : 'Outhouse'}
-                                                    </span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                                                        Ref: {inquiry.document_number}
-                                                    </span>
-                                                </div>
-                                                
-                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-primary transition-colors">{inquiry.request_type}</h4>
-                                                
-                                                <p className="text-sm text-slate-500 line-clamp-1 leading-relaxed">
-                                                    {inquiry.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
-                                                </p>
-                                            </div>
-                                            
-                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto">
-                                                {!isKetuaDpb && (
-                                                    <Link href={route('dpb.quotations.create', inquiry.id)} className="w-full md:w-auto">
-                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
-                                                            Buat Quotation <ArrowRight className="w-4 h-4" />
-                                                        </Button>
-                                                    </Link>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
+            <div className="mx-auto max-w-content space-y-stack px-gutter py-8">
+                <PageHeader
+                    eyebrow="DPB · Penawaran Harga"
+                    title="Quotation"
+                    description="Susun penawaran untuk inquiry yang sudah dinyatakan layak, lalu pantau persetujuan customer."
+                />
 
-                    {/* Riwayat Quotation yang Sudah Dibuat */}
-                    <div className="space-y-4 pt-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                                <Building2 className="w-5 h-5 text-primary" />
-                                Quotation History
-                            </h3>
-                            <div className="relative w-full sm:w-64">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input 
-                                    type="search" 
-                                    placeholder="Cari Quotation..." 
-                                    className="pl-9 bg-white" 
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                <Section title="Quotation Queue" icon={Calculator} description={`${inquiries.length} inquiry layak menunggu penawaran`}>
+                    {inquiries.length === 0 ? (
+                        <EmptyState icon={Calculator} title="Belum ada penawaran yang perlu diproses." />
+                    ) : (
+                        <div className="space-y-3">
+                            {inquiries.map(inquiry => (
+                                <QueueRow
+                                    key={inquiry.id}
+                                    eyebrow={inquiry.customer?.name}
+                                    status={<StatusBadge domain="executionType" value={inquiry.feasibility_status === 'feasible_inhouse' ? 'inhouse' : 'outhouse'} />}
+                                    meta={[<>Ref: <DocNumber value={inquiry.document_number} /></>]}
+                                    title={inquiry.request_type}
+                                    description={inquiry.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
+                                    actions={!isKetuaDpb && (
+                                        <Link href={route('dpb.quotations.create', inquiry.id)} className={buttonClasses({ size: 'lg' })}>
+                                            Buat Quotation <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                                        </Link>
+                                    )}
                                 />
-                            </div>
+                            ))}
                         </div>
+                    )}
+                </Section>
 
-                        {quotations.length === 0 ? (
-                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                <Calculator className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat Quotation.</p>
-                            </div>
-                        ) : (
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
-                                        <TableHeader className="bg-slate-50/50">
-                                            <TableRow>
-                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Tujuan (Customer)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Proyek</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[20%]">Total Harga</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 w-[15%]">Tanggal</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right w-[10%]">Aksi</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredQuotations.map((quote) => (
-                                                <TableRow key={quote.id}>
-                                                    <TableCell className="font-bold text-primary">
-                                                        <p className="text-sm font-bold text-primary">{quote.inquiry?.customer?.name}</p>
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-600">
-                                                        {quote.inquiry?.request_type}
-                                                    </TableCell>
-                                                    <TableCell className="font-semibold text-slate-900">
-                                                        Rp {Number(quote.total_amount).toLocaleString('id-ID')}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={`${
-                                                            quote.status === 'approved' ? 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent' :
-                                                            quote.status === 'rejected' ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20 border-transparent' :
-                                                            'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent'
-                                                        } shadow-none font-medium`}>
-                                                            {quote.status === 'approved' ? 'Disetujui' : quote.status === 'rejected' ? 'Ditolak' : 'Pending Approval'}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-500">
-                                                        {new Date(quote.created_at).toLocaleDateString('id-ID')}
-                                                    </TableCell>
-                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
+                <Section
+                    title="Quotation History"
+                    icon={Building2}
+                    actions={
+                        <>
+                            <SegmentedFilter label="Filter status quotation" value={statusFilter} onChange={setStatusFilter} options={FILTERS.map((f) => ({ ...f, count: countOf(f.value) }))} />
+                            <SearchField value={searchQuery} onChange={setSearchQuery} label="Cari quotation" placeholder="Cari Quotation..." />
+                        </>
+                    }
+                >
+                    {quotations.length === 0 ? (
+                        <EmptyState icon={Calculator} title="Belum ada riwayat Quotation." />
+                    ) : filteredQuotations.length === 0 ? (
+                        <EmptyState variant="plain" icon={SearchX} title="Tidak ada quotation yang sesuai dengan filter/pencarian." />
+                    ) : (
+                        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>Proyek</DataTable.Head>
+                                        <DataTable.Head className="text-right">Total Harga</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head>Tanggal</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
+                                    {filteredQuotations.map((quote) => {
+                                        const label = quote.quotation_number || quote.inquiry?.customer?.name || '';
+                                        return (
+                                            <DataTable.Row key={quote.id}>
+                                                <DataTable.Cell className="whitespace-normal">
+                                                    <p className="font-medium text-ink">{quote.inquiry?.customer?.name}</p>
+                                                    <DocNumber value={quote.quotation_number} className="text-caption text-ink-muted" />
+                                                </DataTable.Cell>
+                                                <DataTable.Cell className="text-ink-secondary">{quote.inquiry?.request_type}</DataTable.Cell>
+                                                <DataTable.Cell className="text-right font-medium"><Money value={quote.total_amount} /></DataTable.Cell>
+                                                <DataTable.Cell><StatusBadge domain="quotation" value={quote.status} /></DataTable.Cell>
+                                                <DataTable.Cell className="text-ink-secondary"><DateText value={quote.created_at} /></DataTable.Cell>
+                                                <DataTable.Cell className="text-right">
+                                                    <div className="flex items-center justify-end gap-1">
                                                         {quote.status === 'pending_customer_approval' && !isKetuaDpb && (
                                                             <>
-                                                                <Link href={route('dpb.quotations.edit', quote.id)}>
-                                                                    <Pencil className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Edit" />
+                                                                <Link href={route('dpb.quotations.edit', quote.id)} aria-label={`Edit quotation ${label}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
+                                                                    <Pencil aria-hidden="true" />
                                                                 </Link>
-                                                                <Trash2 
-                                                                    className="w-4 h-4 cursor-pointer text-slate-400 hover:text-red-500 transition-colors inline-block" 
-                                                                    title="Hapus"
-                                                                    onClick={() => setQuoteToDelete(quote.id)}
-                                                                />
+                                                                <Button variant="ghost" size="icon" aria-label={`Hapus quotation ${label}`} onClick={() => setQuoteToDelete(quote)} className="text-ink-muted hover:bg-status-danger-bg hover:text-status-danger-fg">
+                                                                    <Trash2 aria-hidden="true" />
+                                                                </Button>
                                                             </>
                                                         )}
-                                                        <a href={route('dpb.quotations.print', quote.id)} target="_blank" rel="noopener noreferrer">
-                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-primary transition-colors inline-block" title="Print" />
+                                                        <a href={route('dpb.quotations.print', quote.id)} target="_blank" rel="noopener noreferrer" aria-label={`Cetak quotation ${label}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
+                                                            <Printer aria-hidden="true" />
                                                         </a>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                </div>
+                                                    </div>
+                                                </DataTable.Cell>
+                                            </DataTable.Row>
+                                        );
+                                    })}
+                                </DataTable.Body>
+                            </DataTable>
+                        </div>
+                    )}
+                </Section>
             </div>
 
-            <AlertDialog open={!!quoteToDelete} onOpenChange={(open) => !open && setQuoteToDelete(null)}>
-                <AlertDialogContent className="rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Hapus Quotation Secara Permanen?</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            Tindakan ini tidak dapat dibatalkan. Data Quotation akan dihapus sepenuhnya dari server. (Inquiry tidak akan terhapus).
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="mt-6">
-                        <AlertDialogCancel className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <AlertDialogAction onClick={executeDelete} className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white">
-                            Ya, Hapus
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <ConfirmDialog
+                open={!!quoteToDelete}
+                onOpenChange={(open) => !open && !deleting && setQuoteToDelete(null)}
+                tone="danger"
+                title="Hapus Quotation Secara Permanen?"
+                description="Tindakan ini tidak dapat dibatalkan. Data Quotation akan dihapus sepenuhnya dari server. (Inquiry tidak akan terhapus)."
+                confirmLabel="Ya, Hapus"
+                loading={deleting}
+                onConfirm={executeDelete}
+            />
         </AuthenticatedLayout>
     );
 }

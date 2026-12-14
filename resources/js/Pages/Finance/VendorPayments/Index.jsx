@@ -1,19 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, usePage, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Truck, CheckCircle2, Factory, Loader2, Search, ArrowRight, Wallet, History } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { Head, useForm, usePage } from '@inertiajs/react';
+import Button from '@/components/system/Button';
+import { CheckCircle2, History, SearchX, Wallet } from 'lucide-react';
+import DataTable from '@/components/system/DataTable';
+import { ConfirmDialog, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
 export default function Index({ vendorPayments }) {
@@ -34,215 +24,126 @@ export default function Index({ vendorPayments }) {
                (payment.job_sheet?.job_sheet_number || '').toLowerCase().includes(q);
     });
 
+    const pendingTotal = pendingPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+
     const handleConfirmPay = () => {
-        if (!selectedPayment) return;
+        if (!selectedPayment || processing) return;
         patch(route('finance.vendor-payments.pay', selectedPayment.id), {
             onSuccess: () => setSelectedPayment(null),
         });
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-semibold text-xl text-foreground leading-tight">Pembayaran Vendor</h2>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Pembayaran Vendor" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Antrean Pembayaran */}
-                    <div className="space-y-4">
-                        <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                            <Wallet className="w-5 h-5 text-primary" />
-                            Antrean Pembayaran
-                        </h3>
-                        <div className="space-y-4">
-                            {pendingPayments.length === 0 ? (
-                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                    <Truck className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Belum ada Pembayaran Vendor yang perlu diproses.</p>
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    {pendingPayments.map(payment => (
-                                        <div key={payment.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
-                                            {/* Decorative Background Element */}
-                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
-                                            
-                                            <div className="relative z-10 flex-1">
-                                                <div className="flex flex-wrap items-center gap-3 mb-2">
-                                                    <span className="font-semibold text-slate-900">{payment.vendor?.name}</span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                                                        PO Vendor: {payment.po_number}
-                                                    </span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider bg-orange-50 text-orange-700 border border-orange-200">
-                                                        Belum Dibayar
-                                                    </span>
-                                                </div>
-                                                
-                                                <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 font-medium">
-                                                    <div className="flex items-center gap-1.5">
-                                                        <span className="text-slate-400">Terkait Job Sheet:</span>
-                                                        <span className="text-slate-700">{payment.job_sheet?.job_sheet_number || '-'}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            
-                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto gap-3">
-                                                <div className="flex flex-col items-end mr-4">
-                                                    <span className="text-xs text-slate-500 font-medium mb-0.5">Nilai Tagihan</span>
-                                                    <span className="text-lg font-bold text-slate-900 tracking-tight">
-                                                        Rp {Number(payment.amount).toLocaleString('id-ID')}
-                                                    </span>
-                                                </div>
-                                                {!isKetuaFinance && (
-                                                    <Button 
-                                                        size="sm" 
-                                                        disabled={processing}
-                                                        onClick={() => setSelectedPayment(payment)}
-                                                        className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95"
-                                                    >
-                                                        {processing && selectedPayment?.id === payment.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                                                        Tandai Lunas
-                                                    </Button>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
+            <div className="mx-auto max-w-content space-y-stack px-gutter py-8">
+                <PageHeader
+                    eyebrow="Finance"
+                    title="Pembayaran Vendor"
+                    description="Lunasi tagihan PO vendor yang barangnya telah diterima Logistik."
+                />
 
-                    {/* Riwayat Pembayaran */}
-                    <div className="space-y-4 pt-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                                <History className="w-5 h-5 text-primary" />
-                                Riwayat Pembayaran
-                            </h3>
-                            <div className="relative w-full sm:w-64">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input 
-                                    type="search" 
-                                    placeholder="Cari Vendor/PO..." 
-                                    className="pl-9 bg-white" 
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                <Section
+                    title="Antrean Pembayaran"
+                    icon={Wallet}
+                    description={pendingPayments.length > 0
+                        ? <>{pendingPayments.length} tagihan belum dibayar · total <Money value={pendingTotal} className="font-medium text-ink" /></>
+                        : 'Tidak ada tagihan vendor yang menunggu.'}
+                >
+                    {pendingPayments.length === 0 ? (
+                        <EmptyState icon={Wallet} title="Belum ada Pembayaran Vendor yang perlu diproses." />
+                    ) : (
+                        <div className="space-y-3">
+                            {pendingPayments.map(payment => (
+                                <QueueRow
+                                    key={payment.id}
+                                    eyebrow={payment.vendor?.name}
+                                    status={<StatusBadge domain="vendorPayment" value={payment.payment_status} />}
+                                    meta={[
+                                        <>PO Vendor: <DocNumber value={payment.po_number} /></>,
+                                        <>Job Sheet: <DocNumber value={payment.job_sheet?.job_sheet_number} /></>,
+                                    ]}
+                                    title={<Money value={payment.amount} />}
+                                    description="Nilai Tagihan"
+                                    actions={!isKetuaFinance && (
+                                        <Button size="lg" loading={processing && selectedPayment?.id === payment.id} disabled={processing} onClick={() => setSelectedPayment(payment)}>
+                                            {!(processing && selectedPayment?.id === payment.id) && <CheckCircle2 aria-hidden="true" />}
+                                            Tandai Lunas
+                                        </Button>
+                                    )}
                                 />
-                            </div>
-                        </div>
-
-                        {completedPayments.length === 0 ? (
-                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                <History className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada riwayat pembayaran.</p>
-                            </div>
-                        ) : filteredCompleted.length === 0 ? (
-                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan riwayat pembayaran untuk pencarian tersebut.</p>
-                            </div>
-                        ) : (
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
-                                        <TableHeader className="bg-slate-50/50">
-                                            <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Vendor</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">No. PO Keluar</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Terkait Job Sheet</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Nilai Tagihan</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status Pembayaran</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredCompleted.map((payment) => (
-                                                <TableRow key={payment.id}>
-                                                    <TableCell className="font-bold text-primary">
-                                                        {payment.vendor?.name}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-600 font-medium">
-                                                        {payment.po_number}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-500">
-                                                        {payment.job_sheet?.job_sheet_number}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-900 font-bold">
-                                                        Rp {Number(payment.amount).toLocaleString('id-ID')}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className="bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent shadow-none font-medium">
-                                                            Lunas
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
-                                                        <span className="text-sm text-slate-400 italic flex items-center justify-end gap-1">
-                                                            <CheckCircle2 className="w-4 h-4 text-teal-500" /> Selesai
-                                                        </span>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            <AlertDialog open={!!selectedPayment} onOpenChange={(open) => !open && setSelectedPayment(null)}>
-                <AlertDialogContent className="sm:max-w-md rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl text-slate-900">Konfirmasi Pelunasan Vendor</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
-                            Apakah Anda yakin ingin menandai tagihan vendor berikut sebagai <strong>Lunas</strong>?
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-
-                    {selectedPayment && (
-                        <div className="my-2 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-sm">
-                            <div className="flex justify-between items-center gap-4">
-                                <span className="text-slate-500">Nama Vendor</span>
-                                <span className="font-semibold text-slate-900 text-right">{selectedPayment.vendor?.name || '-'}</span>
-                            </div>
-                            <div className="flex justify-between items-center gap-4">
-                                <span className="text-slate-500">Nomor PO Vendor</span>
-                                <span className="font-mono font-medium text-slate-700">{selectedPayment.po_number || '-'}</span>
-                            </div>
-                            <div className="flex justify-between items-center gap-4">
-                                <span className="text-slate-500">Terkait Job Sheet</span>
-                                <span className="font-mono font-medium text-slate-700">{selectedPayment.job_sheet?.job_sheet_number || '-'}</span>
-                            </div>
-                            <div className="pt-2.5 border-t border-slate-200 flex justify-between items-center gap-4">
-                                <span className="font-medium text-slate-600">Nominal Tagihan</span>
-                                <span className="text-base font-bold text-primary">
-                                    Rp {Number(selectedPayment.amount || 0).toLocaleString('id-ID')}
-                                </span>
-                            </div>
+                            ))}
                         </div>
                     )}
+                </Section>
 
-                    <AlertDialogFooter className="mt-4">
-                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">
-                            Batal
-                        </AlertDialogCancel>
-                        <Button
-                            onClick={handleConfirmPay}
-                            disabled={processing}
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-11 px-6 font-semibold gap-2"
-                        >
-                            {processing ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                            Ya, Tandai Lunas
-                        </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                <Section
+                    title="Riwayat Pembayaran"
+                    icon={History}
+                    actions={<SearchField value={searchQuery} onChange={setSearchQuery} label="Cari pembayaran vendor" placeholder="Cari Vendor/PO/Job Sheet..." />}
+                >
+                    {completedPayments.length === 0 ? (
+                        <EmptyState icon={History} title="Belum ada riwayat pembayaran." />
+                    ) : filteredCompleted.length === 0 ? (
+                        <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat pembayaran untuk pencarian tersebut." />
+                    ) : (
+                        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Vendor</DataTable.Head>
+                                        <DataTable.Head>No. PO Keluar</DataTable.Head>
+                                        <DataTable.Head>Terkait Job Sheet</DataTable.Head>
+                                        <DataTable.Head className="text-right">Nilai Tagihan</DataTable.Head>
+                                        <DataTable.Head>Status Pembayaran</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
+                                    {filteredCompleted.map((payment) => (
+                                        <DataTable.Row key={payment.id}>
+                                            <DataTable.Cell className="font-medium text-ink">{payment.vendor?.name}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={payment.po_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={payment.job_sheet?.job_sheet_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={payment.amount} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="vendorPayment" value={payment.payment_status} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
+                                                <span className="inline-flex items-center gap-1 text-body-sm text-ink-muted">
+                                                    <CheckCircle2 aria-hidden="true" className="size-4 text-status-success-dot" /> Selesai
+                                                </span>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
+                                    ))}
+                                </DataTable.Body>
+                            </DataTable>
+                        </div>
+                    )}
+                </Section>
+            </div>
+
+            <ConfirmDialog
+                open={!!selectedPayment}
+                onOpenChange={(open) => !open && !processing && setSelectedPayment(null)}
+                title="Konfirmasi Pelunasan Vendor"
+                description={<>Apakah Anda yakin ingin menandai tagihan vendor berikut sebagai <strong className="font-medium text-ink">Lunas</strong>?</>}
+                confirmLabel="Ya, Tandai Lunas"
+                loading={processing}
+                onConfirm={handleConfirmPay}
+            >
+                {selectedPayment && (
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-lg border border-line bg-canvas p-4 text-body-sm">
+                        <dt className="text-ink-muted">Nama Vendor</dt>
+                        <dd className="text-right font-medium text-ink">{selectedPayment.vendor?.name || '-'}</dd>
+                        <dt className="text-ink-muted">Nomor PO Vendor</dt>
+                        <dd className="text-right"><DocNumber value={selectedPayment.po_number} /></dd>
+                        <dt className="text-ink-muted">Terkait Job Sheet</dt>
+                        <dd className="text-right"><DocNumber value={selectedPayment.job_sheet?.job_sheet_number} /></dd>
+                        <dt className="border-t border-line pt-2 font-medium text-ink-secondary">Nominal Tagihan</dt>
+                        <dd className="border-t border-line pt-2 text-right text-heading-3 text-ink"><Money value={selectedPayment.amount || 0} /></dd>
+                    </dl>
+                )}
+            </ConfirmDialog>
         </AuthenticatedLayout>
     );
 }

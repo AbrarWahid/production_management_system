@@ -1,0 +1,575 @@
+{
+    "identity": {
+        "db": "production_management",
+        "pg_version": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "server_addr": "127.0.0.1",
+        "server_port": 5432,
+        "cluster_name": "18/main",
+        "read_only": "on",
+        "app_env": "local",
+        "config_host": "127.0.0.1",
+        "config_port": "5432"
+    },
+    "migrations": {
+        "files": 32,
+        "ran": 31,
+        "last_batch": 6,
+        "pending": [
+            "2026_12_11_000000_restrict_upstream_foreign_keys_on_delete"
+        ],
+        "ran_without_file": [],
+        "duplicates": [],
+        "7c_batch": 5,
+        "8e_batch": 6,
+        "9b_recorded": false,
+        "repository": [
+            "0001_01_01_000000_create_users_table#1",
+            "0001_01_01_000001_create_cache_table#1",
+            "0001_01_01_000002_create_jobs_table#1",
+            "2026_07_17_031044_add_role_to_users_table#1",
+            "2026_07_21_031253_create_vendors_table#1",
+            "2026_07_21_031254_create_inquiries_table#1",
+            "2026_07_21_031255_create_vendor_quotations_table#1",
+            "2026_07_21_031256_create_quotations_table#1",
+            "2026_07_21_031257_create_purchase_orders_table#1",
+            "2026_07_21_031258_create_job_sheets_table#1",
+            "2026_07_21_031259_create_outbound_pos_table#1",
+            "2026_07_21_031260_create_delivery_orders_table#1",
+            "2026_07_21_031300_create_invoices_table#1",
+            "2026_07_21_031301_create_payments_table#1",
+            "2026_07_24_023956_add_payment_fields_to_outbound_pos_table#1",
+            "2026_08_20_133102_update_inquiries_table_for_rfq_fields#1",
+            "2026_08_20_133337_add_phone_and_institution_to_users_table#1",
+            "2026_08_20_154204_add_feasibility_fields_to_inquiries_table#1",
+            "2026_08_21_154228_add_dynamic_fields_to_inquiries_table#1",
+            "2026_08_23_055849_add_details_to_job_sheets_table#1",
+            "2026_08_23_070219_restructure_quotations_table#1",
+            "2026_08_23_150030_add_details_to_delivery_orders_table#1",
+            "2026_08_24_023317_add_address_to_users_table#1",
+            "2026_08_24_023318_add_details_to_invoices_table#1",
+            "2026_08_24_083006_create_receipts_table#1",
+            "2026_08_25_053627_add_payment_info_to_invoices_table#1",
+            "2026_11_11_140000_add_rejection_reason_to_quotations_table#2",
+            "2026_11_18_201500_add_dp_proof_path_to_invoices_table#3",
+            "2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts#4",
+            "2026_12_09_000000_restrict_vendor_foreign_keys_on_delete#5",
+            "2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete#6"
+        ]
+    },
+    "fks": {
+        "job_sheets_po_id_foreign": {
+            "conname": "job_sheets_po_id_foreign",
+            "tbl": "job_sheets",
+            "ref": "purchase_orders",
+            "def": "FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "purchase_orders_quotation_id_foreign": {
+            "conname": "purchase_orders_quotation_id_foreign",
+            "tbl": "purchase_orders",
+            "ref": "quotations",
+            "def": "FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "quotations_inquiry_id_foreign": {
+            "conname": "quotations_inquiry_id_foreign",
+            "tbl": "quotations",
+            "ref": "inquiries",
+            "def": "FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "vendor_quotations_inquiry_id_foreign": {
+            "conname": "vendor_quotations_inquiry_id_foreign",
+            "tbl": "vendor_quotations",
+            "ref": "inquiries",
+            "def": "FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "inquiries_customer_id_foreign": {
+            "conname": "inquiries_customer_id_foreign",
+            "tbl": "inquiries",
+            "ref": "users",
+            "def": "FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "outbound_pos_vendor_id_foreign": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "tbl": "outbound_pos",
+            "ref": "vendors",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "vendor_quotations_vendor_id_foreign": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "tbl": "vendor_quotations",
+            "ref": "vendors",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "receipts_invoice_id_foreign": {
+            "conname": "receipts_invoice_id_foreign",
+            "tbl": "receipts",
+            "ref": "invoices",
+            "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "invoices_job_sheet_id_foreign": {
+            "conname": "invoices_job_sheet_id_foreign",
+            "tbl": "invoices",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "outbound_pos_job_sheet_id_foreign": {
+            "conname": "outbound_pos_job_sheet_id_foreign",
+            "tbl": "outbound_pos",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        },
+        "delivery_orders_job_sheet_id_foreign": {
+            "conname": "delivery_orders_job_sheet_id_foreign",
+            "tbl": "delivery_orders",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "not_null": true,
+            "orphans": 0,
+            "matches_expected": true
+        }
+    },
+    "fk_rules_all": {
+        "CASCADE": 5,
+        "RESTRICT": 6
+    },
+    "unique_5b": [
+        "invoices_job_sheet_id_unique",
+        "receipts_invoice_id_unique"
+    ],
+    "constraints": [
+        "cache | cache_expiration_not_null | NOT NULL expiration",
+        "cache | cache_key_not_null | NOT NULL key",
+        "cache | cache_pkey | PRIMARY KEY (key)",
+        "cache | cache_value_not_null | NOT NULL value",
+        "cache_locks | cache_locks_expiration_not_null | NOT NULL expiration",
+        "cache_locks | cache_locks_key_not_null | NOT NULL key",
+        "cache_locks | cache_locks_owner_not_null | NOT NULL owner",
+        "cache_locks | cache_locks_pkey | PRIMARY KEY (key)",
+        "delivery_orders | delivery_orders_do_number_not_null | NOT NULL do_number",
+        "delivery_orders | delivery_orders_do_number_unique | UNIQUE (do_number)",
+        "delivery_orders | delivery_orders_id_not_null | NOT NULL id",
+        "delivery_orders | delivery_orders_job_sheet_id_foreign | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+        "delivery_orders | delivery_orders_job_sheet_id_not_null | NOT NULL job_sheet_id",
+        "delivery_orders | delivery_orders_pkey | PRIMARY KEY (id)",
+        "delivery_orders | delivery_orders_status_not_null | NOT NULL status",
+        "failed_jobs | failed_jobs_connection_not_null | NOT NULL connection",
+        "failed_jobs | failed_jobs_exception_not_null | NOT NULL exception",
+        "failed_jobs | failed_jobs_failed_at_not_null | NOT NULL failed_at",
+        "failed_jobs | failed_jobs_id_not_null | NOT NULL id",
+        "failed_jobs | failed_jobs_payload_not_null | NOT NULL payload",
+        "failed_jobs | failed_jobs_pkey | PRIMARY KEY (id)",
+        "failed_jobs | failed_jobs_queue_not_null | NOT NULL queue",
+        "failed_jobs | failed_jobs_uuid_not_null | NOT NULL uuid",
+        "failed_jobs | failed_jobs_uuid_unique | UNIQUE (uuid)",
+        "inquiries | inquiries_customer_id_foreign | FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE",
+        "inquiries | inquiries_customer_id_not_null | NOT NULL customer_id",
+        "inquiries | inquiries_document_number_unique | UNIQUE (document_number)",
+        "inquiries | inquiries_feasibility_status_not_null | NOT NULL feasibility_status",
+        "inquiries | inquiries_id_not_null | NOT NULL id",
+        "inquiries | inquiries_pkey | PRIMARY KEY (id)",
+        "inquiries | inquiries_quantity_not_null | NOT NULL quantity",
+        "inquiries | inquiries_request_type_not_null | NOT NULL request_type",
+        "invoices | invoices_amount_not_null | NOT NULL amount",
+        "invoices | invoices_discount_not_null | NOT NULL discount",
+        "invoices | invoices_down_payment_not_null | NOT NULL down_payment",
+        "invoices | invoices_dpp_not_null | NOT NULL dpp",
+        "invoices | invoices_grand_total_not_null | NOT NULL grand_total",
+        "invoices | invoices_id_not_null | NOT NULL id",
+        "invoices | invoices_invoice_number_not_null | NOT NULL invoice_number",
+        "invoices | invoices_invoice_number_unique | UNIQUE (invoice_number)",
+        "invoices | invoices_job_sheet_id_foreign | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+        "invoices | invoices_job_sheet_id_not_null | NOT NULL job_sheet_id",
+        "invoices | invoices_job_sheet_id_unique | UNIQUE (job_sheet_id)",
+        "invoices | invoices_pkey | PRIMARY KEY (id)",
+        "invoices | invoices_shipping_cost_not_null | NOT NULL shipping_cost",
+        "invoices | invoices_status_not_null | NOT NULL status",
+        "invoices | invoices_sub_total_not_null | NOT NULL sub_total",
+        "invoices | invoices_tax_ppn_not_null | NOT NULL tax_ppn",
+        "job_batches | job_batches_created_at_not_null | NOT NULL created_at",
+        "job_batches | job_batches_failed_job_ids_not_null | NOT NULL failed_job_ids",
+        "job_batches | job_batches_failed_jobs_not_null | NOT NULL failed_jobs",
+        "job_batches | job_batches_id_not_null | NOT NULL id",
+        "job_batches | job_batches_name_not_null | NOT NULL name",
+        "job_batches | job_batches_pending_jobs_not_null | NOT NULL pending_jobs",
+        "job_batches | job_batches_pkey | PRIMARY KEY (id)",
+        "job_batches | job_batches_total_jobs_not_null | NOT NULL total_jobs",
+        "jobs | jobs_attempts_not_null | NOT NULL attempts",
+        "jobs | jobs_available_at_not_null | NOT NULL available_at",
+        "jobs | jobs_created_at_not_null | NOT NULL created_at",
+        "jobs | jobs_id_not_null | NOT NULL id",
+        "jobs | jobs_payload_not_null | NOT NULL payload",
+        "jobs | jobs_pkey | PRIMARY KEY (id)",
+        "jobs | jobs_queue_not_null | NOT NULL queue",
+        "job_sheets | job_sheets_execution_type_not_null | NOT NULL execution_type",
+        "job_sheets | job_sheets_id_not_null | NOT NULL id",
+        "job_sheets | job_sheets_job_sheet_number_not_null | NOT NULL job_sheet_number",
+        "job_sheets | job_sheets_job_sheet_number_unique | UNIQUE (job_sheet_number)",
+        "job_sheets | job_sheets_pkey | PRIMARY KEY (id)",
+        "job_sheets | job_sheets_po_id_foreign | FOREIGN KEY (po_id) REFERENCES purchase_orders(id) ON DELETE CASCADE",
+        "job_sheets | job_sheets_po_id_not_null | NOT NULL po_id",
+        "job_sheets | job_sheets_status_not_null | NOT NULL status",
+        "migrations | migrations_batch_not_null | NOT NULL batch",
+        "migrations | migrations_id_not_null | NOT NULL id",
+        "migrations | migrations_migration_not_null | NOT NULL migration",
+        "migrations | migrations_pkey | PRIMARY KEY (id)",
+        "outbound_pos | outbound_pos_amount_not_null | NOT NULL amount",
+        "outbound_pos | outbound_pos_id_not_null | NOT NULL id",
+        "outbound_pos | outbound_pos_job_sheet_id_foreign | FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE RESTRICT",
+        "outbound_pos | outbound_pos_job_sheet_id_not_null | NOT NULL job_sheet_id",
+        "outbound_pos | outbound_pos_payment_status_check | CHECK (((payment_status)::text = ANY ((ARRAY['unpaid'::character varying, 'paid'::character varying])::text[])))",
+        "outbound_pos | outbound_pos_payment_status_not_null | NOT NULL payment_status",
+        "outbound_pos | outbound_pos_pkey | PRIMARY KEY (id)",
+        "outbound_pos | outbound_pos_po_number_not_null | NOT NULL po_number",
+        "outbound_pos | outbound_pos_po_number_unique | UNIQUE (po_number)",
+        "outbound_pos | outbound_pos_status_not_null | NOT NULL status",
+        "outbound_pos | outbound_pos_vendor_id_foreign | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+        "outbound_pos | outbound_pos_vendor_id_not_null | NOT NULL vendor_id",
+        "password_reset_tokens | password_reset_tokens_email_not_null | NOT NULL email",
+        "password_reset_tokens | password_reset_tokens_pkey | PRIMARY KEY (email)",
+        "password_reset_tokens | password_reset_tokens_token_not_null | NOT NULL token",
+        "payments | payments_amount_paid_not_null | NOT NULL amount_paid",
+        "payments | payments_id_not_null | NOT NULL id",
+        "payments | payments_pkey | PRIMARY KEY (id)",
+        "payments | payments_reference_id_not_null | NOT NULL reference_id",
+        "payments | payments_reference_type_not_null | NOT NULL reference_type",
+        "purchase_orders | purchase_orders_id_not_null | NOT NULL id",
+        "purchase_orders | purchase_orders_pkey | PRIMARY KEY (id)",
+        "purchase_orders | purchase_orders_po_number_not_null | NOT NULL po_number",
+        "purchase_orders | purchase_orders_po_number_unique | UNIQUE (po_number)",
+        "purchase_orders | purchase_orders_quotation_id_foreign | FOREIGN KEY (quotation_id) REFERENCES quotations(id) ON DELETE CASCADE",
+        "purchase_orders | purchase_orders_quotation_id_not_null | NOT NULL quotation_id",
+        "quotations | quotations_id_not_null | NOT NULL id",
+        "quotations | quotations_inquiry_id_foreign | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+        "quotations | quotations_inquiry_id_not_null | NOT NULL inquiry_id",
+        "quotations | quotations_pkey | PRIMARY KEY (id)",
+        "quotations | quotations_quotation_number_unique | UNIQUE (quotation_number)",
+        "quotations | quotations_status_not_null | NOT NULL status",
+        "quotations | quotations_total_amount_not_null | NOT NULL total_amount",
+        "receipts | receipts_amount_not_null | NOT NULL amount",
+        "receipts | receipts_amount_text_not_null | NOT NULL amount_text",
+        "receipts | receipts_id_not_null | NOT NULL id",
+        "receipts | receipts_invoice_id_foreign | FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT",
+        "receipts | receipts_invoice_id_not_null | NOT NULL invoice_id",
+        "receipts | receipts_invoice_id_unique | UNIQUE (invoice_id)",
+        "receipts | receipts_payment_for_not_null | NOT NULL payment_for",
+        "receipts | receipts_pkey | PRIMARY KEY (id)",
+        "receipts | receipts_received_from_not_null | NOT NULL received_from",
+        "sessions | sessions_id_not_null | NOT NULL id",
+        "sessions | sessions_last_activity_not_null | NOT NULL last_activity",
+        "sessions | sessions_payload_not_null | NOT NULL payload",
+        "sessions | sessions_pkey | PRIMARY KEY (id)",
+        "users | users_email_not_null | NOT NULL email",
+        "users | users_email_unique | UNIQUE (email)",
+        "users | users_id_not_null | NOT NULL id",
+        "users | users_name_not_null | NOT NULL name",
+        "users | users_password_not_null | NOT NULL password",
+        "users | users_pkey | PRIMARY KEY (id)",
+        "users | users_role_not_null | NOT NULL role",
+        "vendor_quotations | vendor_quotations_amount_not_null | NOT NULL amount",
+        "vendor_quotations | vendor_quotations_id_not_null | NOT NULL id",
+        "vendor_quotations | vendor_quotations_inquiry_id_foreign | FOREIGN KEY (inquiry_id) REFERENCES inquiries(id) ON DELETE CASCADE",
+        "vendor_quotations | vendor_quotations_inquiry_id_not_null | NOT NULL inquiry_id",
+        "vendor_quotations | vendor_quotations_pkey | PRIMARY KEY (id)",
+        "vendor_quotations | vendor_quotations_status_not_null | NOT NULL status",
+        "vendor_quotations | vendor_quotations_vendor_id_foreign | FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+        "vendor_quotations | vendor_quotations_vendor_id_not_null | NOT NULL vendor_id",
+        "vendors | vendors_id_not_null | NOT NULL id",
+        "vendors | vendors_name_not_null | NOT NULL name",
+        "vendors | vendors_pkey | PRIMARY KEY (id)"
+    ],
+    "indexes": [
+        "CREATE INDEX cache_expiration_index ON public.cache USING btree (expiration)",
+        "CREATE INDEX cache_locks_expiration_index ON public.cache_locks USING btree (expiration)",
+        "CREATE UNIQUE INDEX cache_locks_pkey ON public.cache_locks USING btree (key)",
+        "CREATE UNIQUE INDEX cache_pkey ON public.cache USING btree (key)",
+        "CREATE UNIQUE INDEX delivery_orders_do_number_unique ON public.delivery_orders USING btree (do_number)",
+        "CREATE UNIQUE INDEX delivery_orders_pkey ON public.delivery_orders USING btree (id)",
+        "CREATE INDEX failed_jobs_connection_queue_failed_at_index ON public.failed_jobs USING btree (connection, queue, failed_at)",
+        "CREATE UNIQUE INDEX failed_jobs_pkey ON public.failed_jobs USING btree (id)",
+        "CREATE UNIQUE INDEX failed_jobs_uuid_unique ON public.failed_jobs USING btree (uuid)",
+        "CREATE UNIQUE INDEX inquiries_document_number_unique ON public.inquiries USING btree (document_number)",
+        "CREATE UNIQUE INDEX inquiries_pkey ON public.inquiries USING btree (id)",
+        "CREATE UNIQUE INDEX invoices_invoice_number_unique ON public.invoices USING btree (invoice_number)",
+        "CREATE UNIQUE INDEX invoices_job_sheet_id_unique ON public.invoices USING btree (job_sheet_id)",
+        "CREATE UNIQUE INDEX invoices_pkey ON public.invoices USING btree (id)",
+        "CREATE UNIQUE INDEX job_batches_pkey ON public.job_batches USING btree (id)",
+        "CREATE UNIQUE INDEX job_sheets_job_sheet_number_unique ON public.job_sheets USING btree (job_sheet_number)",
+        "CREATE UNIQUE INDEX job_sheets_pkey ON public.job_sheets USING btree (id)",
+        "CREATE UNIQUE INDEX jobs_pkey ON public.jobs USING btree (id)",
+        "CREATE INDEX jobs_queue_index ON public.jobs USING btree (queue)",
+        "CREATE UNIQUE INDEX migrations_pkey ON public.migrations USING btree (id)",
+        "CREATE UNIQUE INDEX outbound_pos_pkey ON public.outbound_pos USING btree (id)",
+        "CREATE UNIQUE INDEX outbound_pos_po_number_unique ON public.outbound_pos USING btree (po_number)",
+        "CREATE UNIQUE INDEX password_reset_tokens_pkey ON public.password_reset_tokens USING btree (email)",
+        "CREATE UNIQUE INDEX payments_pkey ON public.payments USING btree (id)",
+        "CREATE INDEX payments_reference_id_reference_type_index ON public.payments USING btree (reference_id, reference_type)",
+        "CREATE UNIQUE INDEX purchase_orders_pkey ON public.purchase_orders USING btree (id)",
+        "CREATE UNIQUE INDEX purchase_orders_po_number_unique ON public.purchase_orders USING btree (po_number)",
+        "CREATE UNIQUE INDEX quotations_pkey ON public.quotations USING btree (id)",
+        "CREATE UNIQUE INDEX quotations_quotation_number_unique ON public.quotations USING btree (quotation_number)",
+        "CREATE UNIQUE INDEX receipts_invoice_id_unique ON public.receipts USING btree (invoice_id)",
+        "CREATE UNIQUE INDEX receipts_pkey ON public.receipts USING btree (id)",
+        "CREATE INDEX sessions_last_activity_index ON public.sessions USING btree (last_activity)",
+        "CREATE UNIQUE INDEX sessions_pkey ON public.sessions USING btree (id)",
+        "CREATE INDEX sessions_user_id_index ON public.sessions USING btree (user_id)",
+        "CREATE UNIQUE INDEX users_email_unique ON public.users USING btree (email)",
+        "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+        "CREATE UNIQUE INDEX vendor_quotations_pkey ON public.vendor_quotations USING btree (id)",
+        "CREATE UNIQUE INDEX vendors_pkey ON public.vendors USING btree (id)"
+    ],
+    "sequences": [
+        "delivery_orders_id_seq 10",
+        "failed_jobs_id_seq null",
+        "inquiries_id_seq 16",
+        "invoices_id_seq 10",
+        "job_sheets_id_seq 10",
+        "jobs_id_seq null",
+        "migrations_id_seq 38",
+        "outbound_pos_id_seq 4",
+        "payments_id_seq null",
+        "purchase_orders_id_seq 13",
+        "quotations_id_seq 15",
+        "receipts_id_seq 2",
+        "users_id_seq 11",
+        "vendor_quotations_id_seq 1",
+        "vendors_id_seq 2"
+    ],
+    "snapshot": {
+        "cache": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "cache_locks": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "delivery_orders": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "failed_jobs": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "inquiries": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "invoices": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "job_batches": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "job_sheets": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "jobs": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "migrations": {
+            "rows": 31,
+            "md5": "a5d6d4bb6bd61a3f59db222e9902e05b"
+        },
+        "outbound_pos": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "password_reset_tokens": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "payments": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "purchase_orders": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "quotations": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "receipts": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "sessions": {
+            "rows": 4,
+            "md5": "5a4e1edf636a0568469e38af92d76d47"
+        },
+        "users": {
+            "rows": 11,
+            "md5": "b0958efb5d06ba57144ba587cf33a5a1"
+        },
+        "vendor_quotations": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "vendors": {
+            "rows": 2,
+            "md5": "6931a4734ab41943ea6b8edf93d1b2e7"
+        }
+    },
+    "customers": 3,
+    "lock_targets": {
+        "job_sheets": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "job_sheets_job_sheet_number_unique",
+                "job_sheets_pkey"
+            ]
+        },
+        "purchase_orders": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "purchase_orders_pkey",
+                "purchase_orders_po_number_unique"
+            ]
+        },
+        "quotations": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "quotations_pkey",
+                "quotations_quotation_number_unique"
+            ]
+        },
+        "vendor_quotations": {
+            "rows": 0,
+            "total_size": "32 kB",
+            "indexes": [
+                "vendor_quotations_pkey"
+            ]
+        },
+        "inquiries": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "inquiries_document_number_unique",
+                "inquiries_pkey"
+            ]
+        },
+        "users": {
+            "rows": 11,
+            "total_size": "48 kB",
+            "indexes": [
+                "users_email_unique",
+                "users_pkey"
+            ]
+        }
+    },
+    "activity": [],
+    "foreign_locks": [],
+    "prepared_xacts": 0,
+    "checks": {
+        "app_env_local": true,
+        "database_is_development": true,
+        "instance_is_local": true,
+        "files_32_ran_31": true,
+        "only_9b_pending": true,
+        "9b_not_recorded": true,
+        "8e_batch_6": true,
+        "7c_recorded": true,
+        "repository_consistent": true,
+        "five_upstream_cascade_baseline": true,
+        "six_restrict_unchanged": true,
+        "fk_totals_5_cascade_6_restrict": true,
+        "unique_5b_present": true,
+        "no_orphans": true,
+        "no_other_sessions_or_long_xacts": true,
+        "no_foreign_locks": true,
+        "no_prepared_transactions": true
+    }
+}

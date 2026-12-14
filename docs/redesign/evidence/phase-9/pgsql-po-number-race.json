@@ -1,0 +1,338 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "6/6",
+    "scenarios": {
+        "A": {
+            "claim": "Dua approval, nomor PO sama: satu berhasil, yang lain mendapat error validasi po_number (bukan 500); tepat satu PO; Quotation kedua tetap pending; file request gagal dihapus",
+            "pass": true,
+            "first_paused": {
+                "pid": 80651,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 80653,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"purchase_orders\" (\"quotation_id\", \"po_number\", \"document_path\", \"issued_date\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6) returning \"id\""
+            },
+            "responses": [
+                {
+                    "label": "a-1",
+                    "paused_after": "insert into \"purchase_orders\" (\"quotation_id\", \"po_number\", \"document_path\", \"issued_date\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "po-documents/historis.pdf",
+                        "po-documents/mpiWqKgmkgNTNba3aRJPuUhcRsSeAEjYOPxfDx5c.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 285
+                },
+                {
+                    "label": "a-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/quotations/3",
+                    "status": null,
+                    "error": null,
+                    "errors": {
+                        "po_number": [
+                            "The po number has already been taken."
+                        ]
+                    },
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "po-documents/historis.pdf",
+                        "po-documents/mpiWqKgmkgNTNba3aRJPuUhcRsSeAEjYOPxfDx5c.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 80
+                }
+            ],
+            "state": {
+                "quotations": [
+                    "approved",
+                    "pending_customer_approval"
+                ],
+                "purchase_orders": [
+                    {
+                        "quotation_id": 2,
+                        "po_number": "PO/SAMA/001",
+                        "document_path": "po-documents/mpiWqKgmkgNTNba3aRJPuUhcRsSeAEjYOPxfDx5c.pdf"
+                    }
+                ],
+                "files_on_disk": [
+                    "po-documents/historis.pdf",
+                    "po-documents/mpiWqKgmkgNTNba3aRJPuUhcRsSeAEjYOPxfDx5c.pdf"
+                ],
+                "unreferenced_files": []
+            }
+        },
+        "B": {
+            "claim": "Dua approval, nomor berbeda: keduanya berhasil, dua PO, dua file dirujuk",
+            "pass": true,
+            "first_paused": {
+                "pid": 80655,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished while the first request was still paused",
+            "responses": [
+                {
+                    "label": "b-1",
+                    "paused_after": "insert into \"purchase_orders\" (\"quotation_id\", \"po_number\", \"document_path\", \"issued_date\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "po-documents/5r0khrPAp2t0YUKmriBuY5A0XcZnddTk4wmuMzRF.pdf",
+                        "po-documents/R99hLze090RHhEVLMSitZvVy2OD8a4Lpwi9F07Ca.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 303
+                },
+                {
+                    "label": "b-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [
+                        "po-documents/5r0khrPAp2t0YUKmriBuY5A0XcZnddTk4wmuMzRF.pdf",
+                        "po-documents/R99hLze090RHhEVLMSitZvVy2OD8a4Lpwi9F07Ca.pdf"
+                    ],
+                    "trace": null,
+                    "ms": 69
+                }
+            ],
+            "state": {
+                "quotations": [
+                    "approved",
+                    "approved"
+                ],
+                "purchase_orders": [
+                    {
+                        "quotation_id": 4,
+                        "po_number": "PO/B/001",
+                        "document_path": "po-documents/5r0khrPAp2t0YUKmriBuY5A0XcZnddTk4wmuMzRF.pdf"
+                    },
+                    {
+                        "quotation_id": 5,
+                        "po_number": "PO/B/002",
+                        "document_path": "po-documents/R99hLze090RHhEVLMSitZvVy2OD8a4Lpwi9F07Ca.pdf"
+                    }
+                ],
+                "files_on_disk": [
+                    "po-documents/5r0khrPAp2t0YUKmriBuY5A0XcZnddTk4wmuMzRF.pdf",
+                    "po-documents/R99hLze090RHhEVLMSitZvVy2OD8a4Lpwi9F07Ca.pdf"
+                ],
+                "unreferenced_files": []
+            }
+        },
+        "C1": {
+            "claim": "Kegagalan lain saat insert PO setelah file tersimpan: 500 dengan SQLSTATE asli; rollback; file baru dihapus; file historis tetap",
+            "pass": true,
+            "response": {
+                "label": "c1",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "files_on_disk": [
+                    "po-documents/historis.pdf"
+                ],
+                "trace": null,
+                "ms": 474
+            },
+            "state": {
+                "quotations": [
+                    "pending_customer_approval"
+                ],
+                "purchase_orders": [],
+                "files_on_disk": [
+                    "po-documents/historis.pdf"
+                ],
+                "unreferenced_files": []
+            }
+        },
+        "C2": {
+            "claim": "23505 dari constraint lain tidak dipetakan menjadi error po_number: 500 dengan SQLSTATE asli; rollback; file baru dihapus",
+            "pass": true,
+            "response": {
+                "label": "c2",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp11d_other_unique",
+                "files_on_disk": [
+                    "po-documents/historis.pdf"
+                ],
+                "trace": null,
+                "ms": 479
+            },
+            "state": {
+                "quotations": [
+                    "pending_customer_approval"
+                ],
+                "purchase_orders": [],
+                "files_on_disk": [
+                    "po-documents/historis.pdf"
+                ],
+                "unreferenced_files": []
+            }
+        },
+        "E7": {
+            "claim": "PO Vendor: batas 9.999.999.999.999,99 tersimpan persis; di atasnya (create & update) ditolak validasi sebelum write, tanpa 22003/500 dan tanpa data parsial",
+            "pass": true,
+            "responses": {
+                "create 9999999999999.99": {
+                    "label": "e7-max",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": "Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 40
+                },
+                "create 10000000000000": {
+                    "label": "e7-over0",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": null,
+                    "error": null,
+                    "errors": {
+                        "amount": [
+                            "The amount field must not be greater than 9999999999999.99."
+                        ]
+                    },
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 29
+                },
+                "create 9999999999999.995": {
+                    "label": "e7-over1",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": null,
+                    "error": null,
+                    "errors": {
+                        "amount": [
+                            "The amount field must not be greater than 9999999999999.99."
+                        ]
+                    },
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 29
+                },
+                "create 1e14": {
+                    "label": "e7-over2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": null,
+                    "error": null,
+                    "errors": {
+                        "amount": [
+                            "The amount field must not be greater than 9999999999999.99."
+                        ]
+                    },
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 32
+                },
+                "update 10000000000000.00": {
+                    "label": "e7-upd-over",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": null,
+                    "error": null,
+                    "errors": {
+                        "amount": [
+                            "The amount field must not be greater than 9999999999999.99."
+                        ]
+                    },
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 27
+                },
+                "update 1234.50": {
+                    "label": "e7-upd-ok",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/logistik/outbound-pos",
+                    "status": "Outbound PO berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 56
+                }
+            },
+            "stored_max": "9999999999999.99",
+            "over": {
+                "10000000000000": {
+                    "rows": 0,
+                    "job_sheet_status": "pending"
+                },
+                "9999999999999.995": {
+                    "rows": 0,
+                    "job_sheet_status": "pending"
+                },
+                "1e14": {
+                    "rows": 0,
+                    "job_sheet_status": "pending"
+                }
+            },
+            "after_rejected_update": "9999999999999.99"
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa 22003, trigger uji terhapus",
+            "pass": true,
+            "triggers_left": 0
+        }
+    }
+}

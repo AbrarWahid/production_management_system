@@ -1,0 +1,101 @@
+{
+    "identity": {
+        "db": "production_management",
+        "pg_version": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "read_only": "on",
+        "lock_timeout_default": "0",
+        "statement_timeout_default": "0"
+    },
+    "app_env": "local",
+    "migrations": {
+        "files": 30,
+        "ran": 29,
+        "last_batch": 4,
+        "pending": [
+            "2026_12_09_000000_restrict_vendor_foreign_keys_on_delete"
+        ],
+        "ran_but_missing_file": [],
+        "cp7c_recorded": false
+    },
+    "constraints": {
+        "outbound_pos": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "vendor_id",
+            "matches_7c_baseline": true,
+            "column_not_null": true
+        },
+        "vendor_quotations": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "vendor_id",
+            "matches_7c_baseline": true,
+            "column_not_null": true
+        }
+    },
+    "orphans": {
+        "outbound_pos_without_vendor": 0,
+        "vendor_quotations_without_vendor": 0
+    },
+    "tables": {
+        "vendors": {
+            "rows": 2,
+            "md5": "6931a4734ab41943ea6b8edf93d1b2e7",
+            "total_size": "32 kB"
+        },
+        "outbound_pos": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "48 kB"
+        },
+        "vendor_quotations": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "32 kB"
+        },
+        "job_sheets": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "48 kB"
+        },
+        "delivery_orders": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "48 kB"
+        },
+        "invoices": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "56 kB"
+        },
+        "receipts": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e",
+            "total_size": "40 kB"
+        }
+    },
+    "vendors_referenced": 0,
+    "activity": [],
+    "locks_on_target_tables": [],
+    "prepared_xacts": 0,
+    "checks": {
+        "database_is_development": true,
+        "only_7c_pending": true,
+        "cp7c_not_recorded": true,
+        "both_constraints_cascade_and_match_baseline": true,
+        "no_orphans": true,
+        "no_long_transactions_over_60s": true,
+        "no_foreign_locks_on_target_tables": true,
+        "no_prepared_transactions": true
+    }
+}

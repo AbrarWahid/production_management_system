@@ -1,0 +1,295 @@
+{
+    "identity": {
+        "db": "production_management",
+        "pg_version": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "server_addr": "127.0.0.1",
+        "server_port": 5432,
+        "cluster_name": "18/main",
+        "read_only": "on",
+        "db_user_is_set": true,
+        "app_env": "local",
+        "config_host": "127.0.0.1",
+        "config_port": "5432"
+    },
+    "migrations": {
+        "files": 31,
+        "ran": 30,
+        "last_batch": 5,
+        "pending": [
+            "2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete"
+        ],
+        "ran_without_file": [],
+        "7c_batch": 5,
+        "8e_recorded": false,
+        "duplicates": []
+    },
+    "finance_fks": {
+        "receipts_invoice_id_foreign": {
+            "conname": "receipts_invoice_id_foreign",
+            "tbl": "receipts",
+            "ref": "invoices",
+            "def": "FOREIGN KEY (invoice_id) REFERENCES invoices(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "invoice_id",
+            "refcols": "id",
+            "not_null": true,
+            "matches_8e_baseline": true
+        },
+        "invoices_job_sheet_id_foreign": {
+            "conname": "invoices_job_sheet_id_foreign",
+            "tbl": "invoices",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "job_sheet_id",
+            "refcols": "id",
+            "not_null": true,
+            "matches_8e_baseline": true
+        },
+        "outbound_pos_job_sheet_id_foreign": {
+            "conname": "outbound_pos_job_sheet_id_foreign",
+            "tbl": "outbound_pos",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "job_sheet_id",
+            "refcols": "id",
+            "not_null": true,
+            "matches_8e_baseline": true
+        },
+        "delivery_orders_job_sheet_id_foreign": {
+            "conname": "delivery_orders_job_sheet_id_foreign",
+            "tbl": "delivery_orders",
+            "ref": "job_sheets",
+            "def": "FOREIGN KEY (job_sheet_id) REFERENCES job_sheets(id) ON DELETE CASCADE",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "job_sheet_id",
+            "refcols": "id",
+            "not_null": true,
+            "matches_8e_baseline": true
+        }
+    },
+    "vendor_fks": {
+        "outbound_pos_vendor_id_foreign": {
+            "conname": "outbound_pos_vendor_id_foreign",
+            "tbl": "outbound_pos",
+            "ref": "vendors",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "vendor_id",
+            "refcols": "id"
+        },
+        "vendor_quotations_vendor_id_foreign": {
+            "conname": "vendor_quotations_vendor_id_foreign",
+            "tbl": "vendor_quotations",
+            "ref": "vendors",
+            "def": "FOREIGN KEY (vendor_id) REFERENCES vendors(id) ON DELETE RESTRICT",
+            "confupdtype": "a",
+            "confmatchtype": "s",
+            "condeferrable": false,
+            "condeferred": false,
+            "convalidated": true,
+            "cols": "vendor_id",
+            "refcols": "id"
+        }
+    },
+    "unique_5b": [
+        {
+            "conname": "invoices_job_sheet_id_unique",
+            "def": "UNIQUE (job_sheet_id)"
+        },
+        {
+            "conname": "receipts_invoice_id_unique",
+            "def": "UNIQUE (invoice_id)"
+        }
+    ],
+    "fk_rules_all": {
+        "CASCADE": 9,
+        "RESTRICT": 2
+    },
+    "counts": {
+        "vendors": 2,
+        "vendor_quotations": 0,
+        "outbound_pos": 0,
+        "job_sheets": 0,
+        "delivery_orders": 0,
+        "invoices": 0,
+        "receipts": 0,
+        "customers": 3,
+        "users": 11,
+        "inquiries": 0,
+        "quotations": 0,
+        "purchase_orders": 0
+    },
+    "orphans": {
+        "receipts_invoice_id_foreign": 0,
+        "invoices_job_sheet_id_foreign": 0,
+        "outbound_pos_job_sheet_id_foreign": 0,
+        "delivery_orders_job_sheet_id_foreign": 0
+    },
+    "snapshot": {
+        "cache": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "cache_locks": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "delivery_orders": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "failed_jobs": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "inquiries": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "invoices": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "job_batches": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "job_sheets": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "jobs": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "migrations": {
+            "rows": 30,
+            "md5": "7ef01581d00fc304dd8bf2cbb1c90729"
+        },
+        "outbound_pos": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "password_reset_tokens": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "payments": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "purchase_orders": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "quotations": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "receipts": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "sessions": {
+            "rows": 4,
+            "md5": "5a4e1edf636a0568469e38af92d76d47"
+        },
+        "users": {
+            "rows": 11,
+            "md5": "b0958efb5d06ba57144ba587cf33a5a1"
+        },
+        "vendor_quotations": {
+            "rows": 0,
+            "md5": "d41d8cd98f00b204e9800998ecf8427e"
+        },
+        "vendors": {
+            "rows": 2,
+            "md5": "6931a4734ab41943ea6b8edf93d1b2e7"
+        }
+    },
+    "lock_targets": {
+        "receipts": {
+            "rows": 0,
+            "total_size": "40 kB",
+            "indexes": [
+                "receipts_invoice_id_unique",
+                "receipts_pkey"
+            ]
+        },
+        "invoices": {
+            "rows": 0,
+            "total_size": "56 kB",
+            "indexes": [
+                "invoices_invoice_number_unique",
+                "invoices_job_sheet_id_unique",
+                "invoices_pkey"
+            ]
+        },
+        "outbound_pos": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "outbound_pos_pkey",
+                "outbound_pos_po_number_unique"
+            ]
+        },
+        "delivery_orders": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "delivery_orders_do_number_unique",
+                "delivery_orders_pkey"
+            ]
+        },
+        "job_sheets": {
+            "rows": 0,
+            "total_size": "48 kB",
+            "indexes": [
+                "job_sheets_job_sheet_number_unique",
+                "job_sheets_pkey"
+            ]
+        }
+    },
+    "activity": [],
+    "foreign_locks": [],
+    "prepared_xacts": 0,
+    "checks": {
+        "app_env_local": true,
+        "database_is_development": true,
+        "instance_is_local": true,
+        "files_31_ran_30": true,
+        "only_8e_pending": true,
+        "8e_not_recorded": true,
+        "7c_recorded": true,
+        "repository_consistent": true,
+        "four_fks_cascade_baseline": true,
+        "vendor_fks_restrict": true,
+        "unique_5b_present": true,
+        "no_orphans": true,
+        "no_other_sessions_or_long_xacts": true,
+        "no_foreign_locks": true,
+        "no_prepared_transactions": true
+    }
+}

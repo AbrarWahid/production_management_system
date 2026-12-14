@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\JobSheet;
 use App\Models\PurchaseOrder;
+use App\Support\DocumentNumberRetry;
+use App\Support\OneToOneConflict;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -55,36 +58,70 @@ class DpbJobSheetController extends Controller
             'details' => 'nullable|string',
         ]);
 
-        $purchaseOrder->load('quotation.inquiry');
-        $inquiry = $purchaseOrder->quotation->inquiry;
-        
-        $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
         $alreadyCreated = false;
+        $missing = false;
+        $notExecutable = false;
 
-        DB::transaction(function () use ($purchaseOrder, $inquiry, $validated, $executionType, &$alreadyCreated) {
-            if ($purchaseOrder->jobSheet()->lockForUpdate()->exists()) {
-                $alreadyCreated = true;
-                return;
+        // CP12J: job_sheets_po_id_unique backs up the PO lock; a violation is answered like the existing guard.
+        try {
+            DB::transaction(function () use ($purchaseOrder, $validated, &$alreadyCreated, &$missing, &$notExecutable) {
+                // CP10D: lock the parent Purchase Order first and decide on the locked row, not the
+                // route-bound snapshot. This serialises concurrent creations (no second Job Sheet) and turns a
+                // PO deleted after route binding into a controlled response instead of an FK violation (23503 → 500).
+                $lockedPo = PurchaseOrder::whereKey($purchaseOrder->getKey())->lockForUpdate()->first();
+
+                if (! $lockedPo) {
+                    $missing = true;
+                    return;
+                }
+
+                if ($lockedPo->jobSheet()->exists()) {
+                    $alreadyCreated = true;
+                    return;
+                }
+
+                $inquiry = $lockedPo->quotation->inquiry;
+                $executionType = str_replace('feasible_', '', $inquiry->feasibility_status);
+
+                // CP11H (E6): PPC handles only inhouse and Logistik only outhouse; never register a Job Sheet no queue can
+                // process (no number allocated). Feasibility is frozen once a quotation exists, so no Inquiry lock is needed.
+                if (! in_array($executionType, ['inhouse', 'outhouse'], true)) {
+                    $notExecutable = true;
+                    return;
+                }
+
+                // CP12D: the PO lock does not serialise other POs; the number choice and insert retry on the unique number only.
+                DocumentNumberRetry::run(fn () => $lockedPo->jobSheet()->create([
+                    'job_sheet_number' => JobSheet::where('job_sheet_number', $validated['job_sheet_number'])->lockForUpdate()->exists()
+                        ? $this->generateJobSheetNumber($inquiry, true)
+                        : $validated['job_sheet_number'],
+                    'execution_type' => $executionType,
+                    'status' => 'pending',
+                    'pic' => $validated['pic'],
+                    'delivery_date' => $validated['delivery_date'],
+                    'details' => $validated['details'] ?? null,
+                ]), 'job_sheets', 'job_sheet_number', 'job_sheets_job_sheet_number_unique');
+            });
+        } catch (QueryException $e) {
+            if (! OneToOneConflict::matches($e, 'job_sheets_po_id_unique')) {
+                throw $e;
             }
+            $alreadyCreated = true;
+        }
 
-            $jobSheetNumber = $validated['job_sheet_number'];
-            if (JobSheet::where('job_sheet_number', $jobSheetNumber)->lockForUpdate()->exists()) {
-                $jobSheetNumber = $this->generateJobSheetNumber($inquiry, true);
-            }
-
-            $purchaseOrder->jobSheet()->create([
-                'job_sheet_number' => $jobSheetNumber,
-                'execution_type' => $executionType,
-                'status' => 'pending',
-                'pic' => $validated['pic'],
-                'delivery_date' => $validated['delivery_date'],
-                'details' => $validated['details'] ?? null,
-            ]);
-        });
+        if ($missing) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Purchase Order sudah tidak tersedia.');
+        }
 
         if ($alreadyCreated) {
             return redirect()->route('dpb.job-sheets.index')
                 ->with('error', 'Job Sheet untuk Purchase Order ini sudah dibuat.');
+        }
+
+        if ($notExecutable) {
+            return redirect()->route('dpb.job-sheets.index')
+                ->with('error', 'Job Sheet tidak dapat dibuat karena feasibility Inquiry bukan inhouse atau outhouse.');
         }
 
         return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil diregistrasi.');
@@ -163,12 +200,32 @@ class DpbJobSheetController extends Controller
 
     public function destroy(JobSheet $jobSheet)
     {
-        if ($jobSheet->status !== 'pending') {
-            return back()->with('error', 'Hanya Job Sheet dengan status Pending yang dapat dihapus.');
-        }
+        // CP8B: decide on the locked, current row, not the route-bound snapshot. FOR UPDATE also
+        // serialises against vendor PO / invoice / PPC writers (they lock this row first) and against
+        // any child insert (its FK check needs a key-share lock on this row).
+        $result = DB::transaction(function () use ($jobSheet) {
+            $locked = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->first();
 
-        $jobSheet->delete();
+            if (! $locked) {
+                return 'missing';
+            }
+            if ($locked->status !== 'pending') {
+                return 'not_pending';
+            }
+            if ($locked->outboundPo()->exists() || $locked->deliveryOrder()->exists() || $locked->invoice()->exists()) {
+                return 'has_documents';
+            }
 
-        return redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil dihapus secara permanen.');
+            $locked->delete();
+
+            return 'deleted';
+        });
+
+        return match ($result) {
+            'deleted' => redirect()->route('dpb.job-sheets.index')->with('status', 'Job Sheet berhasil dihapus secara permanen.'),
+            'missing' => redirect()->route('dpb.job-sheets.index')->with('error', 'Job Sheet sudah tidak tersedia.'),
+            'has_documents' => back()->with('error', 'Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.'),
+            default => back()->with('error', 'Hanya Job Sheet dengan status Pending yang dapat dihapus.'),
+        };
     }
 }

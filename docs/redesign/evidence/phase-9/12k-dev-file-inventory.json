@@ -1,0 +1,37 @@
+{
+    "database": "production_management",
+    "disk_root": "/home/abrar/Desktop/Magang/production_management_system/storage/app/public",
+    "managed_directories": [
+        "inquiries",
+        "po-documents",
+        "payment_proofs"
+    ],
+    "min_age_hours": 24,
+    "reference_columns": {
+        "inquiries.attachment_path": 0,
+        "purchase_orders.document_path": 0,
+        "invoices.payment_proof_path": 0,
+        "invoices.dp_proof_path": 0,
+        "vendor_quotations.document_path": 0,
+        "payments.proof_of_payment": 0
+    },
+    "files_in_managed_directories": 122,
+    "files_by_directory": {
+        "inquiries": 60,
+        "po-documents": 32,
+        "payment_proofs": 30
+    },
+    "unmanaged_files_ignored": 1,
+    "referenced_paths": 0,
+    "orphan_candidates_older_than_min_age": 118,
+    "orphan_candidates_by_directory": {
+        "inquiries": 58,
+        "po-documents": 31,
+        "payment_proofs": 29
+    },
+    "unreferenced_but_too_recent": 4,
+    "missing_files_referenced_by_database": 0,
+    "shared_paths_referenced_by_more_than_one_row": 0,
+    "abnormal_stored_paths": 0,
+    "bytes_in_orphan_candidates": 12525276
+}

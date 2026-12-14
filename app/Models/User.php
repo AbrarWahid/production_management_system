@@ -45,9 +45,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(Inquiry::class, 'customer_id');
     }
-
-    public function serviceRequests()
-    {
-        return $this->hasMany(ServiceRequest::class);
-    }
 }

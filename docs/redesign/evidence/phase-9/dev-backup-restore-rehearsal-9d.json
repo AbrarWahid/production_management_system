@@ -1,0 +1,297 @@
+{
+    "started_at": "2026-12-09T03:48:23+00:00",
+    "source": {
+        "db": "production_management",
+        "pg_version": "18.7 (Ubuntu 18.7-0ubuntu0.26.04.1)",
+        "tables": 20,
+        "migrations": 31
+    },
+    "backup": {
+        "file": "~/pms-backups/production_management-pre-cp9b-20261209-034823.dump",
+        "exit": 0,
+        "stderr": "",
+        "size_bytes": 54427,
+        "mode": "600",
+        "sha256": "09a8a8a766747756f02351cba03af934caa507fbf1fbd3d3d9bf45f3d20b1780",
+        "snapshot_used": true
+    },
+    "toc": {
+        "exit": 0,
+        "entries": 149,
+        "table_data_entries": 20,
+        "missing_important_tables": []
+    },
+    "dump_contents": {
+        "fk_rules": {
+            "up": [
+                "CASCADE",
+                "CASCADE",
+                "CASCADE",
+                "CASCADE",
+                "CASCADE"
+            ],
+            "doc": [
+                "RESTRICT",
+                "RESTRICT",
+                "RESTRICT",
+                "RESTRICT"
+            ],
+            "vendor": [
+                "RESTRICT",
+                "RESTRICT"
+            ]
+        },
+        "migrations": 31,
+        "7c": true,
+        "8e": true,
+        "9b": false
+    },
+    "restore": {
+        "exit": 0,
+        "stderr": ""
+    },
+    "comparison": {
+        "tables": 20,
+        "columns": 174,
+        "constraints": 139,
+        "indexes": 38,
+        "sequences": 15,
+        "rows": {
+            "cache": 0,
+            "cache_locks": 0,
+            "delivery_orders": 0,
+            "failed_jobs": 0,
+            "inquiries": 0,
+            "invoices": 0,
+            "job_batches": 0,
+            "job_sheets": 0,
+            "jobs": 0,
+            "migrations": 31,
+            "outbound_pos": 0,
+            "password_reset_tokens": 0,
+            "payments": 0,
+            "purchase_orders": 0,
+            "quotations": 0,
+            "receipts": 0,
+            "sessions": 4,
+            "users": 11,
+            "vendor_quotations": 0,
+            "vendors": 2
+        }
+    },
+    "cleanup": {
+        "all_checks_passed": true,
+        "marker_matches": true,
+        "active_connections": 0,
+        "dropped": true
+    },
+    "checks": [
+        {
+            "check": "sumber: 31 migration, 7C & 8E tercatat, 9B belum, FK hulu CASCADE ×5, FK dokumen & vendor RESTRICT ×6, unique 5B ada, tanpa orphan",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "pg_dump exit 0 tanpa stderr",
+            "pass": true,
+            "detail": ""
+        },
+        {
+            "check": "file tidak kosong & mode 600",
+            "pass": true,
+            "detail": [
+                54427,
+                "600"
+            ]
+        },
+        {
+            "check": "pg_restore --list berhasil",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "TOC memuat tabel penting (TABLE + TABLE DATA)",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "TOC memuat kedua FK vendor",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "TOC memuat kedua unique CP5B",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "TOC memuat keempat FK dokumen",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "TOC memuat kelima FK hulu",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "dump: FK hulu CASCADE ×5, FK dokumen RESTRICT ×4, FK vendor RESTRICT ×2",
+            "pass": true,
+            "detail": {
+                "up": [
+                    "CASCADE",
+                    "CASCADE",
+                    "CASCADE",
+                    "CASCADE",
+                    "CASCADE"
+                ],
+                "doc": [
+                    "RESTRICT",
+                    "RESTRICT",
+                    "RESTRICT",
+                    "RESTRICT"
+                ],
+                "vendor": [
+                    "RESTRICT",
+                    "RESTRICT"
+                ]
+            }
+        },
+        {
+            "check": "dump: 31 migration, 7C & 8E tercatat, 9B belum, identik dengan sumber",
+            "pass": true,
+            "detail": 31
+        },
+        {
+            "check": "TOC tidak memuat kata sandi sebagai token mandiri",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "database scratch belum ada sebelum dibuat",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "pg_restore exit 0 tanpa error SQL",
+            "pass": true,
+            "detail": ""
+        },
+        {
+            "check": "schema identik: tables",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "schema identik: columns",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "schema identik: indexes",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "schema identik: sequences",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "schema identik: constraints (selisih hanya normalisasi teks PostgreSQL)",
+            "pass": true,
+            "detail": {
+                "normalised": [
+                    "outbound_pos_payment_status_check"
+                ],
+                "unexplained": []
+            }
+        },
+        {
+            "check": "data identik (jumlah baris + md5) untuk semua tabel",
+            "pass": true,
+            "detail": []
+        },
+        {
+            "check": "tabel vendors pulih",
+            "pass": true,
+            "detail": 2
+        },
+        {
+            "check": "tabel vendor_quotations pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel outbound_pos pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel job_sheets pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel delivery_orders pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel invoices pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel receipts pulih",
+            "pass": true,
+            "detail": 0
+        },
+        {
+            "check": "tabel migrations pulih",
+            "pass": true,
+            "detail": 31
+        },
+        {
+            "check": "migration repository identik (31; 7C & 8E tercatat; 9B belum)",
+            "pass": true,
+            "detail": 31
+        },
+        {
+            "check": "FK vendor RESTRICT di hasil restore",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "FK dokumen RESTRICT ×4 di hasil restore",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "FK hulu CASCADE ×5 di hasil restore",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "tanpa orphan di hasil restore",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "unique CP5B ada di hasil restore",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "database scratch dihapus dan tidak ada lagi",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "database development tetap ada",
+            "pass": true,
+            "detail": null
+        }
+    ],
+    "finished_at": "2026-12-09T03:48:23+00:00"
+}

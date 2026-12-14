@@ -1,0 +1,42 @@
+{
+    "variant": "sharedLock on users; no other change",
+    "first_wait": {
+        "pid": 38633,
+        "wait_event": "advisory",
+        "blockers": "{38627}"
+    },
+    "second_finished_before_release": true,
+    "first": {
+        "action": "create",
+        "authenticated_before_lock": true,
+        "held_at": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+        "http": 500,
+        "location": null,
+        "status": null,
+        "account_error": null,
+        "sqlstate": "23505",
+        "guest": false,
+        "session_auth_id": 10,
+        "session_id_changed": false,
+        "csrf_changed": false,
+        "old_session_exists": true,
+        "new_session_saved": true
+    },
+    "second": {
+        "action": "create",
+        "authenticated_before_lock": true,
+        "held_at": null,
+        "http": 302,
+        "location": "http://localhost/inquiries",
+        "status": "Inquiry berhasil dibuat.",
+        "account_error": null,
+        "sqlstate": null,
+        "guest": false,
+        "session_auth_id": 10,
+        "session_id_changed": false,
+        "csrf_changed": false,
+        "old_session_exists": true,
+        "new_session_saved": true
+    },
+    "inquiry_count": 1
+}

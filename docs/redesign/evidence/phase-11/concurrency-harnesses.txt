@@ -1,0 +1,8 @@
+Phase 11 — PostgreSQL concurrency harnesses (isolated production_management_test, reliability.php, 1 run each)
+run.php: PASS 21/21 (19.5 s, leftover workers 0, sessions 0)
+inquiry-edit-race.php: PASS 7/7 (4 s, leftover workers 0, sessions 0)
+document-number-race.php: PASS 13/13 (13.8 s, leftover workers 0, sessions 0)
+manual-number-race.php: PASS 7/7 (4.5 s, leftover workers 0, sessions 0)
+invoice-payment-race.php: PASS 8/8 (5.3 s, leftover workers 0, sessions 0)
+vendor-po-lifecycle-race.php: PASS 9/9 (7.2 s, leftover workers 0, sessions 0)
+one-to-one-constraint-race.php: PASS 9/9 (6.5 s, leftover workers 0, sessions 0)

@@ -1,0 +1,108 @@
+{
+    "baseline": {
+        "7c_batch": null,
+        "5b_batch": 2,
+        "vendor_fks": [
+            "CASCADE",
+            "CASCADE"
+        ],
+        "unique_5b": 2
+    },
+    "results": [
+        {
+            "check": "S1 7C sendiri di batch terakhir: rollback --path mengembalikan 7C saja",
+            "pass": true,
+            "detail": {
+                "state": {
+                    "7c_batch": null,
+                    "5b_batch": 2,
+                    "vendor_fks": [
+                        "CASCADE",
+                        "CASCADE"
+                    ],
+                    "unique_5b": 2
+                },
+                "output": "INFO Rolling back migrations. 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 5.46ms DONE"
+            }
+        },
+        {
+            "check": "S2 7C berbagi batch dengan 5B: hanya 7C di-rollback, 5B tetap tercatat & unique tetap",
+            "pass": true,
+            "detail": {
+                "shared": {
+                    "7c_batch": 2,
+                    "5b_batch": 2,
+                    "vendor_fks": [
+                        "RESTRICT",
+                        "RESTRICT"
+                    ],
+                    "unique_5b": 2
+                },
+                "after": {
+                    "7c_batch": null,
+                    "5b_batch": 2,
+                    "vendor_fks": [
+                        "CASCADE",
+                        "CASCADE"
+                    ],
+                    "unique_5b": 2
+                },
+                "output": "INFO Rolling back migrations. 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 5.74ms DONE 2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts Migration not found"
+            }
+        },
+        {
+            "check": "S3 7C bukan batch terakhir: rollback --path TIDAK mengembalikan apa pun (exit 0, \"Migration not found\")",
+            "pass": true,
+            "detail": {
+                "before": {
+                    "7c_batch": 3,
+                    "5b_batch": 4,
+                    "vendor_fks": [
+                        "RESTRICT",
+                        "RESTRICT"
+                    ],
+                    "unique_5b": 2
+                },
+                "after": {
+                    "7c_batch": 3,
+                    "5b_batch": 4,
+                    "vendor_fks": [
+                        "RESTRICT",
+                        "RESTRICT"
+                    ],
+                    "unique_5b": 2
+                },
+                "output": "INFO Rolling back migrations. 2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts Migration not found"
+            }
+        },
+        {
+            "check": "S3 dengan --batch=<batch 7C>: hanya 7C di-rollback, 5B tetap",
+            "pass": true,
+            "detail": {
+                "after": {
+                    "7c_batch": null,
+                    "5b_batch": 4,
+                    "vendor_fks": [
+                        "CASCADE",
+                        "CASCADE"
+                    ],
+                    "unique_5b": 2
+                },
+                "output": "INFO Rolling back migrations. 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete ....... 6.81ms DONE"
+            }
+        },
+        {
+            "check": "baseline dipulihkan",
+            "pass": true,
+            "detail": {
+                "7c_batch": null,
+                "5b_batch": 4,
+                "vendor_fks": [
+                    "CASCADE",
+                    "CASCADE"
+                ],
+                "unique_5b": 2
+            }
+        }
+    ]
+}

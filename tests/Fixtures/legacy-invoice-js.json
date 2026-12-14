@@ -1,0 +1,308 @@
+{
+ "tanpa diskon": {
+  "input": {
+   "products": [
+    {
+     "total_price": 6250000
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 6250000,
+   "dpp": 5729166.67,
+   "tax_ppn": 687500,
+   "grand_total": 6937500,
+   "dpp_s": "5729166.67",
+   "tax_ppn_s": "687500.00",
+   "grand_total_s": "6937500.00"
+  }
+ },
+ "diskon positif + DP 30%": {
+  "input": {
+   "products": [
+    {
+     "total_price": 6250000
+    }
+   ],
+   "down_payment": 1875000,
+   "discount": 100000,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 6250000,
+   "dpp": 4010416.67,
+   "tax_ppn": 481250,
+   "grand_total": 4956250,
+   "dpp_s": "4010416.67",
+   "tax_ppn_s": "481250.00",
+   "grand_total_s": "4956250.00"
+  }
+ },
+ "DP penuh + ongkir": {
+  "input": {
+   "products": [
+    {
+     "total_price": 6250000
+    }
+   ],
+   "down_payment": 6250000,
+   "discount": 0,
+   "shipping_cost": 150000
+  },
+  "expected": {
+   "sub_total": 6250000,
+   "dpp": 0,
+   "tax_ppn": 0,
+   "grand_total": 150000,
+   "dpp_s": "0.00",
+   "tax_ppn_s": "0.00",
+   "grand_total_s": "150000.00"
+  }
+ },
+ "ongkir positif": {
+  "input": {
+   "products": [
+    {
+     "total_price": 6250000
+    }
+   ],
+   "down_payment": 1875000,
+   "discount": 0,
+   "shipping_cost": 150000
+  },
+  "expected": {
+   "sub_total": 6250000,
+   "dpp": 4010416.67,
+   "tax_ppn": 481250,
+   "grand_total": 5006250,
+   "dpp_s": "4010416.67",
+   "tax_ppn_s": "481250.00",
+   "grand_total_s": "5006250.00"
+  }
+ },
+ "harga desimal": {
+  "input": {
+   "products": [
+    {
+     "total_price": 3703.5
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 3703.5,
+   "dpp": 3394.88,
+   "tax_ppn": 407.38,
+   "grand_total": 4110.89,
+   "dpp_s": "3394.88",
+   "tax_ppn_s": "407.38",
+   "grand_total_s": "4110.89"
+  }
+ },
+ "multi baris desimal": {
+  "input": {
+   "products": [
+    {
+     "total_price": 1234.565
+    },
+    {
+     "total_price": 0.1
+    },
+    {
+     "total_price": 0.2
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 1234.865,
+   "dpp": 1131.96,
+   "tax_ppn": 135.84,
+   "grand_total": 1370.7,
+   "dpp_s": "1131.96",
+   "tax_ppn_s": "135.84",
+   "grand_total_s": "1370.70"
+  }
+ },
+ "tie toFixed 1.005-like": {
+  "input": {
+   "products": [
+    {
+     "total_price": 9.136363636363635
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 9.136363636363635,
+   "dpp": 8.37,
+   "tax_ppn": 1,
+   "grand_total": 10.14,
+   "dpp_s": "8.37",
+   "tax_ppn_s": "1.00",
+   "grand_total_s": "10.14"
+  }
+ },
+ "DP string input": {
+  "input": {
+   "products": [
+    {
+     "total_price": 4560000
+    }
+   ],
+   "down_payment": "1368000",
+   "discount": "0",
+   "shipping_cost": "25000.5"
+  },
+  "expected": {
+   "sub_total": 4560000,
+   "dpp": 2926000,
+   "tax_ppn": 351120,
+   "grand_total": 3568120.5,
+   "dpp_s": "2926000.00",
+   "tax_ppn_s": "351120.00",
+   "grand_total_s": "3568120.50"
+  }
+ },
+ "DP melebihi subtotal": {
+  "input": {
+   "products": [
+    {
+     "total_price": 1000000
+    }
+   ],
+   "down_payment": 1500000,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 1000000,
+   "dpp": 0,
+   "tax_ppn": 0,
+   "grand_total": -500000,
+   "dpp_s": "0.00",
+   "tax_ppn_s": "0.00",
+   "grand_total_s": "-500000.00"
+  }
+ },
+ "diskon negatif": {
+  "input": {
+   "products": [
+    {
+     "total_price": 1000000
+    }
+   ],
+   "down_payment": 0,
+   "discount": -50000,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 1000000,
+   "dpp": 916666.67,
+   "tax_ppn": 110000,
+   "grand_total": 1060000,
+   "dpp_s": "916666.67",
+   "tax_ppn_s": "110000.00",
+   "grand_total_s": "1060000.00"
+  }
+ },
+ "nilai besar": {
+  "input": {
+   "products": [
+    {
+     "total_price": 9000000000000
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 9000000000000,
+   "dpp": 8250000000000,
+   "tax_ppn": 990000000000,
+   "grand_total": 9990000000000,
+   "dpp_s": "8250000000000.00",
+   "tax_ppn_s": "990000000000.00",
+   "grand_total_s": "9990000000000.00"
+  }
+ },
+ "total_price string": {
+  "input": {
+   "products": [
+    {
+     "total_price": "185000"
+    },
+    {
+     "total_price": "1250000.5"
+    }
+   ],
+   "down_payment": "0",
+   "discount": "0",
+   "shipping_cost": "0"
+  },
+  "expected": {
+   "sub_total": 1435000.5,
+   "dpp": 1315417.13,
+   "tax_ppn": 157850.05,
+   "grand_total": 1592850.55,
+   "dpp_s": "1315417.13",
+   "tax_ppn_s": "157850.05",
+   "grand_total_s": "1592850.55"
+  }
+ },
+ "kombinasi": {
+  "input": {
+   "products": [
+    {
+     "total_price": 1450000
+    },
+    {
+     "total_price": 980000.25
+    }
+   ],
+   "down_payment": 729000.5,
+   "discount": 33333.33,
+   "shipping_cost": 12345.67
+  },
+  "expected": {
+   "sub_total": 2430000.25,
+   "dpp": 1559249.77,
+   "tax_ppn": 187109.97,
+   "grand_total": 1933788.72,
+   "dpp_s": "1559249.77",
+   "tax_ppn_s": "187109.97",
+   "grand_total_s": "1933788.72"
+  }
+ },
+ "nol": {
+  "input": {
+   "products": [
+    {
+     "total_price": 0
+    }
+   ],
+   "down_payment": 0,
+   "discount": 0,
+   "shipping_cost": 0
+  },
+  "expected": {
+   "sub_total": 0,
+   "dpp": 0,
+   "tax_ppn": 0,
+   "grand_total": 0,
+   "dpp_s": "0.00",
+   "tax_ppn_s": "0.00",
+   "grand_total_s": "0.00"
+  }
+ }
+}

@@ -1,9 +1,8 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
+import { Input } from '@/components/system/Input';
+import Button from '@/components/system/Button';
+import { AuthField, AuthHeader } from '@/components/auth/AuthKit';
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -21,34 +20,13 @@ export default function ConfirmPassword() {
     return (
         <GuestLayout>
             <Head title="Confirm Password" />
+            <AuthHeader eyebrow="Area aman" title="Konfirmasi Kata Sandi" description="Ini adalah area aman aplikasi. Konfirmasikan kata sandi Anda sebelum melanjutkan." />
 
-            <div className="mb-4 text-sm text-gray-600">
-                This is a secure area of the application. Please confirm your
-                password before continuing.
-            </div>
-
-            <form onSubmit={submit}>
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        isFocused={true}
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
-                    </PrimaryButton>
-                </div>
+            <form onSubmit={submit} className="space-y-5">
+                <AuthField id="password" label="Kata Sandi" error={errors.password}>
+                    <Input type="password" name="password" value={data.password} autoComplete="current-password" autoFocus onChange={(e) => setData('password', e.target.value)} />
+                </AuthField>
+                <Button className="h-12 w-full text-base" size="lg" type="submit" loading={processing}>Konfirmasi</Button>
             </form>
         </GuestLayout>
     );

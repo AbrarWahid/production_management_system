@@ -1,20 +1,11 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Loader2, CheckCircle2, XCircle, FileText, Banknote, HelpCircle, User } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Printer, XCircle } from 'lucide-react';
+import Dialog from '@/components/system/Dialog';
+import { DateText, DocNumber, Money, PageHeader, Section, StatusBadge } from '@/components/system';
+import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 export default function Show({ quotation }) {
@@ -40,341 +31,189 @@ export default function Show({ quotation }) {
         });
     };
 
+    const pending = quotation.status === 'pending_customer_approval';
+    const products = quotation.products && quotation.products.length > 0 ? quotation.products : null;
+    const req = <><span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></>;
+    const fieldError = (key) => errors[key] && <p id={`${key}-error`} role="alert" className="text-body-sm text-status-danger-fg">{errors[key]}</p>;
+
     return (
-        <CustomerLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Detail Penawaran Harga</h2>
-                    <div className="flex items-center gap-3">
-                        <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer">
-                            <Button variant="outline" size="sm" className="gap-2 text-primary border-primary/20 hover:bg-primary/10 rounded-xl">
-                                <FileText className="w-4 h-4" />
-                                Lihat Format Cetak
-                            </Button>
-                        </a>
-                        <Link href={route('quotations.index')}>
-                            <Button variant="outline" size="sm" className="gap-2 rounded-xl">
-                                <ArrowLeft className="w-4 h-4" />
-                                Kembali
-                            </Button>
-                        </Link>
+        <CustomerLayout>
+            <Head title={`Detail Penawaran Harga ${quotation.quotation_number || quotation.id}`} />
+
+            <div className={cn('space-y-stack', pending && 'pb-40 md:pb-0')}>
+                <PageHeader
+                    eyebrow={<span className="inline-flex flex-wrap items-center gap-2">Langkah 2 · Penawaran · Ref RFQ <DocNumber value={quotation.inquiry?.document_number} /></span>}
+                    title="Detail Penawaran Harga"
+                    description={<>Untuk <span className="font-medium text-ink">{quotation.inquiry?.customer?.name}</span> · Proyek {quotation.inquiry?.request_type}</>}
+                    actions={
+                        <>
+                            <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+                                <Printer aria-hidden="true" /> Cetak
+                            </a>
+                            <Link href={route('quotations.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+                                <ArrowLeft aria-hidden="true" /> Kembali
+                            </Link>
+                        </>
+                    }
+                />
+
+                <dl className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="space-y-1.5 bg-surface p-4"><dt className="eyebrow text-ink-muted">No. Quotation</dt><dd className="text-heading-3"><DocNumber value={quotation.quotation_number} /></dd></div>
+                    <div className="space-y-1.5 bg-surface p-4"><dt className="eyebrow text-ink-muted">Status Penawaran</dt><dd><StatusBadge domain="quotation" value={quotation.status} audience="customer" /></dd></div>
+                    <div className="space-y-1.5 bg-surface p-4"><dt className="eyebrow text-ink-muted">Tanggal Terbit</dt><dd className="text-body font-medium text-ink"><DateText value={quotation.created_at} format="long" /></dd></div>
+                    <div className="space-y-1.5 bg-surface p-4"><dt className="eyebrow text-ink-muted">Total Penawaran</dt><dd className="text-heading-2 text-ink"><Money value={quotation.total_amount} /></dd></div>
+                </dl>
+
+                <Section title="Produk / Layanan" icon={FileText} description="Rincian pekerjaan dan harga yang ditawarkan.">
+                    {products ? (
+                        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+                            <ol className="divide-y divide-line">
+                                {products.map((product, index) => (
+                                    <li key={index} className="grid gap-3 p-4 sm:grid-cols-[2rem_minmax(0,1fr)_auto] sm:items-start">
+                                        <span aria-hidden="true" className="numeric text-body-sm text-ink-muted">{String(index + 1).padStart(2, '0')}</span>
+                                        <div className="min-w-0 space-y-1">
+                                            <p className="font-medium text-ink">{product.name}</p>
+                                            <p className="text-body-sm text-ink-muted">Material: {product.material || '-'} · Qty <span className="numeric">{product.quantity}</span> × <Money value={product.unit_price} /></p>
+                                        </div>
+                                        <p className="text-right text-body font-medium text-ink"><span className="sr-only">Total baris: </span><Money value={product.total_price} /></p>
+                                    </li>
+                                ))}
+                            </ol>
+                            <div className="flex items-center justify-between gap-4 border-t border-line bg-canvas p-4">
+                                <span className="font-medium text-ink">Total Penawaran</span>
+                                <span className="text-heading-2 text-ink"><Money value={quotation.total_amount} /></span>
+                            </div>
+                        </div>
+                    ) : (
+                        <p className="rounded-lg border border-line bg-surface p-4 text-body-sm text-ink-secondary whitespace-pre-line">{quotation.calculation_details || 'Tidak ada detail produk.'}</p>
+                    )}
+                </Section>
+
+                {(quotation.notes || quotation.payment_terms) && (
+                    <div className="grid gap-panel-gap md:grid-cols-2">
+                        {quotation.notes && (
+                            <section aria-labelledby="catatan" className="space-y-2 rounded-xl border border-line bg-surface p-5">
+                                <h2 id="catatan" className="eyebrow text-ink-muted">Catatan</h2>
+                                <p className="whitespace-pre-line text-body-sm text-ink">{quotation.notes}</p>
+                            </section>
+                        )}
+                        {quotation.payment_terms && (
+                            <section aria-labelledby="syarat" className="space-y-2 rounded-xl border border-line bg-surface p-5">
+                                <h2 id="syarat" className="eyebrow text-ink-muted">Syarat Pembayaran</h2>
+                                <p className="whitespace-pre-line text-body-sm text-ink">{quotation.payment_terms}</p>
+                            </section>
+                        )}
                     </div>
-                </div>
-            }
-        >
-            <Head title={`Quotation #${quotation.quotation_number || quotation.id}`} />
+                )}
 
-            <div className="py-8">
-                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Invoice-like Card */}
-                    <Card className="border-none shadow-xl rounded-2xl overflow-hidden relative bg-white">
-                        {/* Decorative top border */}
-                        <div className="h-3 w-full bg-primary" />
-                        
-                        <CardHeader className="pb-8 pt-10 px-8 sm:px-12 flex flex-col md:flex-row md:justify-between border-b border-slate-100 gap-6">
-                            <div>
-                                <CardTitle className="text-4xl text-slate-900 font-extrabold tracking-tight mb-2">QUOTATION</CardTitle>
-                                <CardDescription className="text-base text-slate-500 font-medium">
-                                    Dokumen Penawaran Resmi POLMAN
-                                </CardDescription>
-                                {quotation.quotation_number && (
-                                    <div className="mt-5 font-mono text-sm px-4 py-1.5 bg-slate-100 text-slate-700 inline-block rounded-lg border border-slate-200 shadow-inner font-semibold">
-                                        No. {quotation.quotation_number}
-                                    </div>
-                                )}
-                            </div>
-                            <div className="text-left md:text-right">
-                                <p className="text-sm font-semibold text-slate-400 tracking-wider uppercase mb-2">Status Penawaran</p>
-                                {quotation.status === 'pending_customer_approval' && (
-                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-yellow-100 text-yellow-800 border border-yellow-200">
-                                        Menunggu Persetujuan
-                                    </span>
-                                )}
-                                {quotation.status === 'approved' && (
-                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-primary/10 text-primary border border-primary/20">
-                                        Disetujui
-                                    </span>
-                                )}
-                                {quotation.status === 'rejected' && (
-                                    <span className="inline-flex items-center px-4 py-2 rounded-xl text-sm font-bold shadow-sm bg-red-100 text-red-800 border border-red-200">
-                                        Ditolak
-                                    </span>
-                                )}
-                            </div>
-                        </CardHeader>
-                        
-                        <CardContent className="p-8 sm:p-12 space-y-12">
-                            {/* Proyek Info */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 bg-slate-50 p-8 rounded-2xl border border-slate-100 shadow-sm">
-                                <div>
-                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                                        <User className="w-4 h-4" /> Ditujukan Kepada
-                                    </h4>
-                                    <p className="text-slate-900 font-bold text-2xl mb-1">{quotation.inquiry?.customer?.name}</p>
-                                    <p className="text-slate-600 font-medium mt-2"><span className="text-slate-400">Ref RFQ:</span> {quotation.inquiry?.document_number}</p>
-                                    <p className="text-slate-600 font-medium mt-1"><span className="text-slate-400">Proyek:</span> {quotation.inquiry?.request_type}</p>
-                                </div>
-                                <div className="md:text-right">
-                                    <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Tanggal Terbit</h4>
-                                    <p className="text-slate-900 font-bold text-lg bg-white inline-block px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
-                                        {new Date(quotation.created_at).toLocaleDateString('id-ID', {
-                                            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-                                        })}
-                                    </p>
-                                </div>
-                            </div>
+                <section aria-labelledby="keputusan" className="space-y-4 rounded-xl border border-line bg-surface p-5 sm:p-6">
+                    <h2 id="keputusan" className="text-heading-3 text-ink">Keputusan Penawaran</h2>
 
-                            {/* Rincian Produk */}
-                            <div>
-                                <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-                                    <FileText className="w-4 h-4" /> Rincian Kalkulasi Harga
-                                </h4>
-                                
-                                {quotation.products && quotation.products.length > 0 ? (
-                                    <div className="overflow-x-auto border border-slate-200 rounded-2xl shadow-sm">
-                                        <table className="w-full text-sm text-left">
-                                            <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
-                                                <tr>
-                                                    <th className="px-6 py-5 font-bold w-12">No</th>
-                                                    <th className="px-6 py-5 font-bold">Produk / Layanan</th>
-                                                    <th className="px-6 py-5 font-bold">Material</th>
-                                                    <th className="px-6 py-5 font-bold text-right">Qty</th>
-                                                    <th className="px-6 py-5 font-bold text-right">Harga Satuan</th>
-                                                    <th className="px-6 py-5 font-bold text-right">Total</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-slate-100 bg-white">
-                                                {quotation.products.map((product, index) => (
-                                                    <tr key={index} className="hover:bg-primary/5 transition-colors">
-                                                        <td className="px-6 py-5 text-slate-500 font-medium">{index + 1}</td>
-                                                        <td className="px-6 py-5 font-bold text-slate-900">{product.name}</td>
-                                                        <td className="px-6 py-5 text-slate-600 font-medium">{product.material || '-'}</td>
-                                                        <td className="px-6 py-5 text-slate-900 text-right font-bold">{product.quantity}</td>
-                                                        <td className="px-6 py-5 text-slate-600 text-right font-medium">
-                                                            Rp {Number(product.unit_price).toLocaleString('id-ID')}
-                                                        </td>
-                                                        <td className="px-6 py-5 font-bold text-slate-900 text-right">
-                                                            Rp {Number(product.total_price).toLocaleString('id-ID')}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                ) : (
-                                    <div className="bg-slate-50 p-6 rounded-xl border border-slate-100 font-mono text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
-                                        {quotation.calculation_details || "Tidak ada detail produk."}
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-4">
-                                {/* Catatan & Pembayaran */}
-                                <div className="space-y-6">
-                                    {quotation.notes && (
-                                        <div>
-                                            <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Catatan</h4>
-                                            <div className="text-slate-700 font-medium text-sm bg-primary/5 p-5 rounded-2xl border border-primary/20 whitespace-pre-wrap leading-relaxed shadow-inner">
-                                                {quotation.notes}
-                                            </div>
-                                        </div>
-                                    )}
-                                    {quotation.payment_terms && (
-                                        <div>
-                                            <h4 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Syarat Pembayaran</h4>
-                                            <div className="text-slate-700 font-medium text-sm bg-slate-50 p-5 rounded-2xl border border-slate-100 whitespace-pre-wrap leading-relaxed shadow-sm">
-                                                {quotation.payment_terms}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {/* Total Harga */}
-                                <div className="flex flex-col items-end justify-start pt-6 lg:pt-0 lg:border-t-0 border-t border-slate-100">
-                                    <div className="bg-slate-50 text-slate-900 p-8 rounded-2xl shadow-sm w-full max-w-sm ml-auto border border-slate-100">
-                                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-2">Total Penawaran</p>
-                                        <div className="flex items-center gap-4 mt-2">
-                                            <div className="p-3 bg-white text-primary rounded-xl shadow-sm border border-slate-100">
-                                                <Banknote className="w-8 h-8" />
-                                            </div>
-                                            <span className="text-3xl font-extrabold tracking-tight text-slate-900">
-                                                Rp {Number(quotation.total_amount).toLocaleString('id-ID')}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Action Buttons (Sticky Footer Style) */}
-                    {quotation.status === 'pending_customer_approval' && (
-                        <div className="mt-8 p-6 bg-white shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6 sticky bottom-8 z-20">
-                            <div className="flex items-center gap-4 w-full md:w-auto">
-                                <div className="p-3 rounded-2xl shadow-inner shrink-0 bg-primary/10 text-primary">
-                                    <HelpCircle className="w-6 h-6" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-900 uppercase tracking-wider mb-0.5">Keputusan Penawaran</p>
-                                    <p className="text-xs text-slate-500">
-                                        Tentukan apakah Anda menyetujui atau menolak penawaran harga ini.
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
-                                <Button 
-                                    variant="outline" 
+                    {pending && (
+                        <>
+                            <p className="text-body-sm text-ink-secondary">Tentukan apakah Anda menyetujui atau menolak penawaran harga ini.</p>
+                            <ul className="grid gap-3 text-body-sm sm:grid-cols-2">
+                                <li className="rounded-lg border border-line bg-canvas p-4"><span className="font-medium text-ink">Setujui:</span> <span className="text-ink-secondary">isi nomor PO Anda (wajib, unik) dan lampirkan dokumen bila ada. PO langsung diteruskan ke tim kami untuk dijadwalkan.</span></li>
+                                <li className="rounded-lg border border-line bg-canvas p-4"><span className="font-medium text-ink">Tolak:</span> <span className="text-ink-secondary">tuliskan alasan (wajib) agar tim DPB dapat merevisi penawaran.</span></li>
+                            </ul>
+                            <div className="fixed inset-x-0 bottom-0 z-20 flex flex-col-reverse gap-2 border-t sm:flex-row sm:gap-3 border-line bg-surface/95 p-3 backdrop-blur-md md:static md:z-auto md:justify-end md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                                <Button
+                                    variant="outline"
                                     size="lg"
+                                    className="h-11 w-full sm:w-auto sm:flex-1 md:flex-none"
                                     onClick={() => {
                                         setData('status', 'rejected');
                                         setIsConfirmReject(true);
                                     }}
                                     disabled={processing}
-                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 rounded-xl transition-all"
                                 >
-                                    {processing && data.status === 'rejected' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <XCircle className="w-5 h-5 mr-2" />}
-                                    Tolak Penawaran
+                                    <XCircle aria-hidden="true" /> Tolak Penawaran
                                 </Button>
-                                <Button 
+                                <Button
                                     size="lg"
+                                    className="h-11 w-full sm:w-auto sm:flex-1 md:flex-none"
                                     onClick={() => {
                                         setData('status', 'approved');
                                         setIsConfirmApprove(true);
                                     }}
                                     disabled={processing}
-                                    className="w-full sm:w-auto h-14 px-8 text-base font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md transition-all hover:scale-[1.02] active:scale-95"
                                 >
-                                    {processing && data.status === 'approved' ? <Loader2 className="w-5 h-5 mr-2 animate-spin" /> : <CheckCircle2 className="w-5 h-5 mr-2" />}
-                                    Setujui & Terbitkan PO
+                                    <CheckCircle2 aria-hidden="true" /> Setujui & Terbitkan PO
                                 </Button>
                             </div>
-                        </div>
+                        </>
                     )}
-                    
-                    {/* Status Message (If already acted upon) */}
+
                     {quotation.status === 'approved' && (
-                        <div className="p-6 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 bg-primary/5 border border-primary/20 mt-6">
-                            <p className="text-primary font-semibold flex items-center gap-3 text-lg">
-                                <CheckCircle2 className="w-6 h-6" /> Penawaran ini telah disetujui. Purchase Order (PO) telah diterbitkan.
-                            </p>
-                            <Link href={route('purchase-orders.index')}>
-                                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold shadow-sm">
-                                    Lihat Purchase Order
-                                </Button>
-                            </Link>
+                        <div className="flex flex-col gap-4 rounded-lg border border-status-success-line bg-status-success-bg p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="flex items-start gap-2 text-body-sm text-status-success-fg"><CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> Penawaran ini telah disetujui. Purchase Order (PO) telah diterbitkan.</p>
+                            <Link href={route('purchase-orders.index')} className={buttonClasses({ size: 'lg' })}>Lihat Purchase Order <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
                         </div>
                     )}
+
                     {quotation.status === 'rejected' && (
-                        <div className="p-6 rounded-2xl shadow-sm bg-red-50 border border-red-100 mt-6 space-y-2">
-                            <p className="text-red-800 font-semibold flex items-center gap-3 text-lg">
-                                <XCircle className="w-6 h-6 shrink-0" /> Anda telah menolak penawaran ini. Menunggu revisi dari tim DPB.
-                            </p>
-                            {quotation.rejection_reason && (
-                                <p className="text-sm text-red-700 pl-9">
-                                    <span className="font-semibold">Alasan Penolakan:</span> {quotation.rejection_reason}
-                                </p>
-                            )}
+                        <div className="space-y-2 rounded-lg border border-status-danger-line bg-status-danger-bg p-4 text-body-sm text-status-danger-fg">
+                            <p className="flex items-start gap-2"><XCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> Anda telah menolak penawaran ini. Menunggu revisi dari tim DPB.</p>
+                            {quotation.rejection_reason && <p><span className="font-medium">Alasan Penolakan:</span> {quotation.rejection_reason}</p>}
                         </div>
                     )}
-                </div>
+                </section>
             </div>
 
-            <AlertDialog open={isConfirmApprove} onOpenChange={(open) => {
+            <Dialog open={isConfirmApprove} onOpenChange={(open) => {
                 setIsConfirmApprove(open);
                 if (!open) clearErrors();
             }}>
-                <AlertDialogContent className="sm:max-w-md rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Terbitkan Purchase Order (PO)</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
+                    <Dialog.Header>
+                        <Dialog.Title>Terbitkan Purchase Order (PO)</Dialog.Title>
+                        <Dialog.Description>
                             Anda menyetujui total penawaran harga Rp {Number(quotation.total_amount).toLocaleString('id-ID')}. Silakan isi nomor Purchase Order Anda dan lampirkan dokumen jika ada.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    
-                    <div className="py-4 space-y-4">
+                        </Dialog.Description>
+                    </Dialog.Header>
+                    <div className="space-y-4">
                         <div className="space-y-2">
-                            <label htmlFor="po_number" className="text-sm font-medium">
-                                Nomor PO <span className="text-red-500">*</span>
-                            </label>
-                            <Input
-                                id="po_number"
-                                value={data.po_number}
-                                onChange={e => setData('po_number', e.target.value)}
-                                placeholder="Cth: PO/2026/08/001"
-                                className="w-full"
-                            />
-                            {errors.po_number && <p className="text-sm text-red-500 mt-1">{errors.po_number}</p>}
+                            <label htmlFor="po_number" className="text-body-sm font-medium text-ink">Nomor PO {req}</label>
+                            <Input id="po_number" aria-invalid={errors.po_number ? true : undefined} aria-describedby={errors.po_number ? 'po_number-error' : undefined} value={data.po_number} onChange={e => setData('po_number', e.target.value)} placeholder="Cth: PO/2026/08/001" className="h-11" />
+                            {fieldError('po_number')}
                         </div>
                         <div className="space-y-2">
-                            <label htmlFor="document" className="text-sm font-medium">
-                                Dokumen PO (Opsional)
-                            </label>
-                            <Input
-                                id="document"
-                                type="file"
-                                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-                                onChange={e => setData('document', e.target.files[0])}
-                                className="w-full"
-                            />
-                            {errors.document && <p className="text-sm text-red-500 mt-1">{errors.document}</p>}
-                            <p className="text-xs text-slate-500">Format: PDF, Word, atau Gambar (Maks 10MB)</p>
+                            <label htmlFor="document" className="text-body-sm font-medium text-ink">Dokumen PO (Opsional)</label>
+                            <Input id="document" aria-invalid={errors.document ? true : undefined} aria-describedby={['document-hint', errors.document && 'document-error'].filter(Boolean).join(' ')} type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" onChange={e => setData('document', e.target.files[0])} className="h-11 py-2" />
+                            <p id="document-hint" className="text-caption text-ink-muted">Format: PDF, Word, atau Gambar (Maks 10MB)</p>
+                            {fieldError('document')}
                         </div>
+                        <p className="rounded-md bg-canvas p-3 text-body-sm text-ink-secondary">Setelah diterbitkan, penawaran tidak dapat diubah dan PO Anda langsung diteruskan ke tim kami.</p>
                     </div>
-
-                    <AlertDialogFooter className="mt-6">
-                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <Button 
-                            onClick={() => handleAction('approved')} 
-                            disabled={processing} 
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-11 px-6 font-semibold"
-                        >
-                            {processing && data.status === 'approved' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    <Dialog.Footer>
+                        <Dialog.Close disabled={processing}>Batal</Dialog.Close>
+                        <Button onClick={() => handleAction('approved')} disabled={processing} loading={processing && data.status === 'approved'}>
                             Setujui & Terbitkan
                         </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                    </Dialog.Footer>
+                </Dialog>
 
-            <AlertDialog open={isConfirmReject} onOpenChange={(open) => {
+            <Dialog open={isConfirmReject} onOpenChange={(open) => {
                 setIsConfirmReject(open);
                 if (!open) clearErrors();
             }}>
-                <AlertDialogContent className="sm:max-w-md rounded-2xl">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Tolak Penawaran (Quotation)?</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-slate-600 mt-2">
+                    <Dialog.Header>
+                        <Dialog.Title>Tolak Penawaran (Quotation)?</Dialog.Title>
+                        <Dialog.Description>
                             Tuliskan alasan penolakan atau catatan negosiasi agar tim DPB dapat meninjau dan merevisi penawaran ini.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-
-                    <div className="py-4 space-y-2">
-                        <label htmlFor="rejection_reason" className="text-sm font-medium text-slate-900">
-                            Alasan Penolakan / Catatan Revisi <span className="text-red-500">*</span>
-                        </label>
-                        <Textarea
-                            id="rejection_reason"
-                            value={data.rejection_reason}
-                            onChange={e => setData('rejection_reason', e.target.value)}
-                            placeholder="Contoh: Harga satuan masih di atas budget, mohon peninjauan kembali..."
-                            className="w-full min-h-[100px] rounded-xl border-slate-200"
-                        />
-                        {errors.rejection_reason && <p className="text-sm text-red-500 mt-1">{errors.rejection_reason}</p>}
+                        </Dialog.Description>
+                    </Dialog.Header>
+                    <div className="space-y-2">
+                        <label htmlFor="rejection_reason" className="text-body-sm font-medium text-ink">Alasan Penolakan / Catatan Revisi {req}</label>
+                        <Textarea id="rejection_reason" aria-invalid={errors.rejection_reason ? true : undefined} aria-describedby={errors.rejection_reason ? 'rejection_reason-error' : undefined} value={data.rejection_reason} onChange={e => setData('rejection_reason', e.target.value)} placeholder="Contoh: Harga satuan masih di atas budget, mohon peninjauan kembali..." rows={4} />
+                        {fieldError('rejection_reason')}
                     </div>
-
-                    <AlertDialogFooter className="mt-4">
-                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <Button
-                            onClick={() => handleAction('rejected')}
-                            disabled={processing}
-                            className="rounded-xl h-11 px-6 font-semibold bg-red-600 hover:bg-red-700 text-white"
-                        >
-                            {processing && data.status === 'rejected' ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+                    <Dialog.Footer>
+                        <Dialog.Close disabled={processing}>Batal</Dialog.Close>
+                        <Button variant="danger" onClick={() => handleAction('rejected')} disabled={processing} loading={processing && data.status === 'rejected'}>
                             Ya, Tolak Penawaran
                         </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                    </Dialog.Footer>
+                </Dialog>
         </CustomerLayout>
     );
 }

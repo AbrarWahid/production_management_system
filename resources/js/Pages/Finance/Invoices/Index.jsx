@@ -1,18 +1,22 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Receipt, ArrowRight, CheckCircle2, User, FileText, Printer, Search } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { buttonClasses } from '@/components/system/Button';
+import { ArrowRight, FileText, Printer, Receipt, SearchX } from 'lucide-react';
+import DataTable from '@/components/system/DataTable';
+import { DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
+import { invoiceSettlementOf } from '@/lib/status';
 import { useState } from 'react';
 
 export default function Index({ pendingInvoices, completedInvoices }) {
     const { auth } = usePage().props;
     const isKetuaFinance = auth.user.role === 'ketua_finance';
     const [searchQuery, setSearchQuery] = useState('');
+    const [settlement, setSettlement] = useState('all');
+
+    const countOf = (value) => completedInvoices.filter((inv) => invoiceSettlementOf(inv.status) === value).length;
 
     const filteredInvoices = completedInvoices.filter(inv => {
+        if (settlement !== 'all' && invoiceSettlementOf(inv.status) !== settlement) return false;
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
         return (inv.invoice_number || '').toLowerCase().includes(q) ||
@@ -21,155 +25,126 @@ export default function Index({ pendingInvoices, completedInvoices }) {
     });
 
     return (
-        <AuthenticatedLayout
-            header={
-                <h2 className="font-semibold text-xl text-slate-800 leading-tight">Invoice</h2>
-            }
-        >
+        <AuthenticatedLayout>
             <Head title="Invoicing - Finance" />
 
-            <div className="py-8">
-                <div className="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Antrean Invoice (Job Sheet yang sudah di-DO) */}
-                    <div className="space-y-4">
-                        <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                            <FileText className="w-5 h-5 text-primary" />
-                            Antrean Invoice
-                        </h3>
-                        <div className="space-y-4">
-                            {pendingInvoices.length === 0 ? (
-                                <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                    <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                    <p className="text-slate-500 font-medium text-base">Belum ada Pesanan yang siap dibuatkan Invoice.</p>
-                                </div>
-                            ) : (
-                                <div className="space-y-4">
-                                    {pendingInvoices.map(job => (
-                                        <div key={job.id} className="group relative bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:border-primary/40 transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-6 overflow-hidden">
-                                            {/* Decorative Background Element */}
-                                            <div className="absolute top-1/2 -translate-y-1/2 -right-10 w-32 h-32 bg-primary/5 rounded-full blur-2xl transition-all duration-500 group-hover:bg-primary/10 group-hover:scale-150 pointer-events-none" />
-                                            
-                                            <div className="relative z-10 flex-1">
-                                                <div className="flex flex-wrap items-center gap-3 mb-2">
-                                                    <span className="font-semibold text-slate-900">{job.purchase_order?.quotation?.inquiry?.customer?.name}</span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                                                        Ref DO: {job.delivery_order?.do_number}
-                                                    </span>
-                                                    <span className="text-slate-300 hidden sm:inline">•</span>
-                                                    <span className="text-xs font-medium text-slate-400 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                                                        Ref PO: {job.purchase_order?.po_number}
-                                                    </span>
-                                                </div>
-                                                
-                                                <h4 className="text-lg font-bold text-slate-900 mb-1 leading-tight group-hover:text-primary transition-colors">
-                                                    {job.purchase_order?.quotation?.inquiry?.request_type}
-                                                </h4>
-                                                
-                                                <p className="text-sm text-slate-500 line-clamp-1 leading-relaxed">
-                                                    {job.purchase_order?.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
-                                                </p>
-                                            </div>
-                                            
-                                            <div className="relative z-10 shrink-0 md:pl-6 md:border-l md:border-slate-100 flex items-center justify-end w-full md:w-auto gap-3">
-                                                <a href={route('delivery-orders.print', job.delivery_order?.id)} target="_blank" rel="noreferrer" className="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 hover:border-slate-300 transition-all">
-                                                    <Printer className="w-4 h-4 text-slate-500" title="Lihat DO" />
-                                                </a>
-                                                {!isKetuaFinance && (
-                                                    <Link href={route('finance.invoices.create', job.id)} className="w-full md:w-auto">
-                                                        <Button size="sm" className="w-full md:w-auto gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm hover:shadow-md h-10 px-6 transition-all hover:scale-105 active:scale-95">
-                                                            Buat Invoice <ArrowRight className="w-4 h-4" />
-                                                        </Button>
-                                                    </Link>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
+            <div className="mx-auto max-w-content space-y-stack px-gutter py-8">
+                <PageHeader
+                    eyebrow="Finance"
+                    title="Invoice"
+                    description="Terbitkan tagihan untuk pesanan yang Surat Jalannya sudah terbit, lalu pantau status pelunasannya."
+                />
 
-                    {/* Riwayat Invoices */}
-                    <div className="space-y-4 pt-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <h3 className="font-semibold text-lg text-slate-900 flex items-center gap-2">
-                                <Receipt className="w-5 h-5 text-primary" />
-                                Riwayat Invoice
-                            </h3>
-                            <div className="relative w-full sm:w-64">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
-                                <Input 
-                                    type="search" 
-                                    placeholder="Cari No. Invoice/Customer..." 
-                                    className="pl-9 bg-white" 
-                                    value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                <Section title="Antrean Invoice" icon={FileText} description={`${pendingInvoices.length} pesanan siap dibuatkan Invoice`}>
+                    {pendingInvoices.length === 0 ? (
+                        <EmptyState icon={FileText} title="Belum ada Pesanan yang siap dibuatkan Invoice." />
+                    ) : (
+                        <div className="space-y-3">
+                            {pendingInvoices.map(job => (
+                                <QueueRow
+                                    key={job.id}
+                                    eyebrow={job.purchase_order?.quotation?.inquiry?.customer?.name}
+                                    meta={[
+                                        <>Ref DO: <DocNumber value={job.delivery_order?.do_number} /></>,
+                                        <>Ref PO: <DocNumber value={job.purchase_order?.po_number} /></>,
+                                    ]}
+                                    title={job.purchase_order?.quotation?.inquiry?.request_type}
+                                    description={job.purchase_order?.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
+                                    actions={
+                                        <>
+                                            <a
+                                                href={route('delivery-orders.print', job.delivery_order?.id)}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                aria-label={`Lihat Surat Jalan ${job.delivery_order?.do_number ?? ''}`}
+                                                className={buttonClasses({ variant: 'outline', size: 'icon-lg' })}
+                                            >
+                                                <Printer aria-hidden="true" />
+                                            </a>
+                                            {!isKetuaFinance && (
+                                                <Link href={route('finance.invoices.create', job.id)} className={buttonClasses({ size: 'lg' })}>
+                                                    Buat Invoice <ArrowRight aria-hidden="true" data-icon="inline-end" />
+                                                </Link>
+                                            )}
+                                        </>
+                                    }
                                 />
-                            </div>
+                            ))}
                         </div>
+                    )}
+                </Section>
 
-                        {completedInvoices.length === 0 ? (
-                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                <FileText className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                                <p className="text-slate-500 font-medium text-base">Belum ada Invoice yang diterbitkan.</p>
-                            </div>
-                        ) : filteredInvoices.length === 0 ? (
-                            <div className="p-10 text-center bg-white rounded-2xl border-2 border-slate-200 border-dashed">
-                                <p className="text-slate-500 font-medium text-base">Tidak ditemukan riwayat Invoice untuk pencarian tersebut.</p>
-                            </div>
-                        ) : (
-                            <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-                                <div className="overflow-x-auto">
-                                    <Table className="w-full caption-bottom text-sm min-w-3xl">
-                                        <TableHeader className="bg-slate-50/50">
-                                            <TableRow>
-                                                <TableHead className="font-semibold text-slate-600">Tujuan (Customer)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">No Invoice</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">No DO (Ref)</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Grand Total</TableHead>
-                                                <TableHead className="font-semibold text-slate-600">Status</TableHead>
-                                                <TableHead className="font-semibold text-slate-600 text-right">Aksi</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {filteredInvoices.map((inv) => (
-                                                <TableRow key={inv.id}>
-                                                    <TableCell className="font-bold text-primary">
-                                                        {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-600 font-semibold">
-                                                        {inv.invoice_number}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-500">
-                                                        {inv.job_sheet?.delivery_order?.do_number}
-                                                    </TableCell>
-                                                    <TableCell className="text-slate-900 font-bold">
-                                                        Rp {Number(inv.grand_total).toLocaleString('id-ID')}
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Badge className={`${
-                                                            inv.status === 'paid' ? 'bg-teal-400/10 text-teal-500 hover:bg-teal-400/20 border-transparent' : 'bg-orange-400/10 text-orange-500 hover:bg-orange-400/20 border-transparent'
-                                                        } shadow-none font-medium`}>
-                                                            {inv.status === 'paid' ? 'Lunas' : 'Belum Lunas'}
-                                                        </Badge>
-                                                    </TableCell>
-                                                    <TableCell className="text-right flex items-center justify-end gap-3 h-[60px]">
-                                                        <a href={route('invoices.print', inv.id)} target="_blank" rel="noreferrer">
-                                                            <Printer className="w-4 h-4 cursor-pointer text-slate-400 hover:text-blue-600 transition-colors inline-block" title="Cetak Invoice" />
-                                                        </a>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                </div>
+                <Section
+                    title="Riwayat Invoice"
+                    icon={Receipt}
+                    actions={
+                        <>
+                            <SegmentedFilter
+                                label="Filter status pelunasan"
+                                value={settlement}
+                                onChange={setSettlement}
+                                options={[
+                                    { value: 'all', label: 'Semua', count: completedInvoices.length },
+                                    { value: 'open', label: 'Belum Lunas', count: countOf('open') },
+                                    { value: 'paid', label: 'Lunas', count: countOf('paid') },
+                                ]}
+                            />
+                            <SearchField
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                                label="Cari invoice"
+                                placeholder="Cari No. Invoice/Customer..."
+                            />
+                        </>
+                    }
+                >
+                    {completedInvoices.length === 0 ? (
+                        <EmptyState icon={FileText} title="Belum ada Invoice yang diterbitkan." />
+                    ) : filteredInvoices.length === 0 ? (
+                        <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat Invoice untuk pencarian tersebut." />
+                    ) : (
+                        <div className="overflow-hidden rounded-lg border border-line bg-surface">
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>No Invoice</DataTable.Head>
+                                        <DataTable.Head>No DO (Ref)</DataTable.Head>
+                                        <DataTable.Head className="text-right">Grand Total</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
+                                    {filteredInvoices.map((inv) => (
+                                        <DataTable.Row key={inv.id}>
+                                            <DataTable.Cell className="font-medium text-ink">
+                                                {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}
+                                            </DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={inv.invoice_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={inv.job_sheet?.delivery_order?.do_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={inv.grand_total} /></DataTable.Cell>
+                                            <DataTable.Cell>
+                                                <StatusBadge domain="invoiceSettlement" value={invoiceSettlementOf(inv.status)} />
+                                            </DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
+                                                <a
+                                                    href={route('invoices.print', inv.id)}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    aria-label={`Cetak Invoice ${inv.invoice_number}`}
+                                                    className={buttonClasses({ variant: 'ghost', size: 'icon-sm' })}
+                                                >
+                                                    <Printer aria-hidden="true" />
+                                                </a>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
+                                    ))}
+                                </DataTable.Body>
+                            </DataTable>
+                        </div>
+                    )}
+                </Section>
             </div>
         </AuthenticatedLayout>
     );

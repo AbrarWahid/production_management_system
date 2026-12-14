@@ -1,0 +1,223 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "4/7",
+    "scenarios": {
+        "A": {
+            "claim": "Dua Inquiry, nomor kandidat sama: insert kedua menunggu entri unik pertama, retry, keduanya berhasil dengan nomor berbeda",
+            "pass": false,
+            "first_paused": {
+                "pid": 110566,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 110569,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "label": "a-1",
+                    "paused_after": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil dikirim ke Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "ms": 318,
+                    "number_attempts": 1
+                },
+                {
+                    "label": "a-2",
+                    "paused_after": null,
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "quotations_quotation_number_unique",
+                    "ms": 100,
+                    "number_attempts": 1
+                }
+            ],
+            "state": [
+                {
+                    "inquiry_id": 2,
+                    "quotation_number": "Q26.0002",
+                    "total_amount": "9999.99",
+                    "status": "pending_customer_approval"
+                }
+            ]
+        },
+        "B": {
+            "claim": "Reproduksi E3 11A (quotation pertama periode ini): keduanya berhasil, 0001 & 0002 (kode lama: 500 23505)",
+            "pass": false,
+            "first_paused": {
+                "pid": 110571,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 110573,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+            },
+            "responses": [
+                {
+                    "label": "b-1",
+                    "paused_after": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil dikirim ke Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "ms": 283,
+                    "number_attempts": 1
+                },
+                {
+                    "label": "b-2",
+                    "paused_after": null,
+                    "http": 500,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": "23505",
+                    "constraint": "quotations_quotation_number_unique",
+                    "ms": 94,
+                    "number_attempts": 1
+                }
+            ],
+            "state": [
+                {
+                    "inquiry_id": 4,
+                    "quotation_number": "Q26.0001",
+                    "total_amount": "9999.99",
+                    "status": "pending_customer_approval"
+                }
+            ]
+        },
+        "C": {
+            "claim": "Inquiry yang sama: request kedua menunggu lock Inquiry (10C), lalu mendapat respons terkontrol; tepat satu Quotation",
+            "pass": true,
+            "first_paused": {
+                "pid": 110575,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 110578,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update"
+            },
+            "responses": [
+                {
+                    "label": "c-1",
+                    "paused_after": "select * from \"inquiries\" where \"inquiries\".\"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil dikirim ke Customer.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "ms": 270,
+                    "number_attempts": 1
+                },
+                {
+                    "label": "c-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": null,
+                    "error": "Quotation untuk Inquiry ini sudah dibuat.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "ms": 101,
+                    "number_attempts": 0
+                }
+            ],
+            "state": [
+                {
+                    "inquiry_id": 6,
+                    "quotation_number": "Q26.0001",
+                    "total_amount": "9999.99",
+                    "status": "pending_customer_approval"
+                }
+            ]
+        },
+        "E": {
+            "claim": "Konflik nomor Quotation terus-menerus: 5 percobaan lalu 500 dengan 23505; tanpa Quotation parsial",
+            "pass": false,
+            "response": {
+                "label": "e",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "quotations_quotation_number_unique",
+                "ms": 40,
+                "number_attempts": 1
+            },
+            "state": []
+        },
+        "F1": {
+            "claim": "Error lain (23514): tidak dicoba ulang, 500 dengan SQLSTATE asli, tanpa Quotation",
+            "pass": true,
+            "response": {
+                "label": "f1",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23514",
+                "constraint": null,
+                "ms": 39,
+                "number_attempts": 1
+            },
+            "state": []
+        },
+        "F2": {
+            "claim": "23505 dari constraint lain: tidak dicoba ulang, 500 dengan SQLSTATE asli, tanpa Quotation",
+            "pass": true,
+            "response": {
+                "label": "f2",
+                "paused_after": null,
+                "http": 500,
+                "location": null,
+                "status": null,
+                "error": null,
+                "errors": null,
+                "sqlstate": "23505",
+                "constraint": "cp11f_other_unique",
+                "ms": 40,
+                "number_attempts": 1
+            },
+            "state": []
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa Inquiry dengan >1 Quotation, trigger uji terhapus",
+            "pass": true,
+            "inquiries_with_2_quotations": 0,
+            "triggers_left": 0
+        }
+    }
+}

@@ -1,0 +1,396 @@
+{
+  "database": "production_management_test",
+  "restrict_fks": 11,
+  "orphans": 0,
+  "deadlock": false,
+  "cleanup_rows_left": 0,
+  "scenarios": {
+    "E1": {
+      "claim": "Dua approval berbeda dengan nomor PO sama: yang kalah HTTP 500 (23505) dan file PO-nya tertinggal",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42327,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": {
+        "pid": 42329,
+        "wait_event_type": "Lock",
+        "wait_event": "transactionid",
+        "query": "insert into \"purchase_orders\" (\"quotation_id\", \"po_number\", \"document_path\", \"issued_date\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6) returning \"id\""
+      },
+      "responses": [
+        {
+          "label": "e1-1",
+          "paused_after": "insert into \"purchase_orders\" (\"quotation_id\", \"po_number\", \"document_path\", \"issued_date\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?) returning \"id\"",
+          "http": 302,
+          "location": "http://localhost/purchase-orders",
+          "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [
+            "po-documents/l4F07EozilCGdO0nncA9TLA3sLfLM3oqEM7ABkE5.pdf"
+          ],
+          "ms": 279
+        },
+        {
+          "label": "e1-2",
+          "paused_after": null,
+          "http": 500,
+          "location": null,
+          "status": null,
+          "error": null,
+          "errors": null,
+          "sqlstate": "23505",
+          "constraint": "purchase_orders_po_number_unique",
+          "files_on_disk": [
+            "po-documents/dfUJHqAt3nGA5uDTC9n2xYFWedMP1rlDUAKY4IfM.pdf"
+          ],
+          "ms": 479
+        }
+      ],
+      "state": {
+        "po_rows": [
+          1
+        ],
+        "q2_status": "pending_customer_approval",
+        "po_document_paths": [
+          "po-documents/l4F07EozilCGdO0nncA9TLA3sLfLM3oqEM7ABkE5.pdf"
+        ]
+      }
+    },
+    "E2a": {
+      "claim": "Inquiry dua customer berbeda saat belum ada RFQ tahun berjalan: satu HTTP 500 (23505), lampirannya tertinggal",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42331,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": "finished while first still paused",
+      "responses": [
+        {
+          "label": "e2a-1",
+          "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+          "http": 500,
+          "location": null,
+          "status": null,
+          "error": null,
+          "errors": null,
+          "sqlstate": "23505",
+          "constraint": "inquiries_document_number_unique",
+          "files_on_disk": [
+            "inquiries/bkfFIGfzbXzd5o8JQhN5z1Kc9li1jAJMwdISFqXX.pdf"
+          ],
+          "ms": 647
+        },
+        {
+          "label": "e2a-2",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost/inquiries",
+          "status": "Inquiry berhasil dibuat.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [
+            "inquiries/obfH0afJTTYDaX2zAEvqGB36mHABvJi370SQD8P3.pdf"
+          ],
+          "ms": 63
+        }
+      ],
+      "state": {
+        "numbers": {
+          "4": "RFQ26.0001"
+        },
+        "attachment_paths": [
+          "inquiries/obfH0afJTTYDaX2zAEvqGB36mHABvJi370SQD8P3.pdf"
+        ]
+      }
+    },
+    "E2b": {
+      "claim": "Inquiry dua customer berbeda saat RFQ sudah ada: penunggu memperoleh baris lama yang sama lalu HTTP 500 (23505)",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42337,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": {
+        "pid": 42339,
+        "wait_event_type": "Lock",
+        "wait_event": "transactionid",
+        "query": "select * from \"inquiries\" where \"document_number\"::text like $1 order by \"id\" desc limit 1 for update"
+      },
+      "responses": [
+        {
+          "label": "e2b-1",
+          "paused_after": "select * from \"inquiries\" where \"document_number\"::text like ? order by \"id\" desc limit 1 for update",
+          "http": 302,
+          "location": "http://localhost/inquiries",
+          "status": "Inquiry berhasil dibuat.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [
+            "inquiries/teuVPQNZ7jTXyWFyjv8If4KMEA5KeEUq11J0ztdQ.pdf"
+          ],
+          "ms": 280
+        },
+        {
+          "label": "e2b-2",
+          "paused_after": null,
+          "http": 500,
+          "location": null,
+          "status": null,
+          "error": null,
+          "errors": null,
+          "sqlstate": "23505",
+          "constraint": "inquiries_document_number_unique",
+          "files_on_disk": [
+            "inquiries/iLK4lyYFb1WKrghsPOMzw8ESlzHK5jejMbcfSqYZ.pdf"
+          ],
+          "ms": 412
+        }
+      ],
+      "state": {
+        "numbers": [
+          "RFQ26.0001",
+          "RFQ26.0002"
+        ]
+      }
+    },
+    "E3": {
+      "claim": "Dua Quotation DPB untuk Inquiry berbeda dengan nomor yang sama: satu HTTP 500 (23505)",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42341,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": {
+        "pid": 42343,
+        "wait_event_type": "Lock",
+        "wait_event": "transactionid",
+        "query": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning \"id\""
+      },
+      "responses": [
+        {
+          "label": "e3-1",
+          "paused_after": "insert into \"quotations\" (\"quotation_number\", \"products\", \"notes\", \"payment_terms\", \"total_amount\", \"status\", \"inquiry_id\", \"updated_at\", \"created_at\") values (?, ?, ?, ?, ?, ?, ?, ?, ?) returning \"id\"",
+          "http": 302,
+          "location": "http://localhost/dpb/quotations",
+          "status": "Quotation berhasil dikirim ke Customer.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 271
+        },
+        {
+          "label": "e3-2",
+          "paused_after": null,
+          "http": 500,
+          "location": null,
+          "status": null,
+          "error": null,
+          "errors": null,
+          "sqlstate": "23505",
+          "constraint": "quotations_quotation_number_unique",
+          "files_on_disk": [],
+          "ms": 454
+        }
+      ],
+      "state": {
+        "quotations": {
+          "7": "Q26.0001"
+        }
+      }
+    },
+    "E4": {
+      "claim": "Edit DPB atas model basi mengubah produk dan total Quotation yang baru disetujui dan sudah memiliki PO",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42346,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": "finished while first still paused",
+      "responses": [
+        {
+          "label": "e4-1",
+          "paused_after": "select count(*) as \"aggregate\" from \"quotations\" where \"quotation_number\" = ? and \"id\" <> ?",
+          "http": 302,
+          "location": "http://localhost/dpb/quotations",
+          "status": "Quotation berhasil diperbarui.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 275
+        },
+        {
+          "label": "e4-2",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost/purchase-orders",
+          "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 61
+        }
+      ],
+      "state": {
+        "status": "approved",
+        "total_amount": "1500000.00",
+        "products": [
+          {
+            "name": "Poros revisi",
+            "quantity": 2,
+            "material": null,
+            "unit_price": 750000,
+            "total_price": 1500000
+          }
+        ],
+        "po_rows": 1
+      }
+    },
+    "E5": {
+      "claim": "Dua tab bukti pelunasan + kuitansi Finance di antaranya: invoice yang sudah lunas kembali pending_verification walau kuitansi ada; bukti yang diverifikasi tidak lagi dirujuk",
+      "reproduced": true,
+      "first_paused": {
+        "pid": 42353,
+        "wait_event_type": "Lock",
+        "wait_event": "advisory",
+        "query": "select pg_advisory_xact_lock($1)"
+      },
+      "second": "finished while first still paused",
+      "responses": [
+        {
+          "label": "e5-1",
+          "paused_after": "select * from \"inquiries\" where \"inquiries\".\"id\" in (10)",
+          "http": 302,
+          "location": "http://localhost",
+          "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [
+            "payment_proofs/mWllZUek6BtGDODhO1BTAOmKlk0t8FbFjjWFkZcG.pdf",
+            "payment_proofs/yzLI9o5DHz7eIQAKHHXtzWWIYcbqgQTLvu5aepTw.pdf"
+          ],
+          "ms": 620
+        },
+        {
+          "label": "e5-2",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost",
+          "status": "Konfirmasi pembayaran berhasil dikirim dan menunggu verifikasi Finance.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [
+            "payment_proofs/yzLI9o5DHz7eIQAKHHXtzWWIYcbqgQTLvu5aepTw.pdf"
+          ],
+          "ms": 77
+        },
+        {
+          "label": "e5-3",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost/finance/receipts",
+          "status": "Kuitansi berhasil diterbitkan dan Invoice dinyatakan Lunas.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 62
+        }
+      ],
+      "state": {
+        "invoice_status": "pending_verification",
+        "receipts": 1,
+        "payment_proof_path": "payment_proofs/mWllZUek6BtGDODhO1BTAOmKlk0t8FbFjjWFkZcG.pdf",
+        "proof_files_on_disk": 2,
+        "unreferenced_proof_files": 1
+      }
+    },
+    "E6": {
+      "claim": "Feasibility dapat diubah menjadi rejected setelah PO; Job Sheet lalu terbit dengan execution_type \"rejected\" yang tidak masuk antrean PPC maupun Logistik",
+      "reproduced": true,
+      "responses": [
+        {
+          "label": "e6-feas",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost/dpb/inquiries",
+          "status": "Status kelayakan Inquiry berhasil diperbarui.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 54
+        },
+        {
+          "label": "e6-js",
+          "paused_after": null,
+          "http": 302,
+          "location": "http://localhost/dpb/job-sheets",
+          "status": "Job Sheet berhasil diregistrasi.",
+          "error": null,
+          "errors": null,
+          "sqlstate": null,
+          "constraint": null,
+          "files_on_disk": [],
+          "ms": 65
+        }
+      ],
+      "state": {
+        "execution_type": "rejected",
+        "in_ppc_index": false,
+        "in_logistik_vendor_queue": false,
+        "po_count": 1
+      }
+    },
+    "E7": {
+      "claim": "Nominal PO Vendor di atas decimal(15,2) lolos validasi dan menjadi HTTP 500 (22003), tanpa data parsial",
+      "reproduced": true,
+      "response": {
+        "label": "e7",
+        "paused_after": null,
+        "http": 500,
+        "location": null,
+        "status": null,
+        "error": null,
+        "errors": null,
+        "sqlstate": "22003",
+        "constraint": null,
+        "files_on_disk": [],
+        "ms": 435
+      },
+      "state": {
+        "outbound_pos": 0,
+        "job_sheet_status": "pending"
+      }
+    }
+  }
+}

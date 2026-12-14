@@ -1,0 +1,261 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "passed": "2/5",
+    "cleanup_rows_left": 0,
+    "scenarios": {
+        "A": {
+            "claim": "Edit lebih dahulu: approval menunggu lock edit, lalu menyetujui versi hasil edit; satu PO",
+            "pass": false,
+            "first_paused": null,
+            "note": "a-1 finished without executing the pause query",
+            "second": null,
+            "responses": [
+                {
+                    "label": "a-1",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 63
+                },
+                {
+                    "label": "a-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 71
+                }
+            ],
+            "state": {
+                "status": "approved",
+                "quotation_number": "Q-11B-A",
+                "products": [
+                    {
+                        "name": "Poros revisi",
+                        "quantity": 2,
+                        "material": null,
+                        "unit_price": 750000,
+                        "total_price": 1500000
+                    }
+                ],
+                "total_amount": "1500000.00",
+                "notes": "revisi",
+                "payment_terms": "Lunas",
+                "purchase_orders": [
+                    "PO-11B-A"
+                ]
+            }
+        },
+        "B": {
+            "claim": "Approval lebih dahulu: edit menunggu lock approval, membaca status terbaru, ditolak; produk & total tidak berubah",
+            "pass": false,
+            "first_paused": {
+                "pid": 45604,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": {
+                "pid": 45606,
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid",
+                "query": "update \"quotations\" set \"total_amount\" = $1, \"products\" = $2, \"notes\" = $3, \"payment_terms\" = $4, \"updated_at\" = $5 where \"id\" = $6"
+            },
+            "responses": [
+                {
+                    "label": "b-1",
+                    "paused_after": "select * from \"quotations\" where \"id\" = ? limit 1 for update",
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 295
+                },
+                {
+                    "label": "b-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 78
+                }
+            ],
+            "state": {
+                "status": "approved",
+                "quotation_number": "Q-11B-B",
+                "products": [
+                    {
+                        "name": "Poros revisi",
+                        "quantity": 2,
+                        "material": null,
+                        "unit_price": 750000,
+                        "total_price": 1500000
+                    }
+                ],
+                "total_amount": "1500000.00",
+                "notes": "revisi",
+                "payment_terms": "Lunas",
+                "purchase_orders": [
+                    "PO-11B-B"
+                ]
+            }
+        },
+        "C1": {
+            "claim": "Form edit basi (dibuka saat pending, dikirim setelah approval) ditolak; Quotation & PO konsisten",
+            "pass": true,
+            "responses": [
+                {
+                    "label": "c1-page",
+                    "paused_after": null,
+                    "http": 200,
+                    "location": null,
+                    "status": null,
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 75
+                },
+                {
+                    "label": "c1-approve",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 48
+                },
+                {
+                    "label": "c1-edit",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": null,
+                    "error": "Quotation yang sudah disetujui tidak dapat diubah.",
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 16
+                }
+            ],
+            "state": {
+                "status": "approved",
+                "quotation_number": "Q-11B-C1",
+                "products": [
+                    {
+                        "name": "Poros",
+                        "quantity": 1,
+                        "material": "S45C",
+                        "unit_price": 1000000,
+                        "total_price": 1000000
+                    }
+                ],
+                "total_amount": "1000000.00",
+                "notes": "awal",
+                "payment_terms": "DP 30%",
+                "purchase_orders": [
+                    "PO-11B-C1"
+                ]
+            }
+        },
+        "C2": {
+            "claim": "Interleaving E4 (11A): edit sudah lolos binding & validasi saat pending, approval selesai lebih dulu → edit ditolak pada baris terkunci",
+            "pass": false,
+            "first_paused": {
+                "pid": 45614,
+                "wait_event_type": "Lock",
+                "wait_event": "advisory",
+                "query": "select pg_advisory_xact_lock($1)"
+            },
+            "second": "finished while the first request was still paused",
+            "responses": [
+                {
+                    "label": "c2-1",
+                    "paused_after": "select count(*) as \"aggregate\" from \"quotations\" where \"quotation_number\" = ? and \"id\" <> ?",
+                    "http": 302,
+                    "location": "http://localhost/dpb/quotations",
+                    "status": "Quotation berhasil diperbarui.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 284
+                },
+                {
+                    "label": "c2-2",
+                    "paused_after": null,
+                    "http": 302,
+                    "location": "http://localhost/purchase-orders",
+                    "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                    "error": null,
+                    "errors": null,
+                    "sqlstate": null,
+                    "constraint": null,
+                    "files_on_disk": [],
+                    "trace": null,
+                    "ms": 63
+                }
+            ],
+            "state": {
+                "status": "approved",
+                "quotation_number": "Q-11B-C2",
+                "products": [
+                    {
+                        "name": "Poros revisi",
+                        "quantity": 2,
+                        "material": null,
+                        "unit_price": 750000,
+                        "total_price": 1500000
+                    }
+                ],
+                "total_amount": "1500000.00",
+                "notes": "revisi",
+                "payment_terms": "Lunas",
+                "purchase_orders": [
+                    "PO-11B-C2"
+                ]
+            }
+        },
+        "Z": {
+            "claim": "Tanpa deadlock (40P01), tanpa HTTP 500, tanpa PO yatim",
+            "pass": true,
+            "orphans": 0
+        }
+    }
+}

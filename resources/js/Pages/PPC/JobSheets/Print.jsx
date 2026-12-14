@@ -1,4 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import PrintToolbar from '@/components/system/PrintToolbar';
 import React, { useEffect } from 'react';
 
 export default function Print({ jobSheet }) {
@@ -17,25 +18,7 @@ export default function Print({ jobSheet }) {
 
             <div className="w-[210mm] min-h-[297mm] print:min-h-0 bg-white shadow-xl relative overflow-hidden print:shadow-none print:w-full print:h-auto font-sans text-sm">
 
-                {/* Control bar, hidden on print */}
-                <div className="print:hidden fixed top-0 left-0 w-full bg-slate-800 p-4 flex justify-between items-center z-50 shadow-md">
-                    <span className="text-white font-semibold">Tampilan Cetak SPK</span>
-                    <div className="flex gap-4">
-                        <Link
-                            href={`/ppc/job-sheets/${jobSheet.id}`}
-                            className="px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded text-sm transition-colors cursor-pointer"
-                        >
-                            Tutup
-                        </Link>
-                        <button
-                            type="button"
-                            onClick={(e) => { e.preventDefault(); setTimeout(() => window.print(), 150); }}
-                            className="px-4 py-2 bg-white text-slate-800 font-bold rounded text-sm hover:bg-gray-100 shadow-sm transition-colors cursor-pointer"
-                        >
-                            Cetak SPK (PDF)
-                        </button>
-                    </div>
-                </div>
+                <PrintToolbar doc="job_sheet" label="Surat Perintah Kerja" onPrint={() => setTimeout(() => window.print(), 150)} />
 
                 {/* Document Content */}
                 <div className="p-[15mm] sm:p-[20mm] pt-[100px] print:p-0 text-black relative z-10">

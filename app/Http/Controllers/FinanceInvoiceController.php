@@ -4,8 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\JobSheet;
 use App\Models\Invoice;
+use App\Support\DecimalColumnParam;
+use App\Support\DocumentNumberRetry;
+use App\Support\LegacyInvoiceCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class FinanceInvoiceController extends Controller
@@ -61,63 +65,105 @@ class FinanceInvoiceController extends Controller
                 ->with('error', 'Invoice untuk Job Sheet ini sudah ada.');
         }
 
+        // Checkpoint 2D (approved): amounts are non-negative and within decimal(15,2); no new maximums.
+        $money = 'numeric|min:0|max:9999999999999.99';
         $validated = $request->validate([
             'address' => 'required|string',
             'invoice_number' => 'required|string',
             'up' => 'nullable|string',
             'date' => 'required|date',
-            'products' => 'required|array',
-            
-            'sub_total' => 'required|numeric',
-            'down_payment' => 'required|numeric',
-            'discount' => 'required|numeric',
-            'dpp' => 'required|numeric',
-            'tax_ppn' => 'required|numeric',
-            'shipping_cost' => 'required|numeric',
-            'grand_total' => 'required|numeric',
-            
+
+            // Inputs Finance may edit.
+            'down_payment' => "required|$money",
+            'discount' => "required|$money",
+            'shipping_cost' => "required|$money",
+
+            // Browser estimates: consistency checks only, never stored.
+            'products' => 'nullable|array',
+            'sub_total' => 'nullable|numeric',
+            'dpp' => 'nullable|numeric',
+            'tax_ppn' => 'nullable|numeric',
+            'grand_total' => 'nullable|numeric',
+
             'remarks' => 'nullable|string',
         ]);
 
-        // Update customer address if provided
-        $jobSheet->load('purchaseOrder.quotation.inquiry.customer');
-        $customer = $jobSheet->purchaseOrder->quotation->inquiry->customer;
         $alreadyCreated = false;
 
-        DB::transaction(function () use ($jobSheet, $customer, $validated, &$alreadyCreated) {
-            if ($jobSheet->invoice()->lockForUpdate()->exists()) {
+        DB::transaction(function () use ($jobSheet, $validated, $request, &$alreadyCreated) {
+            // Lock the existing parent row first; a FOR UPDATE on an empty invoice query locks nothing.
+            $lockedJobSheet = JobSheet::whereKey($jobSheet->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($lockedJobSheet->invoice()->exists()) {
                 $alreadyCreated = true;
                 return;
             }
 
+            $lockedJobSheet->load('purchaseOrder.quotation.inquiry.customer', 'deliveryOrder');
+            $quotation = $lockedJobSheet->purchaseOrder?->quotation;
+            if (! $quotation || ! is_array($quotation->products) || $quotation->products === []) {
+                throw ValidationException::withMessages(['products' => 'Data quotation untuk Job Sheet ini tidak ditemukan atau tidak lengkap.']);
+            }
+
+            // Checkpoint 2D (approved) prerequisites: approved quotation and an issued Surat Jalan for this Job Sheet.
+            if ($quotation->status !== 'approved') {
+                throw ValidationException::withMessages(['products' => 'Invoice hanya dapat diterbitkan untuk quotation yang sudah disetujui customer.']);
+            }
+            $deliveryOrder = $lockedJobSheet->deliveryOrder;
+            if (! $deliveryOrder || (int) $deliveryOrder->job_sheet_id !== (int) $lockedJobSheet->getKey()) {
+                throw ValidationException::withMessages(['products' => 'Invoice hanya dapat diterbitkan setelah Surat Jalan untuk Job Sheet ini terbit.']);
+            }
+
+            // Products always come from the linked quotation in the database.
+            $products = $quotation->products;
+            if ($request->has('products') && ! $this->sameProducts($validated['products'] ?? [], $products)) {
+                throw ValidationException::withMessages(['products' => 'Rincian produk tidak sesuai dengan quotation yang disetujui. Muat ulang halaman.']);
+            }
+
+            // Server-side twin of the unchanged Finance Polman formula.
+            $calc = LegacyInvoiceCalculator::calculate($products, $validated['down_payment'], $validated['discount'], $validated['shipping_cost']);
+            if (LegacyInvoiceCalculator::number($validated['down_payment']) > $calc['sub_total']) {
+                throw ValidationException::withMessages(['down_payment' => 'Uang muka (DP) tidak boleh melebihi Sub Total.']);
+            }
+            if (abs((float) $calc['grand_total']) > 9999999999999.99) {
+                throw ValidationException::withMessages(['grand_total' => 'Nilai tagihan melebihi batas yang dapat disimpan.']);
+            }
+
+            $expected = ['sub_total' => LegacyInvoiceCalculator::toFixed2($calc['sub_total']), 'dpp' => $calc['dpp'], 'tax_ppn' => $calc['tax_ppn'], 'grand_total' => $calc['grand_total']];
+            foreach ($expected as $field => $serverValue) {
+                if ($request->filled($field) && LegacyInvoiceCalculator::toFixed2(LegacyInvoiceCalculator::number($validated[$field])) !== $serverValue) {
+                    throw ValidationException::withMessages(['grand_total' => 'Nilai tagihan tidak sesuai dengan perhitungan sistem. Muat ulang halaman lalu periksa kembali.']);
+                }
+            }
+
+            $customer = $quotation->inquiry?->customer;
             if ($customer && $validated['address']) {
                 $customer->update(['address' => $validated['address']]);
             }
 
-            $invoiceNumber = $validated['invoice_number'];
-            if (Invoice::where('invoice_number', $invoiceNumber)->lockForUpdate()->exists()) {
-                $invoiceNumber = $this->generateInvoiceNumber(true);
-            }
-
-            $jobSheet->invoice()->create([
-                'invoice_number' => $invoiceNumber,
-                'up' => $validated['up'],
+            // CP12D: the Job Sheet lock does not serialise other Job Sheets; only the number choice and the insert are
+            // retried, on the unique invoice number only. The calculation above runs once and is not repeated.
+            DocumentNumberRetry::run(fn () => $lockedJobSheet->invoice()->create([
+                'invoice_number' => Invoice::where('invoice_number', $validated['invoice_number'])->lockForUpdate()->exists()
+                    ? $this->generateInvoiceNumber(true)
+                    : $validated['invoice_number'],
+                'up' => $validated['up'] ?? null,
                 'date' => $validated['date'],
-                'products' => $validated['products'],
-                
-                'sub_total' => $validated['sub_total'],
+                'products' => $products,
+
+                'sub_total' => DecimalColumnParam::fromFloat($calc['sub_total']), // CP6E.2 A2: storage text only
                 'down_payment' => $validated['down_payment'],
                 'discount' => $validated['discount'],
-                'dpp' => $validated['dpp'],
-                'tax_ppn' => $validated['tax_ppn'],
+                'dpp' => $calc['dpp'],
+                'tax_ppn' => $calc['tax_ppn'],
                 'shipping_cost' => $validated['shipping_cost'],
-                'grand_total' => $validated['grand_total'],
-                
-                'remarks' => $validated['remarks'],
-                'amount' => $validated['grand_total'], // legacy column keeping sync
-                'payment_method_preference' => $jobSheet->purchaseOrder?->quotation?->inquiry?->details['terms_of_payment'] ?? 'Transfer',
+                'grand_total' => $calc['grand_total'],
+
+                'remarks' => $validated['remarks'] ?? null,
+                'amount' => $calc['grand_total'], // legacy column keeping sync
+                'payment_method_preference' => $quotation->inquiry?->details['terms_of_payment'] ?? 'Transfer',
                 'status' => 'unpaid',
-            ]);
+            ]), 'invoices', 'invoice_number', 'invoices_invoice_number_unique');
         });
 
         if ($alreadyCreated) {
@@ -127,6 +173,19 @@ class FinanceInvoiceController extends Controller
 
         return redirect()->route('finance.invoices.index')
             ->with('status', 'Invoice berhasil diterbitkan.');
+    }
+
+    /** The submitted products must be the quotation's own lines (same order, names and amounts). */
+    private function sameProducts(array $submitted, array $quotation): bool
+    {
+        $shape = fn (array $rows) => array_map(fn ($row) => [
+            (string) ($row['name'] ?? ''),
+            LegacyInvoiceCalculator::number($row['quantity'] ?? null),
+            LegacyInvoiceCalculator::number($row['unit_price'] ?? null),
+            LegacyInvoiceCalculator::number($row['total_price'] ?? null),
+        ], array_values($rows));
+
+        return $shape($submitted) === $shape($quotation);
     }
 
     private function generateInvoiceNumber(bool $lock = false)

@@ -1,0 +1,97 @@
+[
+    {
+        "scenario": "A pembuatan DO normal berhasil; status Job Sheet tetap completed",
+        "pass": true,
+        "detail": {
+            "result": "created: Delivery Order berhasil diterbitkan.",
+            "ms": 66
+        }
+    },
+    {
+        "scenario": "B Job Sheet tidak tersedia saat binding → 404 (route-model binding)",
+        "pass": true,
+        "detail": {
+            "result": "not_found_404",
+            "ms": 0
+        }
+    },
+    {
+        "scenario": "C binding melihat in_progress, PPC menyelesaikan sebelum lock diperoleh → status terbaru dipakai (DO terbit)",
+        "pass": true,
+        "detail": {
+            "blocked": 1,
+            "result": "created: Delivery Order berhasil diterbitkan.",
+            "ms": 68
+        }
+    },
+    {
+        "scenario": "D DELETE Job Sheet menang → pembuatan DO ditolak terkontrol (tanpa 500), tidak ada DO yatim",
+        "pass": true,
+        "detail": {
+            "blocked": 1,
+            "result": "rejected: Job Sheet sudah tidak tersedia.",
+            "ms": 65
+        }
+    },
+    {
+        "scenario": "E pembuatan DO menang → DELETE Job Sheet menunggu lalu ditolak; Job Sheet & DO tetap",
+        "pass": true,
+        "detail": {
+            "blocked": 1,
+            "result": "rejected: Job Sheet yang sudah memiliki PO Vendor, Delivery Order, atau Invoice tidak dapat dihapus.",
+            "ms": 72
+        }
+    },
+    {
+        "scenario": "E2 request DO dan DELETE nyata antre pada lock yang sama → DO terbit, DELETE ditolak",
+        "pass": true,
+        "detail": {
+            "do": {
+                "result": "created: Delivery Order berhasil diterbitkan.",
+                "ms": 275
+            },
+            "delete": {
+                "result": "rejected: Hanya Job Sheet dengan status Pending yang dapat dihapus.",
+                "ms": 84
+            }
+        }
+    },
+    {
+        "scenario": "F dua request DO bersamaan → tepat satu DO; yang lain \"sudah ada\"",
+        "pass": true,
+        "detail": {
+            "blocked": 2,
+            "results": [
+                {
+                    "result": "created: Delivery Order berhasil diterbitkan.",
+                    "ms": 54
+                },
+                {
+                    "result": "rejected: Delivery Order untuk Job Sheet ini sudah ada.",
+                    "ms": 60
+                }
+            ]
+        }
+    },
+    {
+        "scenario": "G Job Sheet pending → ditolak; status tidak berubah; tanpa DO",
+        "pass": true,
+        "detail": {
+            "result": "rejected: Delivery Order hanya dapat dibuat untuk Job Sheet yang sudah selesai diproduksi.",
+            "ms": 50
+        }
+    },
+    {
+        "scenario": "H input tidak valid → validasi, tanpa data parsial",
+        "pass": true,
+        "detail": {
+            "result": "validation: {\"do_number\":[\"The do number field is required.\"]}",
+            "ms": 30
+        }
+    },
+    {
+        "scenario": "I tidak ada dokumen hilang akibat race (hanya Job Sheet D yang memang dihapus pesaing)",
+        "pass": true,
+        "detail": []
+    }
+]

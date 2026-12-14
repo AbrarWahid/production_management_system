@@ -62,6 +62,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/receipts/{receipt}/print', [\App\Http\Controllers\FinanceReceiptController::class, 'print'])->name('receipts.print');
     Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\FinanceInvoiceController::class, 'print'])->name('invoices.print');
 
+    // Phase 11 (B-1): authorized file delivery (record + kind; access rules in SecureFileController).
+    Route::get('/files/inquiries/{inquiry}/attachment', [\App\Http\Controllers\SecureFileController::class, 'inquiryAttachment'])->name('files.inquiry-attachment');
+    Route::get('/files/purchase-orders/{purchase_order}/document', [\App\Http\Controllers\SecureFileController::class, 'purchaseOrderDocument'])->name('files.purchase-order-document');
+    Route::get('/files/invoices/{invoice}/{kind}', [\App\Http\Controllers\SecureFileController::class, 'invoiceProof'])->whereIn('kind', ['dp-proof', 'payment-proof'])->name('files.invoice-proof');
+
     // Customer
     Route::middleware('role:' . \App\Models\User::ROLE_CUSTOMER)->group(function () {
         // Inquiries
@@ -135,7 +140,6 @@ Route::middleware('auth')->group(function () {
             Route::post('/receipts/{invoice}', [\App\Http\Controllers\FinanceReceiptController::class, 'store'])->name('receipts.store');
             Route::post('/receipts/{invoice}/approve-dp', [\App\Http\Controllers\FinanceReceiptController::class, 'approveDp'])->name('receipts.approve-dp');
             Route::post('/receipts/{invoice}/reject', [\App\Http\Controllers\FinanceReceiptController::class, 'reject'])->name('receipts.reject');
-            Route::patch('/invoices/{invoice}/pay', [\App\Http\Controllers\FinanceInvoiceController::class, 'markAsPaid'])->name('invoices.pay');
             Route::patch('/vendor-payments/{outbound_po}/pay', [\App\Http\Controllers\FinanceVendorPaymentController::class, 'pay'])->name('vendor-payments.pay');
         });
     });
@@ -168,5 +172,15 @@ Route::middleware('auth')->group(function () {
         });
     });
 });
+
+if (\App\Support\InternalTools::enabled()) {
+    Route::middleware(['auth', 'role:' . implode(',', \App\Support\InternalTools::ROLES)])
+        ->get('/_design-system', function () {
+            abort_unless(\App\Support\InternalTools::enabled(), 404);
+
+            return Inertia::render('Internal/DesignSystem');
+        })
+        ->name('design-system');
+}
 
 require __DIR__.'/auth.php';

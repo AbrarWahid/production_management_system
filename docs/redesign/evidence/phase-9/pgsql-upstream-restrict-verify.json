@@ -1,0 +1,638 @@
+{
+    "phase_a": {
+        "CURRENT": {
+            "A pelanggan tanpa transaksi (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": []
+            },
+            "A2 pelanggan tanpa transaksi (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": []
+            },
+            "B pelanggan dengan Inquiry (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": []
+            },
+            "B2 pelanggan dengan Inquiry (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": []
+            },
+            "C Inquiry tanpa Quotation (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1
+                }
+            },
+            "D Inquiry dengan Quotation (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1
+                }
+            },
+            "D2 Inquiry dengan Quotation (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": {
+                    "users": 1
+                }
+            },
+            "E Inquiry dengan Vendor Quotation saja (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "vendors": 1
+                }
+            },
+            "F Quotation rejected tanpa PO (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "G Quotation dengan PO (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "G2 Quotation dengan PO (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "H PO dengan Job Sheet (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1
+                }
+            },
+            "H2 PO dengan Job Sheet (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1
+                }
+            },
+            "I Job Sheet tanpa dokumen (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "J rantai berdokumen: hapus pelanggan (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "J2 rantai berdokumen: hapus Inquiry (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "J3 rantai berdokumen: hapus PO (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "L1 endpoint Profile: akun tanpa Inquiry": {
+                "sqlstate": null,
+                "note": "deleted",
+                "delta": []
+            },
+            "L2 endpoint Profile: akun dengan Inquiry (R4)": {
+                "sqlstate": null,
+                "note": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "L3 endpoint Inquiry: pending tanpa Quotation (R2)": {
+                "sqlstate": null,
+                "note": "deleted: Inquiry berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1
+                }
+            },
+            "L4 endpoint Inquiry: dengan Quotation (R2)": {
+                "sqlstate": null,
+                "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1
+                }
+            },
+            "L5 endpoint Inquiry: rejected dengan Vendor Quotation (R2)": {
+                "sqlstate": null,
+                "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "vendor_quotations": 1,
+                    "vendors": 1
+                }
+            },
+            "L6 endpoint Quotation: rejected tanpa PO (8B)": {
+                "sqlstate": null,
+                "note": "deleted: Quotation berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "L7 endpoint Quotation: dengan PO (8B)": {
+                "sqlstate": null,
+                "note": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "L8 endpoint Job Sheet: pending tanpa dokumen (8B)": {
+                "sqlstate": null,
+                "note": "deleted: Job Sheet berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "M insert/update normal": {
+                "sqlstate": null,
+                "note": "ok",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "vendor_quotations": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1,
+                    "job_sheets": 1,
+                    "vendors": 1
+                }
+            }
+        },
+        "PROPOSED": {
+            "A pelanggan tanpa transaksi (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": []
+            },
+            "A2 pelanggan tanpa transaksi (Eloquent)": {
+                "sqlstate": null,
+                "note": true,
+                "delta": []
+            },
+            "B pelanggan dengan Inquiry (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "B2 pelanggan dengan Inquiry (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "C Inquiry tanpa Quotation (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1
+                }
+            },
+            "D Inquiry dengan Quotation (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "D2 Inquiry dengan Quotation (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "E Inquiry dengan Vendor Quotation saja (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "F Quotation rejected tanpa PO (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "G Quotation dengan PO (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "G2 Quotation dengan PO (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "H PO dengan Job Sheet (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "H2 PO dengan Job Sheet (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "I Job Sheet tanpa dokumen (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "J rantai berdokumen: hapus pelanggan (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "J2 rantai berdokumen: hapus Inquiry (SQL)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "J3 rantai berdokumen: hapus PO (Eloquent)": {
+                "sqlstate": "23001",
+                "note": null,
+                "delta": []
+            },
+            "L1 endpoint Profile: akun tanpa Inquiry": {
+                "sqlstate": null,
+                "note": "deleted",
+                "delta": []
+            },
+            "L2 endpoint Profile: akun dengan Inquiry (R4)": {
+                "sqlstate": null,
+                "note": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "L3 endpoint Inquiry: pending tanpa Quotation (R2)": {
+                "sqlstate": null,
+                "note": "deleted: Inquiry berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1
+                }
+            },
+            "L4 endpoint Inquiry: dengan Quotation (R2)": {
+                "sqlstate": null,
+                "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1
+                }
+            },
+            "L5 endpoint Inquiry: rejected dengan Vendor Quotation (R2)": {
+                "sqlstate": null,
+                "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "vendor_quotations": 1,
+                    "vendors": 1
+                }
+            },
+            "L6 endpoint Quotation: rejected tanpa PO (8B)": {
+                "sqlstate": null,
+                "note": "deleted: Quotation berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1
+                }
+            },
+            "L7 endpoint Quotation: dengan PO (8B)": {
+                "sqlstate": null,
+                "note": "rejected: Quotation yang sudah disetujui tidak dapat dihapus.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "L8 endpoint Job Sheet: pending tanpa dokumen (8B)": {
+                "sqlstate": null,
+                "note": "deleted: Job Sheet berhasil dihapus secara permanen.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1
+                }
+            },
+            "M insert/update normal": {
+                "sqlstate": null,
+                "note": "ok",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "vendor_quotations": 1,
+                    "quotations": 1,
+                    "purchase_orders": 1,
+                    "job_sheets": 1,
+                    "vendors": 1
+                }
+            }
+        },
+        "PROPOSED_VQC": {
+            "E Inquiry dengan Vendor Quotation saja (SQL)": {
+                "sqlstate": null,
+                "note": 1,
+                "delta": {
+                    "users": 1,
+                    "vendors": 1
+                }
+            },
+            "L5 endpoint Inquiry: rejected dengan Vendor Quotation (R2)": {
+                "sqlstate": null,
+                "note": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "delta": {
+                    "users": 1,
+                    "inquiries": 1,
+                    "vendor_quotations": 1,
+                    "vendors": 1
+                }
+            }
+        }
+    },
+    "phase_b": {
+        "P1 insert Quotation ditahan vs DELETE Inquiry (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "quotation_ada": true
+        },
+        "P2 approval (lock + approved + PO) ditahan vs DELETE Quotation (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "po_ada": true
+        },
+        "P3 insert Job Sheet ditahan vs DELETE PO (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "job_sheet_ada": true
+        },
+        "P4 insert Inquiry ditahan vs DELETE akun (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "inquiry_ada": true
+        },
+        "P5 insert Vendor Quotation ditahan vs DELETE Inquiry (SQL)": {
+            "blocked": true,
+            "result": "23001",
+            "vq_ada": true
+        },
+        "P6 DELETE Inquiry (tanpa anak) ditahan vs insert Quotation": {
+            "blocked": true,
+            "result": "23503",
+            "quotation_yatim": false
+        },
+        "P7 insert Quotation ditahan vs endpoint hapus Inquiry (R2)": {
+            "blocked": true,
+            "result": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+            "inquiry_ada": true
+        },
+        "P8 insert Inquiry ditahan vs endpoint hapus akun (R4)": {
+            "blocked": true,
+            "result": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+            "akun_ada": true
+        }
+    },
+    "phase_b_harness": {
+        "concurrency": "21/21 skenario lulus",
+        "delete race 8B": "19/19 skenario lulus",
+        "DO race 8C": "10/10 skenario lulus",
+        "precision": "48/48 pemeriksaan lulus",
+        "pgsql integration": "{\"tool\":\"phpunit\",\"result\":\"passed\",\"tests\":16,\"passed\":16,\"assertions\":67,\"duration_ms\":15701}"
+    },
+    "checks": [
+        {
+            "check": "N1 Phase A rollback: katalog FK = baseline test (11 CASCADE), data identik",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "A pelanggan tanpa transaksi dapat dihapus (SQL & Eloquent) di CURRENT dan PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B pelanggan dengan Inquiry: CURRENT menghapus berantai; PROPOSED 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "C Inquiry tanpa Quotation dapat dihapus di PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "D Inquiry dengan Quotation: PROPOSED 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "E Inquiry dengan VQ: PROPOSED 23001; opsi A (VQ CASCADE) menghapus VQ berantai",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "F Quotation rejected tanpa PO dapat dihapus di PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "G Quotation dengan PO: PROPOSED 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "H PO dengan Job Sheet: PROPOSED 23001 (SQL & Eloquent)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "I Job Sheet tanpa dokumen tetap dapat dihapus di PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "J rantai berdokumen: 23001 di CURRENT (8E) dan PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "L endpoint (R2/R4/8B): respons identik CURRENT vs PROPOSED, tanpa 500",
+            "pass": true,
+            "detail": {
+                "L1 endpoint Profile: akun tanpa Inquiry": "deleted",
+                "L2 endpoint Profile: akun dengan Inquiry (R4)": "rejected: Akun tidak dapat dihapus karena memiliki riwayat p",
+                "L3 endpoint Inquiry: pending tanpa Quotation (R2)": "deleted: Inquiry berhasil dihapus secara permanen.",
+                "L4 endpoint Inquiry: dengan Quotation (R2)": "rejected: Inquiry ini tidak dapat dihapus karena sudah dipro",
+                "L5 endpoint Inquiry: rejected dengan Vendor Quotation (R2)": "rejected: Inquiry ini tidak dapat dihapus karena sudah dipro",
+                "L6 endpoint Quotation: rejected tanpa PO (8B)": "deleted: Quotation berhasil dihapus secara permanen.",
+                "L7 endpoint Quotation: dengan PO (8B)": "rejected: Quotation yang sudah disetujui tidak dapat dihapus",
+                "L8 endpoint Job Sheet: pending tanpa dokumen (8B)": "deleted: Job Sheet berhasil dihapus secara permanen."
+            }
+        },
+        {
+            "check": "M insert/update normal berhasil di PROPOSED",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B0 PROPOSED ter-commit di test DB (11 RESTRICT)",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "P1 DELETE Inquiry menunggu lalu 23001; Quotation tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23001",
+                "quotation_ada": true
+            }
+        },
+        {
+            "check": "P2 DELETE Quotation menunggu lalu 23001; PO tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23001",
+                "po_ada": true
+            }
+        },
+        {
+            "check": "P3 DELETE PO menunggu lalu 23001; Job Sheet tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23001",
+                "job_sheet_ada": true
+            }
+        },
+        {
+            "check": "P4 DELETE akun menunggu lalu 23001; Inquiry tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23001",
+                "inquiry_ada": true
+            }
+        },
+        {
+            "check": "P5 DELETE Inquiry menunggu lalu 23001; Vendor Quotation tetap",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23001",
+                "vq_ada": true
+            }
+        },
+        {
+            "check": "P6 insert Quotation menunggu lalu 23503; tanpa yatim (sama seperti CASCADE)",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "23503",
+                "quotation_yatim": false
+            }
+        },
+        {
+            "check": "P7 R2 menunggu lalu menolak dengan pesan aplikasi (tanpa 500)",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "rejected: Inquiry ini tidak dapat dihapus karena sudah diproses atau memiliki dokumen penawaran/transaksi. Riwayat dokumen harus dipertahankan.",
+                "inquiry_ada": true
+            }
+        },
+        {
+            "check": "P8 R4 menunggu lalu menolak dengan pesan aplikasi (tanpa 500)",
+            "pass": true,
+            "detail": {
+                "blocked": true,
+                "result": "rejected: Akun tidak dapat dihapus karena memiliki riwayat pengajuan atau transaksi yang wajib dipertahankan. Hubungi administrator Polman bila Anda tidak lagi memerlukan akses.",
+                "akun_ada": true
+            }
+        },
+        {
+            "check": "P* tanpa deadlock (40P01) dan tanpa exception_500",
+            "pass": true,
+            "detail": null
+        },
+        {
+            "check": "B harness concurrency lulus dengan PROPOSED",
+            "pass": true,
+            "detail": "21/21 skenario lulus"
+        },
+        {
+            "check": "B harness delete race 8B lulus dengan PROPOSED",
+            "pass": true,
+            "detail": "19/19 skenario lulus"
+        },
+        {
+            "check": "B harness DO race 8C lulus dengan PROPOSED",
+            "pass": true,
+            "detail": "10/10 skenario lulus"
+        },
+        {
+            "check": "B harness precision lulus dengan PROPOSED",
+            "pass": true,
+            "detail": "48/48 pemeriksaan lulus"
+        },
+        {
+            "check": "B harness PgsqlIntegration lulus dengan PROPOSED",
+            "pass": true,
+            "detail": "{\"tool\":\"phpunit\",\"result\":\"passed\",\"tests\":16,\"passed\":16,\"assertions\":67,\"duration_ms\":15701}"
+        },
+        {
+            "check": "N2 baseline test dipulihkan: seluruh katalog constraint identik (11 FK CASCADE)",
+            "pass": true,
+            "detail": {
+                "CASCADE": 11
+            }
+        }
+    ]
+}

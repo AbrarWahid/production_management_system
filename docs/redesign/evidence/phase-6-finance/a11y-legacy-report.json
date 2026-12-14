@@ -1,0 +1,359 @@
+{
+ "scanned": 44,
+ "clean": 21,
+ "rules": {
+  "color-contrast": [
+   21,
+   318
+  ],
+  "button-name": [
+   2,
+   3
+  ],
+  "label": [
+   5,
+   10
+  ]
+ },
+ "pages": [
+  {
+   "page": "landing",
+   "violations": []
+  },
+  {
+   "page": "auth-login",
+   "violations": []
+  },
+  {
+   "page": "auth-register",
+   "violations": []
+  },
+  {
+   "page": "auth-forgot-password",
+   "violations": []
+  },
+  {
+   "page": "auth-reset-password",
+   "violations": []
+  },
+  {
+   "page": "auth-verify-email",
+   "violations": []
+  },
+  {
+   "page": "auth-confirm-password",
+   "violations": []
+  },
+  {
+   "page": "customer-dashboard",
+   "violations": []
+  },
+  {
+   "page": "customer-inquiries-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 67
+    }
+   ]
+  },
+  {
+   "page": "customer-inquiries-create",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3
+    }
+   ]
+  },
+  {
+   "page": "customer-inquiries-edit",
+   "violations": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 2
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "customer-quotations-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 51
+    }
+   ]
+  },
+  {
+   "page": "customer-quotations-show-pending",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 7
+    }
+   ]
+  },
+  {
+   "page": "customer-quotations-show-rejected",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 8
+    }
+   ]
+  },
+  {
+   "page": "customer-purchase-orders",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 61
+    }
+   ]
+  },
+  {
+   "page": "customer-invoices",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 16
+    }
+   ]
+  },
+  {
+   "page": "customer-profile",
+   "violations": []
+  },
+  {
+   "page": "dpb-dashboard",
+   "violations": []
+  },
+  {
+   "page": "dpb-inquiries-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 18
+    }
+   ]
+  },
+  {
+   "page": "dpb-inquiries-show",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "dpb-quotations-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 15
+    }
+   ]
+  },
+  {
+   "page": "dpb-quotations-index-ketua",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 15
+    }
+   ]
+  },
+  {
+   "page": "dpb-quotations-create",
+   "violations": [
+    {
+     "id": "button-name",
+     "impact": "critical",
+     "nodes": 1
+    },
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "nodes": 3
+    }
+   ]
+  },
+  {
+   "page": "dpb-quotations-edit-rejected",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    },
+    {
+     "id": "label",
+     "impact": "critical",
+     "nodes": 2
+    }
+   ]
+  },
+  {
+   "page": "dpb-job-sheets-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 21
+    }
+   ]
+  },
+  {
+   "page": "dpb-job-sheets-create",
+   "violations": [
+    {
+     "id": "label",
+     "impact": "critical",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "dpb-job-sheets-edit",
+   "violations": [
+    {
+     "id": "label",
+     "impact": "critical",
+     "nodes": 3
+    }
+   ]
+  },
+  {
+   "page": "ppc-dashboard",
+   "violations": []
+  },
+  {
+   "page": "ppc-kanban",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 12
+    }
+   ]
+  },
+  {
+   "page": "ppc-kanban-ketua",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 12
+    }
+   ]
+  },
+  {
+   "page": "logistik-dashboard",
+   "violations": []
+  },
+  {
+   "page": "logistik-outbound-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 3
+    }
+   ]
+  },
+  {
+   "page": "logistik-outbound-create",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "logistik-outbound-edit",
+   "violations": []
+  },
+  {
+   "page": "logistik-do-index",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "logistik-do-index-ketua",
+   "violations": [
+    {
+     "id": "color-contrast",
+     "impact": "serious",
+     "nodes": 1
+    }
+   ]
+  },
+  {
+   "page": "logistik-do-create",
+   "violations": []
+  },
+  {
+   "page": "logistik-do-edit",
+   "violations": []
+  },
+  {
+   "page": "finance-dashboard",
+   "violations": []
+  },
+  {
+   "page": "finance-invoices-create",
+   "violations": []
+  },
+  {
+   "page": "finance-receipts-index",
+   "violations": []
+  },
+  {
+   "page": "finance-receipts-create",
+   "violations": []
+  },
+  {
+   "page": "finance-vendor-payments",
+   "violations": []
+  },
+  {
+   "page": "print-quotation-customer",
+   "violations": []
+  }
+ ]
+}

@@ -1,0 +1,344 @@
+[
+    {
+        "scenario": "invoice: dua request bersamaan",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13443,
+                "mode": "request",
+                "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
+                "ms": 80
+            },
+            {
+                "pid": 13444,
+                "mode": "request",
+                "result": "created",
+                "ms": 76
+            }
+        ]
+    },
+    {
+        "scenario": "invoice: request kedua menunggu lock lalu ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13449,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1575
+            },
+            {
+                "pid": 13450,
+                "mode": "request",
+                "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
+                "ms": 1284
+            }
+        ]
+    },
+    {
+        "scenario": "invoice: transaksi pertama rollback sebelum commit, kedua berhasil",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13466,
+                "mode": "abort",
+                "result": "aborted",
+                "ms": 1013
+            },
+            {
+                "pid": 13467,
+                "mode": "request",
+                "result": "created",
+                "ms": 733
+            }
+        ]
+    },
+    {
+        "scenario": "invoice: lock_timeout menghasilkan kegagalan terkendali tanpa tulis",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13473,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1573
+            },
+            {
+                "pid": 13474,
+                "mode": "request",
+                "result": "exception: QueryException 55P03 SQLSTATE[55P03]: Lock not available: 7 ERROR:  canceling statement due to lock t",
+                "ms": 332
+            }
+        ]
+    },
+    {
+        "scenario": "invoice: retry setelah sukses ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13480,
+                "mode": "request",
+                "result": "rejected: Invoice untuk Job Sheet ini sudah ada.",
+                "ms": 23
+            }
+        ]
+    },
+    {
+        "scenario": "kuitansi: dua request bersamaan",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13482,
+                "mode": "request",
+                "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
+                "ms": 49
+            },
+            {
+                "pid": 13483,
+                "mode": "request",
+                "result": "created",
+                "ms": 44
+            }
+        ]
+    },
+    {
+        "scenario": "kuitansi: request kedua menunggu lock lalu ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13489,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1562
+            },
+            {
+                "pid": 13490,
+                "mode": "request",
+                "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
+                "ms": 1276
+            }
+        ]
+    },
+    {
+        "scenario": "kuitansi: rollback pertama, kedua berhasil",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13497,
+                "mode": "abort",
+                "result": "aborted",
+                "ms": 1013
+            },
+            {
+                "pid": 13498,
+                "mode": "request",
+                "result": "created",
+                "ms": 749
+            }
+        ]
+    },
+    {
+        "scenario": "kuitansi: lock_timeout terkendali",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13503,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1565
+            },
+            {
+                "pid": 13504,
+                "mode": "request",
+                "result": "exception: QueryException 55P03 SQLSTATE[55P03]: Lock not available: 7 ERROR:  canceling statement due to lock t",
+                "ms": 353
+            }
+        ]
+    },
+    {
+        "scenario": "kuitansi: retry setelah sukses ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13514,
+                "mode": "request",
+                "result": "rejected: Kuitansi untuk Invoice ini sudah ada.",
+                "ms": 22
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: dua klik \"Mulai Produksi\" bersamaan",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13517,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
+                "ms": 53
+            },
+            {
+                "pid": 13518,
+                "mode": "request",
+                "result": "created",
+                "ms": 57
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: request kedua menunggu lock lalu ditolak sebagai kedaluwarsa",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13522,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1555
+            },
+            {
+                "pid": 13523,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
+                "ms": 1256
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: transaksi pertama rollback, kedua berhasil",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13529,
+                "mode": "abort",
+                "result": "aborted",
+                "ms": 1013
+            },
+            {
+                "pid": 13530,
+                "mode": "request",
+                "result": "created",
+                "ms": 748
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: dua \"Tandai Selesai\" bersamaan",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13534,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
+                "ms": 33
+            },
+            {
+                "pid": 13535,
+                "mode": "request",
+                "result": "created",
+                "ms": 35
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: membuka kembali completed ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13540,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Job Sheet yang sudah selesai tidak dapat diubah kembali.\"]}",
+                "ms": 21
+            }
+        ]
+    },
+    {
+        "scenario": "ppc: token from palsu pada completed ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13546,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"Status Job Sheet sudah berubah oleh pengguna lain. Muat ulang halaman.\"]}",
+                "ms": 24
+            }
+        ]
+    },
+    {
+        "scenario": "logistik: dua penyelesaian PO vendor bersamaan",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13549,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
+                "ms": 63
+            },
+            {
+                "pid": 13550,
+                "mode": "request",
+                "result": "created",
+                "ms": 65
+            }
+        ]
+    },
+    {
+        "scenario": "logistik: penyelesaian berulang ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13554,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
+                "ms": 23
+            }
+        ]
+    },
+    {
+        "scenario": "logistik: completed → pending ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13556,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"PO Vendor yang sudah dibuat hanya dapat diselesaikan (barang diterima).\"]}",
+                "ms": 20
+            }
+        ]
+    },
+    {
+        "scenario": "logistik: request kedua menunggu lock lalu ditolak",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13560,
+                "mode": "hold",
+                "result": "created",
+                "ms": 1561
+            },
+            {
+                "pid": 13561,
+                "mode": "request",
+                "result": "validation: {\"status\":[\"PO Vendor ini sudah diselesaikan sebelumnya.\"]}",
+                "ms": 1263
+            }
+        ]
+    },
+    {
+        "scenario": "logistik: rollback pertama, kedua berhasil",
+        "pass": true,
+        "results": [
+            {
+                "pid": 13576,
+                "mode": "abort",
+                "result": "aborted",
+                "ms": 1015
+            },
+            {
+                "pid": 13577,
+                "mode": "request",
+                "result": "created",
+                "ms": 752
+            }
+        ]
+    }
+]

@@ -1,28 +1,16 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm, Link } from '@inertiajs/react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/ui/field';
-import { Loader2, ArrowLeft, Plus, Trash2, FileSignature, CheckCircle2, Calendar as CalendarIcon, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { Field, FieldError, FieldGroup, FieldLabel, Label } from '@/components/system/Field';
+import { Loader2, ArrowLeft, Plus, Trash2, CheckCircle2, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
+import ConfirmModal from '@/components/system/Dialog';
+import Select from '@/components/system/Select';
+import DatePicker from '@/components/system/DatePicker';
 import { cn } from '@/lib/utils';
 import { useState, Fragment } from 'react';
-import { Dialog, Transition, TransitionChild, DialogPanel } from '@headlessui/react';
+import { Dialog } from '@base-ui/react/dialog';
+import { PageHeader } from '@/components/system';
 
 const serviceOptions = [
     {
@@ -30,33 +18,18 @@ const serviceOptions = [
         title: 'Produksi Rekayasa',
         description: 'Pembuatan spare part, produk rekayasa, atau manufaktur khusus sesuai desain dan kebutuhan Anda.',
         icon: Wrench,
-        color: 'from-blue-500 to-indigo-600',
-        bg: 'bg-blue-50',
-        iconColor: 'text-blue-600',
-        borderColor: 'border-blue-200 hover:border-blue-500',
-        shadowColor: 'hover:shadow-blue-500/20'
     },
     {
         id: 'Konsultasi',
         title: 'Konsultasi',
         description: 'Dapatkan solusi dan rekomendasi teknis dari tenaga ahli untuk kebutuhan desain, manufaktur, dan teknologi.',
         icon: MessageSquare,
-        color: 'from-emerald-500 to-teal-600',
-        bg: 'bg-emerald-50',
-        iconColor: 'text-emerald-600',
-        borderColor: 'border-emerald-200 hover:border-emerald-500',
-        shadowColor: 'hover:shadow-emerald-500/20'
     },
     {
         id: 'Pelatihan',
         title: 'Pelatihan',
         description: 'Tingkatkan kompetensi melalui program pelatihan di bidang teknologi, manufaktur, dan keahlian terkait.',
         icon: GraduationCap,
-        color: 'from-orange-500 to-rose-600',
-        bg: 'bg-orange-50',
-        iconColor: 'text-orange-600',
-        borderColor: 'border-orange-200 hover:border-orange-500',
-        shadowColor: 'hover:shadow-orange-500/20'
     }
 ];
 
@@ -127,106 +100,73 @@ export default function Create() {
     };
 
     return (
-        <CustomerLayout
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-slate-800 leading-tight">Buat Inquiry Baru</h2>
-                    <Link href={route('inquiries.index')}>
-                        <Button variant="outline" className="h-10 px-5 gap-2 rounded-xl border-slate-200 hover:bg-slate-50 text-slate-700 font-medium transition-all shadow-sm">
-                            <ArrowLeft className="w-4 h-4" />
-                            Kembali
-                        </Button>
-                    </Link>
-                </div>
-            }
-        >
+        <CustomerLayout>
             <Head title="Buat Inquiry" />
 
-            <div className="py-8">
-                <div className="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Header Referensi */}
-                    <div className="bg-white rounded-3xl p-8 sm:p-10 relative overflow-hidden border border-slate-200">
-                        <div className="absolute top-0 right-0 p-8 opacity-5 text-slate-900 pointer-events-none">
-                            <FileSignature className="w-64 h-64" />
-                        </div>
-                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div>
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-600 mb-4 shadow-sm">
-                                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse shadow-sm shadow-primary/50"></span>
-                                    Pengajuan Layanan
-                                </div>
-                                <h3 className="text-4xl font-extrabold mb-3 tracking-tight text-slate-900">Sampaikan Kebutuhan Anda</h3>
-                                <p className="text-slate-500 text-base font-medium max-w-xl">Sampaikan kebutuhan Anda melalui layanan yang tersedia. Kami akan meninjau permintaan dan memberikan informasi mengenai proses layanan selanjutnya.</p>
-                            </div>
-                        </div>
-                    </div>
+            <div className="space-y-stack">
+                <PageHeader
+                    eyebrow="Langkah 1 · Pengajuan Layanan"
+                    title="Sampaikan Kebutuhan Anda"
+                    description="Pilih layanan yang sesuai, lalu lengkapi detail kebutuhan. Kami akan meninjau permintaan dan mengirimkan penawaran harga."
+                    actions={
+                        <Link href={route('inquiries.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
+                            <ArrowLeft aria-hidden="true" /> Kembali
+                        </Link>
+                    }
+                />
 
-                    {/* Animated Event Cards Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {serviceOptions.map((service, index) => (
-                            <div 
-                                key={service.id}
-                                onClick={() => openServiceModal(service.id)}
-                                className={`group relative overflow-hidden rounded-[2.5rem] border-2 ${service.borderColor} bg-white p-8 transition-all duration-300 hover:shadow-2xl ${service.shadowColor} cursor-pointer hover:-translate-y-2 animate-in fade-in slide-in-from-bottom-8`}
-                                style={{ animationDelay: `${index * 150}ms`, animationFillMode: 'both' }}
-                            >
-                                <div className={`absolute -right-12 -top-12 h-40 w-40 rounded-full blur-3xl transition-all duration-500 group-hover:scale-150 ${service.bg} opacity-50`} />
-                                
-                                <div className="relative z-10 h-full flex flex-col">
-                                    <div className={`mb-8 inline-flex h-20 w-20 items-center justify-center rounded-3xl ${service.bg} ${service.iconColor} shadow-inner transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}>
-                                        <service.icon className="h-10 w-10" />
-                                    </div>
-                                    <h3 className="mb-4 text-2xl font-bold text-slate-900">{service.title}</h3>
-                                    <p className="text-slate-500 leading-relaxed font-medium flex-1">
-                                        {service.description}
-                                    </p>
-                                    
-                                    <div className={`mt-8 flex items-center text-sm font-bold text-slate-400 transition-colors duration-300 group-hover:${service.iconColor}`}>
-                                        Pilih Layanan Ini
-                                        <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-2" />
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                <section aria-labelledby="pilih-layanan">
+                    <h2 id="pilih-layanan" className="sr-only">Pilih layanan</h2>
+                    <ul className="grid gap-panel-gap md:grid-cols-3">
+                        {serviceOptions.map((service, index) => {
+                            const featured = index === 0;
+                            return (
+                                <li key={service.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => openServiceModal(service.id)}
+                                        className={cn(
+                                            'group flex h-full w-full flex-col gap-6 rounded-xl border p-6 text-left outline-none transition-ui focus-visible:ring-3 focus-visible:ring-ring/40 sm:p-7',
+                                            featured ? 'border-brand bg-brand text-ink-inverse hover:bg-brand/95' : 'border-line bg-surface text-ink hover:border-line-strong',
+                                        )}
+                                    >
+                                        <span className="flex items-start justify-between gap-4">
+                                            <span className={cn('inline-flex size-12 items-center justify-center rounded-lg', featured ? 'bg-ink-inverse/10 text-ink-inverse' : 'bg-signal-tint text-signal')}>
+                                                <service.icon aria-hidden="true" className="size-6" />
+                                            </span>
+                                            <span aria-hidden="true" className={cn('numeric text-body-sm', featured ? 'text-ink-inverse/70' : 'text-ink-muted')}>{String(index + 1).padStart(2, '0')}</span>
+                                        </span>
+                                        <span className="flex-1 space-y-2">
+                                            <span className={cn('block text-heading-2', featured ? 'text-ink-inverse' : 'text-ink')}>{service.title}</span>
+                                            <span className={cn('block text-body-sm', featured ? 'text-ink-inverse/80' : 'text-ink-secondary')}>{service.description}</span>
+                                        </span>
+                                        <span className={cn('flex items-center gap-2 border-t pt-4 text-body-sm font-medium', featured ? 'border-ink-inverse/20 text-ink-inverse' : 'border-line text-signal')}>
+                                            Pilih Layanan Ini
+                                            <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-(--duration-fast) group-hover:translate-x-1 motion-reduce:transition-none" />
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+
+                <p className="text-body-sm text-ink-muted">Butuh bantuan memilih? Pilih layanan yang paling mendekati; tim kami dapat menyesuaikannya saat peninjauan.</p>
 
                     {/* MODAL FORM */}
-                    <Transition appear show={isModalOpen} as={Fragment}>
-                        <Dialog as="div" className="relative z-50" onClose={closeServiceModal}>
-                            <TransitionChild
-                                as={Fragment}
-                                enter="ease-out duration-300"
-                                enterFrom="opacity-0"
-                                enterTo="opacity-100"
-                                leave="ease-in duration-200"
-                                leaveFrom="opacity-100"
-                                leaveTo="opacity-0"
-                            >
-                                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" />
-                            </TransitionChild>
-
-                            <div className="fixed inset-0 overflow-y-auto">
-                                <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-6">
-                                    <TransitionChild
-                                        as={Fragment}
-                                        enter="ease-out duration-300"
-                                        enterFrom="opacity-0 scale-95 translate-y-8"
-                                        enterTo="opacity-100 scale-100 translate-y-0"
-                                        leave="ease-in duration-200"
-                                        leaveFrom="opacity-100 scale-100 translate-y-0"
-                                        leaveTo="opacity-0 scale-95 translate-y-8"
-                                    >
-                                        <DialogPanel className="w-full max-w-3xl transform overflow-hidden rounded-[2rem] bg-white text-left align-middle shadow-2xl transition-all">
-                                            <form onSubmit={(e) => { e.preventDefault(); setIsConfirming(true); }} className="flex flex-col max-h-[85vh]">
+                    <Dialog.Root open={isModalOpen} onOpenChange={(open) => { if (!open) closeServiceModal(); }}>
+                        <Dialog.Portal>
+                            <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/50 transition-opacity duration-(--duration-base) ease-precise data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 supports-backdrop-filter:backdrop-blur-sm" />
+                            <Dialog.Popup data-testid="inquiry-dialog" className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl bg-surface text-left shadow-overlay outline-none transition-[opacity,scale] duration-(--duration-base) ease-precise data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 sm:max-h-[min(88dvh,56rem)]">
+                                            <form onSubmit={(e) => { e.preventDefault(); setIsConfirming(true); }} className="flex min-h-0 flex-1 flex-col">
                                                 
                                                 {/* Modal Header */}
-                                                <div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0 sticky top-0 z-10">
+                                                <div className="px-8 py-4 border-b border-line bg-canvas flex items-center justify-between shrink-0 sticky top-0 z-10">
                                                     <div>
-                                                        <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3 tracking-tight">
+                                                        <Dialog.Title className="text-heading-2 text-ink">
                                                             Detail Kebutuhan
-                                                        </h3>
-                                                        <p className="text-slate-500 text-sm mt-1">
+                                                        </Dialog.Title>
+                                                        <p className="text-ink-muted text-sm mt-1">
                                                             Lengkapi informasi untuk <strong>{data.request_type}</strong>
                                                         </p>
                                                     </div>
@@ -234,9 +174,10 @@ export default function Create() {
                                                         <button 
                                                             type="button" 
                                                             onClick={closeServiceModal}
-                                                            className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition-colors"
+                                                            aria-label="Tutup formulir pengajuan"
+                                                            className="inline-flex size-11 items-center justify-center rounded-md text-ink-muted transition-ui outline-none hover:bg-surface-sunken hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/40"
                                                         >
-                                                            <X className="w-5 h-5" />
+                                                            <X aria-hidden="true" className="size-5" />
                                                         </button>
                                                     </div>
                                                 </div>
@@ -248,109 +189,77 @@ export default function Create() {
                                                             
                                                             {data.request_type === 'Produksi Rekayasa' && (
                                                                 <div className="space-y-6">
-                                                                    <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Kebutuhan</h3>
+                                                                    <h3 className="font-bold text-lg text-ink mb-4">Informasi Kebutuhan</h3>
                                                                     
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
-                                                                            <FieldLabel>Nama Pemesan / Instansi <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Nama Pemesan / Instansi <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 value={data.details.pemesan} 
                                                                                 onChange={e => handleDetailChange('pemesan', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Nama Pemesan / Instansi"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                         <Field>
-                                                                            <FieldLabel>Kontak (Telp/Email) <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Kontak (Telp/Email) <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 value={data.details.kontak} 
                                                                                 onChange={e => handleDetailChange('kontak', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Kontak Anda"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                     </div>
 
                                                                     <Field>
-                                                                        <FieldLabel>Nama Produk / Kebutuhan <span className="text-red-500">*</span></FieldLabel>
+                                                                        <FieldLabel>Nama Produk / Kebutuhan <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                         <Input 
                                                                             value={data.details.nama_barang} 
                                                                             onChange={e => handleDetailChange('nama_barang', e.target.value)} 
                                                                             required 
                                                                             placeholder="Masukkan Nama Produk / Kebutuhan"
-                                                                            className="h-11 rounded-xl bg-slate-50"
+                                                                            className="h-11 rounded-xl bg-canvas"
                                                                         />
                                                                     </Field>
 
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
-                                                                            <FieldLabel>Jumlah <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Jumlah <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 type="number" min="1"
                                                                                 value={data.details.jumlah} 
                                                                                 onChange={e => handleDetailChange('jumlah', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Jumlah Unit"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                         <Field>
-                                                                            <FieldLabel>Estimasi Berat (kg) <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Estimasi Berat (kg) <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 type="number" step="0.01" min="0"
                                                                                 value={data.details.berat} 
                                                                                 onChange={e => handleDetailChange('berat', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Estimasi Berat"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                     </div>
 
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
-                                                                            <FieldLabel>Target Delivery <span className="text-red-500">*</span></FieldLabel>
-                                                                            <Popover>
-                                                                                <PopoverTrigger render={
-                                                                                    <Button
-                                                                                        type="button"
-                                                                                        variant={"outline"}
-                                                                                        className={cn(
-                                                                                            "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
-                                                                                            !data.details.target_delivery && "text-muted-foreground"
-                                                                                        )}
-                                                                                    >
-                                                                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                        {data.details.target_delivery ? format(new Date(data.details.target_delivery), "PPP") : <span>Pilih Tanggal</span>}
-                                                                                    </Button>
-                                                                                } />
-                                                                                <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                    <Calendar
-                                                                                        mode="single"
-                                                                                        selected={data.details.target_delivery ? new Date(data.details.target_delivery) : undefined}
-                                                                                        onSelect={(date) => handleDetailChange('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                        initialFocus
-                                                                                    />
-                                                                                </PopoverContent>
-                                                                            </Popover>
+                                                                            <FieldLabel>Target Delivery <span className="text-status-danger-fg">*</span></FieldLabel>
+                                                                            <DatePicker value={data.details.target_delivery} onChange={(value) => handleDetailChange('target_delivery', value)} appearance="soft" />
                                                                         </Field>
                                                                         <Field>
-                                                                            <FieldLabel>Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
-                                                                            <Select
-                                                                                value={data.details.terms_of_payment}
+                                                                            <FieldLabel>Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
+                                                                            <Select value={data.details.terms_of_payment}
                                                                                 onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                                required
-                                                                            >
-                                                                                <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
-                                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                                </SelectTrigger>
-                                                                                <SelectContent className="rounded-xl">
-                                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                                </SelectContent>
-                                                                            </Select>
+                                                                                required className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                         </Field>
                                                                     </div>
 
@@ -361,13 +270,13 @@ export default function Create() {
                                                                             value={data.details.keterangan} 
                                                                             onChange={e => handleDetailChange('keterangan', e.target.value)} 
                                                                             placeholder="Masukkan Keterangan Lanjutan"
-                                                                            className="rounded-xl bg-slate-50"
+                                                                            className="rounded-xl bg-canvas"
                                                                         />
                                                                     </Field>
 
                                                                     <Field>
-                                                                        <FieldLabel>Unggah Gambar / Dokumen Pendukung <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
-                                                                        <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
+                                                                        <FieldLabel>Unggah Gambar / Dokumen Pendukung <span className="text-ink-muted font-normal">(Opsional)</span></FieldLabel>
+                                                                        <div className="p-1 border border-line rounded-xl bg-canvas shadow-sm flex items-center">
                                                                             <Input 
                                                                                 type="file" 
                                                                                 className="cursor-pointer border-none shadow-none bg-transparent"
@@ -375,34 +284,34 @@ export default function Create() {
                                                                                 accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar,.png,.jpg,.jpeg"
                                                                             />
                                                                         </div>
-                                                                        {errors.attachment && <p className="text-sm text-red-500 font-medium mt-1">{errors.attachment}</p>}
+                                                                        {errors.attachment && <p className="text-sm text-status-danger-fg font-medium mt-1">{errors.attachment}</p>}
                                                                     </Field>
                                                                 </div>
                                                             )}
 
                                                             {(data.request_type === 'Konsultasi' || data.request_type === 'Pelatihan') && (
                                                                 <div className="space-y-6">
-                                                                    <h3 className="font-bold text-lg text-slate-900 mb-4">Informasi Kegiatan</h3>
+                                                                    <h3 className="font-bold text-lg text-ink mb-4">Informasi Kegiatan</h3>
                                                                     
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
-                                                                            <FieldLabel>Nama Pemesan / Instansi <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Nama Pemesan / Instansi <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 value={data.details.pemesan} 
                                                                                 onChange={e => handleDetailChange('pemesan', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Nama Pemesan / Instansi"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                         <Field>
-                                                                            <FieldLabel>Kontak (Telp/Email) <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Kontak (Telp/Email) <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Input 
                                                                                 value={data.details.kontak} 
                                                                                 onChange={e => handleDetailChange('kontak', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Kontak Anda"
-                                                                                className="h-11 rounded-xl bg-slate-50"
+                                                                                className="h-11 rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                     </div>
@@ -410,78 +319,46 @@ export default function Create() {
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         {data.request_type === 'Pelatihan' && (
                                                                             <Field>
-                                                                                <FieldLabel>Tanggal Pelaksanaan <span className="text-red-500">*</span></FieldLabel>
-                                                                                <Popover>
-                                                                                    <PopoverTrigger render={
-                                                                                        <Button
-                                                                                            type="button"
-                                                                                            variant={"outline"}
-                                                                                            className={cn(
-                                                                                                "w-full h-11 rounded-xl bg-slate-50 border-slate-200 justify-start text-left font-normal hover:bg-slate-100",
-                                                                                                !data.details.tanggal_pelaksanaan && "text-muted-foreground"
-                                                                                            )}
-                                                                                        >
-                                                                                            <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                            {data.details.tanggal_pelaksanaan ? format(new Date(data.details.tanggal_pelaksanaan), "PPP") : <span>Pilih Tanggal</span>}
-                                                                                        </Button>
-                                                                                    } />
-                                                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                        <Calendar
-                                                                                            mode="single"
-                                                                                            selected={data.details.tanggal_pelaksanaan ? new Date(data.details.tanggal_pelaksanaan) : undefined}
-                                                                                            onSelect={(date) => handleDetailChange('tanggal_pelaksanaan', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                            initialFocus
-                                                                                        />
-                                                                                    </PopoverContent>
-                                                                                </Popover>
+                                                                                <FieldLabel>Tanggal Pelaksanaan <span className="text-status-danger-fg">*</span></FieldLabel>
+                                                                                <DatePicker value={data.details.tanggal_pelaksanaan} onChange={(value) => handleDetailChange('tanggal_pelaksanaan', value)} appearance="soft" />
                                                                             </Field>
                                                                         )}
                                                                         <Field className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
-                                                                            <FieldLabel>Metode Pembayaran <span className="text-red-500">*</span></FieldLabel>
-                                                                            <Select
-                                                                                value={data.details.terms_of_payment}
+                                                                            <FieldLabel>Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
+                                                                            <Select value={data.details.terms_of_payment}
                                                                                 onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                                required
-                                                                            >
-                                                                                <SelectTrigger className="h-11 rounded-xl bg-slate-50 border-slate-200 hover:bg-slate-100">
-                                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                                </SelectTrigger>
-                                                                                <SelectContent className="rounded-xl">
-                                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                                </SelectContent>
-                                                                            </Select>
+                                                                                required className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                         </Field>
                                                                     </div>
 
                                                                     {data.request_type === 'Pelatihan' && (
                                                                         <Field>
-                                                                            <FieldLabel>Terms of References / Materi <span className="text-red-500">*</span></FieldLabel>
+                                                                            <FieldLabel>Terms of References / Materi <span className="text-status-danger-fg">*</span></FieldLabel>
                                                                             <Textarea 
                                                                                 rows={3}
                                                                                 value={data.details.terms_of_reference} 
                                                                                 onChange={e => handleDetailChange('terms_of_reference', e.target.value)} 
                                                                                 required 
                                                                                 placeholder="Masukkan Referensi Kegiatan"
-                                                                                className="rounded-xl bg-slate-50"
+                                                                                className="rounded-xl bg-canvas"
                                                                             />
                                                                         </Field>
                                                                     )}
 
-                                                                    <div className="space-y-3 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                                                                    <div className="space-y-3 bg-canvas p-6 rounded-lg border border-line">
                                                                         <div className="flex justify-between items-center mb-2">
-                                                                            <Label className="text-base font-bold text-slate-800">Rincian Kebutuhan <span className="text-red-500">*</span></Label>
-                                                                            <Button type="button" variant="outline" size="sm" onClick={addDescriptionRow} className="gap-2 rounded-xl bg-white">
+                                                                            <Label className="text-base font-bold text-ink">Rincian Kebutuhan <span className="text-status-danger-fg">*</span></Label>
+                                                                            <Button type="button" variant="outline" size="sm" onClick={addDescriptionRow} className="gap-2 rounded-xl bg-surface">
                                                                                 <Plus className="w-4 h-4" /> Tambah
                                                                             </Button>
                                                                         </div>
                                                                         
                                                                         <div className="space-y-4">
                                                                             {data.details.descriptions.map((desc, idx) => (
-                                                                                <div key={idx} className="flex flex-col sm:flex-row gap-4 items-start bg-white p-4 rounded-xl border border-slate-200">
+                                                                                <div key={idx} className="flex flex-col sm:flex-row gap-4 items-start bg-surface p-4 rounded-xl border border-line">
                                                                                     <div className="w-full sm:w-1/3 space-y-2">
-                                                                                        <Label className="text-xs font-semibold text-slate-500 uppercase">Judul Aspek</Label>
-                                                                                        <Input 
+                                                                                        <Label htmlFor="inq-field-461" className="text-xs font-semibold text-ink-muted uppercase">Judul Aspek</Label>
+                                                                                        <Input id="inq-field-461" 
                                                                                             placeholder="Masukkan Judul Aspek" 
                                                                                             value={desc.judul}
                                                                                             onChange={e => handleDescriptionChange(idx, 'judul', e.target.value)}
@@ -490,8 +367,8 @@ export default function Create() {
                                                                                         />
                                                                                     </div>
                                                                                     <div className="w-full sm:flex-1 space-y-2">
-                                                                                        <Label className="text-xs font-semibold text-slate-500 uppercase">Deskripsi</Label>
-                                                                                        <Textarea 
+                                                                                        <Label htmlFor="inq-field-471" className="text-xs font-semibold text-ink-muted uppercase">Deskripsi</Label>
+                                                                                        <Textarea id="inq-field-471" 
                                                                                             placeholder="Masukkan Deskripsi Lengkap" 
                                                                                             rows={2}
                                                                                             value={desc.deskripsi}
@@ -505,7 +382,7 @@ export default function Create() {
                                                                                             type="button" 
                                                                                             variant="ghost" 
                                                                                             size="icon" 
-                                                                                            className="mt-6 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg shrink-0"
+                                                                                            className="mt-6 text-status-danger-fg hover:text-status-danger-fg hover:bg-status-danger-bg rounded-lg shrink-0"
                                                                                             onClick={() => removeDescriptionRow(idx)}
                                                                                         >
                                                                                             <Trash2 className="w-5 h-5" />
@@ -517,8 +394,8 @@ export default function Create() {
                                                                     </div>
 
                                                                     <Field>
-                                                                        <FieldLabel>Unggah Dokumen Pendukung <span className="text-slate-400 font-normal">(Opsional)</span></FieldLabel>
-                                                                        <div className="p-1 border border-slate-200 rounded-xl bg-slate-50 shadow-sm flex items-center">
+                                                                        <FieldLabel>Unggah Dokumen Pendukung <span className="text-ink-muted font-normal">(Opsional)</span></FieldLabel>
+                                                                        <div className="p-1 border border-line rounded-xl bg-canvas shadow-sm flex items-center">
                                                                             <Input 
                                                                                 type="file" 
                                                                                 className="cursor-pointer border-none shadow-none bg-transparent"
@@ -526,7 +403,7 @@ export default function Create() {
                                                                                 accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar"
                                                                             />
                                                                         </div>
-                                                                        {errors.attachment && <p className="text-sm text-red-500 font-medium mt-1">{errors.attachment}</p>}
+                                                                        {errors.attachment && <p className="text-sm text-status-danger-fg font-medium mt-1">{errors.attachment}</p>}
                                                                     </Field>
                                                                 </div>
                                                             )}
@@ -535,8 +412,8 @@ export default function Create() {
                                                 </div>
 
                                                 {/* Modal Footer */}
-                                                <div className="px-8 py-5 border-t border-slate-100 bg-white flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 rounded-b-[2rem]">
-                                                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                                                <div className="px-8 py-5 border-t border-line bg-surface flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0 rounded-b-[2rem]">
+                                                    <div className="flex items-center gap-2 text-sm text-ink-muted">
                                                         <CheckCircle2 className="w-5 h-5 text-primary" />
                                                         Semua data yang bertanda (*) wajib diisi.
                                                     </div>
@@ -548,31 +425,25 @@ export default function Create() {
                                                     </Button>
                                                 </div>
                                             </form>
-                                        </DialogPanel>
-                                    </TransitionChild>
-                                </div>
-                            </div>
-                        </Dialog>
-                    </Transition>
+                            </Dialog.Popup>
+                        </Dialog.Portal>
+                    </Dialog.Root>
                     
-                    <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                        <AlertDialogContent className="rounded-2xl z-[100]">
-                            <AlertDialogHeader>
-                                <AlertDialogTitle className="text-xl">Konfirmasi Inquiry</AlertDialogTitle>
-                                <AlertDialogDescription className="text-base mt-2 text-slate-600">
+                    <ConfirmModal open={isConfirming} onOpenChange={setIsConfirming} className="rounded-lg z-[100]">
+                            <ConfirmModal.Header>
+                                <ConfirmModal.Title className="text-xl">Konfirmasi Inquiry</ConfirmModal.Title>
+                                <ConfirmModal.Description className="text-base mt-2 text-ink-secondary">
                                     Apakah Anda yakin data yang dimasukkan sudah benar? Pastikan seluruh data yang dimasukkan sudah benar sebelum dikirim.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter className="mt-6">
-                                <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</AlertDialogCancel>
-                                <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
+                                </ConfirmModal.Description>
+                            </ConfirmModal.Header>
+                            <ConfirmModal.Footer className="mt-6">
+                                <ConfirmModal.Close disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</ConfirmModal.Close>
+                                <Button onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                                     {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                                     Konfirmasi & Kirim
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                </div>
+                                </Button>
+                            </ConfirmModal.Footer>
+                        </ConfirmModal>
             </div>
         </CustomerLayout>
     );

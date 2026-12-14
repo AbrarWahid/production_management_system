@@ -1,0 +1,138 @@
+{
+  "development_read_only": [
+    [
+      "Q1 inquiry rejected with quotation",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q2 inquiry rejected with customer PO",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q3 inquiry not feasible (pending/rejected/other) with quotation",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q4 job sheet execution_type outside inhouse/outhouse (in no PPC/Logistik queue)",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q5 job sheet execution_type differs from current inquiry feasibility",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q6 customer PO without job sheet whose inquiry is not feasible (cannot get a valid job sheet)",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q7 vendor quotation on an inquiry that is not feasible_outhouse (allowed history, 10E)",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q8 vendor PO on a job sheet that is not outhouse",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q9 job sheet in progress/completed for a rejected inquiry",
+      "0",
+      "",
+      ""
+    ],
+    [
+      "Q10 feasibility value outside the known set",
+      "0",
+      "",
+      ""
+    ]
+  ],
+  "e2e_sqlite_query_only": [
+    [
+      "Q1 inquiry rejected with quotation",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q2 inquiry rejected with customer PO",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q3 inquiry not feasible (pending/rejected/other) with quotation",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q4 job sheet execution_type outside inhouse/outhouse (in no PPC/Logistik queue)",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q5 job sheet execution_type differs from current inquiry feasibility",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q6 customer PO without job sheet whose inquiry is not feasible (cannot get a valid job sheet)",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q7 vendor quotation on an inquiry that is not feasible_outhouse (allowed history, 10E)",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q8 vendor PO on a job sheet that is not outhouse",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q9 job sheet in progress/completed for a rejected inquiry",
+      0,
+      null,
+      null
+    ],
+    [
+      "Q10 feasibility value outside the known set",
+      0,
+      null,
+      null
+    ]
+  ],
+  "query_self_test_on_isolated_pg_with_seeded_inconsistencies": [
+    "Q1 inquiry rejected with quotation | 1 | 1 | 1",
+    "Q2 inquiry rejected with customer PO | 1 | 1 | 1",
+    "Q3 inquiry not feasible (pending/rejected/other) with quotation | 1 | 1 | 1",
+    "Q4 job sheet execution_type outside inhouse/outhouse (in no PPC/Logistik queue) | 1 | 1 | 1",
+    "Q5 job sheet execution_type differs from current inquiry feasibility | 2 | 1 | 2",
+    "Q6 customer PO without job sheet whose inquiry is not feasible (cannot get a valid job sheet) | 0 |  | ",
+    "Q7 vendor quotation on an inquiry that is not feasible_outhouse (allowed history, 10E) | 0 |  | ",
+    "Q8 vendor PO on a job sheet that is not outhouse | 0 |  | ",
+    "Q9 job sheet in progress/completed for a rejected inquiry | 0 |  | ",
+    "Q10 feasibility value outside the known set | 0 |  | "
+  ]
+}

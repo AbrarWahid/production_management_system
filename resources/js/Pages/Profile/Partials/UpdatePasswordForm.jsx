@@ -1,10 +1,17 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
+import { CheckCircle2 } from 'lucide-react';
 import { useRef } from 'react';
+import Button from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
+import { FormField, FormSection } from '@/components/system';
+
+function SavedNotice({ show }) {
+    return (
+        <p role="status" aria-live="polite" className={`flex items-center gap-1.5 text-body-sm text-status-success-fg transition-opacity duration-(--duration-base) motion-reduce:transition-none ${show ? 'opacity-100' : 'opacity-0'}`}>
+            {show && <><CheckCircle2 aria-hidden="true" className="size-4" /> Tersimpan.</>}
+        </p>
+    );
+}
 
 export default function UpdatePasswordForm({ className = '' }) {
     const passwordInput = useRef();
@@ -45,98 +52,30 @@ export default function UpdatePasswordForm({ className = '' }) {
     };
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">
-                    Update Password
-                </h2>
+        <FormSection
+            index="02"
+            title="Ubah Password"
+            description="Gunakan password yang panjang dan acak agar akun tetap aman."
+            className={className}
+        >
+            <form onSubmit={updatePassword} className="space-y-5" noValidate>
+                <FormField id="current_password" label="Password Saat Ini" error={errors.current_password}>
+                    <Input ref={currentPasswordInput} type="password" value={data.current_password} onChange={(e) => setData('current_password', e.target.value)} autoComplete="current-password" />
+                </FormField>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Ensure your account is using a long, random password to stay
-                    secure.
-                </p>
-            </header>
+                <FormField id="password" label="Password Baru" error={errors.password}>
+                    <Input ref={passwordInput} type="password" value={data.password} onChange={(e) => setData('password', e.target.value)} autoComplete="new-password" />
+                </FormField>
 
-            <form onSubmit={updatePassword} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel
-                        htmlFor="current_password"
-                        value="Current Password"
-                    />
+                <FormField id="password_confirmation" label="Konfirmasi Password Baru" error={errors.password_confirmation}>
+                    <Input type="password" value={data.password_confirmation} onChange={(e) => setData('password_confirmation', e.target.value)} autoComplete="new-password" />
+                </FormField>
 
-                    <TextInput
-                        id="current_password"
-                        ref={currentPasswordInput}
-                        value={data.current_password}
-                        onChange={(e) =>
-                            setData('current_password', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="current-password"
-                    />
-
-                    <InputError
-                        message={errors.current_password}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="password" value="New Password" />
-
-                    <TextInput
-                        id="password"
-                        ref={passwordInput}
-                        value={data.password}
-                        onChange={(e) => setData('password', e.target.value)}
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div>
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        value={data.password_confirmation}
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        type="password"
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
-
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-gray-600">
-                            Saved.
-                        </p>
-                    </Transition>
+                <div className="flex flex-wrap items-center gap-4">
+                    <Button type="submit" size="lg" loading={processing}>Simpan Password</Button>
+                    <SavedNotice show={recentlySuccessful} />
                 </div>
             </form>
-        </section>
+        </FormSection>
     );
 }

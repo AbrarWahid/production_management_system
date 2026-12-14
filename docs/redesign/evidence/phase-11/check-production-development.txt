@@ -1,0 +1,16 @@
+FAIL APP_ENV is production
+FAIL APP_DEBUG is false
+PASS APP_KEY is set
+FAIL APP_URL uses https
+FAIL Session cookie is secure (SESSION_SECURE_COOKIE=true)
+PASS Session cookie is http-only
+FAIL LOG_LEVEL is not debug
+FAIL Mail transport is not "log"/"array"
+WARN TRUSTED_PROXIES is set (required behind a TLS-terminating proxy)
+PASS Trusted proxies are not "*"
+PASS Database is reachable
+PASS Secure disk is outside public/
+PASS Secure disk has no URL and is not served
+PASS Secure disk is writable
+WARN Upload directories under public/storage: inquiries, po-documents, payment_proofs (must be none after the cutover)
+SUMMARY: 15 checks, 6 FAIL, 2 WARN

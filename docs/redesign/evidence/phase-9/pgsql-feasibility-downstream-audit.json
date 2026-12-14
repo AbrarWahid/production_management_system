@@ -1,0 +1,265 @@
+{
+    "database": "production_management_test",
+    "restrict_fks": 11,
+    "stages": {
+        "A_no_quotation": {
+            "feasibility_to_rejected": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected"
+        },
+        "B_quotation_pending": {
+            "feasibility_to_rejected": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "customer_then_approves": {
+                "http": 302,
+                "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "po_for_rejected_inquiry": true
+        },
+        "C_D_quotation_approved_po_issued": {
+            "note": "Approval creates the PO in the same transaction: an approved quotation without a PO does not occur via the app.",
+            "feasibility_to_rejected": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "job_sheet_store": {
+                "http": 302,
+                "status": "Job Sheet berhasil diregistrasi.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "job_sheet": {
+                "id": 1,
+                "execution_type": "rejected",
+                "status": "pending"
+            },
+            "queues": {
+                "in_ppc_queue": false,
+                "in_logistik_vendor_queue": false
+            },
+            "ppc_start": {
+                "http": 302,
+                "status": null,
+                "error": null,
+                "errors": {
+                    "status": [
+                        "Job Sheet outhouse dikelola melalui PO Vendor di modul Logistik."
+                    ]
+                },
+                "sqlstate": null
+            },
+            "logistik_vendor_po": {
+                "http": 302,
+                "status": null,
+                "error": "PO Vendor hanya dapat diterbitkan untuk Job Sheet outhouse.",
+                "errors": null,
+                "sqlstate": null
+            },
+            "dpb_delete_pending_job_sheet_recovery": {
+                "http": 302,
+                "status": "Job Sheet berhasil dihapus secara permanen.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "job_sheet_after_delete": null
+        },
+        "E_job_sheet_pending": {
+            "feasibility_to_outhouse": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "feasible_outhouse",
+            "vendor_quotations_created": 1,
+            "job_sheet_unchanged": {
+                "id": 2,
+                "execution_type": "inhouse",
+                "status": "pending"
+            },
+            "ppc_still_starts_it": {
+                "http": 302,
+                "status": "Status produksi berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "job_sheet_after": {
+                "id": 2,
+                "execution_type": "inhouse",
+                "status": "in_progress"
+            }
+        },
+        "F_job_sheet_in_progress": {
+            "feasibility_to_rejected": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "job_sheet_before": {
+                "id": 3,
+                "execution_type": "inhouse",
+                "status": "in_progress"
+            },
+            "job_sheet_after": {
+                "id": 3,
+                "execution_type": "inhouse",
+                "status": "in_progress"
+            }
+        },
+        "G_job_sheet_completed": {
+            "feasibility_to_rejected": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "job_sheet_before": {
+                "id": 4,
+                "execution_type": "inhouse",
+                "status": "completed"
+            },
+            "job_sheet_after": {
+                "id": 4,
+                "execution_type": "inhouse",
+                "status": "completed"
+            }
+        }
+    },
+    "concurrency": {
+        "quotation_store": {
+            "waited_for_feasibility": true,
+            "wait": "select * from \"inquiries\" where \"inquiries\".\"id\" = $1 limit 1 for update",
+            "feasibility": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "other": {
+                "http": 302,
+                "status": "Quotation berhasil dikirim ke Customer.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "quotation_created_for": "rejected"
+        },
+        "customer_approval": {
+            "waited_for_feasibility": false,
+            "feasibility": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "other": {
+                "http": 302,
+                "status": "Penawaran disetujui! Purchase Order (PO) Anda telah berhasil dikirim ke sistem POLMAN.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "po_created": true
+        },
+        "job_sheet_store": {
+            "waited_for_feasibility": false,
+            "feasibility": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "other": {
+                "http": 302,
+                "status": "Job Sheet berhasil diregistrasi.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "job_sheet": {
+                "id": 5,
+                "execution_type": "inhouse",
+                "status": "pending"
+            }
+        },
+        "ppc_transition": {
+            "waited_for_feasibility": false,
+            "feasibility": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "other": {
+                "http": 302,
+                "status": "Status produksi berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "job_sheet": {
+                "id": 6,
+                "execution_type": "inhouse",
+                "status": "in_progress"
+            }
+        },
+        "logistik_vendor_po": {
+            "waited_for_feasibility": false,
+            "feasibility": {
+                "http": 302,
+                "status": "Status kelayakan Inquiry berhasil diperbarui.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "other": {
+                "http": 302,
+                "status": "Outbound PO berhasil dikirim ke Vendor dan status Job Sheet diperbarui menjadi Sedang Dikerjakan.",
+                "error": null,
+                "errors": null,
+                "sqlstate": null
+            },
+            "inquiry_after": "rejected",
+            "job_sheet": {
+                "id": 7,
+                "execution_type": "outhouse",
+                "status": "in_progress"
+            }
+        }
+    },
+    "deadlock": false
+}

@@ -1,0 +1,43 @@
+# PMS Polman — nginx example (Phase 11). PREPARED, not verified on the target server.
+# Adjust server_name, certificate paths, PHP-FPM socket and the application path.
+
+server {
+    listen 80;
+    server_name <domain-pms>;
+    return 301 https://$host$request_uri;                 # HTTPS enforcement
+}
+
+server {
+    listen 443 ssl http2;
+    server_name <domain-pms>;
+    root /srv/pms/current/public;                         # only public/ is web-reachable
+    index index.php;
+
+    ssl_certificate     /etc/ssl/<domain-pms>/fullchain.pem;
+    ssl_certificate_key /etc/ssl/<domain-pms>/privkey.pem;
+
+    client_max_body_size 12m;                             # app validates uploads at max 10 MB; small margin for form fields
+
+    add_header Strict-Transport-Security "max-age=31536000" always;   # enable after HTTPS is confirmed working
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    server_tokens off;
+
+    # B-1 cutover: legacy upload directories must never be served directly, even if files remain on the public disk.
+    # Uploaded documents are delivered only by the application at /files/... after authorization.
+    location ~ ^/storage/(inquiries|po-documents|payment_proofs)/ { return 404; }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }            # .env, .git, etc.
+}

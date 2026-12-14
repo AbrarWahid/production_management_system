@@ -1,0 +1,31 @@
+== 1. Read-only pre-flight (pre-Phase-9 scratch state)
+  ok   pre-flight changed nothing (catalog, migrations, counters)
+       verdict: READY AFTER 7C/8E/9B (data clean; FK RESTRICT migrations still pending)
+  ok   verdict READY AFTER 7C/8E/9B (FK migrations pending, data clean)
+== 2. Gates stop the procedure
+       STOP: pre-flight verdict 'BLOCKED: data or FK prerequisites not met'
+  ok   BLOCKED pre-flight (duplicate job sheet per PO) stops before any migration
+       STOP: no approval reference
+  ok   missing approval reference stops before any migration
+== 3. Migrations one by one (approval reference present)
+  ok   migrate 2026_12_07_000000_add_unique_document_links_to_invoices_and_receipts
+  ok   migrate 2026_12_09_000000_restrict_vendor_foreign_keys_on_delete
+  ok   migrate 2026_12_10_000000_restrict_finance_operational_foreign_keys_on_delete
+  ok   migrate 2026_12_11_000000_restrict_upstream_foreign_keys_on_delete
+  ok   migrate 2026_12_12_000000_add_unique_one_to_one_foreign_keys
+== 4. Post-migration verification
+  ok   production-readonly-verify.sql SUMMARY PASS
+  ok   one-to-one-constraints-verify.sql C1-C3 PASS
+  ok   pre-flight verdict ALREADY APPLIED
+== 5. 12J rollback by batch + path, after reviewing --pretend
+       12J batch: 6
+       pretend: drop constraint "delivery_orders_job_sheet_id_unique" drop constraint "job_sheets_po_id_unique" drop constraint "outbound_pos_job_sheet_id_unique" drop constraint "purchase_orders_quotation_id_unique" drop constraint "quotations_inquiry_id_unique" 
+  ok   --pretend shows exactly the five 12J drop constraint statements
+  ok   rollback 12J (batch + path)
+  ok   after rollback: 12J constraints gone, FK RESTRICT intact (V12 FAIL / V06 PASS)
+  ok   pre-flight verdict READY (pre-migration) again
+  ok   data intact
+== 6. Reapply 12J
+  ok   reapply 12J
+  ok   verify SUMMARY PASS after reapply
+== dry-run PASSED

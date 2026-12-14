@@ -1,0 +1,179 @@
+{
+  "baseline_run_php": {
+    "idle": [
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus"
+    ],
+    "cpu_load": [
+      {
+        "result": "19/21 skenario lulus",
+        "failing": [
+          "FAIL ppc: request kedua menunggu lock lalu ditolak sebagai kedaluwarsa  [\"validation: {\\\"s",
+          "FAIL logistik: request kedua menunggu lock lalu ditolak  [\"validation: {\\\"status\\\":[\\\"PO V"
+        ]
+      },
+      {
+        "result": "20/21 skenario lulus",
+        "failing": [
+          "FAIL ppc: request kedua menunggu lock lalu ditolak sebagai kedaluwarsa  [\"validation: {\\\"s"
+        ]
+      },
+      {
+        "result": "21/21 skenario lulus",
+        "failing": []
+      },
+      {
+        "result": "20/21 skenario lulus",
+        "failing": [
+          "FAIL kuitansi: lock_timeout terkendali  [\"rejected: Kuitansi untuk Invoice ini sudah ada. "
+        ]
+      },
+      {
+        "result": "21/21 skenario lulus",
+        "failing": []
+      },
+      {
+        "result": "19/21 skenario lulus",
+        "failing": [
+          "FAIL invoice: lock_timeout menghasilkan kegagalan terkendali tanpa tulis  [\"rejected: Invo",
+          "FAIL kuitansi: request kedua menunggu lock lalu ditolak  [\"rejected: Kuitansi untuk Invoic"
+        ]
+      }
+    ]
+  },
+  "after_run_php": {
+    "idle": [
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus"
+    ],
+    "cpu_load": [
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus",
+      "21/21 skenario lulus"
+    ]
+  },
+  "repeated_reliability_10x": {
+    "document-number-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "inquiry-edit-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "manual-number-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "quotation-number-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "rfq-number-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "run.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    },
+    "vendor-po-lifecycle-race.php": {
+      "runs": 10,
+      "pass": 10,
+      "application": 0,
+      "harness_failures": 0,
+      "environment": 0,
+      "leftover_workers_max": 0,
+      "leftover_sessions_max": 0
+    }
+  },
+  "failure_injection": {
+    "first_worker_crash": {
+      "class": "HARNESS",
+      "seconds": 17.1,
+      "leftover_workers": 0,
+      "leftover_sessions": 0,
+      "detail_tail": "rted (-ms)\"]\nHARNESS logistik: rollback pertama, kedua berhasil  [\"(no output, exit 9) (-ms)\",\"not started (-ms)\"]\n9/21 skenario lulus (10 HARNESS/INCONCLUSIVE)"
+    },
+    "first_worker_throws_non_query_exception": {
+      "class": "APPLICATION",
+      "seconds": 21.9,
+      "leftover_workers": 0,
+      "leftover_sessions": 0,
+      "detail_tail": "13/21 "
+    },
+    "second_worker_crash": {
+      "class": "HARNESS",
+      "seconds": 18.1,
+      "leftover_workers": 0,
+      "leftover_sessions": 0,
+      "detail_tail": "]\nHARNESS logistik: rollback pertama, kedua berhasil  [\"(no output, exit 143) (-ms)\",\"(no output, exit 9) (-ms)\"]\n11/21 skenario lulus (10 HARNESS/INCONCLUSIVE)"
+    },
+    "first_worker_never_ready": {
+      "class": "HARNESS",
+      "seconds": 214.8,
+      "leftover_workers": 0,
+      "leftover_sessions": 0,
+      "detail_tail": "ed (-ms)\"]\nHARNESS logistik: rollback pertama, kedua berhasil  [\"(no output, exit 143) (-ms)\",\"not started (-ms)\"]\n9/21 skenario lulus (10 HARNESS/INCONCLUSIVE)"
+    },
+    "run_cancelled_sigterm": {
+      "exit": 143,
+      "leftover_workers": 0,
+      "leftover_sessions": 0
+    },
+    "restrict_harness_on_cascade_database": {
+      "class": "ENVIRONMENT",
+      "detail": "Required: empty isolated database with 11 validated RESTRICT FKs."
+    },
+    "database_unreachable": {
+      "before_fix_exit": 0,
+      "after_fix_exit": 2,
+      "message": "ENVIRONMENT: database tidak dapat dihubungi"
+    },
+    "source_identity": {
+      "repo_vs_worktree": "identical (34 files)",
+      "old_copy_own_vendor_vs_9423c27": "identical",
+      "old_copy_symlinked_vendor": "exit 2: vendor/ is a symlink; App classes load outside the copy",
+      "repo_vs_9423c27": "2 controllers differ (expected)"
+    }
+  },
+  "regression": {
+    "laravel": "523/523",
+    "pgsql": "all suites pass; residual E1-E7 not reproduced"
+  }
+}
