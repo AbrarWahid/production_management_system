@@ -3,6 +3,7 @@ import { id as idLocale } from 'date-fns/locale';
 import { Calendar as CalendarIcon, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DayPicker } from 'react-day-picker';
+import { toDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import Button, { buttonClasses } from './Button';
 import { PopoverPopup, PopoverPrimitive } from './Popover';
@@ -10,7 +11,8 @@ import { PopoverPopup, PopoverPrimitive } from './Popover';
 /**
  * PMS date field: an outline trigger showing the chosen date (or the placeholder) that opens a month calendar in a
  * popover. Value in and out is 'yyyy-MM-dd' ('' when empty), the format the backend validates. Display and calendar
- * are always Indonesian ("14 Desember 2026", Senin–Minggu) so every form reads the same (CP13B.2).
+ * are always Indonesian ("14 Desember 2026", Senin–Minggu) so every form reads the same (CP13B.2). The calendar
+ * opens on the selected date's month, and date-only values are parsed as local calendar days (Phase 11).
  *
  * The trigger is labelled by the caller's visible label (`labelledBy`, which should include `valueId`) and carries
  * aria-invalid / aria-describedby for errors. Keyboard: Enter/Space opens, arrow keys move by day, Enter picks,
@@ -64,6 +66,7 @@ function MonthCalendar({ selected, onSelect }) {
             showOutsideDays
             locale={idLocale}
             selected={selected}
+            defaultMonth={selected}
             onSelect={onSelect}
             className="bg-transparent p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)]"
             classNames={{
@@ -103,7 +106,7 @@ export default function DatePicker({
     triggerClassName,
 }) {
     const look = APPEARANCE[appearance] ?? APPEARANCE.field;
-    const date = value ? new Date(value) : undefined;
+    const date = toDate(value) ?? undefined;
 
     return (
         <PopoverPrimitive.Root>

@@ -20,9 +20,16 @@ const DATE_STYLES = {
     numeric: { day: '2-digit', month: '2-digit', year: 'numeric' },
 };
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Date-only strings ('yyyy-MM-dd', e.g. delivery dates) are calendar days, not instants: build them in local time.
+ * `new Date('2027-01-15')` would be UTC midnight and show 14 Jan west of UTC (Phase 11, TD-13B2-2).
+ */
 export function toDate(value) {
     if (isEmpty(value)) return null;
-    const date = value instanceof Date ? value : new Date(value);
+    const dateOnly = typeof value === 'string' && DATE_ONLY.exec(value);
+    const date = value instanceof Date ? value : dateOnly ? new Date(+dateOnly[1], dateOnly[2] - 1, +dateOnly[3]) : new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
 }
 

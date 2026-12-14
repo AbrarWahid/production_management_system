@@ -157,9 +157,10 @@ test.describe('Select label & DatePicker Indonesia (Edit Inquiry customer)', () 
         await date.click();
         const grid = page.getByRole('grid');
         await expect(grid).toContainText(/Sen|Sel|Rab/);
+        // Phase 11: the calendar opens on the selected date's month (January 2027), not on today's.
+        await expect(page.getByText('Januari 2027', { exact: true })).toBeVisible();
         await grid.getByRole('gridcell').filter({ hasText: /^20$/ }).first().click();
-        // The calendar opens on the current (frozen) month, December 2026 — unchanged behaviour.
-        await expect(date).toHaveText('20 Desember 2026');
+        await expect(date).toHaveText('20 Januari 2027');
         await page.keyboard.press('Escape');
 
         await page.evaluate(() => {
@@ -183,6 +184,18 @@ test.describe('Select label & DatePicker Indonesia (Edit Inquiry customer)', () 
         await expect.poll(() => posted).toBe(true);
         const payload = Object.fromEntries(await page.evaluate(() => window.__payload));
         expect(payload['details[terms_of_payment]']).toBe('COD');
-        expect(payload['details[target_delivery]']).toBe('2026-12-20');
+        expect(payload['details[target_delivery]']).toBe('2027-01-20');
+    });
+});
+
+test.describe('DatePicker: tanggal tidak bergeser di zona waktu barat UTC', () => {
+    test.use({ storageState: storageFor('customer'), timezoneId: 'America/New_York' });
+
+    test('nilai 2027-01-15 tetap tampil 15 Januari 2027 dan tersorot 15 di kalender', async ({ page }) => {
+        await openPage(page, page$('customer-inquiries-edit'));
+        const date = page.getByRole('button', { name: /Target Delivery/ });
+        await expect(date).toHaveText('15 Januari 2027');
+        await date.click();
+        await expect(page.getByRole('grid').locator('[aria-selected="true"]')).toHaveText('15');
     });
 });
