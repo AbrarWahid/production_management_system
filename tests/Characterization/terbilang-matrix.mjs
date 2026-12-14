@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 // The receipt form stopped converting in the browser in CP6C; its legacy function is read from the
 // last commit that still contained it, so the frozen matrix stays reproducible.
-const LEGACY_RECEIPT_COMMIT = '1610434';
+const LEGACY_RECEIPT_COMMIT = '471455b';
 const source = (file) => (file.endsWith('Receipts/Create.jsx') ? execFileSync('git', ['show', `${LEGACY_RECEIPT_COMMIT}:${file}`], { encoding: 'utf8' }) : fs.readFileSync(file, 'utf8'));
 const extract = (file, start, end) => { const s = source(file); return s.slice(s.indexOf(start), s.indexOf(end)); };
 const receiptSrc = extract('resources/js/Pages/Finance/Receipts/Create.jsx', 'function terbilang', 'export default function');

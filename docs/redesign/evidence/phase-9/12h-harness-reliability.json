@@ -167,9 +167,9 @@
     },
     "source_identity": {
       "repo_vs_worktree": "identical (34 files)",
-      "old_copy_own_vendor_vs_6dd5b5f": "identical",
+      "old_copy_own_vendor_vs_9423c27": "identical",
       "old_copy_symlinked_vendor": "exit 2: vendor/ is a symlink; App classes load outside the copy",
-      "repo_vs_6dd5b5f": "2 controllers differ (expected)"
+      "repo_vs_9423c27": "2 controllers differ (expected)"
     }
   },
   "regression": {
