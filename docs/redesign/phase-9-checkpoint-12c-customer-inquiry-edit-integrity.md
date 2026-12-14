@@ -145,4 +145,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy. Status producti
 
 ## 12. Commit lokal
 
-Commit "fix(customer): lock the inquiry and delete replaced attachments after commit (CP12C)" (basis `2089828`).
+Commit "fix(customer): lock the inquiry and delete replaced attachments after commit (CP12C)" (basis `6670e76`).

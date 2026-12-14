@@ -23,7 +23,7 @@ R2 dan pembuatan Quotation DPB (10C) juga mengunci Inquiry **lebih dahulu**. R2 
 
 Untuk menguji kegagalan di tengah proses, callback `VendorQuotation::creating` terlebih dahulu mengamati Inquiry sudah berubah dan vendor baru sudah ada **di dalam** transaksi. Callback membuat FK vendor `null`; insert sebenarnya ditolak `NOT NULL` (SQLite `23000`). `QueryException` asli tetap terlihat. Sesudahnya seluruh baris Inquiry identik dengan snapshot awal, vendor baru tidak ada, dan jumlah Vendor Quotation nol.
 
-Kontrol negatif: tiga test kunci juga dijalankan dengan **hanya** kelas controller dari `c610421`, tanpa menukar file working tree. Ketiganya gagal pada kode lama: stale parent menghasilkan 500/FK violation; perubahan jenis Inquiry setelah binding melewati validasi wajib; kegagalan insert meninggalkan status `feasible_outhouse` dan kolom pesanan berubah.
+Kontrol negatif: tiga test kunci juga dijalankan dengan **hanya** kelas controller dari `f5523ec`, tanpa menukar file working tree. Ketiganya gagal pada kode lama: stale parent menghasilkan 500/FK violation; perubahan jenis Inquiry setelah binding melewati validasi wajib; kegagalan insert meninggalkan status `feasible_outhouse` dan kolom pesanan berubah.
 
 ## Bukti konkurensi PostgreSQL
 
@@ -69,4 +69,4 @@ Lock berlaku **per Inquiry** dan untuk jalur yang mengikuti protokol ini. Tidak 
 
 **Satu defect tersisa:** `InquiryController::store` (9B/1B) masih dapat gagal `23503`/500 jika akun customer dihapus lebih dahulu. Teramati lagi pada regresi 9B; endpoint itu tidak diubah.
 
-Commit implementasi, test dan evidence lokal: `eff4137` (basis `c610421`). Checkpoint berhenti di 10E.
+Commit implementasi, test dan evidence lokal: `d54e766` (basis `f5523ec`). Checkpoint berhenti di 10E.

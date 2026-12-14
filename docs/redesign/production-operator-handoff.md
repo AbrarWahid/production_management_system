@@ -26,7 +26,7 @@ Menerapkan pengamanan integritas data Fase 9 ke production: 5 migration schema (
 | Item | Nilai |
 |---|---|
 | Branch kandidat | `redesign/foundation` |
-| Perubahan aplikasi terakhir | `23b5d40` (12J: conflict handler 1:1); konfigurasi `a7ca013` (12L: `FILESYSTEM_PUBLIC_ROOT` opsional, tanpa efek bila tidak diset) |
+| Perubahan aplikasi terakhir | `266a544` (12J: conflict handler 1:1); konfigurasi `6167f32` (12L: `FILESYSTEM_PUBLIC_ROOT` opsional, tanpa efek bila tidak diset) |
 | Commit rilis yang akan dideploy | commit HEAD saat persetujuan change; dicatat oleh operator: **BELUM DIVERIFIKASI** |
 | Versi aplikasi yang berjalan di production saat ini | **BELUM DIVERIFIKASI** |
 | Bukti lokal | 12M (regresi final), 12N (paket preflight), 12O (dry-run prosedural) |

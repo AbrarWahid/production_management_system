@@ -162,4 +162,4 @@ Tidak diakses. Tidak ada migration, push, atau deploy. Status tetap **NO-GO** (1
 
 ## 17. Commit lokal
 
-Commit "fix(logistik): lock vendor PO edits and allow them only while pending; null-safe DO instructions (CP12G)" (basis `6dd5b5f`).
+Commit "fix(logistik): lock vendor PO edits and allow them only while pending; null-safe DO instructions (CP12G)" (basis `9423c27`).

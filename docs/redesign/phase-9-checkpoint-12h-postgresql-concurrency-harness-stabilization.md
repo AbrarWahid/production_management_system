@@ -71,9 +71,9 @@ Seluruhnya kegagalan **harness** (urutan/durasi). Data akhir setiap run benar, d
 | Uji | Hasil |
 |---|---|
 | repo vs `WORKTREE` | identik (34 file) |
-| salinan `6dd5b5f` dengan `vendor` sendiri vs `6dd5b5f` | identik |
-| salinan `6dd5b5f` dengan **`vendor` symlink** ke repo | **exit 2**: "vendor/ is a symlink"; kelas `App\` dimuat dari luar salinan |
-| repo vs `6dd5b5f` | 2 controller berbeda (sesuai 12G) |
+| salinan `9423c27` dengan `vendor` sendiri vs `9423c27` | identik |
+| salinan `9423c27` dengan **`vendor` symlink** ke repo | **exit 2**: "vendor/ is a symlink"; kelas `App\` dimuat dari luar salinan |
+| repo vs `9423c27` | 2 controller berbeda (sesuai 12G) |
 
 Prosedur untuk perbandingan lama/baru berikutnya: `git archive <commit>` + `cp -a vendor` (bukan symlink), lalu `source-identity.php` harus exit 0 sebelum harness dijalankan.
 
@@ -158,4 +158,4 @@ Tidak diakses. Tidak ada migration, push, atau deploy. Status tetap **NO-GO** (1
 
 ## 15. Commit lokal
 
-Commit "test(pgsql): deterministic held-lock races, harness failure classes and source identity (CP12H)" (basis `6e37d31`).
+Commit "test(pgsql): deterministic held-lock races, harness failure classes and source identity (CP12H)" (basis `7667a21`).

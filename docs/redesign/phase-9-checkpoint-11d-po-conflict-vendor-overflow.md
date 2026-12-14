@@ -150,4 +150,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 15. Commit lokal
 
-Commit "fix: controlled customer PO number conflicts and vendor PO amount capacity (CP11D)" (basis `ae12ede`). Hash dicatat di laporan akhir.
+Commit "fix: controlled customer PO number conflicts and vendor PO amount capacity (CP11D)" (basis `0313d9e`). Hash dicatat di laporan akhir.

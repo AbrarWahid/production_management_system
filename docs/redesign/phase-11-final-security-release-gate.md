@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Base | `288d12b` |
-| Final code commit | **`d7af62f`** (the only code change in this gate: manifest entries outside the upload directories are ignored) |
+| Base | `a79c2c3` |
+| Final code commit | **`b569244`** (the only code change in this gate: manifest entries outside the upload directories are ignored) |
 | Documentation commit | the commit containing this file (also updates `phase-11-security-infrastructure-hardening.md` §5/§11/§13/§15/§17) |
 | Date / time | 2026-12-14, 13:40–14:40 WIB |
 | Decision | **Production NO-GO.** One P1 dependency patch is not installable yet under policy, and every server-side item is NOT VERIFIED |
 
 ## 1. Final quality regression
 
-The full Playwright `quality` project was rerun on the final code, after `ad03dd7`: **464 / 464 passed** (7.6 min). The Select test fix from `ad03dd7` held in the full run. No component-only run is used as evidence here.
+The full Playwright `quality` project was rerun on the final code, after `3dc1d06`: **464 / 464 passed** (7.6 min). The Select test fix from `3dc1d06` held in the full run. No component-only run is used as evidence here.
 
 ## 2. Laravel security patch (B-3a)
 
@@ -25,7 +25,7 @@ The full Playwright `quality` project was rerun on the final code, after `ad03dd
   - `guzzlehttp/uri-template` v2.0.1 (major).
   
   Several of these are also under 7 days old. At the eligible date, rerun the dry run and accept only packages that are ≥ 7 days old. Pin `uri-template` to 1.x if Composer allows; otherwise review the v2 change.
-- **Result:** no update applied. The lockfile is unchanged since `d0d6476` (verified by diff).
+- **Result:** no update applied. The lockfile is unchanged since `ffa722d` (verified by diff).
 - **`composer audit`:** 10 advisories, all in `laravel/framework`, all fixed in 13.46.0. `npm audit`: 0.
 
 ### Risk decision until the upgrade
@@ -43,7 +43,7 @@ This decision is recorded for the approver. It does **not** replace the upgrade,
 
 ## 3. Private storage verification
 
-Code review on `d7af62f` plus tests:
+Code review on `b569244` plus tests:
 
 | Concern | Finding | Evidence |
 |---|---|---|
@@ -94,7 +94,7 @@ Detailed procedures are in `phase-11-security-infrastructure-hardening.md` (§5 
 
 Local test results do not verify any server-side row.
 
-## 5. Final release evidence (code `d7af62f`, run sequentially)
+## 5. Final release evidence (code `b569244`, run sequentially)
 
 | Suite | Result |
 |---|---|
@@ -124,7 +124,7 @@ Development state is unchanged: 12J is **Pending**, no data or files were change
 
 ## 7. Commits (local, not pushed)
 
-- **Code:** `eab544d`, `2c58060`, `d0d6476`, `0629338`, `ad03dd7`, **`d7af62f`** (final code).
-- **Documentation:** `288d12b` and the commit containing this report.
+- **Code:** `e1bde42`, `cfe843e`, `ffa722d`, `e748f28`, `3dc1d06`, **`b569244`** (final code).
+- **Documentation:** `a79c2c3` and the commit containing this report.
 
 **Production remains NO-GO** until rows 3–17 are signed and deployment is explicitly approved. Nothing was pushed or deployed, and production was not accessed.

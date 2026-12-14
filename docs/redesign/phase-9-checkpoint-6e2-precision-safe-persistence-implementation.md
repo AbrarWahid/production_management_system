@@ -1,6 +1,6 @@
 # Fase 9 · Checkpoint 6E.2 — Implementasi A2 Precision-Safe Persistence
 
-Commit implementasi: `aebb60f`. `LegacyInvoiceCalculator`, `LegacyTerbilang`, rumus, cast model, schema, migration, data, model `Payment`, dan kedua template cetak tidak berubah (diff kosong sejak `6402c8b`).
+Commit implementasi: `da1b9f0`. `LegacyInvoiceCalculator`, `LegacyTerbilang`, rumus, cast model, schema, migration, data, model `Payment`, dan kedua template cetak tidak berubah (diff kosong sejak `3b3bcd9`).
 
 ## 1. Ringkasan
 Dua titik penyimpanan memakai A2: `invoices.sub_total` (`FinanceInvoiceController`) dan `quotations.total_amount` (`DpbQuotationController` store & update). Di bawah Rp1 T parameter identik byte demi byte dengan legacy; mulai Rp1 T dikirim teks desimal terpendek round-trip sehingga sen tidak hilang dan PostgreSQL tetap membulatkan seperti legacy. Overflow `total_amount` (SQLSTATE 22003) kini 422 tanpa data parsial.

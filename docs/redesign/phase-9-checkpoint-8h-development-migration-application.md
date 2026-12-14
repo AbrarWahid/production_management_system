@@ -9,7 +9,7 @@ Migration 8E diterapkan sekali pada development (batch **6**, 33,05 ms). Keempat
 `finance-restrict-dev-preflight.php` 15/15 sebelum penerapan; prasyarat diulang di skrip penerapan: APP_ENV=local, `production_management`, PostgreSQL 18.7 lokal (`127.0.0.1:5432`), 31 file / 30 tercatat / hanya 8E pending, keempat FK CASCADE (atribut baseline), FK vendor RESTRICT ×2, unique 5B ada, 0 orphan, 0 sesi lain.
 
 ## 3. Verifikasi backup
-`~/pms-backups/production_management-pre-cp8e-20261209-031248.dump` ada, SHA-256 `a0bea0ed…bf4e2e10` cocok, mode 600 (direktori 700), `pg_restore --list` berhasil. Data development identik dengan snapshot saat backup 8G (20 tabel, jumlah + md5 dibandingkan dengan evidence commit `f5fa776`) → backup masih mencerminkan baseline; tidak dibuat backup baru.
+`~/pms-backups/production_management-pre-cp8e-20261209-031248.dump` ada, SHA-256 `a0bea0ed…bf4e2e10` cocok, mode 600 (direktori 700), `pg_restore --list` berhasil. Data development identik dengan snapshot saat backup 8G (20 tabel, jumlah + md5 dibandingkan dengan evidence commit `fcd7af0`) → backup masih mencerminkan baseline; tidak dibuat backup baru.
 
 ## 4. Snapshot sebelum
 Disimpan di evidence: repository migration (30), seluruh constraint (definisi + atribut), seluruh index, kolom, dan jumlah + md5 ke-20 tabel.

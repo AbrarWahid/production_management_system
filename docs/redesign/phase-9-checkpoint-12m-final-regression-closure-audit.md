@@ -2,7 +2,7 @@
 
 Final QA dan audit read-only. Tidak ada kode aplikasi, migration, UI, workflow, Finance, symlink, data, atau file development yang diubah. Production tidak diakses.
 
-Semua angka di dokumen ini berasal dari **satu run baru** pada HEAD `a7ca013` (log: `evidence/phase-9/12m-final-regression.txt`). Tidak ada hasil checkpoint lama yang dipakai sebagai pengganti.
+Semua angka di dokumen ini berasal dari **satu run baru** pada HEAD `6167f32` (log: `evidence/phase-9/12m-final-regression.txt`). Tidak ada hasil checkpoint lama yang dipakai sebagai pengganti.
 
 ## 1. Executive summary
 
@@ -28,7 +28,7 @@ Semua angka di dokumen ini berasal dari **satu run baru** pada HEAD `a7ca013` (l
 
 ## 2. Integritas git dan source
 
-- Branch `redesign/foundation`, HEAD `a7ca013`, working tree bersih sebelum run.
+- Branch `redesign/foundation`, HEAD `6167f32`, working tree bersih sebelum run.
 - `source-identity.php` terhadap `WORKTREE`: identik (35 file; `vendor` bukan symlink).
 - File yang tertimpa oleh run ini adalah 6 evidence tracked (`dev-upstream-restrict-postverify.json`, `pgsql-delete-race.json`, `pgsql-do-race.json`, `pgsql-quotation-creation-race.json`, `pgsql-upstream-restrict-*.json`). Semuanya dikembalikan dengan `git checkout` (risiko R12).
 - Tidak ditemukan perubahan yang asal-usulnya tidak diketahui.
@@ -91,7 +91,7 @@ Mutation E2E mengunggah lewat HTTP (Inquiry, penggantian, dokumen PO, bukti DP).
 
 ## 8. Regresi Finance
 
-- **Rumus:** `GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir`, `DPP = max((SubTotal − DP) × 11/12, 0)`, `PPN = 12% × DPP`. Tidak berubah: `git diff 32085a4` kosong untuk `LegacyInvoiceCalculator`, `LegacyTerbilang`, `DecimalColumnParam`, halaman Finance, dan template cetak DO/Job Sheet.
+- **Rumus:** `GrandTotal = SubTotal − DP + Diskon + PPN + Ongkir`, `DPP = max((SubTotal − DP) × 11/12, 0)`, `PPN = 12% × DPP`. Tidak berubah: `git diff a706cf7` kosong untuk `LegacyInvoiceCalculator`, `LegacyTerbilang`, `DecimalColumnParam`, halaman Finance, dan template cetak DO/Job Sheet.
 - **PostgreSQL:** `precision-persistence` 48/48; evidence `rounding-parity` **byte-identik**; matriks terbilang **byte-identik**.
 - **Laravel:** perhitungan Invoice, DP, kuitansi, dan status pembayaran lulus.
 - **Cetak:** print 5/5 (0 piksel).
@@ -158,4 +158,4 @@ Build lulus. Playwright smoke 57/57, print 5/5, quality/axe 448/448, mutation 26
 
 ## 17. Commit lokal
 
-Commit "docs: 12M final regression and Phase 9 closure audit" (basis `a7ca013`).
+Commit "docs: 12M final regression and Phase 9 closure audit" (basis `6167f32`).

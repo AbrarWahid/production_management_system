@@ -150,4 +150,4 @@ Tidak diakses. Status tetap **NO-GO** (12A/12B).
 
 ## 14. Commit lokal
 
-Commit "docs: 12F vendor PO lifecycle and delivery order validation audit" (basis `c330646`).
+Commit "docs: 12F vendor PO lifecycle and delivery order validation audit" (basis `1c4e865`).

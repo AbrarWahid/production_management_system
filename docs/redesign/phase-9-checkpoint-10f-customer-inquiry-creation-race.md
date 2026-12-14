@@ -6,7 +6,7 @@
 
 `POST /inquiries` tetap menggunakan middleware `web`, `auth`, dan `role:customer`. Guard `web` menggunakan session dan Eloquent user provider, bukan token Sanctum. Driver sesi development adalah `database`. Guard mengambil user dari ID dalam sesi dan menyimpan model dalam memori selama request. Karena itu `$request->user()` dapat tetap mengembalikan user yang sudah dihapus sejak autentikasi.
 
-Sebelumnya upload ke disk `public` dilakukan sebelum transaksi. Di dalam transaksi, `$request->user()->inquiries()->create(...)` mengisi `customer_id` dari model yang sudah basi; transaksi yang membungkus insert saja tidak melindungi parent. Bukti sebelum 10F: 9B/1B pada `e9ba6dc` mendapat `QueryException 23503` (HTTP 500). Feature test baru untuk penghapusan setelah autentikasi juga gagal dengan HTTP 500/FK violation ketika hanya controller lama yang dimuat di SQLite.
+Sebelumnya upload ke disk `public` dilakukan sebelum transaksi. Di dalam transaksi, `$request->user()->inquiries()->create(...)` mengisi `customer_id` dari model yang sudah basi; transaksi yang membungkus insert saja tidak melindungi parent. Bukti sebelum 10F: 9B/1B pada `c6147d7` mendapat `QueryException 23503` (HTTP 500). Feature test baru untuk penghapusan setelah autentikasi juga gagal dengan HTTP 500/FK violation ketika hanya controller lama yang dimuat di SQLite.
 
 Kini request yang valid mengambil **ID** autentikasi sebelum transaksi. Di dalam transaksi, controller membaca kembali `User` dengan `whereKey(...)->lockForUpdate()->first()`. Hanya hasil `null` yang menandai akun hilang. Bila role pada baris terkunci tidak lagi `customer`, berlaku penolakan 403, bukan logout. Jika masih customer, barulah lampiran disimpan dan Inquiry dibuat melalui relasi **baris terkunci**. `customer_id` dari klien tidak dipakai. Lock dilepas setelah transaksi selesai.
 
@@ -83,4 +83,4 @@ Hanya `php tests/Preflight/upstream-restrict-dev-verify.php` dijalankan ke `prod
 - Lock ini bukan pengalokasi nomor RFQ global. Customer **berbeda**, public RFQ, atau penulis lain masih mungkin bersaing pada nomor yang sama. Error unik yang tidak terkait tidak disembunyikan; jalur lain tidak diubah.
 - File pada disk `public` bukan bagian dari transaksi SQL. Akun yang hilang tidak meninggalkan file; bila penyimpanan file berhasil tetapi insert/commit kemudian gagal karena sebab lain, file bisa tertinggal seperti sebelumnya. Lock customer dipegang selama penyimpanan lampiran.
 
-Commit lokal implementasi, test, dan bukti race: `7cfb51c` (basis `e9ba6dc`). Production tidak diakses. Tidak ada push atau deploy; pekerjaan berhenti di 10F.
+Commit lokal implementasi, test, dan bukti race: `94f979f` (basis `c6147d7`). Production tidak diakses. Tidak ada push atau deploy; pekerjaan berhenti di 10F.

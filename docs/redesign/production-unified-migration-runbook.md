@@ -15,7 +15,7 @@
 - **Urutan:** urutan timestamp sama dengan urutan Laravel (`migrations.batch` berikutnya). Tidak ada dependensi DDL antar kelimanya; 12J dijalankan terakhir agar duplikat 1:1 diketahui setelah FK RESTRICT stabil. Index unik 5B pada `receipts.invoice_id` mendukung pemeriksaan RESTRICT 8E.
 - **Transaksi:** setiap migration berjalan dalam transaksi Laravel (PostgreSQL mendukung DDL transaksional). Migration 7C/8E/9B menolak berjalan di luar transaksi atau di driver selain `pgsql`, dan memeriksa definisi FK lama sebelum mengubahnya.
 - **`down()`:** mengembalikan definisi sebelumnya (unique 5B dihapus; FK kembali `ON DELETE CASCADE`; 12J hanya menghapus kelima unique-nya).
-- **Prasyarat aplikasi:** jalankan hanya bersama rilis kode Fase 9 yang memuat 12J (commit `23b5d40` atau sesudahnya yang disetujui).
+- **Prasyarat aplikasi:** jalankan hanya bersama rilis kode Fase 9 yang memuat 12J (commit `266a544` atau sesudahnya yang disetujui).
 - **Jumlah migration bukan bukti.** Repository = 33 migration; jumlah di production belum diketahui. Yang menentukan adalah **nama**, **batch**, dan **katalog**: preflight §2 (status per nama, `NOT IN REPOSITORY`) dan §12 (verdict 12J). Migration tak dikenal = STOP.
 
 ### Matriks kompatibilitas kode ↔ schema (12J)

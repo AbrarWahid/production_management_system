@@ -166,4 +166,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 15. Commit lokal
 
-Commit "fix(inquiry): retry RFQ numbers lost to concurrent customers (CP11E)" (basis `7803d45`). Hash dicatat di laporan akhir.
+Commit "fix(inquiry): retry RFQ numbers lost to concurrent customers (CP11E)" (basis `31b3c6b`). Hash dicatat di laporan akhir.

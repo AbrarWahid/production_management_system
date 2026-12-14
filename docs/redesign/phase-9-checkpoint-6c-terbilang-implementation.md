@@ -1,6 +1,6 @@
 # Fase 9 · Checkpoint 6C — Terbilang Kuitansi Server-Authoritative & Safe Rendering
 
-Commit implementasi: `067d0be` (opsi B, disetujui). Tidak ada perubahan pada `LegacyTerbilang`, `LegacyInvoiceCalculator`, rumus Finance, `Invoices/Print.jsx`, `Receipts/Print.jsx`, schema, migration, atau data.
+Commit implementasi: `030f115` (opsi B, disetujui). Tidak ada perubahan pada `LegacyTerbilang`, `LegacyInvoiceCalculator`, rumus Finance, `Invoices/Print.jsx`, `Receipts/Print.jsx`, schema, migration, atau data.
 
 ## 1. Ringkasan
 Halaman Buat Kuitansi tidak lagi menghitung terbilang di browser. Server mengirim teks dari `LegacyTerbilang` (tidak diubah) bersama status ketersediaannya. Nominal di luar domain legacy (bulat 1 … < 10^15) tidak lagi crash atau menampilkan "Undefined": halaman menampilkan pesan status dan tombol terbitkan dinonaktifkan; server menolak penyimpanan teks apa pun untuk nominal tersebut (422) tanpa menulis data.
@@ -12,7 +12,7 @@ Halaman Buat Kuitansi tidak lagi menghitung terbilang di browser. Server mengiri
 | `resources/js/Pages/Finance/Receipts/Create.jsx` | fungsi `terbilang()`/`toTitleCase()` dihapus dari halaman; memakai props server; panel `role="status"`; tombol terbitkan `disabled` + `aria-describedby` |
 | `tests/Feature/TerbilangServerAuthoritativeTest.php` (baru, 23) | props, penolakan langsung, penerbitan valid, otorisasi |
 | `tests/Feature/TerbilangDirectRequestCharacterizationTest.php`, `TerbilangCharacterizationTest.php` | known-gap yang tertutup → test persyaratan (lihat §7) |
-| `tests/Characterization/terbilang-matrix.mjs` | membaca fungsi kuitansi legacy dari commit `1610434` (matriks 28 baris tetap identik byte demi byte) |
+| `tests/Characterization/terbilang-matrix.mjs` | membaca fungsi kuitansi legacy dari commit `471455b` (matriks 28 baris tetap identik byte demi byte) |
 | `tests/e2e/mutation.spec.js` | test CP6A (yang mengharapkan crash) diganti test CP6C desktop & mobile, dijalankan serial |
 
 ## 3. Alur server-authoritative
@@ -39,7 +39,7 @@ Untuk nominal tidak didukung, teks `Undefined`, `NaN`, bebas, kosong, maupun tek
 | Playwright CP6A (mengharapkan TypeError & "Undefined") | Playwright CP6C desktop + mobile (tanpa crash, panel, tombol nonaktif, axe) | sama |
 Matriks karakterisasi PHP↔JS (28) tetap di grup `known-gap` sebagai catatan perilaku legacy.
 
-## 8. Hasil pengujian (commit `067d0be`)
+## 8. Hasil pengujian (commit `030f115`)
 | Suite | Lulus | Gagal | Skipped | Baseline 6B |
 |---|---|---|---|---|
 | Laravel | 318 (3.142 asersi) | 0 | 0 | 295 (2.885) |
@@ -53,7 +53,7 @@ Matriks karakterisasi PHP↔JS (28) tetap di grup `known-gap` sebagai catatan pe
 Database pengembangan (read-only setelah regression): 29 migration, 0 invoice, 0 kuitansi, 2 unique constraint — tidak berubah.
 
 ## 9. Kompatibilitas historis
-`Invoices/Print.jsx`, `Receipts/Print.jsx`, `LegacyTerbilang`, `LegacyInvoiceCalculator`, dan migration tidak berubah sejak `1610434`; kuitansi lama dicetak dari teks tersimpan (diuji); lima baseline cetak 0 piksel.
+`Invoices/Print.jsx`, `Receipts/Print.jsx`, `LegacyTerbilang`, `LegacyInvoiceCalculator`, dan migration tidak berubah sejak `471455b`; kuitansi lama dicetak dari teks tersimpan (diuji); lima baseline cetak 0 piksel.
 
 ## 10. Risiko tersisa
 Kuitansi untuk nominal di luar domain tertahan sampai Finance menetapkan format; presisi cast `decimal:2` untuk nominal ≥ ~Rp1 T berpecahan; invoice print tetap memakai fungsi JS sendiri (Trilyun, pembulatan ke bawah, error untuk negatif historis).

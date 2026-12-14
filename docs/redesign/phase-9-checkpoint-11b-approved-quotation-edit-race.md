@@ -166,4 +166,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 14. Commit lokal
 
-Commit "fix(dpb): refuse stale quotation edits on the locked row (CP11B)" (basis `7e733cc`). Hash dicatat di laporan akhir.
+Commit "fix(dpb): refuse stale quotation edits on the locked row (CP11B)" (basis `c2039ab`). Hash dicatat di laporan akhir.

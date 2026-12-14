@@ -118,4 +118,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 13. Commit lokal
 
-Commit "test(e2e): visual coverage for the locked feasibility state (CP11I)" (basis `8b3ff1c`).
+Commit "test(e2e): visual coverage for the locked feasibility state (CP11I)" (basis `0e021fe`).

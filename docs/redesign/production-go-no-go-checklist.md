@@ -22,7 +22,7 @@ Diisi oleh operator production dan disetujui approver change **sebelum** jendela
 | 16 | Monitoring (12B §8) aktif: log aplikasi, HTTP 500, SQLSTATE 23503/23505/22003/40P01/55P03/57014, transaksi panjang | Belum | |
 | 17 | Incident response: kontak, kanal, kriteria eskalasi, dan kriteria rollback ditetapkan | Belum | |
 | 18 | Arsip pembanding dokumen cetak (Invoice, Kuitansi, Quotation, Job Sheet, DO) disiapkan | Belum | |
-| 19 | Rilis kode Fase 9 yang akan dideploy (memuat 12J, `23b5d40`+) diidentifikasi dan lulus suite di lingkungan uji; urutan deploy disetujui: **kode 12J sebelum atau bersama migration 12J** (runbook §0 matriks) | Belum | |
+| 19 | Rilis kode Fase 9 yang akan dideploy (memuat 12J, `266a544`+) diidentifikasi dan lulus suite di lingkungan uji; urutan deploy disetujui: **kode 12J sebelum atau bersama migration 12J** (runbook §0 matriks) | Belum | |
 | 20 | Risiko residual 12A (nomor JS/DO/Invoice, PO Vendor, edit nomor Quotation, edit Inquiry customer, file) diterima atau ditutup secara eksplisit oleh pemilik bisnis | Belum | |
 | 21 | FK preflight PASS (11 FK siap RESTRICT; orphan = 0) dan unique preflight PASS (5B tanpa duplikat; nama 12J belum dipakai) | Belum | |
 | 22 | Rollback 12J disiapkan: batch dibaca dari `migrations`; perintah `migrate:rollback --batch=<B> --path=<file>` diuji `--pretend` pada salinan restore | Belum | |

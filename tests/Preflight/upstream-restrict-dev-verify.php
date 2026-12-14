@@ -3,7 +3,7 @@
 /*
  * Phase 9 · Checkpoint 10A — repeatable READ-ONLY post-migration verification of the development database
  * `production_management` after migration 9B (CP9E). Compares against the pre-migration snapshot committed
- * in CP9E (commit 153782d, evidence dev-upstream-restrict-apply.json → "before"); that evidence is not
+ * in CP9E (commit 2995e61, evidence dev-upstream-restrict-apply.json → "before"); that evidence is not
  * modified. Every query runs in a READ ONLY transaction that is rolled back. Prints no credentials.
  *
  * Run: php tests/Preflight/upstream-restrict-dev-verify.php → docs/redesign/evidence/phase-9/dev-upstream-restrict-postverify.json
@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 const DEV_DB = 'production_management';
 const M9B = '2026_12_11_000000_restrict_upstream_foreign_keys_on_delete';
-const SNAPSHOT_COMMIT = '153782d';
+const SNAPSHOT_COMMIT = '2995e61';
 const UP = [
     'job_sheets_po_id_foreign' => ['job_sheets', 'po_id', 'purchase_orders'],
     'purchase_orders_quotation_id_foreign' => ['purchase_orders', 'quotation_id', 'quotations'],

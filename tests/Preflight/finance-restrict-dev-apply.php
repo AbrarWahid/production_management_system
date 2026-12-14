@@ -84,7 +84,7 @@ $file = getenv('HOME').BACKUP;
 $sha = is_file($file) ? hash_file('sha256', $file) : null;
 exec('pg_restore --list '.escapeshellarg($file).' > /dev/null 2>&1', $o, $tocExit);
 $ok = $ok & $check('backup ada, SHA-256 cocok, mode 600, dapat dibaca', $sha === BACKUP_SHA && substr(sprintf('%o', fileperms($file)), -3) === '600' && $tocExit === 0, $sha);
-$snap8g = json_decode(shell_exec('git -C '.escapeshellarg(base_path()).' show f5fa776:docs/redesign/evidence/phase-9/dev-finance-restrict-preflight.json'), true)['snapshot'] ?? [];
+$snap8g = json_decode(shell_exec('git -C '.escapeshellarg(base_path()).' show fcd7af0:docs/redesign/evidence/phase-9/dev-finance-restrict-preflight.json'), true)['snapshot'] ?? [];
 $data0 = $data();
 $ok = $ok & $check('data development identik dengan snapshot saat backup 8G (20 tabel, jumlah + md5)', count($snap8g) === 20 && collect($snap8g)->every(fn ($v, $t) => ($data0[$t] ?? null) === "{$v['rows']}:{$v['md5']}"));
 $r['before'] = ['repository' => $repo(), 'constraints' => $c0, 'indexes' => $indexes(), 'data' => $data0];

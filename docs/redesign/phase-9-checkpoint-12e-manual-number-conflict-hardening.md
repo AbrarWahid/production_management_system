@@ -128,4 +128,4 @@ Tidak diakses. Tidak ada migration, push, atau deploy. Status tetap **NO-GO** (1
 
 ## 13. Commit lokal
 
-Commit "fix: map concurrent vendor PO and quotation number conflicts to validation errors (CP12E)" (basis `24ed0da`).
+Commit "fix: map concurrent vendor PO and quotation number conflicts to validation errors (CP12E)" (basis `a85c6aa`).

@@ -82,4 +82,4 @@ Tidak ada baris yang diberi PASS untuk pekerjaan production.
 
 ## 8. Commit lokal
 
-Commit "docs: 12O production operator handoff and deployment readiness gate" (basis `237ad97`).
+Commit "docs: 12O production operator handoff and deployment readiness gate" (basis `0840ae4`).

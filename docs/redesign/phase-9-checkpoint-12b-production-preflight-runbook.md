@@ -151,4 +151,4 @@ Tidak ada jawaban yang dikarang; seluruhnya **belum diputuskan**.
 
 ## 13. Commit lokal
 
-Commit "docs: 12B production preflight package and unified runbook" (basis `32085a4`).
+Commit "docs: 12B production preflight package and unified runbook" (basis `a706cf7`).

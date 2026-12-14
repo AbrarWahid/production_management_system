@@ -3,15 +3,15 @@
 | | |
 |---|---|
 | Repository | `production_management_system`, branch `redesign/foundation` |
-| Release-candidate code commit | `28e65bf` (code, config, tests). This report and its evidence are committed on top of it |
-| Base of this phase | `2b20e52` (13B.2 closed) |
+| Release-candidate code commit | `a3c836f` (code, config, tests). This report and its evidence are committed on top of it |
+| Base of this phase | `947c221` (13B.2 closed) |
 | Date | 2026-12-14 |
 | Production decision | **NO-GO** (see §12): local quality is release-candidate grade, but production prerequisites are unverified |
 
 ## 1. Executive summary
 
 The application code is in release-candidate shape:
-- every runnable suite passes on `28e65bf`, including Laravel, smoke, quality/axe, mutation, visual, print at 0 px, the 12J migration rehearsal, the read-only preflight validator and the PostgreSQL concurrency harnesses;
+- every runnable suite passes on `a3c836f`, including Laravel, smoke, quality/axe, mutation, visual, print at 0 px, the 12J migration rehearsal, the read-only preflight validator and the PostgreSQL concurrency harnesses;
 - no visual baseline changed in this phase;
 - no schema change was introduced.
 
@@ -30,18 +30,18 @@ Production remains **NO-GO** because:
 
 ## 2. Completed changes
 
-### Since Phase 9 handoff (`55c3009`)
+### Since Phase 9 handoff (`914890a`)
 
 | Commit | Change |
 |---|---|
-| `be0aea7` | 13A UI/UX audit |
-| `19fe403`, `88e8cc0` | 13B: visible KPI destinations, Indonesian status labels, shadcn/ui removed |
-| `debdc60` | 13B.1: native PMS components in `Components/system` (base-ui kept for accessible primitives) |
-| `2f23f12`, `b024514`, `8459018`, `2b20e52` | 13B.2: 44 px controls, Select labels, Indonesian DatePicker, approved baselines |
-| `fd73941` | **P11-1** DatePicker opens on the selected month; `toDate()` parses `yyyy-MM-dd` as a local calendar day, fixing the one-day shift west of UTC in DatePicker, `formatDate` and `DateText` |
-| `c44b5a1` | **P11-2** KPIs "Quotation Aktif" and "Menunggu Vendor" open their list pre-filtered (`?status=`); the list reads its initial filter from the URL |
-| `0e359ac` | **P11-3** `nesbot/carbon` 3.15.1 → 3.15.2 (CVE-2026-140253); `laravel/pint` 1.29.3 → 1.32.3 (dev; file-write advisory) |
-| `28e65bf` | **P11-4** `throttle:10,1` on `POST /public-inquiry` and `POST /register` |
+| `e7e6f29` | 13A UI/UX audit |
+| `21753d3`, `41a9bf2` | 13B: visible KPI destinations, Indonesian status labels, shadcn/ui removed |
+| `67ea2cf` | 13B.1: native PMS components in `Components/system` (base-ui kept for accessible primitives) |
+| `e063142`, `e72d832`, `44466d5`, `947c221` | 13B.2: 44 px controls, Select labels, Indonesian DatePicker, approved baselines |
+| `70ac9ff` | **P11-1** DatePicker opens on the selected month; `toDate()` parses `yyyy-MM-dd` as a local calendar day, fixing the one-day shift west of UTC in DatePicker, `formatDate` and `DateText` |
+| `e8f2e18` | **P11-2** KPIs "Quotation Aktif" and "Menunggu Vendor" open their list pre-filtered (`?status=`); the list reads its initial filter from the URL |
+| `50906fd` | **P11-3** `nesbot/carbon` 3.15.1 → 3.15.2 (CVE-2026-140253); `laravel/pint` 1.29.3 → 1.32.3 (dev; file-write advisory) |
+| `a3c836f` | **P11-4** `throttle:10,1` on `POST /public-inquiry` and `POST /register` |
 
 ### Notes on the Phase 11 changes
 
@@ -113,7 +113,7 @@ No production or staging access was available or requested. **Every row below is
 | Maintenance window / rollback authority / incident owner | Handoff §11, §14, §16 | BELUM DIVERIFIKASI |
 | Deployment pipeline | None in the repository; manual runbook only | BELUM DIVERIFIKASI |
 
-## 7. Test matrix (on `28e65bf`, run sequentially)
+## 7. Test matrix (on `a3c836f`, run sequentially)
 
 | Suite | Result |
 |---|---|
@@ -149,7 +149,7 @@ The concurrency harnesses were each run once (not the 70-run reliability sweep o
 
 ## 11. Release candidate
 
-- **Code:** `28e65bf`. **Report and evidence:** the commit containing this file.
+- **Code:** `a3c836f`. **Report and evidence:** the commit containing this file.
 - Reproducible from the commit:
   1. `composer install`, `npm ci`, `npm run build`;
   2. the test matrix above;

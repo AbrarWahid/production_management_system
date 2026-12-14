@@ -136,4 +136,4 @@ Tidak diakses. Konfigurasi production tidak berubah (variabel tidak diset → de
 
 ## 17. Commit lokal
 
-Commit "test(e2e): isolate E2E public storage per run with a fail-closed guard (CP12L)" (basis `5ba2eb7`).
+Commit "test(e2e): isolate E2E public storage per run with a fail-closed guard (CP12L)" (basis `9854ca8`).

@@ -187,4 +187,4 @@ Tidak diakses. Tidak ada migration (12J tetap pending di development), push, ata
 
 ## 18. Commit lokal
 
-Commit "docs: 12K file lifecycle audit, read-only inventory and reconciliation design" (basis `23b5d40`).
+Commit "docs: 12K file lifecycle audit, read-only inventory and reconciliation design" (basis `266a544`).

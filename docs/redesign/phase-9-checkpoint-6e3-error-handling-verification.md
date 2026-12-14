@@ -27,7 +27,7 @@ Tidak ada kode aplikasi yang diubah. Test: `tests/PgsqlIntegration/QuotationData
 | PgsqlIntegration (baru) | 16/16 (67 asersi) |
 | Laravel full | 366/366 (3.231 asersi) — DecimalColumnParam 26, InvoiceSecurity 94 |
 | PostgreSQL precision persistence / concurrency / unique constraint | 48/48 · 21/21 · 8/8 |
-| Playwright penuh | tidak dijalankan ulang — tidak ada perubahan kode aplikasi; baseline terakhir 577 lulus, 0 gagal, 38 skipped (commit `aebb60f`) |
+| Playwright penuh | tidak dijalankan ulang — tidak ada perubahan kode aplikasi; baseline terakhir 577 lulus, 0 gagal, 38 skipped (commit `da1b9f0`) |
 Database pengembangan tidak tersentuh (0 quotation).
 
 ## 7. Perubahan file

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Base | release candidate code `28e65bf`, report `a5249ed` |
-| Code commits | `eab544d`, `2c58060`, `d0d6476`, `0629338`, `ad03dd7` (§16) |
+| Base | release candidate code `a3c836f`, report `988c674` |
+| Code commits | `e1bde42`, `cfe843e`, `ffa722d`, `e748f28`, `3dc1d06` (§16) |
 | Date | 2026-12-14 |
 | Decision | **Production NO-GO** (§17). B-1 is fixed in code and its cutover is prepared; B-3 is half done (guzzle applied, laravel/framework waits for the 7-day policy); infrastructure is prepared but not verified on a target server |
 
@@ -91,7 +91,7 @@ Sources:
 
 ## 5. Existing files: cutover strategy
 
-The tool is `php artisan pms:files:privatize` (`2c58060`). It never changes database values and never overwrites files. Manifests contain only paths and SHA-256 hashes, stored on the `local` disk (`storage/app/private/file-migrations/`).
+The tool is `php artisan pms:files:privatize` (`cfe843e`). It never changes database values and never overwrites files. Manifests contain only paths and SHA-256 hashes, stored on the `local` disk (`storage/app/private/file-migrations/`).
 
 | Step | Command / action | Effect | Reversal |
 |---|---|---|---|
@@ -146,7 +146,7 @@ Also:
 | `guzzlehttp/guzzle` | 7.17.0 | **7.17.4** (released 2026-12-07) | header-line misparse; proxy credentials to tunnelled origin (both low) | cleared |
 | `guzzlehttp/psr7` | 2.13.6 | **2.13.7** (2026-12-06; required by guzzle 7.17.4) | — | — |
 | `laravel/framework` | 13.44.1 | 13.44.1 | 10 medium (fixed in 13.46.0) | **deferred** until 2026-12-15 (7-day policy) |
-| `nesbot/carbon`, `laravel/pint` | — | (already 3.15.2 / 1.32.3 in `0e359ac`) | — | — |
+| `nesbot/carbon`, `laravel/pint` | — | (already 3.15.2 / 1.32.3 in `50906fd`) | — | — |
 
 The guzzle update is a targeted patch-level change: no other package moved and there is no major upgrade. `composer validate` passes, and no `--ignore-platform-reqs` was used. Release dates come from Packagist metadata; advisories come from `composer audit`.
 
@@ -187,7 +187,7 @@ Also documented:
 
 Parsed with Dotenv to confirm the inline comments do not leak into values.
 
-**`php artisan pms:check-production [--after-cutover]`** (`0629338`) is a read-only check with 15 items. It writes nothing except a probe file on the secure disk, which it deletes at once, and it never prints secrets. On development it correctly reports 6 FAIL and 2 WARN (evidence `evidence/phase-11/check-production-development.txt`).
+**`php artisan pms:check-production [--after-cutover]`** (`e748f28`) is a read-only check with 15 items. It writes nothing except a probe file on the secure disk, which it deletes at once, and it never prints secrets. On development it correctly reports 6 FAIL and 2 WARN (evidence `evidence/phase-11/check-production-development.txt`).
 
 ## 10. Web server requirements (server type unknown → both PREPARED)
 
@@ -269,14 +269,14 @@ Never log file contents, passwords, tokens or full request bodies. The new log e
 | 11 | Maintenance window, rollback authority, deployment approval (handoff §11, §14, §17) | Approver | |
 | 12 | Ketua DPB access to PO documents confirmed (stays denied unless approved) | Product owner | |
 
-## 14. Test results (final code `ad03dd7`, run sequentially)
+## 14. Test results (final code `3dc1d06`, run sequentially)
 
 | Suite | Result |
 |---|---|
 | `npm run build` | PASS |
 | `php artisan test` | **557 / 557**, 4517 assertions (incl. 10 file-access, 6 cutover, 3 proxy, 4 env-check, 2 throttle) |
 | Playwright smoke | **57 / 57** |
-| Playwright quality (axe, keyboard, responsive, components) | 463 / 464 on the full run. 1 test-timing failure: the Select key was sent before focus entered the list (evidence: option highlighted, focus not moved). Fixed in `ad03dd7` by waiting for focus; **60 / 60** repeats at 8 workers |
+| Playwright quality (axe, keyboard, responsive, components) | 463 / 464 on the full run. 1 test-timing failure: the Select key was sent before focus entered the list (evidence: option highlighted, focus not moved). Fixed in `3dc1d06` by waiting for focus; **60 / 60** repeats at 8 workers |
 | Playwright mutation | **26 / 26** (incl. real upload → `/files` 200, `/storage` 403/404) |
 | Playwright visual desktop + mobile | **64 passed**, 38 skipped, 0 failed; no baseline changed |
 | Playwright print | **5 / 5 at 0 px** |
@@ -301,11 +301,11 @@ Development migration status: 12J still **Pending**. No development data or file
 
 | Commit | Content |
 |---|---|
-| `eab544d` | Private `secure` disk, `SecureFiles`, `SecureFileController`, 3 routes, frontend links, test isolation, `SecureFileAccessTest`, matrix |
-| `2c58060` | `pms:files:privatize` + tests |
-| `d0d6476` | guzzle 7.17.4 / psr7 2.13.7 |
-| `0629338` | `.env.example`, `TrustConfiguredProxies`, `pms:check-production` + tests |
-| `ad03dd7` | E2E Select test waits for focus |
+| `e1bde42` | Private `secure` disk, `SecureFiles`, `SecureFileController`, 3 routes, frontend links, test isolation, `SecureFileAccessTest`, matrix |
+| `cfe843e` | `pms:files:privatize` + tests |
+| `ffa722d` | guzzle 7.17.4 / psr7 2.13.7 |
+| `e748f28` | `.env.example`, `TrustConfiguredProxies`, `pms:check-production` + tests |
+| `3dc1d06` | E2E Select test waits for focus |
 | (this commit) | Report, deploy examples, evidence |
 
 ## 17. GO / NO-GO

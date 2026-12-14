@@ -77,7 +77,7 @@ Semantik Laravel 13.44.1 (`Migrator::rollback`): kandidat = batch terakhir (atau
 - **Recovery:** `pg_restore` dari backup §3 hanya bila terjadi kerusakan data (tidak diharapkan; migration tidak menulis data), dengan persetujuan terpisah.
 
 ## 7. Integritas Finance
-Migration hanya menambah constraint. Rumus Finance Polman, `LegacyInvoiceCalculator`, `LegacyTerbilang`, dan lima dokumen cetak tidak berubah (terakhir diubah `b53c7f3` / `efb0baf`; 14 paritas rumus + 41 paritas terbilang lulus).
+Migration hanya menambah constraint. Rumus Finance Polman, `LegacyInvoiceCalculator`, `LegacyTerbilang`, dan lima dokumen cetak tidak berubah (terakhir diubah `c1825ff` / `279ee76`; 14 paritas rumus + 41 paritas terbilang lulus).
 
 ## 8. Checklist GO/NO-GO (semua harus ✅ untuk GO)
 | # | Kriteria | Status saat ini |

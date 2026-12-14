@@ -155,4 +155,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 15. Commit lokal
 
-Commit "fix(dpb): retry quotation numbers lost to concurrent inquiries (CP11F)" (basis `4ad8c5c`). Hash dicatat di laporan akhir.
+Commit "fix(dpb): retry quotation numbers lost to concurrent inquiries (CP11F)" (basis `6b00f0d`). Hash dicatat di laporan akhir.

@@ -201,4 +201,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy. Query preflight
 
 ## 15. Commit lokal
 
-Commit "docs: 11G feasibility and downstream integrity audit and design" (basis `ff3508b`). Hash dicatat di laporan akhir.
+Commit "docs: 11G feasibility and downstream integrity audit and design" (basis `b339b90`). Hash dicatat di laporan akhir.

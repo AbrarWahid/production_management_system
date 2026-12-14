@@ -3,7 +3,7 @@
 Tidak ada migration, rollback, perubahan schema/data development, atau perubahan controller/model/route.
 
 ## 1. Executive summary
-- **False failure 9E ditutup:** pemeriksaan "sequence identik" di skrip 9E terlalu umum. Skrip verifikasi read-only baru `tests/Preflight/upstream-restrict-dev-verify.php` membandingkan development dengan snapshot sebelum migration (commit `153782d`) dan lulus **16/16**. `migrations_id_seq` 38 → 39 = id baris 9B (batch 7); 14 sequence lain identik. Evidence lama (`dev-upstream-restrict-apply.json`, 35/36) **tidak diubah**; evidence baru `dev-upstream-restrict-postverify.json`.
+- **False failure 9E ditutup:** pemeriksaan "sequence identik" di skrip 9E terlalu umum. Skrip verifikasi read-only baru `tests/Preflight/upstream-restrict-dev-verify.php` membandingkan development dengan snapshot sebelum migration (commit `2995e61`) dan lulus **16/16**. `migrations_id_seq` 38 → 39 = id baris 9B (batch 7); 14 sequence lain identik. Evidence lama (`dev-upstream-restrict-apply.json`, 35/36) **tidak diubah**; evidence baru `dev-upstream-restrict-postverify.json`.
 - **Development sehat:** 32 migration, 0 pending, 11 FK RESTRICT, 38 index & 139 constraint sesuai, 0 orphan, data 19 tabel identik.
 - **Lima race 500** diaudit dan dirancang perbaikannya; dua temuan tambahan (potensi Quotation / Job Sheet ganda) dicatat untuk diuji di checkpoint implementasi.
 

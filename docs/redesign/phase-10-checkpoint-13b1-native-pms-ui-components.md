@@ -1,6 +1,6 @@
 # Phase 10 — Checkpoint 13B.1: Native PMS UI Components
 
-Base: `88e8cc0` (13B final). Scope: frontend only. Backend, data, routes, print templates and visual baselines untouched.
+Base: `41a9bf2` (13B final). Scope: frontend only. Backend, data, routes, print templates and visual baselines untouched.
 
 ## 1. Audit of the 16 legacy components
 

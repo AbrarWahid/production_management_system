@@ -150,4 +150,4 @@ Checklist 24 baris: semuanya **Belum**.
 
 ## 16. Commit lokal
 
-Commit "docs(preflight): align the production package with migration 12J (CP12N)" (basis `0ecadb7`).
+Commit "docs(preflight): align the production package with migration 12J (CP12N)" (basis `a9af9d6`).

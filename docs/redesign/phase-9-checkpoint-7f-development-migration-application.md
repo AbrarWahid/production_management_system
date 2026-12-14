@@ -67,7 +67,7 @@ Tidak dilakukan / tidak diperlukan. Bila kelak diperlukan: baca batch 7C (5), `p
 - Produksi: belum diterapkan — butuh preflight, backup, dan persetujuan produksi sendiri.
 
 ## Addendum — instruksi 7F kedua (persetujuan eksplisit diulang)
-Migration 7C **sudah diterapkan** pada putaran sebelumnya (batch 5, commit `2229f34`), sehingga **tidak dijalankan ulang**. Preflight 7D kini (sesuai rancangan) menolak karena 7C tidak lagi pending — bukan anomali. Sebagai gantinya dijalankan verifikasi pascapenerapan `tests/Preflight/vendor-restrict-dev-probe.php` (evidence `dev-vendor-restrict-probe.json`), **10/10**:
+Migration 7C **sudah diterapkan** pada putaran sebelumnya (batch 5, commit `e302dbc`), sehingga **tidak dijalankan ulang**. Preflight 7D kini (sesuai rancangan) menolak karena 7C tidak lagi pending — bukan anomali. Sebagai gantinya dijalankan verifikasi pascapenerapan `tests/Preflight/vendor-restrict-dev-probe.php` (evidence `dev-vendor-restrict-probe.json`), **10/10**:
 - 7C tercatat satu kali (batch 5), 30 migration, tidak ada pending; kedua FK `ON DELETE RESTRICT` dengan NO ACTION / SIMPLE / NOT DEFERRABLE / validated; unique CP5B ada.
 - Probe dalam satu transaksi yang di-rollback (id eksplisit, savepoint per kasus): vendor tanpa relasi → terhapus; hanya Vendor Quotation → **23001**; hanya Outbound PO → **23001**; keduanya dengan PO selesai & dibayar → **23001**; PO & VQ probe tetap utuh.
 - Setelah rollback: seluruh 20 tabel identik (baris + md5) dan semua sequence tidak bergerak; vendors 2, migrations 30.

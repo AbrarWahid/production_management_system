@@ -29,31 +29,31 @@ Tambahan checkpoint ini: dokumen ini dan `evidence/phase-9/12a-closure-readonly.
 
 | Kelompok | Checkpoint (commit) | Isi | Evidence |
 |---|---|---|---|
-| Data/hapus | CP1 (`cd8e26d`) | blokir hapus yang menghapus riwayat (R2, R4) | feature test |
-| Finance | 2A–2D (`b53c7f3`…`efb0baf`), 3 (`c63b4a6`) | hardening invoice/quotation/receipt/DP, nominal non-negatif, terbilang server, migration unique 5B, harness concurrency | Laravel, `pgsql/run.php` |
-| PPC/Logistik | 3B–3C (`71f9b81`, `c6703d2`, `d607dda`) | lock + transisi resmi, completed terminal | Laravel, PG |
-| Legacy/deps | 4–4B (`af2dfa2`…`af31e4d`) | hapus modul Requests, pin minimatch | build/test |
-| Unique 5B | 5A–5C (`6d8d175`, `becfd88`, `d68f182`) | unique `invoices.job_sheet_id`, `receipts.invoice_id`; runbook produksi | dev migration, runbook |
-| Terbilang/presisi | 6A–6E.3 (`77e65c7`…`53c46c4`) | terbilang server, A2 precision-safe storage | fixture matriks, `precision-persistence` 48/48, `rounding-parity` |
-| Vendor FK | 7A–7F (`b076e63`…`bf7117e`) | RESTRICT vendor; preflight, backup/restore, apply dev | runbook 7D, rehearsal 7E |
-| Race hapus/DO | 8A–8C (`65dd934`, `71015bd`, `3b4d93b`) | lock hapus Quotation/Job Sheet, DO | `delete-race` 19/19, `do-race` 10/10 |
-| Finance FK | 8D–8H (`f1223ea`…`cc175dd`) | RESTRICT finance/operasional | runbook 8F, rehearsal 8G |
-| Upstream FK | 9A–9E (`ab3bf1f`…`153782d`) | RESTRICT hulu; preflight, backup/restore, apply dev | verifier 16/16, 9A 29/29, 9B 36/36 |
-| Race pembuatan | 10A–10F (`f5138c3`…`a46f2fc`) | approval, Quotation, Job Sheet, feasibility/VQ, Inquiry & sesi | harness per checkpoint |
-| Residual | 11A (`7e733cc`) | 7 defect E1–E7 terbukti | `residual-audit.php` |
-| E4 | 11B (`9438c23`) | Quotation approved immutable | 10 test, PG 5/5 (lama 2/5) |
-| E5 | 11C (`ae12ede`) | bukti bayar & kuitansi | 11 test, PG 8/8 (lama 2/8) |
-| E1+E7 | 11D (`7803d45`) | konflik nomor PO, overflow PO Vendor | 11 test, PG 6/6 (lama 1/6) |
-| E2 | 11E (`4ad8c5c`) | nomor RFQ | 7 test, PG 9/9 (lama 2/9) |
-| E3 | 11F (`ff3508b`) | nomor Quotation | 9 test, PG 7/7 (lama 4/7) |
-| E6 | 11G (`191e94d`), 11H (`8b3ff1c`), 11I (`03f879d`) | desain, guard lifecycle feasibility, visual closure | 11 test, PG 6/6 (lama 0/6); visual 51/13 |
+| Data/hapus | CP1 (`43c4e71`) | blokir hapus yang menghapus riwayat (R2, R4) | feature test |
+| Finance | 2A–2D (`c1825ff`…`279ee76`), 3 (`e5ee2c3`) | hardening invoice/quotation/receipt/DP, nominal non-negatif, terbilang server, migration unique 5B, harness concurrency | Laravel, `pgsql/run.php` |
+| PPC/Logistik | 3B–3C (`b8cc9fa`, `d6905ea`, `edc286a`) | lock + transisi resmi, completed terminal | Laravel, PG |
+| Legacy/deps | 4–4B (`1443fe4`…`83bf782`) | hapus modul Requests, pin minimatch | build/test |
+| Unique 5B | 5A–5C (`32f7ff9`, `aca5111`, `6cb8e04`) | unique `invoices.job_sheet_id`, `receipts.invoice_id`; runbook produksi | dev migration, runbook |
+| Terbilang/presisi | 6A–6E.3 (`7ce4c72`…`4bb4353`) | terbilang server, A2 precision-safe storage | fixture matriks, `precision-persistence` 48/48, `rounding-parity` |
+| Vendor FK | 7A–7F (`6d62f6a`…`9cc17a0`) | RESTRICT vendor; preflight, backup/restore, apply dev | runbook 7D, rehearsal 7E |
+| Race hapus/DO | 8A–8C (`6b44de4`, `5e42534`, `448ca25`) | lock hapus Quotation/Job Sheet, DO | `delete-race` 19/19, `do-race` 10/10 |
+| Finance FK | 8D–8H (`a7e6fc1`…`492cc9b`) | RESTRICT finance/operasional | runbook 8F, rehearsal 8G |
+| Upstream FK | 9A–9E (`ee43f3e`…`2995e61`) | RESTRICT hulu; preflight, backup/restore, apply dev | verifier 16/16, 9A 29/29, 9B 36/36 |
+| Race pembuatan | 10A–10F (`b6b7d99`…`d4dd322`) | approval, Quotation, Job Sheet, feasibility/VQ, Inquiry & sesi | harness per checkpoint |
+| Residual | 11A (`c2039ab`) | 7 defect E1–E7 terbukti | `residual-audit.php` |
+| E4 | 11B (`5374b4f`) | Quotation approved immutable | 10 test, PG 5/5 (lama 2/5) |
+| E5 | 11C (`0313d9e`) | bukti bayar & kuitansi | 11 test, PG 8/8 (lama 2/8) |
+| E1+E7 | 11D (`31b3c6b`) | konflik nomor PO, overflow PO Vendor | 11 test, PG 6/6 (lama 1/6) |
+| E2 | 11E (`6b00f0d`) | nomor RFQ | 7 test, PG 9/9 (lama 2/9) |
+| E3 | 11F (`b339b90`) | nomor Quotation | 9 test, PG 7/7 (lama 4/7) |
+| E6 | 11G (`333a698`), 11H (`0e021fe`), 11I (`603cbbe`) | desain, guard lifecycle feasibility, visual closure | 11 test, PG 6/6 (lama 0/6); visual 51/13 |
 
 Setiap checkpoint memiliki laporan `docs/redesign/phase-9-checkpoint-*.md` dan evidence JSON. Pengecualian: checkpoint awal (CP1–4) memakai catatan di `business-risk-register.md`/laporan aksesibilitas, tanpa JSON per checkpoint.
 
 ## 3. Audit git & repository
 
 - Branch `redesign/foundation`, **bersih**, tanpa stash. Tidak ada perubahan lokal yang tidak terkait.
-- **Diff Fase 9 (`cd8e26d~1..HEAD`):**
+- **Diff Fase 9 (`43c4e71~1..HEAD`):**
 
 | Area | Perubahan |
 |---|---|
@@ -239,4 +239,4 @@ Risiko 12C–12E sebaiknya ditutup atau diterima secara eksplisit oleh pemilik b
 
 ## 15. Commit lokal
 
-Commit "docs: 12A Phase 9 closure and production readiness audit" (basis `03f879d`).
+Commit "docs: 12A Phase 9 closure and production readiness audit" (basis `603cbbe`).

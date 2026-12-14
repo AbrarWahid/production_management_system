@@ -198,4 +198,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 15. Commit lokal
 
-Commit "fix(customer): lock the invoice before accepting payment proof (CP11C)" (basis `9438c23`). Hash dicatat di laporan akhir.
+Commit "fix(customer): lock the invoice before accepting payment proof (CP11C)" (basis `5374b4f`). Hash dicatat di laporan akhir.

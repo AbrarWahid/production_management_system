@@ -9,7 +9,7 @@ Migration 9B diterapkan sekali (batch **7**, 34,59 ms). Kelima FK hulu kini REST
 `upstream-restrict-dev-preflight.php` 17/17; diulang di skrip: APP_ENV=local, `production_management`, PostgreSQL 18.7 lokal, 0 sesi/prepared xact, 32 file / 31 tercatat / hanya 9B pending, FK hulu CASCADE ×5 (atribut baseline), enam FK lain RESTRICT, unique 5B ada, 0 orphan.
 
 ## 3. Backup verification
-`~/pms-backups/production_management-pre-cp9b-20261209-034823.dump`: ada, SHA-256 `09a8a8a7…d20b1780` cocok, mode 600, terbaca. Isi dump: 31 migration (7C & 8E ada, 9B tidak), hulu CASCADE ×5, enam lain RESTRICT. Data development identik dengan snapshot 9D (commit `6f95031`; 20 tabel, jumlah + md5); constraint, index, sequence, repository juga identik → backup masih sesuai; tidak dibuat backup baru.
+`~/pms-backups/production_management-pre-cp9b-20261209-034823.dump`: ada, SHA-256 `09a8a8a7…d20b1780` cocok, mode 600, terbaca. Isi dump: 31 migration (7C & 8E ada, 9B tidak), hulu CASCADE ×5, enam lain RESTRICT. Data development identik dengan snapshot 9D (commit `7964cf1`; 20 tabel, jumlah + md5); constraint, index, sequence, repository juga identik → backup masih sesuai; tidak dibuat backup baru.
 
 ## 4. Snapshot sebelum
 Repository (31), 139 constraint (termasuk 11 FK), 38 index, kolom, 15 sequence, jumlah + md5 ke-20 tabel, orphan 0 — tersimpan di evidence.

@@ -138,4 +138,4 @@ Tidak diakses. Tidak ada migration, rollback, push, atau deploy.
 
 ## 15. Commit lokal
 
-Commit "fix(dpb): lock feasibility once a quotation exists (CP11H)" (basis `191e94d`).
+Commit "fix(dpb): lock feasibility once a quotation exists (CP11H)" (basis `333a698`).

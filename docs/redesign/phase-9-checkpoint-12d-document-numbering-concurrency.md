@@ -155,4 +155,4 @@ Tidak diakses. Tidak ada migration, push, atau deploy. Status tetap **NO-GO** (1
 
 ## 15. Commit lokal
 
-Commit "fix: retry job sheet, delivery order and invoice numbers lost to concurrent documents (CP12D)" (basis `4cbdbe7`).
+Commit "fix: retry job sheet, delivery order and invoice numbers lost to concurrent documents (CP12D)" (basis `2a2abe4`).

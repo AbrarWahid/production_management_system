@@ -279,4 +279,4 @@ Tidak diakses. Tidak ada push atau deploy.
 
 ## 14. Commit lokal
 
-Lihat `git log`: commit "docs: record 11A residual integrity and concurrency audit" (basis `a46f2fc`).
+Lihat `git log`: commit "docs: record 11A residual integrity and concurrency audit" (basis `d4dd322`).
