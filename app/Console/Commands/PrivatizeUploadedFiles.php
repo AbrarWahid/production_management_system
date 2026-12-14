@@ -124,6 +124,11 @@ class PrivatizeUploadedFiles extends Command
         $manifest = $this->readManifest($name);
         $problems = [];
         foreach ($manifest['copied'] ?? [] as $path => $hash) {
+            if (! SecureFiles::isValidPath($path)) {
+                $problems[] = "{$path}: not an upload path; ignored (manifest edited?)";
+
+                continue;
+            }
             if (! Storage::disk(SecureFiles::DISK)->exists($path) || $this->hash(SecureFiles::DISK, $path) !== $hash) {
                 $problems[] = "{$path}: private copy missing or changed; left as is";
 
@@ -156,7 +161,7 @@ class PrivatizeUploadedFiles extends Command
         $purged = [];
         $kept = [];
         foreach ($manifest['copied'] ?? [] as $path => $hash) {
-            $ok = Storage::disk(SecureFiles::DISK)->exists($path) && $this->hash(SecureFiles::DISK, $path) === $hash
+            $ok = SecureFiles::isValidPath($path) && Storage::disk(SecureFiles::DISK)->exists($path) && $this->hash(SecureFiles::DISK, $path) === $hash
                 && Storage::disk(SecureFiles::LEGACY_DISK)->exists($path) && $this->hash(SecureFiles::LEGACY_DISK, $path) === $hash;
             if ($ok) {
                 Storage::disk(SecureFiles::LEGACY_DISK)->delete($path);

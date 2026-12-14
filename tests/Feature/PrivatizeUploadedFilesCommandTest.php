@@ -113,6 +113,22 @@ class PrivatizeUploadedFilesCommandTest extends TestCase
         Storage::disk('secure')->assertMissing('inquiries/lama-a.pdf');
     }
 
+    public function test_edited_manifest_cannot_reach_files_outside_the_upload_directories(): void
+    {
+        $this->artisan('pms:files:privatize --execute')->assertSuccessful();
+        $name = $this->latestManifest('execute');
+        $manifest = json_decode(Storage::disk('local')->get($name), true);
+        Storage::disk('public')->put('config/keep.txt', 'same');
+        Storage::disk('secure')->put('config/keep.txt', 'same');
+        $manifest['copied']['config/keep.txt'] = hash('sha256', 'same');
+        Storage::disk('local')->put($name, json_encode($manifest));
+
+        $this->artisan("pms:files:privatize --purge-public={$name} --confirm")->assertFailed();
+        Storage::disk('public')->assertExists('config/keep.txt');
+        $this->artisan("pms:files:privatize --rollback={$name}")->assertFailed();
+        Storage::disk('secure')->assertExists('config/keep.txt');
+    }
+
     public function test_unknown_manifest_name_is_refused(): void
     {
         $this->expectException(\InvalidArgumentException::class);
