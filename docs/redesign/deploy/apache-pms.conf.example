@@ -1,0 +1,41 @@
+# PMS Polman — Apache 2.4 example (Phase 11). PREPARED, not verified on the target server.
+# Requires mod_ssl, mod_rewrite, mod_headers, PHP-FPM (proxy_fcgi) or mod_php.
+
+<VirtualHost *:80>
+    ServerName <domain-pms>
+    Redirect permanent / https://<domain-pms>/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName <domain-pms>
+    DocumentRoot /srv/pms/current/public
+
+    SSLEngine on
+    SSLCertificateFile    /etc/ssl/<domain-pms>/fullchain.pem
+    SSLCertificateKeyFile /etc/ssl/<domain-pms>/privkey.pem
+
+    LimitRequestBody 12582912
+    ServerSignature Off
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+    # B-1 cutover: never serve legacy upload directories directly.
+    <LocationMatch "^/storage/(inquiries|po-documents|payment_proofs)/">
+        Require all denied
+    </LocationMatch>
+
+    <Directory /srv/pms/current/public>
+        # public/.htaccess carries the Laravel front-controller rewrite.
+        AllowOverride All
+        Require all granted
+        Options -Indexes
+    </Directory>
+
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</VirtualHost>
+
+# PHP (php.ini): upload_max_filesize = 10M, post_max_size = 12M, expose_php = Off, display_errors = Off.
