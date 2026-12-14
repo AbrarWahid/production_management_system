@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, GraduationCap, MessageSquare, Plus, Wrench } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { Brand } from '@/components/shell/ShellParts';
 import RfqDialog from '@/components/landing/RfqDialog';
 import { ease, transition } from '@/lib/motion';
@@ -85,7 +85,7 @@ export default function Landing({ auth }) {
                         ))}
                     </ul>
                     <div className="ml-auto flex items-center gap-2 md:ml-0">
-                        <Link href={auth.user ? route('dashboard') : route('login')} className={cn(buttonVariants({ size: 'lg' }), 'group/cta h-11')}>
+                        <Link href={auth.user ? route('dashboard') : route('login')} className={cn(buttonClasses({ size: 'lg' }), 'group/cta h-11')}>
                             {auth.user ? 'Dashboard' : 'Masuk'}
                             <ArrowRight aria-hidden="true" data-icon="inline-end" className="transition-transform duration-(--duration-base) ease-precise group-hover/cta:translate-x-0.5" />
                         </Link>
@@ -138,11 +138,11 @@ export default function Landing({ auth }) {
                                     Layanan produksi, pelatihan, dan konsultasi untuk kebutuhan industri, pendidikan, dan pengembangan kompetensi.
                                 </p>
                                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
-                                    <a href="#layanan" className={cn(buttonVariants({ size: 'lg' }), 'group/cta h-12 justify-between bg-surface px-5 text-base text-ink hover:bg-signal-tint')}>
+                                    <a href="#layanan" className={cn(buttonClasses({ size: 'lg' }), 'group/cta h-12 justify-between bg-surface px-5 text-base text-ink hover:bg-signal-tint')}>
                                         Ajukan Layanan
                                         <Plus aria-hidden="true" className="transition-transform duration-(--duration-base) ease-precise group-hover/cta:rotate-90" />
                                     </a>
-                                    <a href="#alur" className={cn(buttonVariants({ variant: 'ghost', size: 'lg' }), 'h-12 justify-between px-5 text-base text-ink-inverse hover:bg-ink-inverse/10 hover:text-ink-inverse')}>
+                                    <a href="#alur" className={cn(buttonClasses({ variant: 'ghost', size: 'lg' }), 'h-12 justify-between px-5 text-base text-ink-inverse hover:bg-ink-inverse/10 hover:text-ink-inverse')}>
                                         Lihat alur layanan <ArrowRight aria-hidden="true" />
                                     </a>
                                 </div>
@@ -231,7 +231,7 @@ export default function Landing({ auth }) {
                             <h2 id="cta-title" className="text-display-xl text-balance">Pantau penawaran, PO, dan tagihan Anda.</h2>
                         </div>
                         <div className="lg:col-span-4">
-                            <Link href={auth.user ? route('dashboard') : route('login')} className={cn(buttonVariants({ size: 'lg' }), 'group/cta h-12 w-full justify-between bg-surface px-5 text-base text-ink hover:bg-signal-tint')}>
+                            <Link href={auth.user ? route('dashboard') : route('login')} className={cn(buttonClasses({ size: 'lg' }), 'group/cta h-12 w-full justify-between bg-surface px-5 text-base text-ink hover:bg-signal-tint')}>
                                 {auth.user ? 'Buka Dashboard' : 'Masuk ke Portal'} <ArrowRight aria-hidden="true" className="transition-transform duration-(--duration-base) group-hover/cta:translate-x-1" />
                             </Link>
                         </div>

@@ -1,17 +1,10 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Label } from '@/components/primitives/label';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
+import { Label } from '@/components/system/Field';
 import { Banknote, CheckCircle2, Circle, Clock, CreditCard, Info, Paperclip, Printer, Receipt, SearchX } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/primitives/alert-dialog';
+import Dialog from '@/components/system/Dialog';
 import { DateText, DocNumber, EmptyState, Money, PageHeader, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -182,16 +175,16 @@ export default function Index({ invoices }) {
                                                 )}
 
                                                 <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
-                                                    <a href={route('invoices.print', invoice.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                    <a href={route('invoices.print', invoice.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                         <Printer aria-hidden="true" /> Cetak Invoice
                                                     </a>
                                                     {invoice.status === 'paid' && invoice.receipt && (
-                                                        <a href={route('receipts.print', invoice.receipt.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                        <a href={route('receipts.print', invoice.receipt.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                             <Receipt aria-hidden="true" /> Lihat Kuitansi Lunas
                                                         </a>
                                                     )}
                                                     {payable && (
-                                                        <Button size="lg" variant={failed ? 'danger' : 'default'} className="h-11 w-full" onClick={() => openPaymentModal(invoice)}>
+                                                        <Button size="lg" variant={failed ? 'danger' : 'primary'} className="h-11 w-full" onClick={() => openPaymentModal(invoice)}>
                                                             {invoice.status === 'dp_payment_failed'
                                                                 ? 'Unggah Ulang Bukti DP'
                                                                 : invoice.status === 'payment_failed'
@@ -212,21 +205,20 @@ export default function Index({ invoices }) {
                 )}
             </div>
 
-            <AlertDialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen}>
-                <AlertDialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>
+            <Dialog open={isPaymentModalOpen} onOpenChange={setIsPaymentModalOpen} className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+                    <Dialog.Header>
+                        <Dialog.Title>
                             {Number(selectedInvoice?.down_payment || 0) > 0
                                 ? (isDpPaymentStage(selectedInvoice)
                                     ? 'Tahap 1: Pembayaran Uang Muka (DP)'
                                     : 'Tahap 2: Pembayaran Sisa Pelunasan')
                                 : 'Pembayaran Invoice'}
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
+                        </Dialog.Title>
+                        <Dialog.Description>
                             Konfirmasi pembayaran untuk tagihan <strong className="font-medium text-ink">{selectedInvoice?.invoice_number}</strong> sebesar{' '}
                             <strong className="font-medium text-ink">Rp {dueAmount(selectedInvoice).toLocaleString('id-ID')}</strong>
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
+                        </Dialog.Description>
+                    </Dialog.Header>
 
                     <form onSubmit={submitPayment} className="space-y-4">
                         <div className="flex items-center gap-3 rounded-lg border border-line bg-canvas p-3">
@@ -278,7 +270,7 @@ export default function Index({ invoices }) {
 
                         <p className="text-caption text-ink-muted">Status tagihan baru berubah setelah tim Finance memverifikasi pembayaran Anda.</p>
 
-                        <AlertDialogFooter>
+                        <Dialog.Footer>
                             <Button type="button" variant="outline" size="lg" onClick={() => setIsPaymentModalOpen(false)}>Batal</Button>
                             <Button type="submit" size="lg" loading={processing}>
                                 {!processing && (data.payment_method_preference === 'Transfer' ? <Receipt aria-hidden="true" /> : <Banknote aria-hidden="true" />)}
@@ -290,10 +282,9 @@ export default function Index({ invoices }) {
                                         ? (isDpPaymentStage(selectedInvoice) ? 'Konfirmasi COD (DP)' : 'Konfirmasi COD (Pelunasan)')
                                         : 'Konfirmasi COD')}
                             </Button>
-                        </AlertDialogFooter>
+                        </Dialog.Footer>
                     </form>
-                </AlertDialogContent>
-            </AlertDialog>
+                </Dialog>
         </CustomerLayout>
     );
 }

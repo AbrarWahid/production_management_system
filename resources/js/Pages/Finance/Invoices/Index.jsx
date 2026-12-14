@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, FileText, Printer, Receipt, SearchX } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { invoiceSettlementOf } from '@/lib/status';
 import { useState } from 'react';
@@ -57,12 +57,12 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 aria-label={`Lihat Surat Jalan ${job.delivery_order?.do_number ?? ''}`}
-                                                className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}
+                                                className={buttonClasses({ variant: 'outline', size: 'icon-lg' })}
                                             >
                                                 <Printer aria-hidden="true" />
                                             </a>
                                             {!isKetuaFinance && (
-                                                <Link href={route('finance.invoices.create', job.id)} className={buttonVariants({ size: 'lg' })}>
+                                                <Link href={route('finance.invoices.create', job.id)} className={buttonClasses({ size: 'lg' })}>
                                                     Buat Invoice <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                                 </Link>
                                             )}
@@ -104,44 +104,44 @@ export default function Index({ pendingInvoices, completedInvoices }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat Invoice untuk pencarian tersebut." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Tujuan (Customer)</TableHead>
-                                        <TableHead>No Invoice</TableHead>
-                                        <TableHead>No DO (Ref)</TableHead>
-                                        <TableHead className="text-right">Grand Total</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>No Invoice</DataTable.Head>
+                                        <DataTable.Head>No DO (Ref)</DataTable.Head>
+                                        <DataTable.Head className="text-right">Grand Total</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredInvoices.map((inv) => (
-                                        <TableRow key={inv.id}>
-                                            <TableCell className="font-medium text-ink">
+                                        <DataTable.Row key={inv.id}>
+                                            <DataTable.Cell className="font-medium text-ink">
                                                 {inv.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}
-                                            </TableCell>
-                                            <TableCell><DocNumber value={inv.invoice_number} /></TableCell>
-                                            <TableCell><DocNumber value={inv.job_sheet?.delivery_order?.do_number} className="text-ink-muted" /></TableCell>
-                                            <TableCell className="text-right font-medium"><Money value={inv.grand_total} /></TableCell>
-                                            <TableCell>
+                                            </DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={inv.invoice_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={inv.job_sheet?.delivery_order?.do_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={inv.grand_total} /></DataTable.Cell>
+                                            <DataTable.Cell>
                                                 <StatusBadge domain="invoiceSettlement" value={invoiceSettlementOf(inv.status)} />
-                                            </TableCell>
-                                            <TableCell className="text-right">
+                                            </DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 <a
                                                     href={route('invoices.print', inv.id)}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     aria-label={`Cetak Invoice ${inv.invoice_number}`}
-                                                    className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+                                                    className={buttonClasses({ variant: 'ghost', size: 'icon-sm' })}
                                                 >
                                                     <Printer aria-hidden="true" />
                                                 </a>
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

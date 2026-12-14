@@ -5,7 +5,7 @@ import { createInertiaApp, router } from '@inertiajs/react';
 import { MotionConfig } from 'framer-motion';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createRoot } from 'react-dom/client';
-import { Toaster } from '@/components/primitives/sonner';
+import Toaster from '@/components/system/Toaster';
 import { applySurface } from '@/lib/surface';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Produksi Polman';

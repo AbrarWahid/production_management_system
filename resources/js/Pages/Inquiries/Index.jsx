@@ -1,6 +1,6 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { Clock, FileText, Pencil, Plus, SearchX } from 'lucide-react';
 import { DateText, DocNumber, EmptyState, PageHeader, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
@@ -46,7 +46,7 @@ export default function Index({ inquiries }) {
     )).length;
 
     const createLink = (
-        <Link href={route('inquiries.create')} className={cn(buttonVariants({ size: 'lg' }), 'h-11')}>
+        <Link href={route('inquiries.create')} className={cn(buttonClasses({ size: 'lg' }), 'h-11')}>
             <Plus aria-hidden="true" /> Ajukan Layanan
         </Link>
     );
@@ -101,7 +101,7 @@ export default function Index({ inquiries }) {
                                                     <Clock aria-hidden="true" className="size-4" /> <DateText value={inquiry.created_at} />
                                                 </span>
                                                 {inquiry.feasibility_status === 'pending' && (
-                                                    <Link href={route('inquiries.edit', inquiry.id)} className={buttonVariants({ variant: 'outline', size: 'lg' })} aria-label={`Edit pengajuan ${inquiry.document_number || inquiry.request_type}`}>
+                                                    <Link href={route('inquiries.edit', inquiry.id)} className={buttonClasses({ variant: 'outline', size: 'lg' })} aria-label={`Edit pengajuan ${inquiry.document_number || inquiry.request_type}`}>
                                                         <Pencil aria-hidden="true" /> Edit
                                                     </Link>
                                                 )}

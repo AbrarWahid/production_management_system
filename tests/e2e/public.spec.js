@@ -11,6 +11,9 @@ async function openRfq(page, service = 'Produksi Rekayasa') {
     await page.getByRole('button', { name: new RegExp(`Ajukan ${service}`) }).click();
     const dialog = page.getByRole('dialog', { name: 'Detail Kebutuhan' });
     await expect(dialog).toBeVisible();
+    // CP13B.1: "visible" fires while the 500 ms entrance is still running (measured opacity 0.06 on the select value);
+    // axe colour-contrast must see the settled dialog, not a frame of the fade.
+    await dialog.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)));
     return dialog;
 }
 

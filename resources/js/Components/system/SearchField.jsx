@@ -1,6 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useId, useRef } from 'react';
-import { Input } from '@/components/primitives/input';
+import { Input } from '@/components/system/Input';
 import { cn } from '@/lib/utils';
 
 export default function SearchField({ value, onChange, label = 'Cari', placeholder, className, ...props }) {

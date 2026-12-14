@@ -1,8 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, Plus, Send, Trash2 } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 
@@ -79,7 +78,7 @@ export default function QuotationEditor({
                 actions={
                     <>
                         {isEdit && <StatusBadge domain="quotation" value={quotation.status} />}
-                        <Link href={route('dpb.quotations.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('dpb.quotations.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     </>

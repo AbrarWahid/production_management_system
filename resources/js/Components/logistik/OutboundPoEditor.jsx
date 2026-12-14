@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, CheckCircle2, Factory, Save } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 
 const required = <><span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></>;
@@ -22,7 +22,7 @@ export default function OutboundPoEditor({ mode, jobSheet, inquiry, selectedVend
                 actions={
                     <>
                         <StatusBadge domain="outboundPo" value={status} />
-                        <Link href={route('logistik.outbound-pos.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('logistik.outbound-pos.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     </>

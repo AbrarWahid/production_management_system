@@ -1,6 +1,6 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { FileText, Paperclip, SearchX, Truck } from 'lucide-react';
 import { DateText, DocNumber, EmptyState, Money, PageHeader, ProcessRail, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
@@ -71,7 +71,7 @@ export default function Index({ purchaseOrders }) {
                         icon={FileText}
                         title="Belum ada riwayat Purchase Order."
                         description="Purchase Order terbit setelah Anda menyetujui penawaran harga."
-                        action={<Link href={route('quotations.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>Lihat Penawaran</Link>}
+                        action={<Link href={route('quotations.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>Lihat Penawaran</Link>}
                     />
                 ) : (
                     <>
@@ -110,12 +110,12 @@ export default function Index({ purchaseOrders }) {
                                                 {(po.document_path || deliveryOrder) && (
                                                     <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
                                                         {po.document_path && (
-                                                            <a href={`/storage/${po.document_path}`} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                            <a href={`/storage/${po.document_path}`} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                                 <Paperclip aria-hidden="true" /> File PO
                                                             </a>
                                                         )}
                                                         {deliveryOrder && (
-                                                            <a href={route('delivery-orders.print', deliveryOrder.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                            <a href={route('delivery-orders.print', deliveryOrder.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                                 <Truck aria-hidden="true" /> Surat Jalan
                                                             </a>
                                                         )}

@@ -1,16 +1,12 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
-import { ArrowLeft, Calendar as CalendarIcon, CheckCircle2, Paperclip, Plus, Trash2 } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
-import { Calendar } from '@/components/primitives/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
+import { ArrowLeft, CheckCircle2, Paperclip, Plus, Trash2 } from 'lucide-react';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import DatePicker from '@/components/system/DatePicker';
+import Select from '@/components/system/Select';
 import { ConfirmDialog, DocNumber, FormField, FormSection, PageHeader, StatusBadge } from '@/components/system';
-import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 export default function Edit({ inquiry }) {
@@ -83,17 +79,7 @@ export default function Edit({ inquiry }) {
     const datePicker = (field, label) => (
         <div className="space-y-2">
             <p id={`${field}-label`} className="text-body-sm font-medium text-ink">{label} {req}</p>
-            <Popover>
-                <PopoverTrigger render={
-                    <Button type="button" variant="outline" aria-labelledby={`${field}-label ${field}-value`} aria-invalid={err(field) ? true : undefined} aria-describedby={err(field) ? `${field}-error` : undefined} className={cn('h-11 w-full justify-start text-left font-normal', !data.details[field] && 'text-muted-foreground')} />
-                }>
-                    <CalendarIcon aria-hidden="true" />
-                    <span id={`${field}-value`}>{data.details[field] ? format(new Date(data.details[field]), 'PPP', { locale: idLocale }) : 'Pilih Tanggal'}</span>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar locale={idLocale} mode="single" selected={data.details[field] ? new Date(data.details[field]) : undefined} onSelect={(date) => handleDetailChange(field, date ? format(date, 'yyyy-MM-dd') : '')} initialFocus />
-                </PopoverContent>
-            </Popover>
+            <DatePicker value={data.details[field]} onChange={(value) => handleDetailChange(field, value)} locale={idLocale} valueId={`${field}-value`} labelledBy={`${field}-label ${field}-value`} describedBy={err(field) ? `${field}-error` : undefined} invalid={err(field)} />
             {err(field) && <p id={`${field}-error`} role="alert" className="text-body-sm text-status-danger-fg">{err(field)}</p>}
         </div>
     );
@@ -101,13 +87,7 @@ export default function Edit({ inquiry }) {
     const paymentSelect = (
         <div className="space-y-2">
                 <p id="terms_of_payment-label" className="text-body-sm font-medium text-ink">{<>Metode Pembayaran {req}</>}</p>
-            <Select value={data.details.terms_of_payment} onValueChange={(value) => handleDetailChange('terms_of_payment', value)} required>
-                <SelectTrigger id="terms_of_payment" aria-labelledby="terms_of_payment-label" aria-invalid={err('terms_of_payment') ? true : undefined} aria-describedby={err('terms_of_payment') ? 'terms_of_payment-error' : undefined} className="h-11 w-full"><SelectValue placeholder="-- Pilih Pembayaran --" /></SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                </SelectContent>
-            </Select>
+            <Select value={data.details.terms_of_payment} onValueChange={(value) => handleDetailChange('terms_of_payment', value)} required id="terms_of_payment" aria-labelledby="terms_of_payment-label" aria-invalid={err('terms_of_payment') ? true : undefined} aria-describedby={err('terms_of_payment') ? 'terms_of_payment-error' : undefined} className="w-full" placeholder="-- Pilih Pembayaran --" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
         {err('terms_of_payment') && <p id="terms_of_payment-error" role="alert" className="text-body-sm text-status-danger-fg">{err('terms_of_payment')}</p>}
             </div>
     );
@@ -139,7 +119,7 @@ export default function Edit({ inquiry }) {
                     actions={
                         <>
                             <StatusBadge domain="inquiry" value={inquiry.feasibility_status} audience="customer" />
-                            <Link href={route('inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                            <Link href={route('inquiries.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                                 <ArrowLeft aria-hidden="true" /> Kembali
                             </Link>
                         </>
@@ -149,12 +129,7 @@ export default function Edit({ inquiry }) {
                 <FormSection index="01" title="Tipe Layanan" description="Ubah jenis produk atau layanan jika terdapat kesalahan pemilihan sebelumnya.">
                     <div className="space-y-2">
                 <p id="request_type-label" className="text-body-sm font-medium text-ink">{<>Tipe Layanan {req}</>}</p>
-                        <Select value={data.request_type} onValueChange={(value) => setData('request_type', value)} required>
-                            <SelectTrigger id="request_type" aria-labelledby="request_type-label" aria-invalid={errors.request_type ? true : undefined} aria-describedby={errors.request_type ? 'request_type-error' : undefined} className="h-11 w-full"><SelectValue placeholder="-- Pilih Tipe Layanan --" /></SelectTrigger>
-                            <SelectContent>
-                                {requestTypes.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
+                        <Select value={data.request_type} onValueChange={(value) => setData('request_type', value)} required id="request_type" aria-labelledby="request_type-label" aria-invalid={errors.request_type ? true : undefined} aria-describedby={errors.request_type ? 'request_type-error' : undefined} className="w-full" placeholder="-- Pilih Tipe Layanan --" options={requestTypes.map((type) => ({ value: type, label: type }))} />
                     {errors.request_type && <p id="request_type-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.request_type}</p>}
             </div>
                 </FormSection>

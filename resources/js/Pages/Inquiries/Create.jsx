@@ -1,25 +1,12 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, useForm, Link } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Label } from '@/components/primitives/label';
-import { Textarea } from '@/components/primitives/textarea';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/primitives/field';
-import { Loader2, ArrowLeft, Plus, Trash2, CheckCircle2, Calendar as CalendarIcon, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/primitives/alert-dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
-import { Calendar } from '@/components/primitives/calendar';
-import { format } from 'date-fns';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { Field, FieldError, FieldGroup, FieldLabel, Label } from '@/components/system/Field';
+import { Loader2, ArrowLeft, Plus, Trash2, CheckCircle2, Wrench, MessageSquare, GraduationCap, ArrowRight, X } from 'lucide-react';
+import ConfirmModal from '@/components/system/Dialog';
+import Select from '@/components/system/Select';
+import DatePicker from '@/components/system/DatePicker';
 import { cn } from '@/lib/utils';
 import { useState, Fragment } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
@@ -122,7 +109,7 @@ export default function Create() {
                     title="Sampaikan Kebutuhan Anda"
                     description="Pilih layanan yang sesuai, lalu lengkapi detail kebutuhan. Kami akan meninjau permintaan dan mengirimkan penawaran harga."
                     actions={
-                        <Link href={route('inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('inquiries.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     }
@@ -266,45 +253,13 @@ export default function Create() {
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <Field>
                                                                             <FieldLabel>Target Delivery <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                            <Popover>
-                                                                                <PopoverTrigger render={
-                                                                                    <Button
-                                                                                        type="button"
-                                                                                        variant={"outline"}
-                                                                                        className={cn(
-                                                                                            "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
-                                                                                            !data.details.target_delivery && "text-muted-foreground"
-                                                                                        )}
-                                                                                    >
-                                                                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                        {data.details.target_delivery ? format(new Date(data.details.target_delivery), "PPP") : <span>Pilih Tanggal</span>}
-                                                                                    </Button>
-                                                                                } />
-                                                                                <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                    <Calendar
-                                                                                        mode="single"
-                                                                                        selected={data.details.target_delivery ? new Date(data.details.target_delivery) : undefined}
-                                                                                        onSelect={(date) => handleDetailChange('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                        initialFocus
-                                                                                    />
-                                                                                </PopoverContent>
-                                                                            </Popover>
+                                                                            <DatePicker value={data.details.target_delivery} onChange={(value) => handleDetailChange('target_delivery', value)} appearance="soft" />
                                                                         </Field>
                                                                         <Field>
                                                                             <FieldLabel>Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                            <Select
-                                                                                value={data.details.terms_of_payment}
+                                                                            <Select value={data.details.terms_of_payment}
                                                                                 onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                                required
-                                                                            >
-                                                                                <SelectTrigger className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
-                                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                                </SelectTrigger>
-                                                                                <SelectContent className="rounded-xl">
-                                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                                </SelectContent>
-                                                                            </Select>
+                                                                                required className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                         </Field>
                                                                     </div>
 
@@ -365,46 +320,14 @@ export default function Create() {
                                                                         {data.request_type === 'Pelatihan' && (
                                                                             <Field>
                                                                                 <FieldLabel>Tanggal Pelaksanaan <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                                <Popover>
-                                                                                    <PopoverTrigger render={
-                                                                                        <Button
-                                                                                            type="button"
-                                                                                            variant={"outline"}
-                                                                                            className={cn(
-                                                                                                "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
-                                                                                                !data.details.tanggal_pelaksanaan && "text-muted-foreground"
-                                                                                            )}
-                                                                                        >
-                                                                                            <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                            {data.details.tanggal_pelaksanaan ? format(new Date(data.details.tanggal_pelaksanaan), "PPP") : <span>Pilih Tanggal</span>}
-                                                                                        </Button>
-                                                                                    } />
-                                                                                    <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                        <Calendar
-                                                                                            mode="single"
-                                                                                            selected={data.details.tanggal_pelaksanaan ? new Date(data.details.tanggal_pelaksanaan) : undefined}
-                                                                                            onSelect={(date) => handleDetailChange('tanggal_pelaksanaan', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                            initialFocus
-                                                                                        />
-                                                                                    </PopoverContent>
-                                                                                </Popover>
+                                                                                <DatePicker value={data.details.tanggal_pelaksanaan} onChange={(value) => handleDetailChange('tanggal_pelaksanaan', value)} appearance="soft" />
                                                                             </Field>
                                                                         )}
                                                                         <Field className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
                                                                             <FieldLabel>Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                            <Select
-                                                                                value={data.details.terms_of_payment}
+                                                                            <Select value={data.details.terms_of_payment}
                                                                                 onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                                required
-                                                                            >
-                                                                                <SelectTrigger className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
-                                                                                    <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                                </SelectTrigger>
-                                                                                <SelectContent className="rounded-xl">
-                                                                                    <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                    <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                                </SelectContent>
-                                                                            </Select>
+                                                                                required className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                         </Field>
                                                                     </div>
 
@@ -506,23 +429,21 @@ export default function Create() {
                         </Dialog.Portal>
                     </Dialog.Root>
                     
-                    <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-                        <AlertDialogContent className="rounded-lg z-[100]">
-                            <AlertDialogHeader>
-                                <AlertDialogTitle className="text-xl">Konfirmasi Inquiry</AlertDialogTitle>
-                                <AlertDialogDescription className="text-base mt-2 text-ink-secondary">
+                    <ConfirmModal open={isConfirming} onOpenChange={setIsConfirming} className="rounded-lg z-[100]">
+                            <ConfirmModal.Header>
+                                <ConfirmModal.Title className="text-xl">Konfirmasi Inquiry</ConfirmModal.Title>
+                                <ConfirmModal.Description className="text-base mt-2 text-ink-secondary">
                                     Apakah Anda yakin data yang dimasukkan sudah benar? Pastikan seluruh data yang dimasukkan sudah benar sebelum dikirim.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter className="mt-6">
-                                <AlertDialogCancel disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</AlertDialogCancel>
-                                <AlertDialogAction onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
+                                </ConfirmModal.Description>
+                            </ConfirmModal.Header>
+                            <ConfirmModal.Footer className="mt-6">
+                                <ConfirmModal.Close disabled={processing} className="rounded-xl font-semibold" onClick={() => setIsConfirming(false)}>Batal</ConfirmModal.Close>
+                                <Button onClick={submit} disabled={processing} className="rounded-xl font-semibold bg-primary hover:bg-primary/90 text-primary-foreground">
                                     {processing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                                     Konfirmasi & Kirim
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
+                                </Button>
+                            </ConfirmModal.Footer>
+                        </ConfirmModal>
             </div>
         </CustomerLayout>
     );

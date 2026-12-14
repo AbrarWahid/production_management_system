@@ -1,16 +1,12 @@
 import { useForm } from '@inertiajs/react';
 import { Dialog } from '@base-ui/react/dialog';
-import { Button } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Label } from '@/components/primitives/label';
-import { Field, FieldLabel, FieldError, FieldGroup } from '@/components/primitives/field';
-import { Textarea } from '@/components/primitives/textarea';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
-import { Calendar } from '@/components/primitives/calendar';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
-import { Calendar as CalendarIcon, Plus, Trash2, X } from 'lucide-react';
+import Button from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { Field, FieldError, FieldGroup, FieldLabel, Label } from '@/components/system/Field';
+import DatePicker from '@/components/system/DatePicker';
+import Select from '@/components/system/Select';
+import { Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
 /**
@@ -173,44 +169,13 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <Field>
                                                                         <FieldLabel id="rfq-target-label">Target Delivery <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                        <Popover>
-                                                                            <PopoverTrigger render={
-                                                                                <Button aria-labelledby="rfq-target-label rfq-target-value"
-                                                                                    variant={"outline"}
-                                                                                    className={cn(
-                                                                                        "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
-                                                                                        !data.details.target_delivery && "text-muted-foreground"
-                                                                                    )}
-                                                                                >
-                                                                                    <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                    <span id="rfq-target-value">{data.details.target_delivery ? format(new Date(data.details.target_delivery), "PPP") : "Pilih Tanggal"}</span>
-                                                                                </Button>
-                                                                            } />
-                                                                            <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                <Calendar
-                                                                                    mode="single"
-                                                                                    selected={data.details.target_delivery ? new Date(data.details.target_delivery) : undefined}
-                                                                                    onSelect={(date) => handleDetailChange('target_delivery', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                    initialFocus
-                                                                                />
-                                                                            </PopoverContent>
-                                                                        </Popover>
+                                                                        <DatePicker value={data.details.target_delivery} onChange={(value) => handleDetailChange('target_delivery', value)} valueId="rfq-target-value" labelledBy="rfq-target-label rfq-target-value" appearance="soft" />
                                                                     </Field>
                                                                     <Field>
                                                                         <FieldLabel id="rfq-pembayaran-label">Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                        <Select
-                                                                            value={data.details.terms_of_payment}
+                                                                        <Select value={data.details.terms_of_payment}
                                                                             onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                            required
-                                                                        >
-                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-label" className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
-                                                                                <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent className="rounded-xl">
-                                                                                <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
+                                                                            required aria-labelledby="rfq-pembayaran-label" className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                     </Field>
                                                                 </div>
 
@@ -258,45 +223,14 @@ export default function RfqDialog({ open, onOpenChange, requestType }) {
                                                                     {data.request_type === 'Pelatihan' && (
                                                                         <Field>
                                                                             <FieldLabel id="rfq-tanggal-label">Tanggal Pelaksanaan <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                            <Popover>
-                                                                                <PopoverTrigger render={
-                                                                                    <Button aria-labelledby="rfq-tanggal-label rfq-tanggal-value"
-                                                                                        variant={"outline"}
-                                                                                        className={cn(
-                                                                                            "w-full h-11 rounded-xl bg-canvas border-line justify-start text-left font-normal hover:bg-surface-sunken",
-                                                                                            !data.details.tanggal_pelaksanaan && "text-muted-foreground"
-                                                                                        )}
-                                                                                    >
-                                                                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                                                                        <span id="rfq-tanggal-value">{data.details.tanggal_pelaksanaan ? format(new Date(data.details.tanggal_pelaksanaan), "PPP") : "Pilih Tanggal"}</span>
-                                                                                    </Button>
-                                                                                } />
-                                                                                <PopoverContent className="w-auto p-0 rounded-xl" align="start">
-                                                                                    <Calendar
-                                                                                        mode="single"
-                                                                                        selected={data.details.tanggal_pelaksanaan ? new Date(data.details.tanggal_pelaksanaan) : undefined}
-                                                                                        onSelect={(date) => handleDetailChange('tanggal_pelaksanaan', date ? format(date, 'yyyy-MM-dd') : '')}
-                                                                                        initialFocus
-                                                                                    />
-                                                                                </PopoverContent>
-                                                                            </Popover>
+                                                                            <DatePicker value={data.details.tanggal_pelaksanaan} onChange={(value) => handleDetailChange('tanggal_pelaksanaan', value)} valueId="rfq-tanggal-value" labelledBy="rfq-tanggal-label rfq-tanggal-value" appearance="soft" />
                                                                         </Field>
                                                                     )}
                                                                     <Field className={data.request_type !== 'Pelatihan' ? 'md:col-span-2' : ''}>
                                                                         <FieldLabel id="rfq-pembayaran-kegiatan-label">Metode Pembayaran <span className="text-status-danger-fg">*</span></FieldLabel>
-                                                                        <Select
-                                                                            value={data.details.terms_of_payment}
+                                                                        <Select value={data.details.terms_of_payment}
                                                                             onValueChange={(value) => handleDetailChange('terms_of_payment', value)}
-                                                                            required
-                                                                        >
-                                                                            <SelectTrigger aria-labelledby="rfq-pembayaran-kegiatan-label" className="h-11 rounded-xl bg-canvas border-line hover:bg-surface-sunken">
-                                                                                <SelectValue placeholder="-- Pilih Pembayaran --" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent className="rounded-xl">
-                                                                                <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                                                                <SelectItem value="COD">Cash on Delivery (COD)</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
+                                                                            required aria-labelledby="rfq-pembayaran-kegiatan-label" className="rounded-xl bg-canvas border-line hover:bg-surface-sunken" placeholder="-- Pilih Pembayaran --" contentClassName="rounded-xl" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'Cash on Delivery (COD)' }]} />
                                                                     </Field>
                                                                 </div>
 

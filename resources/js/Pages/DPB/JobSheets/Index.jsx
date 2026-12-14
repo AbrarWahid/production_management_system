@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, ClipboardList, LayoutDashboard, Pencil, SearchX, Trash2 } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -67,7 +67,7 @@ export default function Index({ pendingPOs, jobSheets }) {
                                     title={po.quotation?.inquiry?.request_type}
                                     description={po.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
                                     actions={!isKetuaDpb && (
-                                        <Link href={route('dpb.job-sheets.create', po.id)} className={buttonVariants({ size: 'lg' })}>
+                                        <Link href={route('dpb.job-sheets.create', po.id)} className={buttonClasses({ size: 'lg' })}>
                                             Registrasi <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                         </Link>
                                     )}
@@ -93,31 +93,31 @@ export default function Index({ pendingPOs, jobSheets }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ada job sheet yang sesuai dengan filter/pencarian." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Nomor SPK</TableHead>
-                                        <TableHead>Terkait PO</TableHead>
-                                        <TableHead>Customer</TableHead>
-                                        <TableHead>Tipe Eksekusi</TableHead>
-                                        <TableHead>Target Selesai</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Nomor SPK</DataTable.Head>
+                                        <DataTable.Head>Terkait PO</DataTable.Head>
+                                        <DataTable.Head>Customer</DataTable.Head>
+                                        <DataTable.Head>Tipe Eksekusi</DataTable.Head>
+                                        <DataTable.Head>Target Selesai</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredJobSheets.map((js) => (
-                                        <TableRow key={js.id}>
-                                            <TableCell><DocNumber value={js.job_sheet_number} /></TableCell>
-                                            <TableCell><DocNumber value={js.purchase_order?.po_number} className="text-ink-muted" /></TableCell>
-                                            <TableCell className="font-medium text-ink">{js.purchase_order?.quotation?.inquiry?.customer?.name || '-'}</TableCell>
-                                            <TableCell><StatusBadge domain="executionType" value={js.execution_type} dot={false} /></TableCell>
-                                            <TableCell className="text-ink-secondary"><DateText value={js.delivery_date} /></TableCell>
-                                            <TableCell><StatusBadge domain="jobSheet" value={js.status} /></TableCell>
-                                            <TableCell className="text-right">
+                                        <DataTable.Row key={js.id}>
+                                            <DataTable.Cell><DocNumber value={js.job_sheet_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={js.purchase_order?.po_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="font-medium text-ink">{js.purchase_order?.quotation?.inquiry?.customer?.name || '-'}</DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="executionType" value={js.execution_type} dot={false} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-ink-secondary"><DateText value={js.delivery_date} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="jobSheet" value={js.status} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 {js.status === 'pending' && !isKetuaDpb ? (
                                                     <div className="flex items-center justify-end gap-1">
-                                                        <Link href={route('dpb.job-sheets.edit', js.id)} aria-label={`Edit job sheet ${js.job_sheet_number}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                        <Link href={route('dpb.job-sheets.edit', js.id)} aria-label={`Edit job sheet ${js.job_sheet_number}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                             <Pencil aria-hidden="true" />
                                                         </Link>
                                                         <Button variant="ghost" size="icon" aria-label={`Hapus job sheet ${js.job_sheet_number}`} onClick={() => setJobSheetToDelete(js)} className="text-ink-muted hover:bg-status-danger-bg hover:text-status-danger-fg">
@@ -127,11 +127,11 @@ export default function Index({ pendingPOs, jobSheets }) {
                                                 ) : (
                                                     <span className="text-caption text-ink-muted">—</span>
                                                 )}
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

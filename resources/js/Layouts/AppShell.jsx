@@ -2,7 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { LogOut, Plus, Settings } from 'lucide-react';
 import { useRef } from 'react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import MobileMenu from '@/components/shell/MobileMenu';
 import { Avatar, Brand, Breadcrumb, MonitorChip, NavList, UserMenu, logout } from '@/components/shell/ShellParts';
 import { useFlashToasts } from '@/hooks/useFlashToasts';
@@ -159,7 +159,7 @@ function CustomerShell({ user, nav, location, children }) {
                         })}
                     </ul>
                     <div className="ml-auto flex items-center gap-2 lg:ml-0">
-                        <Link href={route(nav.cta.route)} className={cn(buttonVariants({ size: 'lg' }), 'hidden h-11 sm:inline-flex')}>
+                        <Link href={route(nav.cta.route)} className={cn(buttonClasses({ size: 'lg' }), 'hidden h-11 sm:inline-flex')}>
                             {nav.cta.label} <Plus aria-hidden="true" data-icon="inline-end" />
                         </Link>
                         <UserMenu user={user} className="hidden lg:inline-flex" />
@@ -188,7 +188,7 @@ function CustomerShell({ user, nav, location, children }) {
                                             );
                                         })}
                                     </ul>
-                                    <Link href={route(nav.cta.route)} onClick={close} className={cn(buttonVariants({ size: 'lg' }), 'mt-3 h-12 w-full sm:hidden')}>
+                                    <Link href={route(nav.cta.route)} onClick={close} className={cn(buttonClasses({ size: 'lg' }), 'mt-3 h-12 w-full sm:hidden')}>
                                         {nav.cta.label} <Plus aria-hidden="true" data-icon="inline-end" />
                                     </Link>
                                     <DrawerAccount user={user} close={close} />

@@ -1,8 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { Button } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
+import Button from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
 import { ConfirmDialog, FormField, FormSection } from '@/components/system';
 
 export default function DeleteUserForm({ className = '' }) {
@@ -52,7 +52,7 @@ export default function DeleteUserForm({ className = '' }) {
         >
             <div className="flex flex-col gap-4 rounded-lg border border-status-danger-line bg-status-danger-bg p-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-body-sm text-status-danger-fg">Akun yang memiliki riwayat pengajuan atau transaksi tidak dapat dihapus agar dokumen tetap tersimpan. Unduh atau simpan data yang masih Anda perlukan sebelum menghapus akun.</p>
-                <Button type="button" variant="destructive" size="lg" onClick={confirmUserDeletion} className="shrink-0">
+                <Button type="button" variant="danger-soft" size="lg" onClick={confirmUserDeletion} className="shrink-0">
                     <Trash2 aria-hidden="true" /> Hapus Akun
                 </Button>
             </div>

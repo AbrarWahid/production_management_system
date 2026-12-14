@@ -1,14 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
-import { ArrowLeft, Calendar as CalendarIcon, FileText, Save } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
-import { Calendar } from '@/components/primitives/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
+import { ArrowLeft, FileText, Save } from 'lucide-react';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import DatePicker from '@/components/system/DatePicker';
 import { ConfirmDialog, DocNumber, FormField, FormSection, PageHeader, StatusBadge } from '@/components/system';
-import { cn } from '@/lib/utils';
 
 const required = <><span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></>;
 
@@ -28,7 +24,7 @@ export default function DeliveryOrderEditor({ mode, jobSheet, customerName, poNu
                 actions={
                     <>
                         {isEdit && <StatusBadge domain="deliveryOrder" value="delivered" />}
-                        <Link href={route('logistik.delivery-orders.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('logistik.delivery-orders.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     </>
@@ -58,30 +54,7 @@ export default function DeliveryOrderEditor({ mode, jobSheet, customerName, poNu
                         </FormField>
                         <div className="space-y-2">
                             <p id="delivery_date-label" className="text-body-sm font-medium text-ink">Tanggal Pengiriman {required}</p>
-                            <Popover>
-                                <PopoverTrigger render={
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        aria-labelledby="delivery_date-label delivery_date-value"
-                                        aria-describedby={errors.delivery_date ? 'delivery_date-error' : undefined}
-                                        aria-invalid={errors.delivery_date ? true : undefined}
-                                        className={cn('h-11 w-full justify-start text-left font-normal', !data.delivery_date && 'text-muted-foreground')}
-                                    />
-                                }>
-                                    <CalendarIcon aria-hidden="true" />
-                                    <span id="delivery_date-value">{data.delivery_date ? format(new Date(data.delivery_date), 'PPP', { locale: idLocale }) : 'Pilih Tanggal'}</span>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        locale={idLocale}
-                                        mode="single"
-                                        selected={data.delivery_date ? new Date(data.delivery_date) : undefined}
-                                        onSelect={(date) => setData('delivery_date', date ? format(date, 'yyyy-MM-dd') : '')}
-                                        initialFocus
-                                    />
-                                </PopoverContent>
-                            </Popover>
+                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} locale={idLocale} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={errors.delivery_date ? 'delivery_date-error' : undefined} invalid={errors.delivery_date} />
                             {errors.delivery_date && <p id="delivery_date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.delivery_date}</p>}
                         </div>
                     </div>

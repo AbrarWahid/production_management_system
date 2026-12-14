@@ -1,6 +1,6 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { AuthHeader, AuthNotice } from '@/components/auth/AuthKit';
 import { cn } from '@/lib/utils';
 
@@ -28,7 +28,7 @@ export default function VerifyEmail({ status }) {
 
             <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
                 <Button className="h-12 flex-1 text-base" size="lg" type="submit" loading={processing}>Kirim Ulang Email Verifikasi</Button>
-                <Link href={route('logout')} method="post" as="button" className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'h-12 text-base')}>
+                <Link href={route('logout')} method="post" as="button" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'h-12 text-base')}>
                     Keluar
                 </Link>
             </form>

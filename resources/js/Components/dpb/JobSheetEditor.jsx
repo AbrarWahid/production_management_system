@@ -1,14 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { ArrowLeft, CalendarDays, ClipboardList, FileText, Save } from 'lucide-react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
-import { Calendar } from '@/components/primitives/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import DatePicker from '@/components/system/DatePicker';
 import { ConfirmDialog, DocNumber, FormField, FormSection, PageHeader, ProcessRail, StatusBadge } from '@/components/system';
-import { cn } from '@/lib/utils';
 
 /** Routing that the backend applies after a Job Sheet is issued (execution_type from the inquiry). */
 const ROUTES = {
@@ -42,7 +38,7 @@ export default function JobSheetEditor({ mode, purchaseOrder, inquiry, isOuthous
                 title={isEdit ? 'Edit Job Sheet' : 'Terbitkan Job Sheet'}
                 description={<>Proyek <span className="font-medium text-ink">{inquiry?.request_type}</span> · Klien <span className="font-medium text-ink">{inquiry?.customer?.name}</span></>}
                 actions={
-                    <Link href={route('dpb.job-sheets.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                    <Link href={route('dpb.job-sheets.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                         <ArrowLeft aria-hidden="true" /> Batal
                     </Link>
                 }
@@ -106,30 +102,7 @@ export default function JobSheetEditor({ mode, purchaseOrder, inquiry, isOuthous
                         </FormField>
                         <div className="space-y-2">
                             <p id="delivery_date-label" className="text-body-sm font-medium text-ink">{isEdit ? 'Tanggal Penyerahan' : 'Tenggat Waktu / Delivery'} {required}</p>
-                            <Popover>
-                                <PopoverTrigger render={
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        aria-labelledby="delivery_date-label delivery_date-value"
-                                        aria-describedby={[!isEdit && 'delivery_date-hint', errors.delivery_date && 'delivery_date-error'].filter(Boolean).join(' ') || undefined}
-                                        aria-invalid={errors.delivery_date ? true : undefined}
-                                        className={cn('h-11 w-full justify-start text-left font-normal', !data.delivery_date && 'text-muted-foreground')}
-                                    />
-                                }>
-                                    <CalendarDays aria-hidden="true" />
-                                    <span id="delivery_date-value">{data.delivery_date ? format(new Date(data.delivery_date), 'PPP', { locale: idLocale }) : 'Pilih Tanggal'}</span>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        locale={idLocale}
-                                        mode="single"
-                                        selected={data.delivery_date ? new Date(data.delivery_date) : undefined}
-                                        onSelect={(date) => setData('delivery_date', date ? format(date, 'yyyy-MM-dd') : '')}
-                                        initialFocus
-                                    />
-                                </PopoverContent>
-                            </Popover>
+                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} locale={idLocale} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={[!isEdit && 'delivery_date-hint', errors.delivery_date && 'delivery_date-error'].filter(Boolean).join(' ') || undefined} invalid={errors.delivery_date} icon={CalendarDays} />
                             {!isEdit && <p id="delivery_date-hint" className="text-caption text-ink-muted">Tentukan batas akhir (deadline) penyerahan hasil produksi.</p>}
                             {errors.delivery_date && <p id="delivery_date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.delivery_date}</p>}
                         </div>

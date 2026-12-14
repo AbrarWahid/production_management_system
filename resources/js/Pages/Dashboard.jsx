@@ -6,7 +6,7 @@ import {
     Activity, ArrowRight, Award, BookOpen, CheckCircle2, ClipboardList, Clock, CreditCard, Factory, FileText,
     Hourglass, PenTool, Plus, Receipt, ShieldCheck, ShoppingCart, Truck, Wallet,
 } from 'lucide-react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { DateText, ProcessRail, StatCard } from '@/components/system';
 import { PRODUCTION_FLOW } from '@/lib/flow';
 import { variants } from '@/lib/motion';
@@ -135,7 +135,7 @@ function CustomerDashboard({ user }) {
                 eyebrow="Portal Customer"
                 summary="Ajukan kebutuhan layanan, tinjau penawaran, kelola PO, dan pantau tagihan Anda di satu tempat."
                 action={
-                    <Link href={route('inquiries.create')} className={cn(buttonVariants({ size: 'lg' }), 'group/cta h-12 shrink-0 px-5 text-base')}>
+                    <Link href={route('inquiries.create')} className={cn(buttonClasses({ size: 'lg' }), 'group/cta h-12 shrink-0 px-5 text-base')}>
                         Ajukan Layanan <Plus aria-hidden="true" data-icon="inline-end" className="transition-transform duration-(--duration-base) ease-precise group-hover/cta:rotate-90" />
                     </Link>
                 }
@@ -177,7 +177,7 @@ function DivisionDashboard({ user, division, counts }) {
                                     description={stat.description}
                                     icon={stat.icon}
                                     tone={stat.tone}
-                                    variant={i === 0 ? 'feature' : 'default'}
+                                    variant={i === 0 ? 'feature' : 'primary'}
                                     actionLabel={`Buka ${stat.destination}`}
                                     className={cn('h-full max-sm:min-h-32 max-sm:gap-4 max-sm:p-4 group-hover:shadow-raised group-focus-visible:shadow-raised', i === 0 ? 'group-hover:bg-brand-strong' : 'group-hover:border-line-strong')}
                                 />

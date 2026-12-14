@@ -1,7 +1,7 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
-import { Input } from '@/components/primitives/input';
-import { Button } from '@/components/primitives/button';
+import { Input } from '@/components/system/Input';
+import Button from '@/components/system/Button';
 import { AuthField, AuthHeader } from '@/components/auth/AuthKit';
 
 export default function ResetPassword({ token, email }) {

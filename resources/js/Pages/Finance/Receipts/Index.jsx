@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { buttonVariants, Button } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, CheckCircle2, FileText, Paperclip, Printer, ReceiptText, SearchX, XCircle } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -112,7 +112,7 @@ export default function Index({ pendingInvoices, receipts }) {
                                                     </Button>
                                                 </>
                                             ) : inv.status === 'pending_verification' ? (
-                                                <Link href={route('finance.receipts.create', inv.id)} className={buttonVariants({ size: 'lg' })}>
+                                                <Link href={route('finance.receipts.create', inv.id)} className={buttonClasses({ size: 'lg' })}>
                                                     Buat Kuitansi <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                                 </Link>
                                             ) : (
@@ -139,40 +139,40 @@ export default function Index({ pendingInvoices, receipts }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat kuitansi untuk pencarian tersebut." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Tujuan (Customer)</TableHead>
-                                        <TableHead>No Invoice</TableHead>
-                                        <TableHead>Tgl Diterbitkan</TableHead>
-                                        <TableHead className="text-right">Nominal Diterima</TableHead>
-                                        <TableHead>Metode</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>No Invoice</DataTable.Head>
+                                        <DataTable.Head>Tgl Diterbitkan</DataTable.Head>
+                                        <DataTable.Head className="text-right">Nominal Diterima</DataTable.Head>
+                                        <DataTable.Head>Metode</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredReceipts.map((rec) => (
-                                        <TableRow key={rec.id}>
-                                            <TableCell className="font-medium text-ink">{rec.received_from}</TableCell>
-                                            <TableCell><DocNumber value={rec.invoice?.invoice_number} /></TableCell>
-                                            <TableCell className="text-ink-secondary"><DateText value={rec.created_at} /></TableCell>
-                                            <TableCell className="text-right font-medium"><Money value={rec.amount} /></TableCell>
-                                            <TableCell><StatusBadge tone="info" label={rec.payment_method} dot={false} /></TableCell>
-                                            <TableCell className="text-right">
+                                        <DataTable.Row key={rec.id}>
+                                            <DataTable.Cell className="font-medium text-ink">{rec.received_from}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={rec.invoice?.invoice_number} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-ink-secondary"><DateText value={rec.created_at} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={rec.amount} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge tone="info" label={rec.payment_method} dot={false} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 <a
                                                     href={route('receipts.print', rec.id)}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     aria-label={`Cetak Kuitansi ${rec.invoice?.invoice_number ?? ''}`}
-                                                    className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+                                                    className={buttonClasses({ variant: 'ghost', size: 'icon' })}
                                                 >
                                                     <Printer aria-hidden="true" />
                                                 </a>
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

@@ -1,8 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
 import { ArrowLeft, CheckCircle2, Info, Paperclip, XCircle } from 'lucide-react';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader, StatusBadge } from '@/components/system';
 import { useState } from 'react';
@@ -50,7 +49,7 @@ export default function Create({ invoice, initialPaymentFor, amountText = null, 
                     title="Terbitkan Kuitansi"
                     description="Periksa bukti pembayaran customer. Kuitansi hanya diterbitkan setelah pembayaran diverifikasi."
                     actions={
-                        <Link href={route('finance.receipts.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('finance.receipts.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     }

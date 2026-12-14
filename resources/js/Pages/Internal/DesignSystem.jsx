@@ -3,15 +3,13 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ClipboardList, FileText, Inbox, Printer, Receipt, Search, Trash2, Wallet } from 'lucide-react';
-import { Button } from '@/components/primitives/button';
-import { Badge } from '@/components/primitives/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/primitives/card';
-import { Input } from '@/components/primitives/input';
-import { Label } from '@/components/primitives/label';
-import { Textarea } from '@/components/primitives/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
-import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/components/primitives/popover';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import Button from '@/components/system/Button';
+import Card from '@/components/system/Card';
+import { Input, Textarea } from '@/components/system/Input';
+import { Label } from '@/components/system/Field';
+import Select from '@/components/system/Select';
+import Popover from '@/components/system/Popover';
+import DataTable from '@/components/system/DataTable';
 import {
     ConfirmDialog, CtaButton, DateText, DocNumber, EmptyState, Money, PageHeader, ProcessRail,
     QueueRow, SearchField, Section, SegmentedFilter, StatCard, StatusBadge,
@@ -137,7 +135,7 @@ export default function DesignSystem() {
                         ))}
                     </div>
                     <Demo title="Tone status (bg · teks · dot)">
-                        <div className="flex flex-wrap gap-2">{TONES.map((tone) => <Badge key={tone} tone={tone} dot>{tone}</Badge>)}</div>
+                        <div className="flex flex-wrap gap-2">{TONES.map((tone) => <StatusBadge key={tone} tone={tone} label={tone} />)}</div>
                     </Demo>
                 </Section>
 
@@ -151,7 +149,7 @@ export default function DesignSystem() {
                                 <Button variant="secondary">Secondary</Button>
                                 <Button variant="subtle">Subtle</Button>
                                 <Button variant="ghost">Ghost</Button>
-                                <Button variant="destructive">Destructive</Button>
+                                <Button variant="danger-soft">Destructive</Button>
                                 <Button variant="danger">Danger</Button>
                                 <Button variant="link">Link</Button>
                             </div>
@@ -201,13 +199,7 @@ export default function DesignSystem() {
                         <Demo title="Select, textarea, pencarian">
                             <div className="space-y-2">
                                 <Label id="ds-payment-label">Metode Pembayaran</Label>
-                                <Select value={selectValue} onValueChange={setSelectValue}>
-                                    <SelectTrigger className="w-full" aria-labelledby="ds-payment-label"><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="Transfer">Transfer Bank</SelectItem>
-                                        <SelectItem value="COD">COD</SelectItem>
-                                    </SelectContent>
-                                </Select>
+                                <Select value={selectValue} onValueChange={setSelectValue} className="w-full" aria-labelledby="ds-payment-label" options={[{ value: 'Transfer', label: 'Transfer Bank' }, { value: 'COD', label: 'COD' }]} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="ds-notes">Keterangan</Label>
@@ -227,8 +219,8 @@ export default function DesignSystem() {
                         </div>
                         <div className="grid gap-panel-gap md:grid-cols-2">
                             <Card>
-                                <CardHeader><CardTitle className="text-heading-3">Card</CardTitle><CardDescription>Permukaan putih, garis tipis, elevasi datar.</CardDescription></CardHeader>
-                                <CardContent className="text-body-sm text-ink-secondary">Dipakai untuk mengelompokkan informasi terkait.</CardContent>
+                                <Card.Header><Card.Title className="text-heading-3">Card</Card.Title><Card.Description>Permukaan putih, garis tipis, elevasi datar.</Card.Description></Card.Header>
+                                <Card.Body className="text-body-sm text-ink-secondary">Dipakai untuk mengelompokkan informasi terkait.</Card.Body>
                             </Card>
                             <QueueRow
                                 eyebrow="Rahmat Hidayat"
@@ -250,26 +242,26 @@ export default function DesignSystem() {
                         {filtered.length === 0 ? (
                             <EmptyState variant="plain" icon={Search} title="Tidak ada hasil" description="Ubah kata kunci atau filter." className="border-0" />
                         ) : (
-                            <Table stickyHeader density="compact" containerClassName="max-h-64">
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Customer</TableHead><TableHead>No Invoice</TableHead><TableHead>No DO</TableHead>
-                                        <TableHead>Tanggal</TableHead><TableHead className="text-right">Grand Total</TableHead><TableHead>Status</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable stickyHeader density="compact" containerClassName="max-h-64">
+                                <DataTable.Header>
+                                    <DataTable.Row>
+                                        <DataTable.Head>Customer</DataTable.Head><DataTable.Head>No Invoice</DataTable.Head><DataTable.Head>No DO</DataTable.Head>
+                                        <DataTable.Head>Tanggal</DataTable.Head><DataTable.Head className="text-right">Grand Total</DataTable.Head><DataTable.Head>Status</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filtered.map((invoice) => (
-                                        <TableRow key={invoice.id}>
-                                            <TableCell className="font-medium">{invoice.customer}</TableCell>
-                                            <TableCell><DocNumber value={invoice.number} /></TableCell>
-                                            <TableCell><DocNumber value={invoice.doNumber} className="text-ink-muted" /></TableCell>
-                                            <TableCell><DateText value={invoice.date} /></TableCell>
-                                            <TableCell className="text-right font-medium"><Money value={invoice.total} /></TableCell>
-                                            <TableCell><StatusBadge domain="invoice" value={invoice.status} /></TableCell>
-                                        </TableRow>
+                                        <DataTable.Row key={invoice.id}>
+                                            <DataTable.Cell className="font-medium">{invoice.customer}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={invoice.number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={invoice.doNumber} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell><DateText value={invoice.date} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={invoice.total} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="invoice" value={invoice.status} /></DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         )}
                     </div>
                 </Section>
@@ -298,13 +290,9 @@ export default function DesignSystem() {
                     <div id="dialog" className="space-y-3">
                         <div className="flex flex-wrap gap-2">
                             <Button onClick={() => setConfirmOpen(true)}>Buka konfirmasi</Button>
-                            <Button variant="destructive" onClick={() => setDangerOpen(true)}>Konfirmasi berbahaya</Button>
-                            <Popover>
-                                <PopoverTrigger render={<Button variant="outline" />}>Buka popover</PopoverTrigger>
-                                <PopoverContent>
-                                    <PopoverHeader><PopoverTitle>Ref Dokumen</PopoverTitle><PopoverDescription>Popover untuk info singkat, bukan aksi utama.</PopoverDescription></PopoverHeader>
-                                    <p className="doc-number text-body-sm">DO26.0004 · Inv-26.11.0003</p>
-                                </PopoverContent>
+                            <Button variant="danger-soft" onClick={() => setDangerOpen(true)}>Konfirmasi berbahaya</Button>
+                            <Popover trigger={<Button variant="outline">Buka popover</Button>} title="Ref Dokumen" description="Popover untuk info singkat, bukan aksi utama.">
+                                <p className="doc-number text-body-sm">DO26.0004 · Inv-26.11.0003</p>
                             </Popover>
                         </div>
                         <p role="status" className="text-body-sm text-ink-muted">Aksi terakhir: {lastAction}</p>

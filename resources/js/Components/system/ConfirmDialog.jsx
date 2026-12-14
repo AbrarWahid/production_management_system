@@ -1,13 +1,5 @@
-import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/primitives/alert-dialog';
-import { Button } from '@/components/primitives/button';
+import Dialog from '@/components/system/Dialog';
+import Button from '@/components/system/Button';
 
 /**
  * Controlled confirmation dialog: the caller owns `open` and decides when to
@@ -26,20 +18,18 @@ export default function ConfirmDialog({
     children,
 }) {
     return (
-        <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{title}</AlertDialogTitle>
-                    {description && <AlertDialogDescription>{description}</AlertDialogDescription>}
-                </AlertDialogHeader>
+        <Dialog open={open} onOpenChange={onOpenChange}>
+                <Dialog.Header>
+                    <Dialog.Title>{title}</Dialog.Title>
+                    {description && <Dialog.Description>{description}</Dialog.Description>}
+                </Dialog.Header>
                 {children}
-                <AlertDialogFooter>
-                    <AlertDialogCancel disabled={loading}>{cancelLabel}</AlertDialogCancel>
-                    <Button variant={tone === 'danger' ? 'danger' : 'default'} loading={loading} onClick={onConfirm}>
+                <Dialog.Footer>
+                    <Dialog.Close disabled={loading}>{cancelLabel}</Dialog.Close>
+                    <Button variant={tone === 'danger' ? 'danger' : 'primary'} loading={loading} onClick={onConfirm}>
                         {confirmLabel}
                     </Button>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+                </Dialog.Footer>
+            </Dialog>
     );
 }

@@ -1,6 +1,6 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link } from '@inertiajs/react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, FileText, Printer, SearchX } from 'lucide-react';
 import { DateText, DocNumber, EmptyState, Money, PageHeader, SearchField, SegmentedFilter, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
@@ -59,7 +59,7 @@ export default function Index({ quotations }) {
                         icon={FileText}
                         title="Belum ada riwayat Quotation."
                         description="Penawaran akan muncul di sini setelah pengajuan Anda ditinjau dan dinyatakan dapat dikerjakan."
-                        action={<Link href={route('inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>Lihat Pengajuan</Link>}
+                        action={<Link href={route('inquiries.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>Lihat Pengajuan</Link>}
                     />
                 ) : (
                     <>
@@ -96,10 +96,10 @@ export default function Index({ quotations }) {
                                                 </div>
                                                 <p className="rounded-md bg-canvas p-3 text-body-sm text-ink-secondary">{NEXT_STEP[quote.status] ?? ''}</p>
                                                 <div className="mt-auto flex flex-wrap gap-2">
-                                                    <a href={route('quotations.print', quote.id)} target="_blank" rel="noopener noreferrer" aria-label={`Cetak penawaran ${name}`} className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}>
+                                                    <a href={route('quotations.print', quote.id)} target="_blank" rel="noopener noreferrer" aria-label={`Cetak penawaran ${name}`} className={buttonClasses({ variant: 'outline', size: 'icon-lg' })}>
                                                         <Printer aria-hidden="true" />
                                                     </a>
-                                                    <Link href={route('quotations.show', quote.id)} className={cn(buttonVariants({ variant: pending ? 'default' : 'outline', size: 'lg' }), 'flex-1')}>
+                                                    <Link href={route('quotations.show', quote.id)} className={cn(buttonClasses({ variant: pending ? 'default' : 'outline', size: 'lg' }), 'flex-1')}>
                                                         {pending ? 'Tinjau & Putuskan' : 'Lihat Detail'} <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                                     </Link>
                                                 </div>

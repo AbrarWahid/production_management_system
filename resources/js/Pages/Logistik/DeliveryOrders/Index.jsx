@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { buttonVariants } from '@/components/primitives/button';
+import { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, FileText, Pencil, Printer, SearchX, Truck } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { DateText, DocNumber, EmptyState, PageHeader, QueueRow, SearchField, Section, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -45,7 +45,7 @@ export default function Index({ pendingJobSheets, completedDos }) {
                                     title={job.purchase_order?.quotation?.inquiry?.request_type}
                                     description={job.purchase_order?.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
                                     actions={!isKetuaLogistik && (
-                                        <Link href={route('logistik.delivery-orders.create', job.id)} className={buttonVariants({ size: 'lg' })}>
+                                        <Link href={route('logistik.delivery-orders.create', job.id)} className={buttonClasses({ size: 'lg' })}>
                                             Buat DO <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                         </Link>
                                     )}
@@ -66,41 +66,41 @@ export default function Index({ pendingJobSheets, completedDos }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan Delivery Order untuk pencarian tersebut." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Tujuan (Customer)</TableHead>
-                                        <TableHead>No DO</TableHead>
-                                        <TableHead>No SPK (Ref)</TableHead>
-                                        <TableHead>Tanggal Kirim</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>No DO</DataTable.Head>
+                                        <DataTable.Head>No SPK (Ref)</DataTable.Head>
+                                        <DataTable.Head>Tanggal Kirim</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredDos.map((doItem) => (
-                                        <TableRow key={doItem.id}>
-                                            <TableCell className="font-medium text-ink">{doItem.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}</TableCell>
-                                            <TableCell><DocNumber value={doItem.do_number} /></TableCell>
-                                            <TableCell><DocNumber value={doItem.job_sheet?.job_sheet_number} className="text-ink-muted" /></TableCell>
-                                            <TableCell className="text-ink-secondary"><DateText value={doItem.delivery_date} /></TableCell>
-                                            <TableCell><StatusBadge domain="deliveryOrder" value={doItem.status} /></TableCell>
-                                            <TableCell className="text-right">
+                                        <DataTable.Row key={doItem.id}>
+                                            <DataTable.Cell className="font-medium text-ink">{doItem.job_sheet?.purchase_order?.quotation?.inquiry?.customer?.name}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={doItem.do_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={doItem.job_sheet?.job_sheet_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="text-ink-secondary"><DateText value={doItem.delivery_date} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="deliveryOrder" value={doItem.status} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 <div className="flex items-center justify-end gap-1">
                                                     {!isKetuaLogistik && (
-                                                        <Link href={route('logistik.delivery-orders.edit', doItem.id)} aria-label={`Edit DO ${doItem.do_number}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                        <Link href={route('logistik.delivery-orders.edit', doItem.id)} aria-label={`Edit DO ${doItem.do_number}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                             <Pencil aria-hidden="true" />
                                                         </Link>
                                                     )}
-                                                    <a href={route('delivery-orders.print', doItem.id)} target="_blank" rel="noreferrer" aria-label={`Cetak DO ${doItem.do_number}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                    <a href={route('delivery-orders.print', doItem.id)} target="_blank" rel="noreferrer" aria-label={`Cetak DO ${doItem.do_number}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                         <Printer aria-hidden="true" />
                                                     </a>
                                                 </div>
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

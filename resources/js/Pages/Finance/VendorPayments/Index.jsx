@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { Button } from '@/components/primitives/button';
+import Button from '@/components/system/Button';
 import { CheckCircle2, History, SearchX, Wallet } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -89,34 +89,34 @@ export default function Index({ vendorPayments }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat pembayaran untuk pencarian tersebut." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Vendor</TableHead>
-                                        <TableHead>No. PO Keluar</TableHead>
-                                        <TableHead>Terkait Job Sheet</TableHead>
-                                        <TableHead className="text-right">Nilai Tagihan</TableHead>
-                                        <TableHead>Status Pembayaran</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Vendor</DataTable.Head>
+                                        <DataTable.Head>No. PO Keluar</DataTable.Head>
+                                        <DataTable.Head>Terkait Job Sheet</DataTable.Head>
+                                        <DataTable.Head className="text-right">Nilai Tagihan</DataTable.Head>
+                                        <DataTable.Head>Status Pembayaran</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredCompleted.map((payment) => (
-                                        <TableRow key={payment.id}>
-                                            <TableCell className="font-medium text-ink">{payment.vendor?.name}</TableCell>
-                                            <TableCell><DocNumber value={payment.po_number} /></TableCell>
-                                            <TableCell><DocNumber value={payment.job_sheet?.job_sheet_number} className="text-ink-muted" /></TableCell>
-                                            <TableCell className="text-right font-medium"><Money value={payment.amount} /></TableCell>
-                                            <TableCell><StatusBadge domain="vendorPayment" value={payment.payment_status} /></TableCell>
-                                            <TableCell className="text-right">
+                                        <DataTable.Row key={payment.id}>
+                                            <DataTable.Cell className="font-medium text-ink">{payment.vendor?.name}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={payment.po_number} /></DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={payment.job_sheet?.job_sheet_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={payment.amount} /></DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="vendorPayment" value={payment.payment_status} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 <span className="inline-flex items-center gap-1 text-body-sm text-ink-muted">
                                                     <CheckCircle2 aria-hidden="true" className="size-4 text-status-success-dot" /> Selesai
                                                 </span>
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

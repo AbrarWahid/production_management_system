@@ -1,26 +1,15 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button } from '@/components/primitives/button';
-import { Label } from '@/components/primitives/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/primitives/card';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Field, FieldError, FieldGroup, FieldLabel, Label } from '@/components/system/Field';
+import Card from '@/components/system/Card';
 import { ArrowLeft, Loader2, CheckCircle2, XCircle, Building2, Settings, AlertCircle, Wrench, RefreshCw, PlusCircle, FileText, Box, Lightbulb, CheckSquare, XSquare, Briefcase, Lock } from 'lucide-react';
-import { Field, FieldLabel, FieldGroup, FieldError } from '@/components/primitives/field';
-import { Input } from '@/components/primitives/input';
-import { RadioGroup, RadioGroupItem } from '@/components/primitives/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/primitives/select';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/primitives/alert-dialog";
+import { Input } from '@/components/system/Input';
+import { Radio, RadioGroup } from '@/components/system/Choice';
+import Select from '@/components/system/Select';
+import Dialog from '@/components/system/Dialog';
 import { useState } from 'react';
 import { DocNumber, PageHeader, StatusBadge } from '@/components/system';
-import { buttonVariants } from '@/components/primitives/button';
 import { usePage } from '@inertiajs/react';
 
 const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, disabled, className = '' }) => {
@@ -36,7 +25,7 @@ const RadioCard = ({ value, id, icon: Icon, title, description, selectedValue, d
         >
             <div className="flex w-full items-start gap-4">
                 <div className="mt-1 shrink-0">
-                    <RadioGroupItem value={value} id={id} disabled={disabled} />
+                    <Radio value={value} id={id} disabled={disabled} />
                 </div>
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                     {Icon && (
@@ -97,7 +86,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                         actions={
                             <>
                                 <StatusBadge domain="inquiry" value={inquiry.feasibility_status} />
-                                <Link href={route('dpb.inquiries.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                                <Link href={route('dpb.inquiries.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                                     <ArrowLeft aria-hidden="true" /> Kembali
                                 </Link>
                             </>
@@ -110,16 +99,16 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                             
                             {/* STEP 1: Detail Evaluasi */}
                             <Card className="border-line shadow-sm overflow-hidden rounded-xl">
-                                <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
+                                <Card.Header className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                     <div className="flex items-center gap-4">
                                         <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">01</div>
                                         <div>
-                                            <CardTitle className="text-xl">Detail Evaluasi Produksi</CardTitle>
-                                            <CardDescription className="text-sm mt-1">Lengkapi informasi pesanan untuk menentukan kelayakan produksi.</CardDescription>
+                                            <Card.Title className="text-xl">Detail Evaluasi Produksi</Card.Title>
+                                            <Card.Description className="text-sm mt-1">Lengkapi informasi pesanan untuk menentukan kelayakan produksi.</Card.Description>
                                         </div>
                                     </div>
-                                </CardHeader>
-                                <CardContent className="p-6 sm:p-8">
+                                </Card.Header>
+                                <Card.Body className="p-6 sm:p-8">
                                     <div className="space-y-8">
                                         
                                         {/* ROW 1: Sifat Pesanan */}
@@ -231,16 +220,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                                                     <Field>
                                                                         <FieldLabel id="status-gambar-label" className="font-medium text-ink">Status Gambar kerja</FieldLabel>
-                                                                        <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={evaluationReadOnly}>
-                                                                            <SelectTrigger aria-labelledby="status-gambar-label" className="w-full">
-                                                                                <SelectValue placeholder="Pilih status" />
-                                                                            </SelectTrigger>
-                                                                            <SelectContent>
-                                                                                <SelectItem value="Ok">Ok</SelectItem>
-                                                                                <SelectItem value="Perlu Perbaikan">Perlu Perbaikan</SelectItem>
-                                                                                <SelectItem value="Buat baru">Buat baru</SelectItem>
-                                                                            </SelectContent>
-                                                                        </Select>
+                                                                        <Select value={data.status_gambar_kerja} onValueChange={(v) => setData('status_gambar_kerja', v)} disabled={evaluationReadOnly} aria-labelledby="status-gambar-label" className="w-full" placeholder="Pilih status" options={[{ value: 'Ok', label: 'Ok' }, { value: 'Perlu Perbaikan', label: 'Perlu Perbaikan' }, { value: 'Buat baru', label: 'Buat baru' }]} />
                                                                         <FieldError>{errors.status_gambar_kerja}</FieldError>
                                                                     </Field>
                                                                     <Field>
@@ -281,7 +261,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                             </>
                                         )}
                                     </div>
-                                </CardContent>
+                                </Card.Body>
                             </Card>
 
                             {/* CP11H: the decision is locked once a quotation exists (the backend enforces it too) */}
@@ -299,16 +279,16 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                             {/* STEP 2: Keputusan Kelayakan */}
                             {!isKetuaDpb && !feasibilityLocked && !isSpecialRequest && (
                                 <Card className="border-line shadow-sm overflow-hidden rounded-xl">
-                                    <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
+                                    <Card.Header className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">
                                             <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">02</div>
                                             <div>
-                                                <CardTitle className="text-xl">Keputusan Kelayakan</CardTitle>
-                                                <CardDescription className="text-sm mt-1">Tentukan metode penyelesaian berdasarkan hasil evaluasi kelayakan pesanan.</CardDescription>
+                                                <Card.Title className="text-xl">Keputusan Kelayakan</Card.Title>
+                                                <Card.Description className="text-sm mt-1">Tentukan metode penyelesaian berdasarkan hasil evaluasi kelayakan pesanan.</Card.Description>
                                             </div>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent className="p-6 sm:p-8">
+                                    </Card.Header>
+                                    <Card.Body className="p-6 sm:p-8">
                                         <div className="space-y-8">
                                             
                                             {/* Final Decision Layout */}
@@ -393,23 +373,23 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                 </Button>
                                             </div>
                                         </div>
-                                    </CardContent>
+                                    </Card.Body>
                                 </Card>
                             )}
                             
                             {/* IF SPECIAL REQUEST BUTTON */}
                             {isSpecialRequest && !isKetuaDpb && !feasibilityLocked && (
                                 <Card className="border-line shadow-sm overflow-hidden rounded-xl">
-                                    <CardHeader className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
+                                    <Card.Header className="bg-canvas border-b border-line pb-6 px-6 sm:px-8">
                                         <div className="flex items-center gap-4">
                                             <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface numeric text-body text-signal">02</div>
                                             <div>
-                                                <CardTitle className="text-xl">Konfirmasi Final</CardTitle>
-                                                <CardDescription className="text-sm mt-1">Konfirmasi pesanan khusus dan simpan ke sistem.</CardDescription>
+                                                <Card.Title className="text-xl">Konfirmasi Final</Card.Title>
+                                                <Card.Description className="text-sm mt-1">Konfirmasi pesanan khusus dan simpan ke sistem.</Card.Description>
                                             </div>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent className="p-6 sm:p-8">
+                                    </Card.Header>
+                                    <Card.Body className="p-6 sm:p-8">
                                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                                             <div className="lg:col-span-6 space-y-1">
                                                 <p className="text-sm text-ink-muted">Anda dapat langsung menyimpan evaluasi untuk pesanan khusus (Pelatihan/Konsultasi) ini. Sistem akan otomatis menandainya sebagai Feasible Inhouse.</p>
@@ -430,7 +410,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                 </Button>
                                             </div>
                                         </div>
-                                    </CardContent>
+                                    </Card.Body>
                                 </Card>
                             )}
                         </div>
@@ -534,28 +514,26 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                 </div>
             </div>
 
-            <AlertDialog open={showDialog} onOpenChange={setShowDialog}>
-                <AlertDialogContent className="rounded-lg">
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="text-xl">Konfirmasi Keputusan</AlertDialogTitle>
-                        <AlertDialogDescription className="text-base leading-relaxed text-ink-secondary mt-2">
+            <Dialog open={showDialog} onOpenChange={setShowDialog} className="rounded-lg">
+                    <Dialog.Header>
+                        <Dialog.Title className="text-xl">Konfirmasi Keputusan</Dialog.Title>
+                        <Dialog.Description className="text-base leading-relaxed text-ink-secondary mt-2">
                             {data.feasibility_status === 'feasible_inhouse' && "Apakah Anda yakin memilih Dikerjakan Internal? Pesanan ini akan diproses oleh tim internal."}
                             {data.feasibility_status === 'feasible_outhouse' && "Apakah Anda yakin memilih Dikerjakan Eksternal? Pesanan ini akan diproses melalui vendor atau mitra eksternal. Pastikan vendor yang dipilih sudah sesuai."}
                             {data.feasibility_status === 'rejected' && "Apakah Anda yakin memilih Tidak Dilanjutkan? Pesanan ini tidak akan dilanjutkan ke tahap selanjutnya."}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter className="mt-6">
-                        <AlertDialogCancel disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</AlertDialogCancel>
-                        <AlertDialogAction 
+                        </Dialog.Description>
+                    </Dialog.Header>
+                    <Dialog.Footer className="mt-6">
+                        <Dialog.Close disabled={processing} className="rounded-xl h-11 px-6 font-semibold">Batal</Dialog.Close>
+                        <Button 
                             onClick={submit} 
                             loading={processing}
                             className="rounded-xl h-11 px-6 font-semibold bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
                             Simpan Keputusan    
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                        </Button>
+                    </Dialog.Footer>
+                </Dialog>
         </AuthenticatedLayout>
     );
 }

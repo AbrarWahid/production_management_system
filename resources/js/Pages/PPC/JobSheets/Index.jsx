@@ -1,7 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { Button, buttonVariants } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { CalendarDays, CheckCircle2, Clock, Inbox, PlayCircle, Printer, Wrench } from 'lucide-react';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, PageHeader, StatusBadge } from '@/components/system';
 import { getStatus } from '@/lib/status';
@@ -95,7 +95,7 @@ export default function Index({ jobSheets }) {
                                                         <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-ink-muted"><CalendarDays aria-hidden="true" className="size-3.5" /> Target</dt><dd className="text-right text-ink"><DateText value={js.delivery_date} /></dd></div>
                                                     </dl>
                                                     <div className="flex flex-wrap gap-2 border-t border-line pt-3">
-                                                        <a href={route('ppc.job-sheets.print', js.id)} target="_blank" rel="noreferrer" aria-label={`Cetak Job Sheet ${js.job_sheet_number}`} className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                        <a href={route('ppc.job-sheets.print', js.id)} target="_blank" rel="noreferrer" aria-label={`Cetak Job Sheet ${js.job_sheet_number}`} className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                             <Printer aria-hidden="true" /> Cetak
                                                         </a>
                                                         {action && (

@@ -1,7 +1,7 @@
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Input } from '@/components/primitives/input';
-import { Button } from '@/components/primitives/button';
+import { Input } from '@/components/system/Input';
+import Button from '@/components/system/Button';
 import { AuthField, AuthHeader, authLinkClass } from '@/components/auth/AuthKit';
 import { useEffect } from 'react';
 import { toast } from 'sonner';

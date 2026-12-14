@@ -1,8 +1,8 @@
 import { useForm } from '@inertiajs/react';
 import { CheckCircle2 } from 'lucide-react';
 import { useRef } from 'react';
-import { Button } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
+import Button from '@/components/system/Button';
+import { Input } from '@/components/system/Input';
 import { FormField, FormSection } from '@/components/system';
 
 function SavedNotice({ show }) {

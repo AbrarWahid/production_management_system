@@ -1,8 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, Building2, Calculator, Pencil, Printer, SearchX, Trash2 } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DateText, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -66,7 +66,7 @@ export default function Index({ inquiries, quotations }) {
                                     title={inquiry.request_type}
                                     description={inquiry.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
                                     actions={!isKetuaDpb && (
-                                        <Link href={route('dpb.quotations.create', inquiry.id)} className={buttonVariants({ size: 'lg' })}>
+                                        <Link href={route('dpb.quotations.create', inquiry.id)} className={buttonClasses({ size: 'lg' })}>
                                             Buat Quotation <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                         </Link>
                                     )}
@@ -92,35 +92,35 @@ export default function Index({ inquiries, quotations }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ada quotation yang sesuai dengan filter/pencarian." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Tujuan (Customer)</TableHead>
-                                        <TableHead>Proyek</TableHead>
-                                        <TableHead className="text-right">Total Harga</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead>Tanggal</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Tujuan (Customer)</DataTable.Head>
+                                        <DataTable.Head>Proyek</DataTable.Head>
+                                        <DataTable.Head className="text-right">Total Harga</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head>Tanggal</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredQuotations.map((quote) => {
                                         const label = quote.quotation_number || quote.inquiry?.customer?.name || '';
                                         return (
-                                            <TableRow key={quote.id}>
-                                                <TableCell className="whitespace-normal">
+                                            <DataTable.Row key={quote.id}>
+                                                <DataTable.Cell className="whitespace-normal">
                                                     <p className="font-medium text-ink">{quote.inquiry?.customer?.name}</p>
                                                     <DocNumber value={quote.quotation_number} className="text-caption text-ink-muted" />
-                                                </TableCell>
-                                                <TableCell className="text-ink-secondary">{quote.inquiry?.request_type}</TableCell>
-                                                <TableCell className="text-right font-medium"><Money value={quote.total_amount} /></TableCell>
-                                                <TableCell><StatusBadge domain="quotation" value={quote.status} /></TableCell>
-                                                <TableCell className="text-ink-secondary"><DateText value={quote.created_at} /></TableCell>
-                                                <TableCell className="text-right">
+                                                </DataTable.Cell>
+                                                <DataTable.Cell className="text-ink-secondary">{quote.inquiry?.request_type}</DataTable.Cell>
+                                                <DataTable.Cell className="text-right font-medium"><Money value={quote.total_amount} /></DataTable.Cell>
+                                                <DataTable.Cell><StatusBadge domain="quotation" value={quote.status} /></DataTable.Cell>
+                                                <DataTable.Cell className="text-ink-secondary"><DateText value={quote.created_at} /></DataTable.Cell>
+                                                <DataTable.Cell className="text-right">
                                                     <div className="flex items-center justify-end gap-1">
                                                         {quote.status === 'pending_customer_approval' && !isKetuaDpb && (
                                                             <>
-                                                                <Link href={route('dpb.quotations.edit', quote.id)} aria-label={`Edit quotation ${label}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                                <Link href={route('dpb.quotations.edit', quote.id)} aria-label={`Edit quotation ${label}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                                     <Pencil aria-hidden="true" />
                                                                 </Link>
                                                                 <Button variant="ghost" size="icon" aria-label={`Hapus quotation ${label}`} onClick={() => setQuoteToDelete(quote)} className="text-ink-muted hover:bg-status-danger-bg hover:text-status-danger-fg">
@@ -128,16 +128,16 @@ export default function Index({ inquiries, quotations }) {
                                                                 </Button>
                                                             </>
                                                         )}
-                                                        <a href={route('dpb.quotations.print', quote.id)} target="_blank" rel="noopener noreferrer" aria-label={`Cetak quotation ${label}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                        <a href={route('dpb.quotations.print', quote.id)} target="_blank" rel="noopener noreferrer" aria-label={`Cetak quotation ${label}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                             <Printer aria-hidden="true" />
                                                         </a>
                                                     </div>
-                                                </TableCell>
-                                            </TableRow>
+                                                </DataTable.Cell>
+                                            </DataTable.Row>
                                         );
                                     })}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

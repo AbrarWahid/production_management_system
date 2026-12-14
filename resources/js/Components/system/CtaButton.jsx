@@ -1,4 +1,4 @@
-import { Button } from '@/components/primitives/button';
+import Button from '@/components/system/Button';
 import { cn } from '@/lib/utils';
 
 /**

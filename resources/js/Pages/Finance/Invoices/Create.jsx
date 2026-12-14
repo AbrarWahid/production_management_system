@@ -1,14 +1,11 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
-import { ArrowLeft, Calendar as CalendarIcon, Save } from 'lucide-react';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/primitives/popover';
-import { Calendar } from '@/components/primitives/calendar';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
+import { ArrowLeft, Save } from 'lucide-react';
+import DatePicker from '@/components/system/DatePicker';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader } from '@/components/system';
-import { format } from 'date-fns';
 import { id as idLocale } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
@@ -143,7 +140,7 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                     title="Terbitkan Invoice"
                     description={<>Customer <span className="font-medium text-ink">{customerName}</span> · SPK <DocNumber value={jobSheet.job_sheet_number} /></>}
                     actions={
-                        <Link href={route('finance.invoices.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                        <Link href={route('finance.invoices.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                             <ArrowLeft aria-hidden="true" /> Kembali
                         </Link>
                     }
@@ -163,30 +160,7 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                         <div className="grid gap-5 md:grid-cols-2">
                             <div className="space-y-2">
                                 <p id="date-label" className="text-body-sm font-medium text-ink">Tanggal Invoice <span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></p>
-                                <Popover>
-                                    <PopoverTrigger render={
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            aria-labelledby="date-label date-value"
-                                            aria-describedby={['date-hint', errors.date && 'date-error'].filter(Boolean).join(' ')}
-                                            aria-invalid={errors.date ? true : undefined}
-                                            className={cn('h-11 w-full justify-start text-left font-normal', !data.date && 'text-muted-foreground')}
-                                        />
-                                    }>
-                                        <CalendarIcon aria-hidden="true" />
-                                        <span id="date-value">{data.date ? format(new Date(data.date), "PPP", { locale: idLocale }) : 'Pilih Tanggal'}</span>
-                                    </PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0" align="start">
-                                        <Calendar
-                                            locale={idLocale}
-                                            mode="single"
-                                            selected={data.date ? new Date(data.date) : undefined}
-                                            onSelect={(date) => setData('date', date ? format(date, 'yyyy-MM-dd') : '')}
-                                            initialFocus
-                                        />
-                                    </PopoverContent>
-                                </Popover>
+                                <DatePicker value={data.date} onChange={(value) => setData('date', value)} locale={idLocale} valueId="date-value" labelledBy="date-label date-value" describedBy={['date-hint', errors.date && 'date-error'].filter(Boolean).join(' ')} invalid={errors.date} />
                                 <p id="date-hint" className="text-caption text-ink-muted">Tanggal penagihan resmi yang akan tertera pada dokumen.</p>
                                 {errors.date && <p id="date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.date}</p>}
                             </div>
@@ -203,33 +177,33 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
 
                     <FormSection index="02" title="Rincian Produk (Dari Quotation)" description="Data produk ditarik secara otomatis dari penawaran dan tidak dapat diubah di sini.">
                         <div className="overflow-hidden rounded-lg border border-line">
-                            <Table className="min-w-xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead className="w-12">No</TableHead>
-                                        <TableHead>Nama Produk/Layanan</TableHead>
-                                        <TableHead className="text-right">Qty</TableHead>
-                                        <TableHead className="text-right">Harga Satuan (Rp)</TableHead>
-                                        <TableHead className="text-right">Total (Rp)</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head className="w-12">No</DataTable.Head>
+                                        <DataTable.Head>Nama Produk/Layanan</DataTable.Head>
+                                        <DataTable.Head className="text-right">Qty</DataTable.Head>
+                                        <DataTable.Head className="text-right">Harga Satuan (Rp)</DataTable.Head>
+                                        <DataTable.Head className="text-right">Total (Rp)</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {data.products.map((product, index) => (
-                                        <TableRow key={index}>
-                                            <TableCell className="numeric text-ink-muted">{index + 1}</TableCell>
-                                            <TableCell className="font-medium whitespace-normal text-ink">{product.name}</TableCell>
-                                            <TableCell className="numeric text-right">{product.quantity}</TableCell>
-                                            <TableCell className="text-right"><Money value={product.unit_price} /></TableCell>
-                                            <TableCell className="text-right font-medium"><Money value={product.total_price} /></TableCell>
-                                        </TableRow>
+                                        <DataTable.Row key={index}>
+                                            <DataTable.Cell className="numeric text-ink-muted">{index + 1}</DataTable.Cell>
+                                            <DataTable.Cell className="font-medium whitespace-normal text-ink">{product.name}</DataTable.Cell>
+                                            <DataTable.Cell className="numeric text-right">{product.quantity}</DataTable.Cell>
+                                            <DataTable.Cell className="text-right"><Money value={product.unit_price} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right font-medium"><Money value={product.total_price} /></DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
                                     {data.products.length === 0 && (
-                                        <TableRow>
-                                            <TableCell colSpan="5" className="py-6 text-center text-ink-muted">Tidak ada produk di dalam Quotation.</TableCell>
-                                        </TableRow>
+                                        <DataTable.Row>
+                                            <DataTable.Cell colSpan="5" className="py-6 text-center text-ink-muted">Tidak ada produk di dalam Quotation.</DataTable.Cell>
+                                        </DataTable.Row>
                                     )}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     </FormSection>
 

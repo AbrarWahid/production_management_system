@@ -1,9 +1,9 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
-import { Button, buttonVariants } from '@/components/primitives/button';
+import Button, { buttonClasses } from '@/components/system/Button';
 import { ArrowRight, CheckCircle2, ClipboardList, PackageCheck, Pencil, SearchX, ShoppingCart, Truck } from 'lucide-react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/primitives/table';
+import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DocNumber, EmptyState, Money, PageHeader, QueueRow, SearchField, Section, SegmentedFilter, StatusBadge } from '@/components/system';
 import { useState } from 'react';
 
@@ -74,7 +74,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                     title={js.purchase_order?.quotation?.inquiry?.request_type}
                                     description={js.purchase_order?.quotation?.inquiry?.description || 'Tidak ada deskripsi spesifik yang diberikan.'}
                                     actions={!isKetuaLogistik && (
-                                        <Link href={route('logistik.outbound-pos.create', js.id)} className={buttonVariants({ size: 'lg' })}>
+                                        <Link href={route('logistik.outbound-pos.create', js.id)} className={buttonClasses({ size: 'lg' })}>
                                             Terbitkan Outbound PO <ArrowRight aria-hidden="true" data-icon="inline-end" />
                                         </Link>
                                     )}
@@ -100,29 +100,29 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                         <EmptyState variant="plain" icon={SearchX} title="Tidak ditemukan riwayat PO vendor untuk pencarian tersebut." />
                     ) : (
                         <div className="overflow-hidden rounded-lg border border-line bg-surface">
-                            <Table className="min-w-3xl">
-                                <TableHeader>
-                                    <TableRow className="hover:bg-transparent">
-                                        <TableHead>Nomor PO Keluar</TableHead>
-                                        <TableHead>Vendor (Pihak Ke-3)</TableHead>
-                                        <TableHead>Referensi JS</TableHead>
-                                        <TableHead className="text-right">Nilai (Rp)</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Aksi</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
+                            <DataTable className="min-w-3xl">
+                                <DataTable.Header>
+                                    <DataTable.Row className="hover:bg-transparent">
+                                        <DataTable.Head>Nomor PO Keluar</DataTable.Head>
+                                        <DataTable.Head>Vendor (Pihak Ke-3)</DataTable.Head>
+                                        <DataTable.Head>Referensi JS</DataTable.Head>
+                                        <DataTable.Head className="text-right">Nilai (Rp)</DataTable.Head>
+                                        <DataTable.Head>Status</DataTable.Head>
+                                        <DataTable.Head className="text-right">Aksi</DataTable.Head>
+                                    </DataTable.Row>
+                                </DataTable.Header>
+                                <DataTable.Body>
                                     {filteredOutboundPos.map((po) => (
-                                        <TableRow key={po.id}>
-                                            <TableCell><DocNumber value={po.po_number} /></TableCell>
-                                            <TableCell className="font-medium text-ink">{po.vendor?.name}</TableCell>
-                                            <TableCell><DocNumber value={po.job_sheet?.job_sheet_number} className="text-ink-muted" /></TableCell>
-                                            <TableCell className="numeric text-right font-medium">{Number(po.amount).toLocaleString('id-ID')}</TableCell>
-                                            <TableCell><StatusBadge domain="outboundPo" value={po.status} /></TableCell>
-                                            <TableCell className="text-right">
+                                        <DataTable.Row key={po.id}>
+                                            <DataTable.Cell><DocNumber value={po.po_number} /></DataTable.Cell>
+                                            <DataTable.Cell className="font-medium text-ink">{po.vendor?.name}</DataTable.Cell>
+                                            <DataTable.Cell><DocNumber value={po.job_sheet?.job_sheet_number} className="text-ink-muted" /></DataTable.Cell>
+                                            <DataTable.Cell className="numeric text-right font-medium">{Number(po.amount).toLocaleString('id-ID')}</DataTable.Cell>
+                                            <DataTable.Cell><StatusBadge domain="outboundPo" value={po.status} /></DataTable.Cell>
+                                            <DataTable.Cell className="text-right">
                                                 {po.status === 'pending' && !isKetuaLogistik ? (
                                                     <div className="flex items-center justify-end gap-1">
-                                                        <Link href={route('logistik.outbound-pos.edit', po.id)} aria-label={`Edit Outbound PO ${po.po_number}`} className={buttonVariants({ variant: 'ghost', size: 'icon' })}>
+                                                        <Link href={route('logistik.outbound-pos.edit', po.id)} aria-label={`Edit Outbound PO ${po.po_number}`} className={buttonClasses({ variant: 'ghost', size: 'icon' })}>
                                                             <Pencil aria-hidden="true" />
                                                         </Link>
                                                         <Button variant="ghost" size="icon" aria-label={`Konfirmasi terima barang ${po.po_number}`} disabled={processing} onClick={() => setConfirmPo(po)} className="text-status-success-fg hover:bg-status-success-bg hover:text-status-success-fg">
@@ -134,11 +134,11 @@ export default function Index({ pendingJobSheets, outboundPos }) {
                                                 ) : (
                                                     <span className="text-caption text-ink-muted">—</span>
                                                 )}
-                                            </TableCell>
-                                        </TableRow>
+                                            </DataTable.Cell>
+                                        </DataTable.Row>
                                     ))}
-                                </TableBody>
-                            </Table>
+                                </DataTable.Body>
+                            </DataTable>
                         </div>
                     )}
                 </Section>

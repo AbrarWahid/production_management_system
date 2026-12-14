@@ -1,18 +1,9 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Button, buttonVariants } from '@/components/primitives/button';
-import { Input } from '@/components/primitives/input';
-import { Textarea } from '@/components/primitives/textarea';
+import Button, { buttonClasses } from '@/components/system/Button';
+import { Input, Textarea } from '@/components/system/Input';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileText, Printer, XCircle } from 'lucide-react';
-import {
-    AlertDialog,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/primitives/alert-dialog';
+import Dialog from '@/components/system/Dialog';
 import { DateText, DocNumber, Money, PageHeader, Section, StatusBadge } from '@/components/system';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -56,10 +47,10 @@ export default function Show({ quotation }) {
                     description={<>Untuk <span className="font-medium text-ink">{quotation.inquiry?.customer?.name}</span> · Proyek {quotation.inquiry?.request_type}</>}
                     actions={
                         <>
-                            <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                            <a href={route('quotations.print', quotation.id)} target="_blank" rel="noopener noreferrer" className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                                 <Printer aria-hidden="true" /> Cetak
                             </a>
-                            <Link href={route('quotations.index')} className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+                            <Link href={route('quotations.index')} className={buttonClasses({ variant: 'outline', size: 'lg' })}>
                                 <ArrowLeft aria-hidden="true" /> Kembali
                             </Link>
                         </>
@@ -156,7 +147,7 @@ export default function Show({ quotation }) {
                     {quotation.status === 'approved' && (
                         <div className="flex flex-col gap-4 rounded-lg border border-status-success-line bg-status-success-bg p-4 sm:flex-row sm:items-center sm:justify-between">
                             <p className="flex items-start gap-2 text-body-sm text-status-success-fg"><CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" /> Penawaran ini telah disetujui. Purchase Order (PO) telah diterbitkan.</p>
-                            <Link href={route('purchase-orders.index')} className={buttonVariants({ size: 'lg' })}>Lihat Purchase Order <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
+                            <Link href={route('purchase-orders.index')} className={buttonClasses({ size: 'lg' })}>Lihat Purchase Order <ArrowRight aria-hidden="true" data-icon="inline-end" /></Link>
                         </div>
                     )}
 
@@ -169,17 +160,16 @@ export default function Show({ quotation }) {
                 </section>
             </div>
 
-            <AlertDialog open={isConfirmApprove} onOpenChange={(open) => {
+            <Dialog open={isConfirmApprove} onOpenChange={(open) => {
                 setIsConfirmApprove(open);
                 if (!open) clearErrors();
             }}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Terbitkan Purchase Order (PO)</AlertDialogTitle>
-                        <AlertDialogDescription>
+                    <Dialog.Header>
+                        <Dialog.Title>Terbitkan Purchase Order (PO)</Dialog.Title>
+                        <Dialog.Description>
                             Anda menyetujui total penawaran harga Rp {Number(quotation.total_amount).toLocaleString('id-ID')}. Silakan isi nomor Purchase Order Anda dan lampirkan dokumen jika ada.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
+                        </Dialog.Description>
+                    </Dialog.Header>
                     <div className="space-y-4">
                         <div className="space-y-2">
                             <label htmlFor="po_number" className="text-body-sm font-medium text-ink">Nomor PO {req}</label>
@@ -194,39 +184,36 @@ export default function Show({ quotation }) {
                         </div>
                         <p className="rounded-md bg-canvas p-3 text-body-sm text-ink-secondary">Setelah diterbitkan, penawaran tidak dapat diubah dan PO Anda langsung diteruskan ke tim kami.</p>
                     </div>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                    <Dialog.Footer>
+                        <Dialog.Close disabled={processing}>Batal</Dialog.Close>
                         <Button onClick={() => handleAction('approved')} disabled={processing} loading={processing && data.status === 'approved'}>
                             Setujui & Terbitkan
                         </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                    </Dialog.Footer>
+                </Dialog>
 
-            <AlertDialog open={isConfirmReject} onOpenChange={(open) => {
+            <Dialog open={isConfirmReject} onOpenChange={(open) => {
                 setIsConfirmReject(open);
                 if (!open) clearErrors();
             }}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Tolak Penawaran (Quotation)?</AlertDialogTitle>
-                        <AlertDialogDescription>
+                    <Dialog.Header>
+                        <Dialog.Title>Tolak Penawaran (Quotation)?</Dialog.Title>
+                        <Dialog.Description>
                             Tuliskan alasan penolakan atau catatan negosiasi agar tim DPB dapat meninjau dan merevisi penawaran ini.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
+                        </Dialog.Description>
+                    </Dialog.Header>
                     <div className="space-y-2">
                         <label htmlFor="rejection_reason" className="text-body-sm font-medium text-ink">Alasan Penolakan / Catatan Revisi {req}</label>
                         <Textarea id="rejection_reason" aria-invalid={errors.rejection_reason ? true : undefined} aria-describedby={errors.rejection_reason ? 'rejection_reason-error' : undefined} value={data.rejection_reason} onChange={e => setData('rejection_reason', e.target.value)} placeholder="Contoh: Harga satuan masih di atas budget, mohon peninjauan kembali..." rows={4} />
                         {fieldError('rejection_reason')}
                     </div>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel disabled={processing}>Batal</AlertDialogCancel>
+                    <Dialog.Footer>
+                        <Dialog.Close disabled={processing}>Batal</Dialog.Close>
                         <Button variant="danger" onClick={() => handleAction('rejected')} disabled={processing} loading={processing && data.status === 'rejected'}>
                             Ya, Tolak Penawaran
                         </Button>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                    </Dialog.Footer>
+                </Dialog>
         </CustomerLayout>
     );
 }
