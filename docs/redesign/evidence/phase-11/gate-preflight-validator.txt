@@ -1,0 +1,56 @@
+static scan: OK (no DDL/DML/admin keyword or credential)
+NOTICE:  constraint "quotations_inquiry_id_unique" of relation "quotations" does not exist, skipping
+NOTICE:  constraint "purchase_orders_quotation_id_unique" of relation "purchase_orders" does not exist, skipping
+NOTICE:  constraint "job_sheets_po_id_unique" of relation "job_sheets" does not exist, skipping
+NOTICE:  constraint "delivery_orders_job_sheet_id_unique" of relation "delivery_orders" does not exist, skipping
+NOTICE:  constraint "outbound_pos_job_sheet_id_unique" of relation "outbound_pos" does not exist, skipping
+pms_preflight_clean: catalog, migrations and row counters unchanged
+pms_preflight_dirty: catalog, migrations and row counters unchanged
+pms_preflight_pre12j: catalog, migrations and row counters unchanged
+pms_preflight_dup1: catalog, migrations and row counters unchanged
+pms_preflight_dup2: catalog, migrations and row counters unchanged
+pms_preflight_dup3: catalog, migrations and row counters unchanged
+pms_preflight_dup4: catalog, migrations and row counters unchanged
+pms_preflight_dup5: catalog, migrations and row counters unchanged
+pms_preflight_drift: catalog, migrations and row counters unchanged
+pms_preflight_missing: catalog, migrations and row counters unchanged
+pms_preflight_norow: catalog, migrations and row counters unchanged
+pms_preflight_unknown: catalog, migrations and row counters unchanged
+  ok   pms_preflight_clean-production-readonly-verify.txt: clean: verify SUMMARY PASS
+  ok   pms_preflight_clean-production-readonly-preflight.txt: clean: preflight completed
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: verify SUMMARY FAIL
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: 5 migrations pending
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: 5B unique missing
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: CASCADE FKs found
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: orphan detected
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: duplicate invoice per job sheet
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: invalid execution_type warned
+  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: feasibility Q1 = 1
+  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: preflight duplicate count
+  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: preflight orphan count
+  ok   pms_preflight_dirty-production-readonly-preflight.txt: dirty: 9B shown pending
+  ok   pms_preflight_clean-production-readonly-verify.txt: clean (post-12J): one-to-one constraints verified
+  ok   pms_preflight_clean-production-readonly-preflight.txt: clean (post-12J): preflight verdict ALREADY APPLIED
+  ok   pms_preflight_pre12j-production-readonly-preflight.txt: pre-12J: preflight verdict READY
+  ok   pms_preflight_pre12j-production-readonly-verify.txt: pre-12J: post-migration verify reports 12J pending (by design)
+  ok   pms_preflight_dup1-production-readonly-preflight.txt: duplicate on relation 1: preflight BLOCKED
+  ok   pms_preflight_dup1-production-readonly-preflight.txt: duplicate on relation 1: counted on its own row
+  ok   pms_preflight_dup2-production-readonly-preflight.txt: duplicate on relation 2: preflight BLOCKED
+  ok   pms_preflight_dup2-production-readonly-preflight.txt: duplicate on relation 2: counted on its own row
+  ok   pms_preflight_dup3-production-readonly-preflight.txt: duplicate on relation 3: preflight BLOCKED
+  ok   pms_preflight_dup3-production-readonly-preflight.txt: duplicate on relation 3: counted on its own row
+  ok   pms_preflight_dup4-production-readonly-preflight.txt: duplicate on relation 4: preflight BLOCKED
+  ok   pms_preflight_dup4-production-readonly-preflight.txt: duplicate on relation 4: counted on its own row
+  ok   pms_preflight_dup5-production-readonly-preflight.txt: duplicate on relation 5: preflight BLOCKED
+  ok   pms_preflight_dup5-production-readonly-preflight.txt: duplicate on relation 5: counted on its own row
+  ok   pms_preflight_drift-production-readonly-preflight.txt: drift: preflight BLOCKED
+  ok   pms_preflight_drift-production-readonly-preflight.txt: drift: relation marked DRIFT
+  ok   pms_preflight_missing-production-readonly-verify.txt: missing constraint: verify FAIL
+  ok   pms_preflight_missing-production-readonly-verify.txt: missing constraint: SUMMARY FAIL
+  ok   pms_preflight_missing-production-readonly-preflight.txt: missing constraint: preflight BLOCKED
+  ok   pms_preflight_norow-production-readonly-verify.txt: constraints without 12J row: verify FAIL
+  ok   pms_preflight_norow-production-readonly-preflight.txt: constraints without 12J row: preflight BLOCKED
+  ok   pms_preflight_unknown-production-readonly-verify.txt: unknown migration: verify FAIL
+  ok   pms_preflight_unknown-production-readonly-preflight.txt: unknown migration: preflight BLOCKED
+  ok   pms_preflight_dirty-production-readonly-verify.txt: dirty: 12J constraints missing
+  ok   no-database: verify exits non-zero (ENVIRONMENT), never PASS

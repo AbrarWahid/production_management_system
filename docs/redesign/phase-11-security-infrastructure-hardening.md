@@ -95,15 +95,17 @@ The tool is `php artisan pms:files:privatize` (`2c58060`). It never changes data
 
 | Step | Command / action | Effect | Reversal |
 |---|---|---|---|
-| 0 | Deploy the new code | New uploads → `secure`; old files still served by `/files/...` via fallback; `/storage/...` **still open** | Redeploy the previous commit |
-| 1 | Backup DB + `storage/app/public` (§11) | — | — |
-| 2 | `pms:files:privatize` (dry run) | Read-only report: `to_copy`, `already_private`, `both_identical`, `conflict`, `missing`, `invalid`, `duplicate_references`, `unreferenced_public_files` | — |
-| 3 | Review: `conflict`, `missing` and `invalid` must be explained by the business owner (they are reported, never "fixed") | — | — |
-| 4 | `pms:files:privatize --execute` | Copies each `to_copy` file to `secure` and verifies SHA-256; public copies stay; writes `…-execute.json` | `--rollback=<manifest>` |
-| 5 | Web-server rule: deny `/storage/(inquiries\|po-documents\|payment_proofs)/` (§10) | **Closes anonymous access immediately**, without deleting anything | Remove the rule |
-| 6 | Verify: `pms:check-production`; open a sample through the app (`/files/...` = 200 for the owner); `curl https://<domain>/storage/inquiries/<x>` = 403/404 | — | — |
-| 7 (optional, after retention and backup) | `pms:files:privatize --purge-public=<execute manifest> --confirm` | Deletes only public copies whose private copy verifies against the manifest on both sides; others are kept and listed; writes `…-purge.json` | `--rollback=<execute manifest>` restores the public copies from the verified private copies first |
-| 8 (after 7) | Remove the `public/storage` symlink if `storage/app/public` is then empty; `pms:check-production --after-cutover` must PASS | No `/storage` exposure even without the web-server rule | `php artisan storage:link` |
+| 1 | Backup DB + `storage/app/public` with checksums (§11) | Recovery point before anything changes | — |
+| 2 | Deploy the new code **and in the same change window** activate the web-server deny rule for `/storage/(inquiries\|po-documents\|payment_proofs)/` (§10) | New uploads → `secure`; legacy files served **only** through `/files/...` (authorized fallback to the public disk); anonymous `/storage/...` closed from the first minute | Redeploy previous commit *and keep the deny rule* (the old code then cannot show files; acceptable for a rollback window) |
+| 3 | Verify: `curl -I https://<domain>/storage/inquiries/<known-file>` = 403/404; owner/staff open the same document via the app (`/files/...` = 200); a foreign customer gets 403; `pms:check-production` 0 FAIL | Proves closure *and* private access before moving data | — |
+| 4 | `pms:files:privatize` (dry run) | Read-only report: `to_copy`, `already_private`, `both_identical`, `conflict`, `missing`, `invalid`, `duplicate_references`, `unreferenced_public_files` | — |
+| 5 | Business owner explains every `conflict`, `missing` and `invalid` (reported, never "fixed") | — | — |
+| 6 | `pms:files:privatize --execute` | Copies each `to_copy` file to `secure`, verifies SHA-256; public copies stay; writes `…-execute.json` (back it up with the files) | `--rollback=<manifest>` (deletes only those verified private copies; public copies remain behind the deny rule) |
+| 7 | Re-run step 3 on a sample of copied files, plus `pms:files:privatize` (expect `to_copy: 0`) | — | — |
+| 8 (optional, after retention and a new backup) | `pms:files:privatize --purge-public=<execute manifest> --confirm` | Deletes only public copies that verify on both sides; others kept and listed; `…-purge.json` | `--rollback=<execute manifest>` restores the public copies from the verified private copies first (still behind the deny rule) |
+| 9 (after 8) | Remove the `public/storage` symlink when `storage/app/public` is empty; `pms:check-production --after-cutover` PASS. **Keep the deny rule** permanently as defence in depth | No `/storage` exposure even if the rule were lost | `php artisan storage:link` |
+
+**Invariant:** the deny rule is in place before, during and after every step, including every rollback path. No step re-opens anonymous access. Only the application, after authorization, reads legacy files.
 
 Edge cases:
 - **Missing files** are listed (`missing`) and left alone; the app answers 404 for them.
@@ -211,8 +213,8 @@ Never rehearse against the live production database. Use a disposable or approve
    2. untar the files and compare `sha256sum -c`;
    3. run `pms:files:privatize` (dry run) and check that the counts match production;
    4. open sample files through `/files/...`.
-5. **File cutover:** §5 steps 1–8.
-6. **Application rollback:** redeploy the previous commit, which is compatible. Files uploaded after the deploy live on `secure` and the previous code cannot open them, so roll back only before step 4, or keep the new code.
+5. **File cutover:** §5 steps 1–9 (deny rule first).
+6. **Application rollback:** redeploy the previous commit but keep the deny rule. Files uploaded after the deploy live on `secure`, and the previous code links to `/storage/...`, which stays closed. Customers and staff then cannot open documents until roll-forward; this is preferred over re-exposing files.
 7. **Data rollback:** restore the dump only by decision of the rollback authority (handoff §14). Migration 12J has its own tested rollback (handoff §14; dry-run §14 below).
 
 ## 12. Monitoring checklist
@@ -257,7 +259,7 @@ Never log file contents, passwords, tokens or full request bodies. The new log e
 | 1 | Server env set per `.env.example`; `pms:check-production` = 0 FAIL | Operator | |
 | 2 | HTTPS + redirect + HSTS; certificate valid | Operator | |
 | 3 | `TRUSTED_PROXIES` matches the real proxy (or none) | Operator | |
-| 4 | Web-server deny rule for upload directories active; `curl` on a legacy `/storage/inquiries/...` = 403/404 | Operator | |
+| 4 | Web-server deny rule active at deploy (before any migration step); `curl` on a legacy `/storage/inquiries/...` = 403/404 | Operator | |
 | 5 | Production `pms:files:privatize` dry run reviewed; conflict/missing/invalid explained | Operator + business owner | |
 | 6 | DB + files backup with checksums off-host | Operator | |
 | 7 | Restore rehearsal on a disposable/staging copy, verify PASS | Operator | |
@@ -289,7 +291,7 @@ Development migration status: 12J still **Pending**. No development data or file
 | ID | Sev. | Blocker | Needs |
 |---|---|---|---|
 | B-3a | **P1** | `laravel/framework` 13.46.0 not applied (7-day policy) | Upgrade on or after 2026-12-15; check symfony minors against the same policy; rerun §14 |
-| B-1a | **P1 until done** | Legacy files stay anonymously reachable at `/storage/...` until cutover step 5 on the server | Operator executes §5 (at least steps 1–6) at go-live |
+| B-1a | **P1 until done** | Legacy files stay anonymously reachable at `/storage/...` until the deny rule (cutover step 2) is active on the server | Operator activates it together with the deploy |
 | B-1b | P2 | Ketua DPB has no access to PO documents (derived rule) | Product-owner confirmation |
 | B-2 | P1 (from RC) | No server-side pagination | Unchanged; product-owner decision |
 | INF | P1 | All of §13 NOT VERIFIED | Operator access and sign-off |
@@ -310,7 +312,7 @@ Development migration status: 12J still **Pending**. No development data or file
 
 **Production NO-GO.** The repository-side security work that can be done safely is done. B-1 is closed in code, with a tested, reversible cutover. Production still requires:
 1. `laravel/framework` ≥ 13.46.0 (from 2026-12-15), regression green;
-2. cutover steps 1–6 at go-live, so `/storage/...` no longer serves uploads;
+2. cutover steps 1–3 at go-live (deny rule together with the deploy), so `/storage/...` never serves uploads;
 3. every NOT VERIFIED row of §13 signed;
 4. explicit deployment approval (handoff §17).
 
