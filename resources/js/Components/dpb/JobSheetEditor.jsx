@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { id as idLocale } from 'date-fns/locale';
 import { ArrowLeft, CalendarDays, ClipboardList, FileText, Save } from 'lucide-react';
 import Button, { buttonClasses } from '@/components/system/Button';
 import { Input, Textarea } from '@/components/system/Input';
@@ -102,7 +101,7 @@ export default function JobSheetEditor({ mode, purchaseOrder, inquiry, isOuthous
                         </FormField>
                         <div className="space-y-2">
                             <p id="delivery_date-label" className="text-body-sm font-medium text-ink">{isEdit ? 'Tanggal Penyerahan' : 'Tenggat Waktu / Delivery'} {required}</p>
-                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} locale={idLocale} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={[!isEdit && 'delivery_date-hint', errors.delivery_date && 'delivery_date-error'].filter(Boolean).join(' ') || undefined} invalid={errors.delivery_date} icon={CalendarDays} />
+                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={[!isEdit && 'delivery_date-hint', errors.delivery_date && 'delivery_date-error'].filter(Boolean).join(' ') || undefined} invalid={errors.delivery_date} icon={CalendarDays} />
                             {!isEdit && <p id="delivery_date-hint" className="text-caption text-ink-muted">Tentukan batas akhir (deadline) penyerahan hasil produksi.</p>}
                             {errors.delivery_date && <p id="delivery_date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.delivery_date}</p>}
                         </div>

@@ -1,6 +1,5 @@
 import CustomerLayout from '@/Layouts/CustomerLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { id as idLocale } from 'date-fns/locale';
 import { ArrowLeft, CheckCircle2, Paperclip, Plus, Trash2 } from 'lucide-react';
 import Button, { buttonClasses } from '@/components/system/Button';
 import { Input, Textarea } from '@/components/system/Input';
@@ -79,7 +78,7 @@ export default function Edit({ inquiry }) {
     const datePicker = (field, label) => (
         <div className="space-y-2">
             <p id={`${field}-label`} className="text-body-sm font-medium text-ink">{label} {req}</p>
-            <DatePicker value={data.details[field]} onChange={(value) => handleDetailChange(field, value)} locale={idLocale} valueId={`${field}-value`} labelledBy={`${field}-label ${field}-value`} describedBy={err(field) ? `${field}-error` : undefined} invalid={err(field)} />
+            <DatePicker value={data.details[field]} onChange={(value) => handleDetailChange(field, value)} valueId={`${field}-value`} labelledBy={`${field}-label ${field}-value`} describedBy={err(field) ? `${field}-error` : undefined} invalid={err(field)} />
             {err(field) && <p id={`${field}-error`} role="alert" className="text-body-sm text-status-danger-fg">{err(field)}</p>}
         </div>
     );

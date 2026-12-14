@@ -6,7 +6,6 @@ import { ArrowLeft, Save } from 'lucide-react';
 import DatePicker from '@/components/system/DatePicker';
 import DataTable from '@/components/system/DataTable';
 import { ConfirmDialog, DocNumber, FormField, FormSection, Money, PageHeader } from '@/components/system';
-import { id as idLocale } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 
@@ -160,7 +159,7 @@ export default function Create({ jobSheet, generatedInvoiceNumber }) {
                         <div className="grid gap-5 md:grid-cols-2">
                             <div className="space-y-2">
                                 <p id="date-label" className="text-body-sm font-medium text-ink">Tanggal Invoice <span aria-hidden="true" className="text-status-danger-fg">*</span><span className="sr-only">(wajib)</span></p>
-                                <DatePicker value={data.date} onChange={(value) => setData('date', value)} locale={idLocale} valueId="date-value" labelledBy="date-label date-value" describedBy={['date-hint', errors.date && 'date-error'].filter(Boolean).join(' ')} invalid={errors.date} />
+                                <DatePicker value={data.date} onChange={(value) => setData('date', value)} valueId="date-value" labelledBy="date-label date-value" describedBy={['date-hint', errors.date && 'date-error'].filter(Boolean).join(' ')} invalid={errors.date} />
                                 <p id="date-hint" className="text-caption text-ink-muted">Tanggal penagihan resmi yang akan tertera pada dokumen.</p>
                                 {errors.date && <p id="date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.date}</p>}
                             </div>

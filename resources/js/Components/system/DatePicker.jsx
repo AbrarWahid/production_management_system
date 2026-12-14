@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { Calendar as CalendarIcon, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DayPicker } from 'react-day-picker';
@@ -8,7 +9,8 @@ import { PopoverPopup, PopoverPrimitive } from './Popover';
 
 /**
  * PMS date field: an outline trigger showing the chosen date (or the placeholder) that opens a month calendar in a
- * popover. Value in and out is 'yyyy-MM-dd' ('' when empty), the format the backend validates.
+ * popover. Value in and out is 'yyyy-MM-dd' ('' when empty), the format the backend validates. Display and calendar
+ * are always Indonesian ("14 Desember 2026", Senin–Minggu) so every form reads the same (CP13B.2).
  *
  * The trigger is labelled by the caller's visible label (`labelledBy`, which should include `valueId`) and carries
  * aria-invalid / aria-describedby for errors. Keyboard: Enter/Space opens, arrow keys move by day, Enter picks,
@@ -55,12 +57,12 @@ function Chevron({ className, orientation, ...props }) {
 
 const NAV_BUTTON = cn(buttonClasses({ variant: 'ghost' }), 'size-(--cell-size) p-0 select-none aria-disabled:opacity-50');
 
-function MonthCalendar({ locale, selected, onSelect }) {
+function MonthCalendar({ selected, onSelect }) {
     return (
         <DayPicker
             mode="single"
             showOutsideDays
-            locale={locale}
+            locale={idLocale}
             selected={selected}
             onSelect={onSelect}
             className="bg-transparent p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)]"
@@ -91,7 +93,6 @@ function MonthCalendar({ locale, selected, onSelect }) {
 export default function DatePicker({
     value,
     onChange,
-    locale,
     placeholder = 'Pilih Tanggal',
     valueId,
     labelledBy,
@@ -118,10 +119,10 @@ export default function DatePicker({
                 }
             >
                 <Icon aria-hidden="true" className={look.icon ?? undefined} />
-                <span id={valueId}>{date ? format(date, 'PPP', locale ? { locale } : undefined) : placeholder}</span>
+                <span id={valueId}>{date ? format(date, 'PPP', { locale: idLocale }) : placeholder}</span>
             </PopoverPrimitive.Trigger>
             <PopoverPopup align="start" className={look.popup}>
-                <MonthCalendar locale={locale} selected={date} onSelect={(picked) => onChange(picked ? format(picked, 'yyyy-MM-dd') : '')} />
+                <MonthCalendar selected={date} onSelect={(picked) => onChange(picked ? format(picked, 'yyyy-MM-dd') : '')} />
             </PopoverPopup>
         </PopoverPrimitive.Root>
     );

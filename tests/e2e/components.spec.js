@@ -26,7 +26,10 @@ test.describe('komponen PMS: galeri', () => {
         const listbox = page.getByRole('listbox');
         await expect(listbox).toBeVisible();
         await expect(listbox.getByRole('option')).toHaveCount(2);
+        // Opening moves the highlight asynchronously; act on keys only once it has landed (as a user would see it).
+        await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toHaveAttribute('data-highlighted', '');
         await page.keyboard.press('ArrowDown');
+        await expect(listbox.getByRole('option', { name: 'COD' })).toHaveAttribute('data-highlighted', '');
         await page.keyboard.press('Enter');
         await expect(listbox).toBeHidden();
         await expect(trigger).toContainText('COD');
@@ -112,5 +115,74 @@ test.describe('komponen PMS: Checkbox & RadioGroup', () => {
         await expect(radios.nth(1)).toBeFocused();
         await expect(radios.first()).toHaveAttribute('aria-checked', 'false');
         await context.close();
+    });
+});
+
+/** CP13B.2: standard form controls are 44 px; Select shows labels; DatePicker is Indonesian; payload contract unchanged. */
+const STANDARD_CONTROLS = 'main input:not([type=hidden]):not([type=checkbox]):not([type=radio]), main [role=combobox], main button[aria-labelledby$="-value"]';
+
+test.describe('kontrol form standar 44 px', () => {
+    for (const [id, role] of [['customer-inquiries-edit', 'customer'], ['finance-invoices-create', 'staff_finance'], ['logistik-do-create', 'staff_logistik'], ['dpb-job-sheets-create', 'staff_dpb']]) {
+        test(`${id}: input, select dan date picker setinggi 44 px`, async ({ browser }) => {
+            const context = await browser.newContext({ storageState: storageFor(role) });
+            const page = await context.newPage();
+            await openPage(page, page$(id));
+            const heights = await page.locator(STANDARD_CONTROLS).evaluateAll((els) => els.filter((el) => el.offsetParent).map((el) => Math.round(el.getBoundingClientRect().height)));
+            expect(heights.length).toBeGreaterThan(0);
+            expect([...new Set(heights)]).toEqual([44]);
+            await context.close();
+        });
+    }
+});
+
+test.describe('Select label & DatePicker Indonesia (Edit Inquiry customer)', () => {
+    test.use({ storageState: storageFor('customer') });
+
+    test('label tampil, nilai internal & payload tetap kontrak lama', async ({ page }) => {
+        await openPage(page, page$('customer-inquiries-edit'));
+        const payment = page.getByRole('combobox', { name: /Metode Pembayaran/ });
+        await expect(payment).toHaveText('Transfer Bank');
+        await payment.focus();
+        await page.keyboard.press('Enter');
+        const listbox = page.getByRole('listbox');
+        await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toHaveAttribute('data-highlighted', '');
+        await page.keyboard.press('ArrowDown');
+        await expect(listbox.getByRole('option', { name: 'Cash on Delivery (COD)' })).toHaveAttribute('data-highlighted', '');
+        await page.keyboard.press('Enter');
+        await expect(payment).toHaveText('Cash on Delivery (COD)');
+        await expect(payment).toBeFocused();
+
+        const date = page.getByRole('button', { name: /Target Delivery/ });
+        await expect(date).toHaveText('15 Januari 2027');
+        await date.click();
+        const grid = page.getByRole('grid');
+        await expect(grid).toContainText(/Sen|Sel|Rab/);
+        await grid.getByRole('gridcell').filter({ hasText: /^20$/ }).first().click();
+        // The calendar opens on the current (frozen) month, December 2026 — unchanged behaviour.
+        await expect(date).toHaveText('20 Desember 2026');
+        await page.keyboard.press('Escape');
+
+        await page.evaluate(() => {
+            const send = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.send = function (body) {
+                if (body instanceof FormData) window.__payload = [...body.entries()].map(([k, v]) => [k, v instanceof File ? `file:${v.name}` : String(v)]);
+                return send.call(this, body);
+            };
+        });
+        let posted = false;
+        await page.route('**/inquiries/*', (route) => {
+            if (route.request().method() !== 'POST') return route.continue();
+            posted = true;
+            return route.abort();
+        });
+        // The fixture leaves two required contact fields empty; fill them so native validation lets the form submit.
+        await page.getByPlaceholder('Contoh: PT Bangun Persada').fill('PT Uji');
+        await page.getByPlaceholder(/Contoh: 08123456789/).fill('0812');
+        await page.getByRole('button', { name: /Simpan Perubahan RFQ/ }).click();
+        await page.getByRole('alertdialog').getByRole('button', { name: 'Ya, Simpan Perubahan' }).click();
+        await expect.poll(() => posted).toBe(true);
+        const payload = Object.fromEntries(await page.evaluate(() => window.__payload));
+        expect(payload['details[terms_of_payment]']).toBe('COD');
+        expect(payload['details[target_delivery]']).toBe('2026-12-20');
     });
 });

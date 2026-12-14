@@ -25,8 +25,10 @@ test.describe('RFQ dialog', () => {
         await dialog.getByPlaceholder('Masukkan Estimasi Berat').fill('2');
         await dialog.getByRole('button', { name: /Pilih Tanggal/ }).click();
         await page.getByRole('gridcell').filter({ hasText: /^28$/ }).first().click();
+        await expect(dialog.locator('#rfq-target-value')).toHaveText(/^28 (Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) \d{4}$/);
         await dialog.getByRole('combobox').click();
         await page.getByRole('option', { name: 'Transfer Bank' }).click();
+        await expect(dialog.getByRole('combobox')).toHaveText('Transfer Bank');
         await dialog.locator('input[type="file"]').setInputFiles({ name: 'gambar-kerja.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 e2e') });
         await dialog.getByRole('button', { name: 'Lanjutkan ke Data Diri' }).click();
 
@@ -57,6 +59,7 @@ test.describe('RFQ dialog', () => {
             'details[nama_barang]': 'Bushing Uji',
             'details[jumlah]': '4',
             'details[terms_of_payment]': 'Transfer',
+            'details[target_delivery]': expect.stringMatching(/^\d{4}-\d{2}-28$/),
             email: ROLE_ACCOUNTS.staff_dpb,
             attachment: 'file:gambar-kerja.pdf',
         });

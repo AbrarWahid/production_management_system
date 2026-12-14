@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { id as idLocale } from 'date-fns/locale';
 import { ArrowLeft, FileText, Save } from 'lucide-react';
 import Button, { buttonClasses } from '@/components/system/Button';
 import { Input, Textarea } from '@/components/system/Input';
@@ -54,7 +53,7 @@ export default function DeliveryOrderEditor({ mode, jobSheet, customerName, poNu
                         </FormField>
                         <div className="space-y-2">
                             <p id="delivery_date-label" className="text-body-sm font-medium text-ink">Tanggal Pengiriman {required}</p>
-                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} locale={idLocale} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={errors.delivery_date ? 'delivery_date-error' : undefined} invalid={errors.delivery_date} />
+                            <DatePicker value={data.delivery_date} onChange={(value) => setData('delivery_date', value)} valueId="delivery_date-value" labelledBy="delivery_date-label delivery_date-value" describedBy={errors.delivery_date ? 'delivery_date-error' : undefined} invalid={errors.delivery_date} />
                             {errors.delivery_date && <p id="delivery_date-error" role="alert" className="text-body-sm text-status-danger-fg">{errors.delivery_date}</p>}
                         </div>
                     </div>

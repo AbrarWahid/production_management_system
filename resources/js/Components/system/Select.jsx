@@ -9,11 +9,12 @@ import { cn } from '@/lib/utils';
  * <Select value onValueChange placeholder="-- Pilih --" options={[{ value: 'COD', label: 'Cash on Delivery' }]}
  *         id aria-labelledby aria-describedby aria-invalid className="w-full" />
  *
- * `className` styles the trigger, `contentClassName` the popup. The trigger is a fixed 40 px (the approved
- * baselines); a 44 px variant to match DatePicker is a pending design proposal, not a className override.
+ * The trigger shows the selected option's *label* (value 'Transfer' → "Transfer Bank"); the value passed to
+ * onValueChange / the form is untouched. '' (empty form state) shows the placeholder. 44 px like Input-in-FormField
+ * and DatePicker (CP13B.2). `className` styles the trigger, `contentClassName` the popup.
  */
 const TRIGGER =
-    'flex h-10 w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-surface py-2 pr-2.5 pl-3 text-sm text-ink whitespace-nowrap shadow-xs transition-ui outline-none ' +
+    'flex h-11 w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-surface py-2 pr-2.5 pl-3 text-sm text-ink whitespace-nowrap shadow-xs transition-ui outline-none ' +
     'hover:border-line-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 ' +
     'aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground ' +
     '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 ' +
@@ -32,10 +33,10 @@ const ARROW = "z-10 flex w-full cursor-default items-center justify-center bg-po
 
 export default function Select({ options, placeholder, className, contentClassName, value, onValueChange, name, required, disabled, ...triggerProps }) {
     return (
-        <SelectPrimitive.Root value={value} onValueChange={onValueChange} name={name} required={required} disabled={disabled}>
+        <SelectPrimitive.Root items={options} value={value === '' || value === undefined ? null : value} onValueChange={onValueChange} name={name} required={required} disabled={disabled}>
             <SelectPrimitive.Trigger className={cn(TRIGGER, className)} {...triggerProps}>
                 <SelectPrimitive.Value data-slot="select-value" placeholder={placeholder} className="flex flex-1 text-left" />
-                <SelectPrimitive.Icon render={<ChevronDown className="pointer-events-none size-4 text-muted-foreground" />} />
+                <SelectPrimitive.Icon render={<ChevronDown className="pointer-events-none size-4 text-muted-foreground" />}>{null}</SelectPrimitive.Icon>
             </SelectPrimitive.Trigger>
             <SelectPrimitive.Portal>
                 <SelectPrimitive.Positioner side="bottom" sideOffset={4} align="center" alignItemWithTrigger={false} className="isolate z-50">
