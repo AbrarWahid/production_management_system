@@ -1,3 +1,4 @@
+import { initialFilter } from '@/lib/urlFilter';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { toast } from 'sonner';
@@ -17,7 +18,7 @@ export default function Index({ pendingJobSheets, outboundPos }) {
     const { auth } = usePage().props;
     const isKetuaLogistik = auth.user.role === 'ketua_logistik';
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
+    const [statusFilter, setStatusFilter] = useState(() => initialFilter(FILTERS));
     const [confirmPo, setConfirmPo] = useState(null);
     const [processing, setProcessing] = useState(false);
 

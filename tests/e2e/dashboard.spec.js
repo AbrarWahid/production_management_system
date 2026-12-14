@@ -98,3 +98,23 @@ test.describe('dashboard reduced motion', () => {
         expect(visible.map(Number)).toEqual(Object.values(stats));
     });
 });
+
+/** Phase 11: KPIs whose criterion equals an existing list filter open that list pre-filtered (URL ?status=). */
+for (const [role, kpi, status, filterName, propKey] of [
+    ['staff_dpb', 'Quotation Aktif', 'pending_customer_approval', /Menunggu Persetujuan/, 'active_quotations'],
+    ['staff_logistik', 'Menunggu Vendor', 'pending', /Menunggu Vendor/, 'logistik_active_vendor_pos'],
+]) {
+    test.describe(`KPI terfilter: ${role}`, () => {
+        test.use({ storageState: storageFor(role) });
+
+        test(`${kpi} membuka daftar dengan filter ${status} dan jumlah baris = angka KPI`, async ({ page }) => {
+            await open(page);
+            const expected = await page.evaluate((key) => JSON.parse(document.getElementById('app').dataset.page).props.stats[key], propKey);
+            await page.getByRole('link', { name: new RegExp(kpi) }).click();
+            await expect(page).toHaveURL(new RegExp(`status=${status}`));
+            const radio = page.getByRole('radio', { name: filterName }).first();
+            await expect(radio).toHaveAttribute('aria-checked', 'true');
+            await expect(radio).toContainText(String(expected));
+        });
+    });
+}

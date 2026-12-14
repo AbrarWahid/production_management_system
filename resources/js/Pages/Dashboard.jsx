@@ -32,7 +32,7 @@ const DIVISIONS = {
         ],
         stats: [
             { key: 'total_inquiries', title: 'Total Pengajuan', description: 'Permintaan masuk bulan ini', icon: ClipboardList, tone: 'info', route: 'dpb.inquiries.index', destination: 'daftar Inquiry' },
-            { key: 'active_quotations', title: 'Quotation Aktif', description: 'Penawaran menunggu persetujuan customer', icon: PenTool, tone: 'warning', route: 'dpb.quotations.index', destination: 'daftar Quotation' },
+            { key: 'active_quotations', title: 'Quotation Aktif', description: 'Penawaran menunggu persetujuan customer', icon: PenTool, tone: 'warning', route: 'dpb.quotations.index', params: { status: 'pending_customer_approval' }, destination: 'daftar Quotation' },
             { key: 'pending_pos', title: 'PO Menunggu Proses', description: 'PO yang belum dibuatkan Job Sheet', icon: Award, tone: 'warning', route: 'dpb.job-sheets.index', destination: 'daftar Job Sheet' },
             { key: 'active_job_sheets', title: 'Job Sheet Aktif', description: 'Pekerjaan yang sedang berjalan', icon: Activity, tone: 'info', route: 'dpb.job-sheets.index', destination: 'daftar Job Sheet' },
         ],
@@ -58,7 +58,7 @@ const DIVISIONS = {
         ],
         stats: [
             { key: 'logistik_pending_vendor_pos', title: 'Antrean PO Vendor', description: 'Job Sheet Outhouse belum diterbitkan PO', icon: ShoppingCart, tone: 'warning', route: 'logistik.outbound-pos.index', destination: 'daftar PO Vendor' },
-            { key: 'logistik_active_vendor_pos', title: 'Menunggu Vendor', description: 'PO Vendor sedang dikerjakan', icon: Hourglass, tone: 'info', route: 'logistik.outbound-pos.index', destination: 'daftar PO Vendor' },
+            { key: 'logistik_active_vendor_pos', title: 'Menunggu Vendor', description: 'PO Vendor sedang dikerjakan', icon: Hourglass, tone: 'info', route: 'logistik.outbound-pos.index', params: { status: 'pending' }, destination: 'daftar PO Vendor' },
             { key: 'logistik_ready_for_do', title: 'Siap Kirim (Antrean DO)', description: 'Produksi selesai menunggu Surat Jalan', icon: Truck, tone: 'warning', route: 'logistik.delivery-orders.index', destination: 'daftar Surat Jalan' },
             { key: 'logistik_completed_dos', title: 'DO Terbit', description: 'Total Surat Jalan diterbitkan', icon: CheckCircle2, tone: 'success', route: 'logistik.delivery-orders.index', destination: 'daftar Surat Jalan' },
         ],
@@ -169,7 +169,7 @@ function DivisionDashboard({ user, division, counts }) {
                 <motion.ul initial="hidden" animate="visible" variants={variants.stagger('operational')} className="grid grid-cols-2 gap-3 sm:gap-panel-gap xl:grid-cols-4">
                     {[feature, ...rest].map((stat, i) => (
                         <motion.li key={stat.key} variants={variants.fadeUp('operational')} className={cn(i === 0 && 'col-span-2', i === 0 && rest.length === 3 && 'xl:col-span-1')}>
-                            <Link href={route(stat.route)} className="group block h-full rounded-lg outline-none transition-transform duration-(--duration-fast) ease-precise focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.99]">
+                            <Link href={route(stat.route, stat.params)} className="group block h-full rounded-lg outline-none transition-transform duration-(--duration-fast) ease-precise focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:active:scale-[0.99]">
                                 <StatCard
                                     index={pad(i + 1)}
                                     label={stat.title}

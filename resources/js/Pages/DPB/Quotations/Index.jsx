@@ -1,3 +1,4 @@
+import { initialFilter } from '@/lib/urlFilter';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, usePage, router } from '@inertiajs/react';
 import Button, { buttonClasses } from '@/components/system/Button';
@@ -18,7 +19,7 @@ export default function Index({ inquiries, quotations }) {
     const isKetuaDpb = auth.user.role === 'ketua_dpb';
     const [quoteToDelete, setQuoteToDelete] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [statusFilter, setStatusFilter] = useState('all');
+    const [statusFilter, setStatusFilter] = useState(() => initialFilter(FILTERS));
     const [deleting, setDeleting] = useState(false);
 
     const filteredQuotations = quotations.filter(quote => {
