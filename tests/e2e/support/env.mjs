@@ -12,6 +12,8 @@ export const PORT = Number(process.env.E2E_PORT || 8010);
 export const BASE_URL = `http://127.0.0.1:${PORT}`;
 // CP12L: isolated public-disk root for this run (verified; throws before the server starts if unsafe).
 export const STORAGE_ROOT = verifyStorageRoot(e2eStorageRoot(PORT), { create: true });
+// Phase 11 (B-1): isolated root for the private `secure` disk, verified by the same fail-closed guard.
+export const SECURE_STORAGE_ROOT = verifyStorageRoot(`${e2eStorageRoot(PORT)}-secure`, { create: true });
 
 function appKey() {
     const file = path.join(CACHE_DIR, 'app-key');
@@ -46,6 +48,7 @@ export const E2E_ENV = {
     PHP_CLI_SERVER_WORKERS: '4',
     PHP_INI_SCAN_DIR: `:${path.join(ROOT, '.php')}`,
     FILESYSTEM_PUBLIC_ROOT: STORAGE_ROOT,
+    FILESYSTEM_SECURE_ROOT: SECURE_STORAGE_ROOT,
 };
 
 export const ROLE_ACCOUNTS = {

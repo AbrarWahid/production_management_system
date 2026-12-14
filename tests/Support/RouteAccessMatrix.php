@@ -63,6 +63,10 @@ class RouteAccessMatrix
             'profile.destroy' => ['method' => 'DELETE', 'allow' => 'auth', 'expect' => null],
             'delivery-orders.print' => ['method' => 'GET', 'allow' => 'auth', 'expect' => 'Logistik/DeliveryOrders/Print', 'params' => fn () => ['delivery_order' => $do('DO26.0004')]],
             'invoices.print' => ['method' => 'GET', 'allow' => 'auth', 'expect' => 'Finance/Invoices/Print', 'params' => fn () => ['invoice' => $invoice('Inv-26.11.0003')]],
+            // Phase 11 (B-1): record-scoped file delivery. Other roles 403; customer ownership is tested in SecureFileAccessTest.
+            'files.inquiry-attachment' => ['method' => 'GET', 'allow' => ['customer', 'staff_dpb', 'ketua_dpb'], 'expect' => null, 'params' => fn () => ['inquiry' => $inquiry('RFQ26.0001')]],
+            'files.purchase-order-document' => ['method' => 'GET', 'allow' => ['customer', 'staff_dpb'], 'expect' => null, 'params' => fn () => ['purchase_order' => $po('PO/STM/2026/0107')]],
+            'files.invoice-proof' => ['method' => 'GET', 'allow' => ['customer', 'staff_finance', 'ketua_finance'], 'expect' => null, 'params' => fn () => ['invoice' => $invoice('Inv-26.11.0003'), 'kind' => 'dp-proof']],
             'receipts.print' => ['method' => 'GET', 'allow' => 'auth', 'expect' => 'Finance/Receipts/Print', 'params' => fn () => ['receipt' => $receipt('Inv-26.11.0003')]],
 
             // Auth scaffolding

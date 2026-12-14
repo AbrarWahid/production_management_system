@@ -58,7 +58,7 @@ export default function JobSheetEditor({ mode, purchaseOrder, inquiry, isOuthous
                     </div>
                     {!isEdit && purchaseOrder.document_path && (
                         <div className="bg-surface p-4 sm:col-span-2">
-                            <a href={`/storage/${purchaseOrder.document_path}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-body-sm font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
+                            <a href={route('files.purchase-order-document', purchaseOrder.id)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-body-sm font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:focus-ring">
                                 <FileText aria-hidden="true" className="size-4" /> Lihat Dokumen PO Lampiran
                             </a>
                         </div>

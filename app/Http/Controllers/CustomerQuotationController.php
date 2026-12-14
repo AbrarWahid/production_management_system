@@ -10,7 +10,7 @@ use Inertia\Inertia;
 use App\Models\PurchaseOrder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Support\SecureFiles;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Throwable;
@@ -106,7 +106,7 @@ class CustomerQuotationController extends Controller
 
                 if ($validated['status'] === 'approved') {
                     if ($request->hasFile('document')) {
-                        $documentPath = $request->file('document')->store('po-documents', 'public');
+                        $documentPath = SecureFiles::store($request->file('document'), 'po-documents');
                     }
 
                     PurchaseOrder::create([
@@ -120,7 +120,7 @@ class CustomerQuotationController extends Controller
         } catch (Throwable $e) {
             // CP11D (E1): the transaction has rolled back; remove only the file this request stored.
             if ($documentPath) {
-                Storage::disk('public')->delete($documentPath);
+                SecureFiles::delete($documentPath);
             }
             // A PO number taken by a concurrent approval after validation is the same business error the
             // `unique` rule reports: re-run that rule (now that the other row is committed) for the identical

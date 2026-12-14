@@ -27,6 +27,9 @@ class InquiryEditIntegrityTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         $this->customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
         Storage::disk('public')->put('inquiries/historis-lain.pdf', 'pdf'); // another customer's file, must survive everything
     }

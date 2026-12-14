@@ -33,6 +33,9 @@ class CustomerInquiryCreationRaceTest extends TestCase
     public function test_customer_can_create_multiple_numbered_inquiries_and_cannot_choose_the_owner(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         $this->sessionFor($customer = $this->customer());
         $other = $this->customer();
         foreach (['Produksi Rekayasa' => ['nama_barang' => 'Poros'], 'Pelatihan' => ['pemesan' => 'Tim A']] as $type => $details) {
@@ -77,6 +80,9 @@ class CustomerInquiryCreationRaceTest extends TestCase
     public function test_deleted_after_authentication_discards_session_and_upload_and_reaches_guest_login(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         $this->sessionFor($customer = $this->customer());
         Event::listen(Authenticated::class, function (Authenticated $event) use (&$id, &$csrf) {
             [$id, $csrf] = [session()->getId(), session()->token()];
@@ -117,6 +123,9 @@ class CustomerInquiryCreationRaceTest extends TestCase
     public function test_validation_failures_do_not_write_or_end_the_session(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         $this->sessionFor($customer = $this->customer());
         $this->post(route('inquiries.store'), ['request_type' => str_repeat('x', 256), 'details' => 'bukan array',
             'attachment' => UploadedFile::fake()->create('bad.exe', 1, 'application/octet-stream'),

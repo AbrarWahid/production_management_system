@@ -90,12 +90,12 @@ export default function Index({ pendingInvoices, receipts }) {
                                             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                                 <span>Ref DO: <DocNumber value={inv.job_sheet?.delivery_order?.do_number} /> | PO: <DocNumber value={inv.job_sheet?.purchase_order?.po_number} /></span>
                                                 {inv.dp_proof_path && (
-                                                    <a href={`/storage/${inv.dp_proof_path}`} target="_blank" rel="noreferrer" className={proofLinkClass}>
+                                                    <a href={route('files.invoice-proof', [inv.id, 'dp-proof'])} target="_blank" rel="noreferrer" className={proofLinkClass}>
                                                         <Paperclip aria-hidden="true" className="size-3" /> Bukti 1 (DP)
                                                     </a>
                                                 )}
                                                 {inv.payment_proof_path && (
-                                                    <a href={`/storage/${inv.payment_proof_path}`} target="_blank" rel="noreferrer" className={proofLinkClass}>
+                                                    <a href={route('files.invoice-proof', [inv.id, 'payment-proof'])} target="_blank" rel="noreferrer" className={proofLinkClass}>
                                                         <Paperclip aria-hidden="true" className="size-3" /> {inv.dp_proof_path ? 'Bukti 2 (Pelunasan)' : 'Bukti Transfer'}
                                                     </a>
                                                 )}

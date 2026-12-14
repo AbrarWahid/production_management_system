@@ -27,6 +27,9 @@ class RfqNumberAllocationTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         $this->prefix = 'RFQ'.date('y').'.';
         Storage::disk('public')->put('inquiries/historis.pdf', 'pdf');
         Inquiry::create(['customer_id' => $this->customer()->id, 'document_number' => 'RFQ25.0099', 'request_type' => 'Konsultasi', 'details' => [],

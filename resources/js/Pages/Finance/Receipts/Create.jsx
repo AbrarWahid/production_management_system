@@ -81,7 +81,7 @@ export default function Create({ invoice, initialPaymentFor, amountText = null, 
                                 <ul className="space-y-2">
                                     {invoice.dp_proof_path && (
                                         <li>
-                                            <a href={`/storage/${invoice.dp_proof_path}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-line px-3 text-body-sm transition-ui outline-none hover:border-line-strong hover:bg-canvas focus-visible:ring-3 focus-visible:ring-ring/40">
+                                            <a href={route('files.invoice-proof', [invoice.id, 'dp-proof'])} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-line px-3 text-body-sm transition-ui outline-none hover:border-line-strong hover:bg-canvas focus-visible:ring-3 focus-visible:ring-ring/40">
                                                 <span className="flex items-center gap-2 font-medium text-signal"><Paperclip aria-hidden="true" className="size-4" /> Lihat Bukti 1 (Uang Muka / DP)</span>
                                                 <Money value={invoice.down_payment || 0} className="text-ink" />
                                             </a>
@@ -89,7 +89,7 @@ export default function Create({ invoice, initialPaymentFor, amountText = null, 
                                     )}
                                     <li>
                                         {invoice.payment_proof_path ? (
-                                            <a href={`/storage/${invoice.payment_proof_path}`} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-line px-3 text-body-sm transition-ui outline-none hover:border-line-strong hover:bg-canvas focus-visible:ring-3 focus-visible:ring-ring/40">
+                                            <a href={route('files.invoice-proof', [invoice.id, 'payment-proof'])} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-line px-3 text-body-sm transition-ui outline-none hover:border-line-strong hover:bg-canvas focus-visible:ring-3 focus-visible:ring-ring/40">
                                                 <span className="flex items-center gap-2 font-medium text-signal"><Paperclip aria-hidden="true" className="size-4" /> {invoice.dp_proof_path ? 'Lihat Bukti 2 (Pelunasan Sisa)' : 'Lihat Lampiran Bukti'}</span>
                                                 <Money value={invoice.grand_total || 0} className="text-ink" />
                                             </a>

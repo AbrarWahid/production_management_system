@@ -85,6 +85,9 @@ class OneToOneConflictTest extends TestCase
     public function test_customer_po_for_quotation_removes_only_the_new_document(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         Storage::disk('public')->put('purchase_orders/lama.pdf', 'pdf');
         $customer = $this->user(User::ROLE_CUSTOMER);
         $quotation = $this->quotation('pending_customer_approval', Inquiry::create(['customer_id' => $customer->id, 'request_type' => 'Produksi Rekayasa', 'description' => 'x', 'details' => [], 'feasibility_status' => 'feasible_outhouse']));

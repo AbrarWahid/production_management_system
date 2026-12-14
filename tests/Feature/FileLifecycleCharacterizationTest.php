@@ -21,6 +21,9 @@ class FileLifecycleCharacterizationTest extends TestCase
     public function test_inquiry_deletion_keeps_its_attachment_on_disk(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         Storage::disk('public')->put('inquiries/lampiran.pdf', 'pdf');
         $inquiry = Inquiry::create(['customer_id' => User::factory()->create(['role' => User::ROLE_CUSTOMER])->id, 'request_type' => 'Produksi Rekayasa',
             'description' => 'x', 'details' => [], 'attachment_path' => 'inquiries/lampiran.pdf', 'feasibility_status' => 'pending']);
@@ -34,6 +37,9 @@ class FileLifecycleCharacterizationTest extends TestCase
     public function test_public_rfq_removes_its_new_file_when_the_database_write_fails(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
         Inquiry::creating(fn () => throw new \RuntimeException('simulated database failure'));
 
         $this->post(route('public-inquiry.store'), ['name' => 'Tamu', 'email' => 'tamu@example.test', 'phone' => '0812', 'request_type' => 'Konsultasi',

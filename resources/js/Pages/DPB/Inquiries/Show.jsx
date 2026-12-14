@@ -211,7 +211,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
                                                                                 <p className="text-xs text-ink-muted">File referensi yang diunggah klien</p>
                                                                             </div>
                                                                         </div>
-                                                                        <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 h-9 bg-surface border border-line text-signal hover:bg-signal hover:text-white rounded-lg text-sm font-semibold transition-colors shadow-sm">
+                                                                        <a href={route('files.inquiry-attachment', inquiry.id)} target="_blank" rel="noreferrer" className="flex items-center gap-2 px-4 h-9 bg-surface border border-line text-signal hover:bg-signal hover:text-white rounded-lg text-sm font-semibold transition-colors shadow-sm">
                                                                             Lihat File
                                                                         </a>
                                                                     </div>
@@ -502,7 +502,7 @@ export default function Show({ inquiry, vendors, feasibilityLocked = false }) {
 
                                 {inquiry.attachment_path && (
                                     <div className="mt-8 pt-6 border-t border-line">
-                                        <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full gap-2 px-4 h-12 bg-signal-tint text-signal-hover hover:bg-signal-tint hover:text-signal-hover rounded-xl text-sm font-semibold transition-all border border-line shadow-sm">
+                                        <a href={route('files.inquiry-attachment', inquiry.id)} target="_blank" rel="noreferrer" className="flex items-center justify-center w-full gap-2 px-4 h-12 bg-signal-tint text-signal-hover hover:bg-signal-tint hover:text-signal-hover rounded-xl text-sm font-semibold transition-all border border-line shadow-sm">
                                             <FileText className="w-4 h-4" /> Buka Lampiran Dokumen
                                         </a>
                                     </div>

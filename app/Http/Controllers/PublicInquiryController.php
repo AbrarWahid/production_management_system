@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
+use App\Support\SecureFiles;
 use Illuminate\Validation\Rules;
 use Throwable;
 
@@ -66,7 +66,7 @@ class PublicInquiryController extends Controller
 
         $attachmentPath = null;
         if ($request->hasFile('attachment')) {
-            $attachmentPath = $request->file('attachment')->store('inquiries', 'public');
+            $attachmentPath = SecureFiles::store($request->file('attachment'), 'inquiries');
         }
 
         // Buat Inquiry (document_number otomatis di-generate oleh Model Inquiry di dalam transaksi)
@@ -82,7 +82,7 @@ class PublicInquiryController extends Controller
         } catch (Throwable $e) {
             // Nothing was written for this inquiry: remove only the attachment this request stored.
             if ($attachmentPath) {
-                Storage::disk('public')->delete($attachmentPath);
+                SecureFiles::delete($attachmentPath);
             }
             throw $e;
         }

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DB_PATH, E2E_ENV, FIXTURES_FILE, ROOT, STORAGE_ROOT } from './env.mjs';
+import { DB_PATH, E2E_ENV, FIXTURES_FILE, ROOT, SECURE_STORAGE_ROOT, STORAGE_ROOT } from './env.mjs';
 import { resetStorageRoot, verifyStorageRoot } from './storage-guard.mjs';
 
 const run = (args) => execFileSync('php', args, {
@@ -41,6 +41,7 @@ export function prepareDatabase() {
     assertSafeTarget();
     assertIsolatedStorage();
     resetStorageRoot(STORAGE_ROOT); // only this run's verified test root; development storage is never touched
+    resetStorageRoot(SECURE_STORAGE_ROOT);
 
     run(['artisan', 'migrate:fresh', '--database=sqlite', '--force', '--seed', '--seeder=Database\\Seeders\\E2EBaselineSeeder']);
 

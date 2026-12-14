@@ -110,7 +110,7 @@ export default function Index({ purchaseOrders }) {
                                                 {(po.document_path || deliveryOrder) && (
                                                     <div className="mt-auto flex flex-wrap gap-2 border-t border-line pt-4">
                                                         {po.document_path && (
-                                                            <a href={`/storage/${po.document_path}`} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
+                                                            <a href={route('files.purchase-order-document', po.id)} target="_blank" rel="noopener noreferrer" className={cn(buttonClasses({ variant: 'outline', size: 'lg' }), 'flex-1')}>
                                                                 <Paperclip aria-hidden="true" /> File PO
                                                             </a>
                                                         )}

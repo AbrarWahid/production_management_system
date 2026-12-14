@@ -97,7 +97,7 @@ export default function Edit({ inquiry }) {
             {inquiry.attachment_path && (
                 <p className="flex flex-wrap items-center gap-2 rounded-md border border-line bg-canvas p-3 text-body-sm text-ink-secondary">
                     <Paperclip aria-hidden="true" className="size-4" /> Lampiran Lama Tersimpan:
-                    <a href={`/storage/${inquiry.attachment_path}`} target="_blank" rel="noreferrer" className="font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40">Lihat file</a>
+                    <a href={route('files.inquiry-attachment', inquiry.id)} target="_blank" rel="noreferrer" className="font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40">Lihat file</a>
                 </p>
             )}
             <Input id="attachment" type="file" accept={accept} onChange={e => setData('attachment', e.target.files[0])} aria-invalid={errors.attachment ? true : undefined} aria-describedby={['attachment-hint', errors.attachment && 'attachment-error'].filter(Boolean).join(' ')} className="h-11 py-2" />

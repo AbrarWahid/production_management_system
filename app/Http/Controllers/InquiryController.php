@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Support\SecureFiles;
 use Throwable;
 use Inertia\Inertia;
 
@@ -54,7 +54,7 @@ class InquiryController extends Controller
                 abort_unless($customer->role === User::ROLE_CUSTOMER, 403, 'Anda tidak memiliki akses ke halaman ini.');
 
                 $attachmentPath = isset($validated['attachment'])
-                    ? $validated['attachment']->store('inquiries', 'public')
+                    ? SecureFiles::store($validated['attachment'], 'inquiries')
                     : null;
                 // CP11E: other customers share the RFQ namespace; see Inquiry::createWithDocumentNumber.
                 Inquiry::createWithDocumentNumber(fn () => $customer->inquiries()->create([
@@ -70,7 +70,7 @@ class InquiryController extends Controller
         } catch (Throwable $e) {
             // The transaction rolled back: remove only the attachment this request stored.
             if ($attachmentPath) {
-                Storage::disk('public')->delete($attachmentPath);
+                SecureFiles::delete($attachmentPath);
             }
             throw $e;
         }
@@ -146,7 +146,7 @@ class InquiryController extends Controller
                 $attachmentPath = $locked->attachment_path;
                 if ($request->hasFile('attachment')) {
                     $replaced = $locked->attachment_path;
-                    $attachmentPath = $newPath = $request->file('attachment')->store('inquiries', 'public');
+                    $attachmentPath = $newPath = SecureFiles::store($request->file('attachment'), 'inquiries');
                 }
 
                 $locked->update([
@@ -160,7 +160,7 @@ class InquiryController extends Controller
             });
         } catch (Throwable $e) {
             if ($newPath) {
-                Storage::disk('public')->delete($newPath);
+                SecureFiles::delete($newPath);
             }
             throw $e;
         }
@@ -172,7 +172,7 @@ class InquiryController extends Controller
             return redirect()->route('inquiries.index')->with('error', 'Inquiry yang sudah diproses tidak dapat diubah.');
         }
         if ($replaced && $replaced !== $newPath) {
-            Storage::disk('public')->delete($replaced);
+            SecureFiles::delete($replaced);
         }
 
         return redirect()->route('inquiries.index')->with('status', 'Inquiry berhasil diperbarui.');

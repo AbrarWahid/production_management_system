@@ -344,6 +344,15 @@ test.describe('Customer write paths', () => {
         expect(created).toMatchObject({ request_type: 'Produksi Rekayasa', feasibility_status: 'pending' });
         expect(created.details).toMatchObject({ nama_barang: 'Flange Uji E2E', jumlah: '7', terms_of_payment: 'Transfer' });
         expect(created.attachment_path).toMatch(/^inquiries\/.+\.pdf$/);
+
+        // Phase 11 (B-1): the new upload is on the private disk — served to its owner through the authorized route,
+        // not through the public /storage URL.
+        const file = await page.request.get(`/files/inquiries/${created.id}/attachment`);
+        expect(file.status()).toBe(200);
+        expect(file.headers()['content-type']).toBe('application/pdf');
+        expect(file.headers()['x-content-type-options']).toBe('nosniff');
+        const publicUrl = await page.request.get(`/storage/${created.attachment_path}`);
+        expect([403, 404]).toContain(publicUrl.status());
     });
 
     test('inquiry edit (pending): lampiran baru tersimpan, tetap pending', async ({ page }) => {

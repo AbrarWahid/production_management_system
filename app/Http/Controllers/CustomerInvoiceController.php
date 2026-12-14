@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Models\Invoice;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
+use App\Support\SecureFiles;
 use Throwable;
 use Inertia\Inertia;
 
@@ -79,7 +79,7 @@ class CustomerInvoiceController extends Controller
 
                 if ($request->hasFile('payment_proof')) {
                     $replaced = $locked->{$column};
-                    $data[$column] = $newPath = $request->file('payment_proof')->store('payment_proofs', 'public');
+                    $data[$column] = $newPath = SecureFiles::store($request->file('payment_proof'), 'payment_proofs');
                 } elseif ($validated['payment_method_preference'] === 'COD') {
                     $replaced = $locked->{$column};
                     $data[$column] = null;
@@ -90,13 +90,13 @@ class CustomerInvoiceController extends Controller
             });
         } catch (Throwable $e) {
             if ($newPath) {
-                Storage::disk('public')->delete($newPath);
+                SecureFiles::delete($newPath);
             }
             throw $e;
         }
 
         if ($replaced) {
-            Storage::disk('public')->delete($replaced);
+            SecureFiles::delete($replaced);
         }
 
         return match ($outcome) {

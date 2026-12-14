@@ -33,6 +33,9 @@ class PublicInquiryTest extends TestCase
     public function test_creates_customer_inquiry_and_stores_attachment(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
 
         $this->post(route('public-inquiry.store'), $this->payload([
             'attachment' => UploadedFile::fake()->create('gambar.pdf', 120, 'application/pdf'),
@@ -50,6 +53,9 @@ class PublicInquiryTest extends TestCase
     public function test_rejects_disallowed_attachment_type_without_writing(): void
     {
         Storage::fake('public');
+        // Phase 11: new uploads go to the private 'secure' disk; sharing the root keeps these lifecycle assertions
+        // (no orphan, old file removed after commit) over both disks. Disk separation: SecureFileAccessTest.
+        Storage::set('secure', Storage::disk('public'));
 
         $this->post(route('public-inquiry.store'), $this->payload([
             'attachment' => UploadedFile::fake()->create('skrip.exe', 10, 'application/octet-stream'),

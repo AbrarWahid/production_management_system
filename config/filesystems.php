@@ -48,6 +48,18 @@ return [
             'report' => false,
         ],
 
+        // Phase 11 (B-1): customer, payment and operational documents. Outside public/, no URL, never served by
+        // the web server; delivered only by SecureFileController after authorization. Root overridable for the
+        // isolated E2E/harness storage, like `public`.
+        'secure' => [
+            'driver' => 'local',
+            'root' => env('FILESYSTEM_SECURE_ROOT', storage_path('app/secure')),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

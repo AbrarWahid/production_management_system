@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 $app = require __DIR__.'/bootstrap.php';
 $spec = json_decode(base64_decode($argv[1]), true, flags: JSON_THROW_ON_ERROR);
 config(['logging.default' => 'null', 'session.driver' => 'array', 'cache.default' => 'array',
-    'filesystems.disks.public.root' => $spec['disk_root']]);
+    'filesystems.disks.public.root' => $spec['disk_root'], 'filesystems.disks.secure.root' => $spec['disk_root']]);
 DB::selectOne("select set_config('application_name', ?, false)", [$spec['label']]);
 DB::statement("set lock_timeout = '20s'");
 

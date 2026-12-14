@@ -62,6 +62,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/receipts/{receipt}/print', [\App\Http\Controllers\FinanceReceiptController::class, 'print'])->name('receipts.print');
     Route::get('/invoices/{invoice}/print', [\App\Http\Controllers\FinanceInvoiceController::class, 'print'])->name('invoices.print');
 
+    // Phase 11 (B-1): authorized file delivery (record + kind; access rules in SecureFileController).
+    Route::get('/files/inquiries/{inquiry}/attachment', [\App\Http\Controllers\SecureFileController::class, 'inquiryAttachment'])->name('files.inquiry-attachment');
+    Route::get('/files/purchase-orders/{purchase_order}/document', [\App\Http\Controllers\SecureFileController::class, 'purchaseOrderDocument'])->name('files.purchase-order-document');
+    Route::get('/files/invoices/{invoice}/{kind}', [\App\Http\Controllers\SecureFileController::class, 'invoiceProof'])->whereIn('kind', ['dp-proof', 'payment-proof'])->name('files.invoice-proof');
+
     // Customer
     Route::middleware('role:' . \App\Models\User::ROLE_CUSTOMER)->group(function () {
         // Inquiries

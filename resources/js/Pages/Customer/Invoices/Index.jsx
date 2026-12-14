@@ -82,8 +82,8 @@ export default function Index({ invoices }) {
                     : invoice.status === 'paid'
     )).length;
     const dueAmount = (invoice) => Number(isDpPaymentStage(invoice) ? invoice?.down_payment : (invoice?.grand_total || invoice?.amount || 0));
-    const proofLink = (path, label) => (
-        <a href={`/storage/${path}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-body-sm font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40">
+    const proofLink = (invoice, kind, label) => (
+        <a href={route('files.invoice-proof', [invoice.id, kind])} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-body-sm font-medium text-signal underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/40">
             <Paperclip aria-hidden="true" className="size-4" /> {label}
         </a>
     );
@@ -142,8 +142,8 @@ export default function Index({ invoices }) {
                                                 {hasDp && (
                                                     <ol aria-label="Tahap pembayaran" className="space-y-2 text-body-sm">
                                                         {[
-                                                            { done: ['dp_paid', 'pending_verification', 'paid'].includes(invoice.status), label: 'Tahap 1: Uang Muka (DP)', amount: invoice.down_payment, proof: invoice.dp_proof_path && proofLink(invoice.dp_proof_path, 'Bukti 1 (DP)') },
-                                                            { done: invoice.status === 'paid', label: 'Tahap 2: Sisa Pelunasan', amount: invoice.grand_total || invoice.amount, proof: invoice.payment_proof_path && proofLink(invoice.payment_proof_path, 'Bukti 2 (Pelunasan)') },
+                                                            { done: ['dp_paid', 'pending_verification', 'paid'].includes(invoice.status), label: 'Tahap 1: Uang Muka (DP)', amount: invoice.down_payment, proof: invoice.dp_proof_path && proofLink(invoice, 'dp-proof', 'Bukti 1 (DP)') },
+                                                            { done: invoice.status === 'paid', label: 'Tahap 2: Sisa Pelunasan', amount: invoice.grand_total || invoice.amount, proof: invoice.payment_proof_path && proofLink(invoice, 'payment-proof', 'Bukti 2 (Pelunasan)') },
                                                         ].map((step) => (
                                                             <li key={step.label} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-2 last:border-0">
                                                                 <span className="flex items-center gap-2 text-ink">
@@ -156,7 +156,7 @@ export default function Index({ invoices }) {
                                                         ))}
                                                     </ol>
                                                 )}
-                                                {!hasDp && invoice.payment_proof_path && proofLink(invoice.payment_proof_path, 'Bukti Pembayaran')}
+                                                {!hasDp && invoice.payment_proof_path && proofLink(invoice, 'payment-proof', 'Bukti Pembayaran')}
 
                                                 {failed && (
                                                     <p role="alert" className="flex items-start gap-2 rounded-lg border border-status-danger-line bg-status-danger-bg p-3 text-body-sm text-status-danger-fg">
