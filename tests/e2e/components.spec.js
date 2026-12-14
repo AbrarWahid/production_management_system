@@ -28,6 +28,8 @@ test.describe('komponen PMS: galeri', () => {
         await expect(listbox.getByRole('option')).toHaveCount(2);
         // Opening moves the highlight asynchronously; act on keys only once it has landed (as a user would see it).
         await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toHaveAttribute('data-highlighted', '');
+        // Keys go to the focused option: wait until base-ui has moved focus into the list, not just the highlight.
+        await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toBeFocused();
         await page.keyboard.press('ArrowDown');
         await expect(listbox.getByRole('option', { name: 'COD' })).toHaveAttribute('data-highlighted', '');
         await page.keyboard.press('Enter');
@@ -146,6 +148,8 @@ test.describe('Select label & DatePicker Indonesia (Edit Inquiry customer)', () 
         await page.keyboard.press('Enter');
         const listbox = page.getByRole('listbox');
         await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toHaveAttribute('data-highlighted', '');
+        // Keys go to the focused option: wait until base-ui has moved focus into the list, not just the highlight.
+        await expect(listbox.getByRole('option', { name: 'Transfer Bank' })).toBeFocused();
         await page.keyboard.press('ArrowDown');
         await expect(listbox.getByRole('option', { name: 'Cash on Delivery (COD)' })).toHaveAttribute('data-highlighted', '');
         await page.keyboard.press('Enter');
